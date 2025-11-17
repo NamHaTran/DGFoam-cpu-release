@@ -24,13 +24,27 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
+Class
+    Foam::dofField<Type>
+
+Description
+    Store degrees of freedom (Dof) of given Type for a DG cell.
+
+SourceFiles
+    dofFieldI.H
+
 \*---------------------------------------------------------------------------*/
 
+#ifndef Foam_dofFieldI_H
+#define Foam_dofFieldI_H
+
 #include "dofField.H"
-#include "volFields.H"
+#include "IOstreams.H"
 
 namespace Foam
 {
+
+// * * * * * * * * * * * Constructors * * * * * * * * * * * * //
 
 template<class Type>
 dofField<Type>::dofField
@@ -49,32 +63,34 @@ dofField<Type>::dofField
     dofPerCell_(nCells_, 0),
     maxDoF_(0)
 {
-    // Determine dof per cell and maxDoF_
+    // Determine number of DoFs per cell and maxDoF_
     for (label c = 0; c < nCells_; ++c)
     {
-        label nDof = mesh.cells()[c]->nDof();
+        const label nDof = mesh.cells()[c]->nDof();
         dofPerCell_[c] = nDof;
         maxDoF_ = max(maxDoF_, nDof);
     }
 
-    // Read foam fields from disk
+    // Read volFields (one per DoF index)
     foamFields_.setSize(maxDoF_);
+
     for (label d = 0; d < maxDoF_; ++d)
     {
-        word fieldName = name + "_" + Foam::name(d);
+        const word fieldName = name + "_" + Foam::name(d);
 
-        IOobject io
+        IOobject probeIO
         (
             fieldName,
             instance,
             mesh.getFvMesh(),
-            IOobject::READ_IF_PRESENT,  // Temporary: just to check availability
+            IOobject::READ_IF_PRESENT,
             IOobject::NO_WRITE
         );
 
-        if (io.typeHeaderOk<GeometricField<Type, fvPatchField, volMesh>>(true))  // File exists and is readable
+        // Determine if volField file exists
+        if (probeIO.typeHeaderOk<GeometricField<Type, fvPatchField, volMesh>>(true))
         {
-            Info<< "Reading field from file: " << fieldName << nl;
+            Info<< "Reading DoF volField: " << fieldName << nl;
 
             foamFields_[d].reset
             (
@@ -85,7 +101,7 @@ dofField<Type>::dofField
                         fieldName,
                         instance,
                         mesh.getFvMesh(),
-                        IOobject::MUST_READ,   // Force read
+                        IOobject::MUST_READ,
                         wOpt
                     ),
                     mesh.getFvMesh()
@@ -94,7 +110,8 @@ dofField<Type>::dofField
         }
         else
         {
-            Info<< "File not found for field " << fieldName << ". Creating a new zero field instead." << nl;
+            Info<< "DoF volField not found: " << fieldName
+                << " → creating zero field." << nl;
 
             foamFields_[d].reset
             (
@@ -105,8 +122,8 @@ dofField<Type>::dofField
                         fieldName,
                         instance,
                         mesh.getFvMesh(),
-                        IOobject::NO_READ,     // No read
-                        wOpt                   // Still allow writing later
+                        IOobject::NO_READ,
+                        wOpt
                     ),
                     mesh.getFvMesh(),
                     dimensioned<Type>("zero", dimless, pTraits<Type>::zero)
@@ -115,31 +132,32 @@ dofField<Type>::dofField
         }
     }
 
-
-    // Construct cellDofs from foamFields
+    // Construct cellDof list from volFields
     cellDofs_.setSize(nCells_);
+
     for (label c = 0; c < nCells_; ++c)
     {
-        label nDof = dofPerCell_[c];
-
-        List<Type> inputDof(nDof, pTraits<Type>::zero);
+        const label nDof = dofPerCell_[c];
+        List<Type> local(nDof, pTraits<Type>::zero);
 
         for (label d = 0; d < nDof; ++d)
         {
-            inputDof[d] = (*foamFields_[d])[c];
+            local[d] = (*foamFields_[d])[c];
         }
 
-        cellDofs_[c] = cellDof<Type>(c, nDof, inputDof);
+        cellDofs_[c] = cellDof<Type>(c, nDof, local);
     }
 }
 
+
+// * * * * * * * * * * Member Functions  * * * * * * * * * //
 
 template<class Type>
 void dofField<Type>::updateFoamFields()
 {
     for (label c = 0; c < nCells_; ++c)
     {
-        label nDof = dofPerCell_[c];
+        const label nDof = dofPerCell_[c];
 
         for (label d = 0; d < maxDoF_; ++d)
         {
@@ -165,13 +183,8 @@ void dofField<Type>::write() const
     }
 }
 
-// * * * * * * * * * * * * * * Template instantiation * * * * * * * * * * * * //
-template class Foam::dofField<scalar>;
-template class Foam::dofField<vector>;
-template class Foam::dofField<tensor>;
-template class Foam::dofField<symmTensor>;
-template class Foam::dofField<sphericalTensor>;
-
 } // End namespace Foam
+
+#endif
 
 // ************************************************************************* //

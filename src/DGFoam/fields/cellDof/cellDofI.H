@@ -24,15 +24,26 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
+Class
+    Foam::cellDof<Type>
+
+Description
+    Store degrees of freedom (Dof) of given Type for a DG cell.
+
+SourceFiles
+    cellDofI.H
+
 \*---------------------------------------------------------------------------*/
 
-#include "cellDof.H"
+#ifndef Foam_cellDofI_H
+#define Foam_cellDofI_H
 
 namespace Foam
 {
 
-// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
+// * * * * * * * * * * * Constructors  * * * * * * * * * * * * //
 
+// Default constructor
 template<class Type>
 cellDof<Type>::cellDof()
 :
@@ -42,6 +53,7 @@ cellDof<Type>::cellDof()
 {}
 
 
+// Copy constructor
 template<class Type>
 cellDof<Type>::cellDof(const cellDof<Type>& other)
 :
@@ -51,6 +63,7 @@ cellDof<Type>::cellDof(const cellDof<Type>& other)
 {}
 
 
+// Construct from ID + DoF list
 template<class Type>
 cellDof<Type>::cellDof
 (
@@ -73,7 +86,7 @@ cellDof<Type>::cellDof
 }
 
 
-// * * * * * * * * * * * * * * * * Assignment * * * * * * * * * * * * * * * * //
+// * * * * * * * * * * * Assignment  * * * * * * * * * * * * * //
 
 template<class Type>
 cellDof<Type>& cellDof<Type>::operator=(const cellDof<Type>& other)
@@ -81,22 +94,16 @@ cellDof<Type>& cellDof<Type>::operator=(const cellDof<Type>& other)
     if (this != &other)
     {
         cellID_ = other.cellID_;
-        nDof_   = other.nDof_;
-        dof_    = other.dof_;
+        nDof_ = other.nDof_;
+        dof_ = other.dof_;
     }
 
     return *this;
 }
 
-
-// * * * * * * * * * * * * * * * * Instantiation * * * * * * * * * * * * * * //
-
-template class cellDof<scalar>;
-template class cellDof<vector>;
-template class cellDof<tensor>;
-template class cellDof<symmTensor>;
-template class cellDof<sphericalTensor>;
-
 } // End namespace Foam
 
+#endif
+
 // ************************************************************************* //
+

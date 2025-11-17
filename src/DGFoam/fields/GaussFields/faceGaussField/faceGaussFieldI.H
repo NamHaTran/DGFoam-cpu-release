@@ -25,16 +25,18 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifndef Foam_faceGaussFieldI_H
+#define Foam_faceGaussFieldI_H
+
 #include "faceGaussField.H"
-#include "vector.H"
 
 namespace Foam
 {
-// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-// Default constructor
+// * * * * * * * * Constructors * * * * * * * * //
+
 template<class Type>
-Foam::faceGaussField<Type>::faceGaussField()
+faceGaussField<Type>::faceGaussField()
 :
     mesh_(nullptr),
     cellID_(-1),
@@ -50,8 +52,10 @@ Foam::faceGaussField<Type>::faceGaussField()
     minusValues_()
 {}
 
+
+// From list of DOFs (P-cell + neighbour cells)
 template<class Type>
-Foam::faceGaussField<Type>::faceGaussField
+faceGaussField<Type>::faceGaussField
 (
     List<const cellDof<Type>*>& cellsDof,
     const dgGeomMesh* mesh
@@ -65,18 +69,19 @@ Foam::faceGaussField<Type>::faceGaussField
     faces_(nFaces_),
     cellsDof_(cellsDof)
 {
-    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    // Collect pointers to faces
+    for (label f = 0; f < nFaces_; ++f)
     {
-        faces_[faceI] = mesh_->faces()[(*facesID_)[faceI]];
+        faces_[f] = mesh_->faces()[(*facesID_)[f]];
     }
 
     nGaussPerFace_ = faces_[0]->gaussPointsOwner().size();
     nGauss_ = nFaces_ * nGaussPerFace_;
 
     gaussOffset_.setSize(nFaces_);
-    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    for (label f = 0; f < nFaces_; ++f)
     {
-        gaussOffset_[faceI] = faceI * nGaussPerFace_;
+        gaussOffset_[f] = f * nGaussPerFace_;
     }
 
     plusValues_.setSize(nGauss_);
@@ -85,12 +90,14 @@ Foam::faceGaussField<Type>::faceGaussField
     interpolateFromDof();
 }
 
+
+// Value-initialising constructor
 template<class Type>
-Foam::faceGaussField<Type>::faceGaussField
+faceGaussField<Type>::faceGaussField
 (
     const label cellID,
     const dgGeomMesh* mesh,
-    const Type& initialValues
+    const Type& initVal
 )
 :
     mesh_(mesh),
@@ -101,27 +108,28 @@ Foam::faceGaussField<Type>::faceGaussField
     faces_(nFaces_),
     cellsDof_(0)
 {
-    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    for (label f = 0; f < nFaces_; ++f)
     {
-        faces_[faceI] = mesh_->faces()[(*facesID_)[faceI]];
+        faces_[f] = mesh_->faces()[(*facesID_)[f]];
     }
 
     nGaussPerFace_ = faces_[0]->gaussPointsOwner().size();
     nGauss_ = nFaces_ * nGaussPerFace_;
 
     gaussOffset_.setSize(nFaces_);
-    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    for (label f = 0; f < nFaces_; ++f)
     {
-        gaussOffset_[faceI] = faceI * nGaussPerFace_;
+        gaussOffset_[f] = f * nGaussPerFace_;
     }
 
-    plusValues_.setSize(nGauss_, initialValues);
-    minusValues_.setSize(nGauss_, initialValues);
+    plusValues_.setSize(nGauss_, initVal);
+    minusValues_.setSize(nGauss_, initVal);
 }
 
 
+// Zero-initialising constructor
 template<class Type>
-Foam::faceGaussField<Type>::faceGaussField
+faceGaussField<Type>::faceGaussField
 (
     const label cellID,
     const dgGeomMesh* mesh
@@ -135,18 +143,18 @@ Foam::faceGaussField<Type>::faceGaussField
     faces_(nFaces_),
     cellsDof_(0)
 {
-    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    for (label f = 0; f < nFaces_; ++f)
     {
-        faces_[faceI] = mesh_->faces()[(*facesID_)[faceI]];
+        faces_[f] = mesh_->faces()[(*facesID_)[f]];
     }
 
     nGaussPerFace_ = faces_[0]->gaussPointsOwner().size();
     nGauss_ = nFaces_ * nGaussPerFace_;
 
     gaussOffset_.setSize(nFaces_);
-    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    for (label f = 0; f < nFaces_; ++f)
     {
-        gaussOffset_[faceI] = faceI * nGaussPerFace_;
+        gaussOffset_[f] = f * nGaussPerFace_;
     }
 
     plusValues_.setSize(nGauss_);
@@ -154,40 +162,30 @@ Foam::faceGaussField<Type>::faceGaussField
 }
 
 
+// Copy constructor
 template<class Type>
-Foam::faceGaussField<Type>::faceGaussField
+faceGaussField<Type>::faceGaussField
 (
     const faceGaussField<Type>& other
 )
 :
-    // Copy mesh and geometry references
-    mesh_(other.mesh_),             // Pointer to mesh (non-owning)
-    cellID_(other.cellID_),         // ID of the associated cell
-    cell_(other.cell_),             // Pointer to geometric cell (non-owning)
-    facesID_(other.facesID_),       // Pointer to list of face IDs (non-owning)
-
-    // Copy geometry-related information
-    nFaces_(other.nFaces_),         // Number of faces in the cell
-    nGaussPerFace_(other.nGaussPerFace_), // Number of Gauss points per face
-    nGauss_(other.nGauss_),         // Total number of Gauss points on all faces
-
-    // Copy pointer lists (shallow copy, non-owning)
-    faces_(other.faces_),           // List of dgGeomFace* (non-owning)
-    cellsDof_(other.cellsDof_),     // List of DOF pointers for owner and neighbour cells
-
-    // Copy indexing and Gauss-point offset data
-    gaussOffset_(other.gaussOffset_), // Per-face Gauss offset list
-
-    // Deep copy of actual Gauss field values
-    plusValues_(other.plusValues_),   // '+' side (neighbour) Gauss-point values
-    minusValues_(other.minusValues_)  // '-' side (owner) Gauss-point values
-{
-    // No dynamic allocation here
-    // All pointers are non-owning, safe for shallow copy
-}
+    mesh_(other.mesh_),
+    cellID_(other.cellID_),
+    cell_(other.cell_),
+    facesID_(other.facesID_),
+    nFaces_(other.nFaces_),
+    nGaussPerFace_(other.nGaussPerFace_),
+    nGauss_(other.nGauss_),
+    faces_(other.faces_),
+    cellsDof_(other.cellsDof_),
+    gaussOffset_(other.gaussOffset_),
+    plusValues_(other.plusValues_),
+    minusValues_(other.minusValues_)
+{}
 
 
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+// * * * * * * * * Member Functions * * * * * * * * //
+
 template<class Type>
 void Foam::faceGaussField<Type>::interpolateFromDof()
 {
@@ -225,7 +223,7 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
             {
                 forAll(gpOwner, i)
                 {
-                    plusValues_[offset + i] = pTraits<Type>::max; //pTraits<Type>::zero;
+                    plusValues_[offset + i] = minusValues_[offset + i]; //pTraits<Type>::max; //pTraits<Type>::zero;
                 }
             }
             else
@@ -280,64 +278,51 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
     }
 }
 
+
+// Assignment operator
 template<class Type>
-Foam::faceGaussField<Type>& Foam::faceGaussField<Type>::operator=
+faceGaussField<Type>& faceGaussField<Type>::operator=
 (
     const faceGaussField<Type>& other
 )
 {
-    if (this == &other)
-    {
-        return *this;
-    }
+    if (this == &other) return *this;
 
-    // Copy geometric and topological references
-    mesh_           = other.mesh_;          // Pointer to mesh (non-owning)
-    cellID_         = other.cellID_;        // ID of the cell
-    cell_           = other.cell_;          // Pointer to cell (non-owning)
-    facesID_        = other.facesID_;       // Pointer to face IDs list (non-owning)
-
-    // Copy geometry-related counts
-    nFaces_         = other.nFaces_;        // Number of faces
-    nGaussPerFace_  = other.nGaussPerFace_; // Number of Gauss points per face
-    nGauss_         = other.nGauss_;        // Total number of Gauss points on all faces
-
-    // Copy pointer lists (non-owning references)
-    faces_          = other.faces_;         // List of dgGeomFace* (non-owning)
-    cellsDof_       = other.cellsDof_;      // List of cellDof pointers (non-owning)
-
-    // Copy indexing and offset information
-    gaussOffset_    = other.gaussOffset_;   // Per-face offset of Gauss points
-
-    // Deep copy of Gauss field values (these are actual data)
-    plusValues_     = other.plusValues_;    // Values on the '+' (neighbor) side
-    minusValues_    = other.minusValues_;   // Values on the '-' (owner) side
+    mesh_          = other.mesh_;
+    cellID_        = other.cellID_;
+    cell_          = other.cell_;
+    facesID_       = other.facesID_;
+    nFaces_        = other.nFaces_;
+    nGaussPerFace_ = other.nGaussPerFace_;
+    nGauss_        = other.nGauss_;
+    faces_         = other.faces_;
+    cellsDof_      = other.cellsDof_;
+    gaussOffset_   = other.gaussOffset_;
+    plusValues_    = other.plusValues_;
+    minusValues_   = other.minusValues_;
 
     return *this;
 }
 
+
+// Assign uniform value
 template<class Type>
-Foam::faceGaussField<Type>& Foam::faceGaussField<Type>::operator=
+faceGaussField<Type>& faceGaussField<Type>::operator=
 (
-    const Type& value
+    const Type& v
 )
 {
-    for (label i = 0; i < minusValues_.size(); ++i)
+    for (label i = 0; i < nGauss_; ++i)
     {
-        minusValues_[i] = value;
-        plusValues_[i] = value;
+        plusValues_[i] = v; 
+        minusValues_[i] = v;
     }
-
     return *this;
 }
 
-// * * * * * * * * * * * * * * Template instantiations * * * * * * * * * * * * //
+} // End namespace Foam
 
-template class Foam::faceGaussField<Foam::scalar>;
-template class Foam::faceGaussField<Foam::vector>;
-template class Foam::faceGaussField<Foam::tensor>;
-template class Foam::faceGaussField<Foam::symmTensor>;
-template class Foam::faceGaussField<Foam::sphericalTensor>;
+#endif
 
 // ************************************************************************* //
-} // End namespace Foam
+

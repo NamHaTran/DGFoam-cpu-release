@@ -26,14 +26,19 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifndef Foam_GaussFieldI_H
+#define Foam_GaussFieldI_H
+
 #include "GaussField.H"
 #include "IOstreams.H"
+
 namespace Foam
 {
-// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
+
+// * * * * * * * * Constructors * * * * * * * * //
 
 template<class Type>
-Foam::GaussField<Type>::GaussField()
+GaussField<Type>::GaussField()
 :
     dofField_(nullptr),
     cellID_(-1),
@@ -42,9 +47,9 @@ Foam::GaussField<Type>::GaussField()
     faceField_()
 {}
 
-// Construct from dofField, cellID and mesh
+
 template<class Type>
-Foam::GaussField<Type>::GaussField
+GaussField<Type>::GaussField
 (
     const dofField<Type>* dofField,
     label cellID,
@@ -54,42 +59,34 @@ Foam::GaussField<Type>::GaussField
     dofField_(dofField),
     cellID_(cellID),
     mesh_(mesh),
-    cellField_(mesh, &(*dofField_)[cellID_]),
-    faceField_(cellID,mesh)
+    cellField_(mesh, &(*dofField)[cellID]),
+    faceField_(cellID, mesh)
 {
     if (!dofField_ || !mesh_)
     {
         FatalErrorInFunction
-            << "Null dofField_ or mesh_ pointer in GaussField constructor"
+            << "Null pointer in GaussField(dofField,cellID,mesh)"
             << abort(FatalError);
     }
 
-    const labelList& neighbors = mesh_->cells()[cellID_]->neighborCells();
-    List<const cellDof<Type>*> cellsDof(neighbors.size()+1);
+    // Build neighbor DOF list
+    const labelList& ngh = mesh_->cells()[cellID_]->neighborCells();
+    List<const cellDof<Type>*> cellsDof(ngh.size() + 1);
 
-    // The first entry is the cell itself
     cellsDof[0] = &(*dofField_)[cellID_];
 
-    forAll(neighbors, i)
+    forAll(ngh, i)
     {
-        const label nid = neighbors[i];
-        if (nid >= 0)
-        {
-            cellsDof[i+1] = &(*dofField_)[nid];
-        }
-        else
-        {
-            cellsDof[i+1] = nullptr;
-        }
+        const label nid = ngh[i];
+        cellsDof[i + 1] = (nid >= 0 ? &(*dofField_)[nid] : nullptr);
     }
+
     faceField_.setCellsDof(cellsDof);
 }
 
 
-// Construct empty container only
-
 template<class Type>
-Foam::GaussField<Type>::GaussField
+GaussField<Type>::GaussField
 (
     label cellID,
     const dgGeomMesh* mesh
@@ -103,10 +100,8 @@ Foam::GaussField<Type>::GaussField
 {}
 
 
-// Construct container with initial value
-
 template<class Type>
-Foam::GaussField<Type>::GaussField
+GaussField<Type>::GaussField
 (
     label cellID,
     const dgGeomMesh* mesh,
@@ -120,12 +115,9 @@ Foam::GaussField<Type>::GaussField
     faceField_(cellID, mesh, initVal)
 {}
 
-// Copy constructor
+
 template<class Type>
-Foam::GaussField<Type>::GaussField
-(
-    const GaussField<Type>& other
-)
+GaussField<Type>::GaussField(const GaussField<Type>& other)
 :
     dofField_(other.dofField_),
     cellID_(other.cellID_),
@@ -134,56 +126,102 @@ Foam::GaussField<Type>::GaussField
     faceField_(other.faceField_)
 {}
 
-// * * * * * * * * * * * * * * * Assignment * * * * * * * * * * * * * * * * //
+
+// * * * * * * Assignment * * * * * //
 
 template<class Type>
-Foam::GaussField<Type>& Foam::GaussField<Type>::operator=
+GaussField<Type>& GaussField<Type>::operator=
 (
     const GaussField<Type>& other
 )
 {
-    if (this == &other)
+    if (this != &other)
     {
-        return *this;
+        dofField_  = other.dofField_;
+        cellID_    = other.cellID_;
+        mesh_      = other.mesh_;
+        cellField_ = other.cellField_;
+        faceField_ = other.faceField_;
     }
-
-    dofField_ = other.dofField_;
-    cellID_ = other.cellID_;
-    cellField_ = other.cellField_;
-    faceField_ = other.faceField_;
-    mesh_ = other.mesh_;
-
     return *this;
 }
 
+
 template<class Type>
-Foam::GaussField<Type>& Foam::GaussField<Type>::operator=
+GaussField<Type>& GaussField<Type>::operator=
 (
     const Type& value
 )
 {
     cellField_ = value;
     faceField_ = value;
-
     return *this;
 }
 
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+
+// * * * * * Access helpers * * * * * //
 
 template<class Type>
-void Foam::GaussField<Type>::interpolateFromDof()
+inline const dgGeomMesh* GaussField<Type>::dgMesh() const
+{
+    if (!mesh_)
+    {
+        FatalErrorInFunction
+            << "GaussField: mesh_ pointer is null"
+            << abort(FatalError);
+    }
+    return mesh_;
+}
+
+
+template<class Type>
+inline Type& GaussField<Type>::cellValueAt(label gpI)
+{
+    return cellField_[gpI];
+}
+
+template<class Type>
+inline const Type& GaussField<Type>::cellValueAt(label gpI) const
+{
+    return cellField_[gpI];
+}
+
+
+template<class Type>
+inline Type& GaussField<Type>::facePlusValueAt(label f, label gp)
+{
+    return faceField_.plusValueOnFace(f, gp);
+}
+
+template<class Type>
+inline Type& GaussField<Type>::faceMinusValueAt(label f, label gp)
+{
+    return faceField_.minusValueOnFace(f, gp);
+}
+
+template<class Type>
+inline const Type& GaussField<Type>::facePlusValueAt(label f, label gp) const
+{
+    return faceField_.plusValue(f, gp);
+}
+
+template<class Type>
+inline const Type& GaussField<Type>::faceMinusValueAt(label f, label gp) const
+{
+    return faceField_.minusValue(f, gp);
+}
+
+
+// * * * * * interpolate * * * * * //
+
+template<class Type>
+void GaussField<Type>::interpolateFromDof()
 {
     cellField_.interpolateFromDof();
     faceField_.interpolateFromDof();
 }
 
-// * * * * * * * * * * * * * * Template Instantiations  * * * * * * * * * * //
-
-template class Foam::GaussField<Foam::scalar>;
-template class Foam::GaussField<Foam::vector>;
-template class Foam::GaussField<Foam::tensor>;
-template class Foam::GaussField<Foam::symmTensor>;
-template class Foam::GaussField<Foam::sphericalTensor>;
-
-// ************************************************************************* //
 } // End namespace Foam
+
+#endif
+/* ************************************************************************* */

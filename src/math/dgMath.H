@@ -6,7 +6,7 @@
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2011-2016 OpenFOAM Foundation
-    Copyright (C) 2017-2023 OpenCFD Ltd.
+    Copyright (C) 2021-2025 OpenCFD Ltd.
 -------------------------------------------------------------------------------
 License
     This file is part of OpenFOAM.
@@ -24,63 +24,20 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
-Class
-
 Description
-    Mathematical utilities for DG, including:
-        - Gauss integration
-
-SourceFiles
-    dgMath.C
+    Operator overloads for arithmetic between literal scalar and GaussField
 
 \*---------------------------------------------------------------------------*/
 
 #ifndef Foam_dgMath_H
 #define Foam_dgMath_H
 
-#include "List.H"
-#include "scalar.H"
-#include "vector.H"
-#include "tensor.H"
+// For gaussIntegral
+#include "dgIntegralMath.H"
 
-namespace Foam
-{
-
-namespace math
-{
-//- Integrate scalar values with Gauss weights -> scalar
-//  values, weights must have the same size.
-scalar gaussIntegral
-(
-    const List<scalar>& values,
-    const List<scalar>& weights
-);
-
-//- Integrate vector values with Gauss weights -> vector
-vector gaussIntegral
-(
-    const List<vector>& values,
-    const List<scalar>& weights
-);
-
-//- Integrate tensor values with Gauss weights -> tensor
-tensor gaussIntegral
-(
-    const List<tensor>& values,
-    const List<scalar>& weights
-);
-
-//- Integrate symmTensor values with Gauss weights -> symmTensor
-symmTensor gaussIntegral
-(
-    const List<symmTensor>& values,
-    const List<scalar>& weights
-);
-};
-
-} // End namespace Foam
+// Face Gauss Field math
+#include "dgGaussFieldMath.H"
 
 #endif
 
 // ************************************************************************* //
-

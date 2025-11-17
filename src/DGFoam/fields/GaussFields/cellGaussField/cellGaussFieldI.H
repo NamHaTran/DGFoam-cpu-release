@@ -26,18 +26,20 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#ifndef Foam_cellGaussFieldI_H
+#define Foam_cellGaussFieldI_H
+
 #include "cellGaussField.H"
-#include "vector.H"
 #include "IOstreams.H"
 
 namespace Foam
 {
 
-// * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
+// * * * * * * * * Constructors * * * * * * * * //
 
-// Default constructor
+// Default
 template<class Type>
-Foam::cellGaussField<Type>::cellGaussField()
+cellGaussField<Type>::cellGaussField()
 :
     cellID_(-1),
     dgMesh_(nullptr),
@@ -48,7 +50,8 @@ Foam::cellGaussField<Type>::cellGaussField()
     values_()
 {}
 
-// Construct from DOF object
+
+// From DOF pointer
 template<class Type>
 cellGaussField<Type>::cellGaussField
 (
@@ -56,43 +59,41 @@ cellGaussField<Type>::cellGaussField
     const cellDof<Type>* dof
 )
 :
-    cellID_(dof->cellID()),
+    cellID_(dof ? dof->cellID() : -1),
     dgMesh_(dgMesh),
-    cell_(dgMesh->cells()[cellID_]),
-    nGauss_(cell_->gaussPoints().size()),
-    nDof_(dof->nDof()),
+    cell_(dgMesh ? dgMesh->cells()[cellID_] : nullptr),
+    nGauss_(cell_ ? cell_->gaussPoints().size() : 0),
+    nDof_(dof ? dof->nDof() : 0),
     dof_(dof),
     values_(nGauss_)
 {
-    if (!dgMesh)
+    if (!dgMesh_)
     {
         FatalErrorInFunction << "dgMesh pointer is null" << abort(FatalError);
     }
 }
 
 
+// Copy constructor
 template<class Type>
-Foam::cellGaussField<Type>::cellGaussField
+cellGaussField<Type>::cellGaussField
 (
     const cellGaussField<Type>& other
 )
 :
-    cellID_(other.cellID_),       // Copy cell ID
-    dgMesh_(other.dgMesh_),       // Copy pointer to mesh (non-owning)
-    cell_(other.cell_),           // Copy pointer to cell (non-owning)
-    nGauss_(other.nGauss_),       // Copy number of Gauss points
-    nDof_(other.nDof_),           // Copy number of DOFs
-    dof_(other.dof_),             // Copy pointer to DOF (non-owning)
-    values_(other.values_)        // Deep copy of Gauss-point values
-{
-    // Nothing else to do
-    // All pointers are non-owning, so shallow copy is safe
-}
+    cellID_(other.cellID_),
+    dgMesh_(other.dgMesh_),
+    cell_(other.cell_),
+    nGauss_(other.nGauss_),
+    nDof_(other.nDof_),
+    dof_(other.dof_),
+    values_(other.values_)
+{}
 
 
-// Initial value constructor
+// Uniform value constructor
 template<class Type>
-Foam::cellGaussField<Type>::cellGaussField
+cellGaussField<Type>::cellGaussField
 (
     const label cellID,
     const dgGeomMesh* dgMesh,
@@ -107,16 +108,16 @@ Foam::cellGaussField<Type>::cellGaussField
     dof_(nullptr),
     values_(nGauss_, initVal)
 {
-    if (!dgMesh)
+    if (!dgMesh_)
     {
         FatalErrorInFunction << "dgMesh pointer is null" << abort(FatalError);
     }
 }
 
 
-// Constructor without initial values
+// Zero-init constructor
 template<class Type>
-Foam::cellGaussField<Type>::cellGaussField
+cellGaussField<Type>::cellGaussField
 (
     const label cellID,
     const dgGeomMesh* dgMesh
@@ -130,20 +131,25 @@ Foam::cellGaussField<Type>::cellGaussField
     dof_(nullptr),
     values_(nGauss_)
 {
-    if (!dgMesh)
+    if (!dgMesh_)
     {
         FatalErrorInFunction << "dgMesh pointer is null" << abort(FatalError);
     }
 }
 
 
-// * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
+// * * * * * * * * Member Functions * * * * * * * * //
 
+// Interpolate DOF → Gauss values
 template<class Type>
-void Foam::cellGaussField<Type>::interpolateFromDof()
+void cellGaussField<Type>::interpolateFromDof()
 {
-    //const List<vector>& gaussPts = cell_.gaussPoints();
-    const List<List<scalar>>& b = cell_->basis();
+    if (!dof_)
+    {
+        FatalErrorInFunction << "No DOF data to interpolate" << abort(FatalError);
+    }
+
+    const List<List<scalar>>& B = cell_->basis();
 
     for (label gp = 0; gp < nGauss_; ++gp)
     {
@@ -151,42 +157,38 @@ void Foam::cellGaussField<Type>::interpolateFromDof()
 
         for (label k = 0; k < nDof_; ++k)
         {
-            val += dof_->dof()[k] * b[gp][k];
+            val += dof_->dof()[k] * B[gp][k];
         }
 
         values_[gp] = val;
     }
 }
 
+
+// Copy assignment
 template<class Type>
-Foam::cellGaussField<Type>& Foam::cellGaussField<Type>::operator=
+cellGaussField<Type>& cellGaussField<Type>::operator=
 (
     const cellGaussField<Type>& other
 )
 {
-    if (this == &other)
-    {
-        return *this;
-    }
+    if (this == &other) return *this;
 
-    // Copy basic attributes
-    cellID_ = other.cellID_;           // Copy cell ID
-    nGauss_ = other.nGauss_;           // Copy number of Gauss points
-    nDof_   = other.nDof_;             // Copy number of DOFs
-
-    // Copy pointer references (non-owning pointers)
-    dgMesh_ = other.dgMesh_;           // Copy pointer to mesh (no ownership)
-    cell_   = other.cell_;             // Copy pointer to cell (no ownership)
-    dof_    = other.dof_;              // Copy pointer to DOF (no ownership)
-
-    // Deep copy of values (field data at Gauss points)
+    cellID_ = other.cellID_;
+    dgMesh_ = other.dgMesh_;
+    cell_   = other.cell_;
+    nGauss_ = other.nGauss_;
+    nDof_   = other.nDof_;
+    dof_    = other.dof_;
     values_ = other.values_;
 
     return *this;
 }
 
+
+// Assign uniform value
 template<class Type>
-Foam::cellGaussField<Type>& Foam::cellGaussField<Type>::operator=
+cellGaussField<Type>& cellGaussField<Type>::operator=
 (
     const Type& value
 )
@@ -195,18 +197,12 @@ Foam::cellGaussField<Type>& Foam::cellGaussField<Type>::operator=
     {
         values_[gp] = value;
     }
-
     return *this;
 }
 
-// * * * * * * * * * * * * * * Template instantiation * * * * * * * * * * * * //
-template class Foam::cellGaussField<scalar>;
-template class Foam::cellGaussField<vector>;
-template class Foam::cellGaussField<tensor>;
-template class Foam::cellGaussField<symmTensor>;
-template class Foam::cellGaussField<sphericalTensor>;
+} // namespace Foam
 
-} // End namespace Foam
+#endif
 
 // ************************************************************************* //
 
