@@ -10,48 +10,45 @@ FoamFile
     version     2.0;
     format      ascii;
     class       dictionary;
-    object      UBC;
+    object      pBC;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-dimensions [0 0 0 0 0 0 0];
-internalField   uniform (0 0 0);
+
+internalField   uniform 1e5;
 
 boundaryField
 {
     wall-4
     {
-        type            generalFixedValue;
-        value           (0 0 0);
+        type            generalZeroGradient;
     }
 
     velocity-inlet-5
     {
         type            generalFixedValue;
-        value           (1 0 0);
+        value           0.1;
     }
 
     velocity-inlet-6
     {
         type            generalFixedValue;
-        value           (0 3 0);
+        value           0.1;
     }
 
     pressure-outlet-7
     {
-        type            generalZeroGradient;
+        type            generalFixedValue;
+        value           0.1;
     }
 
     wall-8
     {
-        type            generalFixedValue;
-        value           (0 0 0);
+        type            generalZeroGradient;
     }
 
     frontAndBackPlanes
     {
-        type            calculated; //generalFixedValue;
-        //value           (0 0 0);
-		value           uniform (0 0 0);
+        type            generalZeroGradient;
     }
 }
 

@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-internalField   uniform 1e5;
+internalField   uniform 200;
 
 boundaryField
 {
@@ -30,13 +30,14 @@ boundaryField
 
     velocity-inlet-6
     {
-        type            generalZeroGradient;
+        type            generalFixedValue;
+        value           200;
     }
 
     pressure-outlet-7
     {
         type            generalFixedValue;
-        value           1e5;
+        value           200;
     }
 
     wall-8
