@@ -55,6 +55,7 @@ SourceFiles
 #include "dgFacePosition.H"
 #include "dgFaceType.H"
 #include "dgCellType.H"
+#include "Jacobian.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -128,6 +129,10 @@ private:
         /** Basis-function data on the neighbour side */
         Foam::basisData neighborBasisData_;
 
+        /** Jacobian 2D of faces */
+        List<scalar> ownerJ2D_;
+        List<scalar> neighborJ2D_;
+
         //====================== Boundary information ======================//
 
             /** Patch index owning this face (-1 for internal faces) */
@@ -192,6 +197,17 @@ public:
         /** Return face index */
         inline const label& id() const { return faceID_; }
 
+        /** Return Jacobian 2D at Gauss points on owner side */
+        inline const List<scalar>& ownerJ2D() const
+        {
+            return ownerJ2D_;
+        }
+
+        /** Return Jacobian 2D at Gauss points on neighbour side */
+        inline const List<scalar>& neighborJ2D() const
+        {
+            return neighborJ2D_;
+        }
     //====================================================================//
     //                       Face processing utilities
     //====================================================================//
@@ -235,6 +251,24 @@ public:
             const List<vector2D>& faceVertices,
             List<vector2D>& physicGaussP
         );
+
+        /** 
+         * \brief Compute Lame parameters at face Gauss points from owner cell
+         * This method MUST be called after setting ownerPos_ and ownerCellType_.
+         * Otherwise, incorrect results will be produced.
+         * 
+         * \param cellVertices Physical coordinates of the owner cell vertices
+         */
+        void computeOwnerLameParameters(const List<vector>& cellVertices);
+
+        /** 
+         * \brief Compute Lame parameters at face Gauss points from neighbour cell
+         * This method MUST be called after setting neighborPos_ and neighborCellType_.
+         * Otherwise, incorrect results will be produced.
+         * 
+         * \param cellVertices Physical coordinates of the neighbour cell vertices
+         */
+        void computeNeighborLameParameters(const List<vector>& cellVertices);
 
     //====================================================================//
     //                          Boundary queries

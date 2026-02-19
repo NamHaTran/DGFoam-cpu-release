@@ -85,7 +85,6 @@ enum class dgFacePosition
     CDGH,      // (face 3)
     ABCD,      // (face 4)
     EFGH,      // (face 5)
-    NUM_POSITIONS,
     NONE       // No position (used for boundary faces)
 };
 
@@ -97,7 +96,6 @@ enum class dgFacePositionOnTet
     ACE,
     ABE,
     ABC,
-    NUM_FACES,
     NONE       // No position (used for boundary faces)
 };
 
@@ -109,7 +107,6 @@ enum class dgFacePositionOnPyramid
     CDE,
     BDE,
     ABE,
-    NUM_FACES,
     NONE       // No position (used for boundary faces)
 };
 
@@ -121,7 +118,6 @@ enum class dgFacePositionOnPrism
     BCEF,
     ABCD,
     ADEF,
-    NUM_FACES,
     NONE       // No position (used for boundary faces)
 };
 
@@ -210,7 +206,7 @@ inline dgFacePosition mapFacePositionFromPrism(const dgFacePositionOnPrism f)
         case dgFacePositionOnPrism::CDF:   return dgFacePosition::CDGH;
         case dgFacePositionOnPrism::BCEF:  return dgFacePosition::BDFH;
         case dgFacePositionOnPrism::ABCD:  return dgFacePosition::ABCD;
-        case dgFacePositionOnPrism::ADEF:  return dgFacePosition::ADEH;
+        case dgFacePositionOnPrism::ADEF:  return dgFacePosition::ACEG;
         case dgFacePositionOnPrism::NONE:  return dgFacePosition::NONE;
         default:
             FatalErrorInFunction << "Invalid dgFacePositionOnPrism enum" << abort(FatalError);
@@ -229,7 +225,7 @@ inline dgFacePositionOnPrism mapFacePositionToPrism(const dgFacePosition f)
         case dgFacePosition::CDGH:  return dgFacePositionOnPrism::CDF;
         case dgFacePosition::BDFH:  return dgFacePositionOnPrism::BCEF;
         case dgFacePosition::ABCD:  return dgFacePositionOnPrism::ABCD;
-        case dgFacePosition::ADEH:  return dgFacePositionOnPrism::ADEF;
+        case dgFacePosition::ACEG:  return dgFacePositionOnPrism::ADEF;
         case dgFacePosition::NONE:  return dgFacePositionOnPrism::NONE;
         default:
             FatalErrorInFunction << "Invalid dgFacePosition enum" << abort(FatalError);
@@ -271,7 +267,7 @@ inline dgFacePositionOnTet convertIdToPositionOnTet(label i)
     }
 
     // Dummy
-    return dgFacePositionOnTet::DAE; // Should never reach here
+    return dgFacePositionOnTet::ABC; // Should never reach here
 }
 
 // Convert face ID to position on pyramid

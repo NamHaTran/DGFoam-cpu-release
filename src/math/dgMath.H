@@ -39,7 +39,7 @@ Description
 #include "dgGaussFieldMath.H"
 
 // For cellDof math
-#include "dgCellDofMath .H"
+//#include "dgCellDofMath.H"
 
 #endif
 

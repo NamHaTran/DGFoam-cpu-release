@@ -42,50 +42,98 @@ SourceFiles
 namespace Foam
 {
 
-/*---------------------------------------------------------------------------*\
-             Volume integral:  ∫ F dV  ≈ Σ_g F(g) w(g)
-\*---------------------------------------------------------------------------*/
+/**
+ * \brief Volume integral for vector field F, used in DG weak form. F is vector
+ * 
+ * \param gradPhi Gradient of basis function at Gauss points
+ * \param F       Vector field at Gauss points
+ */
 inline scalar volumeIntegral(const cellGaussField<vector>& gradPhi, const cellGaussField<vector>& F)
 {
     scalar volInt = Zero;
 
     const label nGauss = F.size();
     const List<scalar>& w = F.cell()->weights();
-
-    // Cell has straight edges/faces, so Jacobian is constant (= cell volume)
-    const scalar cellVol = F.cell()->volume();
+    const List<scalar>& J3D = F.cell()->J3D();
 
     for (label g = 0; g < nGauss; ++g)
     {
-        volInt += cellVol * (gradPhi[g] & F[g]) * w[g];
+        volInt += J3D[g] * (gradPhi[g] & F[g]) * w[g];
     }
 
     return volInt;
 }
 
+/**
+ * \brief Volume integral for vector field F, used in DG weak form. F is tensor
+ * 
+ * \param gradPhi Gradient of basis function at Gauss points
+ * \param F       Vector field at Gauss points
+ */
 inline vector volumeIntegral(const cellGaussField<vector>& gradPhi, const cellGaussField<tensor>& F)
 {
     vector volInt = Zero;
 
     const label nGauss = F.size();
     const List<scalar>& w = F.cell()->weights();
-
-    // Cell has straight edges/faces, so Jacobian is constant (= cell volume / 8)
-    const scalar cellVol = F.cell()->volume();
+    const List<scalar>& J3D = F.cell()->J3D();
 
     for (label g = 0; g < nGauss; ++g)
     {
-        volInt += (cellVol / 8.0) * (gradPhi[g] & F[g]) * w[g];
+        volInt += J3D[g] * (gradPhi[g] & F[g]) * w[g];
     }
 
     return volInt;
 }
 
-/*---------------------------------------------------------------------------*\
-     Surface integral for vector flux:
-       F is vector, surface integral returns scalar
-       Integral = ∫ phi (F · n) dS ≈ Σ phi (F(g) & n) w(g)
-\*---------------------------------------------------------------------------*/
+/**
+ * \brief General volume integral for scalar  field F over the cell
+ * 
+ * \param F Scalar field at Gauss points
+ * \param J Jacobian determinants at Gauss points
+ * \param w Weights at Gauss points
+ */
+inline scalar volumeIntegral(const List<scalar>& F, const List<scalar>& J, const List<scalar>& w)
+{
+    scalar volInt = 0;
+
+    const label nGauss = F.size();
+
+    for (label g = 0; g < nGauss; ++g)
+    {
+        volInt += J[g] * F[g] * w[g];
+    }
+
+    return volInt;
+}
+
+/**
+ * \brief General volume integral for vector field F over the cell
+ * 
+ * \param F Vector field at Gauss points
+ * \param J Jacobian determinants at Gauss points
+ * \param w Weights at Gauss points
+ */
+inline vector volumeIntegral(const List<vector>& F, const List<scalar>& J, const List<scalar>& w)
+{
+    vector volInt = Zero;
+
+    const label nGauss = F.size();
+
+    for (label g = 0; g < nGauss; ++g)
+    {
+        volInt += J[g] * F[g] * w[g];
+    }
+
+    return volInt;
+}
+
+/**
+ * \brief Surface integral for vector flux
+ * 
+ * \param phi Scalar field at face Gauss points
+ * \param F   Vector field at face Gauss points
+ */
 inline scalar surfaceIntegral(const faceGaussField<scalar>& phi, const faceGaussField<vector>& F)
 {
     scalar surfInt = 0.0;
@@ -97,27 +145,24 @@ inline scalar surfaceIntegral(const faceGaussField<scalar>& phi, const faceGauss
         const vector n = F.faces()[faceI]->normal();
         const label nGauss = F.nGaussPerFace();
         const List<scalar>& w = F.faces()[faceI]->weights();
-
-        // Face has straight edges, so Jacobian is constant (= face area / 4)
-        const scalar faceArea = F.faces()[faceI]->area();
+        const List<scalar>& J2D = F.faces()[faceI]->ownerJ2D();
 
         for (label g = 0; g < nGauss; ++g)
         {
             // F(g) is vector ⇒ dot with n to get scalar flux
-            surfInt += (faceArea / 4.0) * phi.minusValueOnFace(faceI, g) * (F.fluxOnFace(faceI, g) & n) * w[g];
+            surfInt += J2D[g] * phi.minusValueOnFace(faceI, g) * (F.fluxOnFace(faceI, g) & n) * w[g];
         }
     }
 
     return surfInt;
 }
 
-
-/*---------------------------------------------------------------------------*\
-     Surface integral for tensor flux:
-       F is tensor, but F.fluxOnFace already returns T·n (a vector)
-       Surface integral returns vector:
-         ∫ (T·n) dS ≈ Σ (T·n)(g) w(g)
-\*---------------------------------------------------------------------------*/
+/**
+ * \brief Surface integral for tensor flux
+ * 
+ * \param phi Scalar field at face Gauss points
+ * \param F   Vector field at face Gauss points
+ */
 inline vector surfaceIntegral(const faceGaussField<scalar>& phi, const faceGaussField<tensor>& F)
 {
     vector surfInt = Zero;
@@ -128,14 +173,12 @@ inline vector surfaceIntegral(const faceGaussField<scalar>& phi, const faceGauss
     {
         const label nGauss = F.nGaussPerFace();
         const List<scalar>& w = F.faces()[faceI]->weights();
-
-        // Face has straight edges, so Jacobian is constant (= face area / 4)
-        const scalar faceArea = F.faces()[faceI]->area();
+        const List<scalar>& J2D = F.faces()[faceI]->ownerJ2D();
 
         for (label g = 0; g < nGauss; ++g)
         {
             // fluxOnFace already returns T·n (vector)
-            surfInt += (faceArea / 4.0) * phi.minusValueOnFace(faceI, g) * F.fluxOnFace(faceI, g) * w[g];
+            surfInt += J2D[g] * phi.minusValueOnFace(faceI, g) * F.fluxOnFace(faceI, g) * w[g];
         }
     }
 

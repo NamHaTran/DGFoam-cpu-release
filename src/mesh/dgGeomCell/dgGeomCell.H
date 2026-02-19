@@ -50,6 +50,8 @@ SourceFiles
 #include "dgRefFace.H"
 #include "dgGeomFace.H"
 #include "volFields.H"
+#include "Jacobian.H"
+#include "SquareMatrix.H"
 #include <memory>
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -114,6 +116,12 @@ private:
 
     /** Ordered list of vertex indices for consistent access */
     List<label> cellPointLabels_;
+
+    /** List of internal Gauss Jacobian */
+    List<scalar> J3D_;
+
+    /** Mass matrix for the cell */
+    Foam::SquareMatrix<scalar> massMatrix_;
 
 public:
 
@@ -192,6 +200,12 @@ public:
             List<dgGeomFace*>& faces
         );
 
+        /** Return the mass matrix for the cell */
+        inline const Foam::SquareMatrix<scalar>& massMatrix() const
+        {
+            return massMatrix_;
+        }
+
     //====================================================================//
     //                 Reference-cell numerical data
     //====================================================================//
@@ -242,6 +256,12 @@ public:
         inline const List<List<scalar>>& dBasis_dEta3() const
         {
             return refCell_->dBasis_dEta3();
+        }
+
+        /** Return Jacobian 3D at Gauss points */
+        inline const List<scalar>& J3D() const
+        {
+            return J3D_;
         }
 
     //====================================================================//
