@@ -10,23 +10,13 @@ FoamFile
     version     2.0;
     format      ascii;
     class       dictionary;
-    object      foamDataToFluentDict;
+    object      dgOptions;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-p               1;
-
-U               2;
-
-T               3;
-
-h               4;
-
-k               5;
-
-epsilon         6;
-
-alpha1          150;
-
-
+ppLimiter
+{
+	type			positivityPreservingLimiter;
+	troubleCellDetector 	PerssonPeraire;
+}
 // ************************************************************************* //
