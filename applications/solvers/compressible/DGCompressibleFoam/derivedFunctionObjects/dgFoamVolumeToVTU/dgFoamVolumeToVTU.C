@@ -26,7 +26,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "dgFoamToVTU.H"
+#include "dgFoamVolumeToVTU.H"
 
 #include "addToRunTimeSelectionTable.H"
 #include "OFstream.H"
@@ -209,11 +209,11 @@ inline label collapsedReferenceDirection
 
 } // End anonymous namespace
 
-defineTypeNameAndDebug(dgFoamToVTU, 0);
-addToRunTimeSelectionTable(functionObject, dgFoamToVTU, dictionary);
+defineTypeNameAndDebug(dgFoamVolumeToVTU, 0);
+addToRunTimeSelectionTable(functionObject, dgFoamVolumeToVTU, dictionary);
 
 
-dgFoamToVTU::dgFoamToVTU
+dgFoamVolumeToVTU::dgFoamVolumeToVTU
 (
     const word& name,
     const Time& runTime,
@@ -247,7 +247,7 @@ dgFoamToVTU::dgFoamToVTU
 }
 
 
-bool dgFoamToVTU::read(const dictionary& dict)
+bool dgFoamVolumeToVTU::read(const dictionary& dict)
 {
     functionObject::read(dict);
 
@@ -284,7 +284,8 @@ bool dgFoamToVTU::read(const dictionary& dict)
     if (pointMergeTol_ == 0)
     {
         FatalIOErrorInFunction(dict)
-            << "Expected 'pointMergeTol' to be non-zero for dgFoamToVTU."
+            << "Expected 'pointMergeTol' to be non-zero for "
+            << "dgFoamVolumeToVTU."
             << exit(FatalIOError);
     }
 
@@ -298,7 +299,7 @@ bool dgFoamToVTU::read(const dictionary& dict)
         if (outputPoints < 2)
         {
             FatalIOErrorInFunction(dict)
-                << "Expected 'outputPoints >= 2' for dgFoamToVTU, got "
+                << "Expected 'outputPoints >= 2' for dgFoamVolumeToVTU, got "
                 << outputPoints << exit(FatalIOError);
         }
 
@@ -319,7 +320,7 @@ bool dgFoamToVTU::read(const dictionary& dict)
         if (n_ < 1)
         {
             FatalIOErrorInFunction(dict)
-                << "Expected legacy 'n >= 1' for dgFoamToVTU, got " << n_
+                << "Expected legacy 'n >= 1' for dgFoamVolumeToVTU, got " << n_
                 << exit(FatalIOError);
         }
     }
@@ -341,13 +342,13 @@ bool dgFoamToVTU::read(const dictionary& dict)
 }
 
 
-bool dgFoamToVTU::execute()
+bool dgFoamVolumeToVTU::execute()
 {
     return true;
 }
 
 
-bool dgFoamToVTU::write()
+bool dgFoamVolumeToVTU::write()
 {
     initialize();
 
@@ -371,7 +372,7 @@ bool dgFoamToVTU::write()
     return true;
 }
 
-void dgFoamToVTU::initialize()
+void dgFoamVolumeToVTU::initialize()
 {
     if (initialized_)
     {
@@ -466,7 +467,7 @@ void dgFoamToVTU::initialize()
     if (Cv_ <= SMALL)
     {
         FatalIOErrorInFunction(thermoDict)
-            << "Computed Cv = Cp - R <= 0 for dgFoamToVTU."
+            << "Computed Cv = Cp - R <= 0 for dgFoamVolumeToVTU."
             << nl
             << "Cp = " << Cp_ << ", R = " << R_
             << exit(FatalIOError);
@@ -490,7 +491,7 @@ void dgFoamToVTU::initialize()
 }
 
 
-const fvMesh& dgFoamToVTU::mesh() const
+const fvMesh& dgFoamVolumeToVTU::mesh() const
 {
     if (!runTime_.foundObject<fvMesh>(regionName_))
     {
@@ -503,31 +504,31 @@ const fvMesh& dgFoamToVTU::mesh() const
 }
 
 
-const dgField<scalar>& dgFoamToVTU::rhoField() const
+const dgField<scalar>& dgFoamVolumeToVTU::rhoField() const
 {
     return mesh().lookupObject<dgField<scalar>>(rhoName_);
 }
 
 
-const dgField<vector>& dgFoamToVTU::rhoUField() const
+const dgField<vector>& dgFoamVolumeToVTU::rhoUField() const
 {
     return mesh().lookupObject<dgField<vector>>(rhoUName_);
 }
 
 
-const dgField<scalar>& dgFoamToVTU::EField() const
+const dgField<scalar>& dgFoamVolumeToVTU::EField() const
 {
     return mesh().lookupObject<dgField<scalar>>(EName_);
 }
 
 
-const dgThermoConservative& dgFoamToVTU::thermo() const
+const dgThermoConservative& dgFoamVolumeToVTU::thermo() const
 {
     return mesh().lookupObject<dgThermoConservative>(thermoName_);
 }
 
 
-const dgEquiSpacedTessellation& dgFoamToVTU::tessellation() const
+const dgEquiSpacedTessellation& dgFoamVolumeToVTU::tessellation() const
 {
     if (!tessellationPtr_)
     {
@@ -540,7 +541,7 @@ const dgEquiSpacedTessellation& dgFoamToVTU::tessellation() const
 }
 
 
-fileName dgFoamToVTU::outputDir() const
+fileName dgFoamVolumeToVTU::outputDir() const
 {
     return
         runTime_.globalPath()
@@ -550,7 +551,7 @@ fileName dgFoamToVTU::outputDir() const
 }
 
 
-fileName dgFoamToVTU::pieceFileName() const
+fileName dgFoamVolumeToVTU::pieceFileName() const
 {
     const fileName base = outputDir();
 
@@ -563,14 +564,14 @@ fileName dgFoamToVTU::pieceFileName() const
 }
 
 
-fileName dgFoamToVTU::pvtuFileName() const
+fileName dgFoamVolumeToVTU::pvtuFileName() const
 {
     return outputDir()/(name() + ".pvtu");
 }
 
 
 template<class Type>
-Type dgFoamToVTU::evaluateField
+Type dgFoamVolumeToVTU::evaluateField
 (
     const dgField<Type>& field,
     const label cellI,
@@ -600,7 +601,7 @@ Type dgFoamToVTU::evaluateField
 }
 
 
-void dgFoamToVTU::writePiece(const fileName& filePath) const
+void dgFoamVolumeToVTU::writePiece(const fileName& filePath) const
 {
     const fvMesh& meshRef = mesh();
     const dgField<scalar>& rho = rhoField();
@@ -608,20 +609,15 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
     const dgField<scalar>& E = EField();
 
     DynamicList<vector> points;
-    DynamicList<scalar> rhoValues;
-    DynamicList<vector> rhoUValues;
-    DynamicList<scalar> EValues;
-    DynamicList<label> sampleCounts;
+    DynamicList<scalar> pCellValues;
+    DynamicList<scalar> TCellValues;
+    DynamicList<vector> UCellValues;
     DynamicList<label> connectivity;
     DynamicList<label> offsets;
     DynamicList<unsigned char> cellTypes;
     const dgEquiSpacedTessellation& tessellationRef = tessellation();
 
     points.reserve(meshRef.nCells()*(n_ + 1));
-    rhoValues.reserve(meshRef.nCells()*(n_ + 1));
-    rhoUValues.reserve(meshRef.nCells()*(n_ + 1));
-    EValues.reserve(meshRef.nCells()*(n_ + 1));
-    sampleCounts.reserve(meshRef.nCells()*(n_ + 1));
 
     scalar mergeTol = -1;
     std::unordered_map<PointMergeKey, label, PointMergeKeyHash> mergedPointMap;
@@ -653,6 +649,10 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
             twoDMode_
           ? collapsedReferenceDirection(type, cellVertices, twoDNormalAxis_)
           : -1;
+        const List<dgEquiSpacedTessellation::VtkSubCell>& subCells =
+            twoDMode_
+          ? tessellationRef.collapsedVtkSubCells(type, collapsedRefDir)
+          : tessellationRef.vtkSubCells(type);
         const List<dgEquiSpacedTessellation::SamplePoint>& samples =
             twoDMode_
           ? tessellationRef.collapsedSamplePoints(type, collapsedRefDir)
@@ -664,12 +664,6 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
         forAll(samples, sampleI)
         {
             const dgEquiSpacedTessellation::SamplePoint& sample = samples[sampleI];
-
-            // Reconstruct conservative variables directly from modal DoFs
-            // at the current sample point.
-            const scalar rhoValue = evaluateField(rho, cellI, sample.basis);
-            const vector rhoUValue = evaluateField(rhoU, cellI, sample.basis);
-            const scalar EValue = evaluateField(E, cellI, sample.basis);
 
             const point physicalPoint = mapEtaToX(sample.eta, cellVertices, type);
             localPoints[sampleI] = physicalPoint;
@@ -685,32 +679,52 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
                     mergedPointMap.emplace(key, pointI);
 
                     points.append(physicalPoint);
-                    rhoValues.append(rhoValue);
-                    rhoUValues.append(rhoUValue);
-                    EValues.append(EValue);
-                    sampleCounts.append(1);
-
                     localToGlobal[sampleI] = pointI;
                 }
                 else
                 {
                     const label pointI = iter->second;
-                    rhoValues[pointI] += rhoValue;
-                    rhoUValues[pointI] += rhoUValue;
-                    EValues[pointI] += EValue;
-                    sampleCounts[pointI] += 1;
-
                     localToGlobal[sampleI] = pointI;
                 }
             }
             else
             {
                 points.append(physicalPoint);
-                rhoValues.append(rhoValue);
-                rhoUValues.append(rhoUValue);
-                EValues.append(EValue);
-                sampleCounts.append(1);
             }
+        }
+
+        forAll(subCells, subCellI)
+        {
+            const dgEquiSpacedTessellation::VtkSubCell& subCell =
+                subCells[subCellI];
+            point subCellCenter(vector::zero);
+
+            for (label pointI = 0; pointI < subCell.nPoints; ++pointI)
+            {
+                subCellCenter += localPoints[subCell.pointLabels[pointI]];
+            }
+
+            subCellCenter /= scalar(subCell.nPoints);
+
+            const vector centerEta = mapXToEta(subCellCenter, cellVertices, type);
+            List<scalar> centerBasis;
+            tessellationRef.basisAt(type, centerEta, centerBasis);
+
+            const scalar rhoValue = evaluateField(rho, cellI, centerBasis);
+            const vector rhoUValue = evaluateField(rhoU, cellI, centerBasis);
+            const scalar EValue = evaluateField(E, cellI, centerBasis);
+            const scalar rhoSafe =
+                (mag(rhoValue) > VSMALL)
+              ? rhoValue
+              : (rhoValue >= 0.0 ? VSMALL : -VSMALL);
+            const vector UValue = rhoUValue/rhoSafe;
+            const scalar eValue = EValue/rhoSafe - 0.5*magSqr(UValue);
+            const scalar TValue = eValue/Cv_;
+            const scalar pValue = rhoValue*R_*TValue;
+
+            pCellValues.append(pValue);
+            TCellValues.append(TValue);
+            UCellValues.append(UValue);
         }
 
         if (twoDMode_)
@@ -771,32 +785,6 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
         }
     }
 
-    List<scalar> pValues(points.size(), Zero);
-    List<scalar> TValues(points.size(), Zero);
-    List<vector> UValues(points.size(), vector::zero);
-
-    forAll(points, pointI)
-    {
-        const scalar invCount = 1.0/scalar(sampleCounts[pointI]);
-        const scalar rhoValue = rhoValues[pointI]*invCount;
-        const vector rhoUValue = rhoUValues[pointI]*invCount;
-        const scalar EValue = EValues[pointI]*invCount;
-
-        const scalar rhoSafe =
-            (mag(rhoValue) > VSMALL)
-          ? rhoValue
-          : (rhoValue >= 0.0 ? VSMALL : -VSMALL);
-
-        const vector UValue = rhoUValue/rhoSafe;
-        const scalar eValue = EValue/rhoSafe - 0.5*magSqr(UValue);
-        const scalar TValue = eValue/Cv_;
-        const scalar pValue = rhoValue*R_*TValue;
-
-        pValues[pointI] = pValue;
-        TValues[pointI] = TValue;
-        UValues[pointI] = UValue;
-    }
-
     mkDir(filePath.path());
 
     OFstream os(filePath);
@@ -804,6 +792,21 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
 
     const label nPoints = points.size();
     const label nCells = offsets.size();
+
+    if
+    (
+        pCellValues.size() != nCells
+     || TCellValues.size() != nCells
+     || UCellValues.size() != nCells
+    )
+    {
+        FatalErrorInFunction
+            << "Cell-data count mismatch while writing VTU: nCells=" << nCells
+            << ", p=" << pCellValues.size()
+            << ", T=" << TCellValues.size()
+            << ", U=" << UCellValues.size()
+            << exit(FatalError);
+    }
 
     // Write the tessellated sampled solution as a standard VTK XML
     // unstructured grid with linear sub-cells.
@@ -813,31 +816,32 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
         << "  <UnstructuredGrid>" << nl
         << "    <Piece NumberOfPoints=\"" << nPoints
         << "\" NumberOfCells=\"" << nCells << "\">" << nl
-        << "      <PointData>" << nl
+        << "      <PointData/>" << nl
+        << "      <CellData>" << nl
         << "        <DataArray type=\"Float64\" Name=\"p\" "
         << "NumberOfComponents=\"1\" format=\"ascii\">" << nl;
 
-    forAll(pValues, pointI)
+    forAll(pCellValues, cellI)
     {
-        os << "          " << pValues[pointI] << nl;
+        os << "          " << pCellValues[cellI] << nl;
     }
 
     os  << "        </DataArray>" << nl
         << "        <DataArray type=\"Float64\" Name=\"T\" "
         << "NumberOfComponents=\"1\" format=\"ascii\">" << nl;
 
-    forAll(TValues, pointI)
+    forAll(TCellValues, cellI)
     {
-        os << "          " << TValues[pointI] << nl;
+        os << "          " << TCellValues[cellI] << nl;
     }
 
     os  << "        </DataArray>" << nl
         << "        <DataArray type=\"Float64\" Name=\"U\" "
         << "NumberOfComponents=\"3\" format=\"ascii\">" << nl;
 
-    forAll(UValues, pointI)
+    forAll(UCellValues, cellI)
     {
-        const vector& value = UValues[pointI];
+        const vector& value = UCellValues[cellI];
         os  << "          "
             << value.x() << ' '
             << value.y() << ' '
@@ -845,8 +849,7 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
     }
 
     os  << "        </DataArray>" << nl
-        << "      </PointData>" << nl
-        << "      <CellData/>" << nl
+        << "      </CellData>" << nl
         << "      <Points>" << nl
         << "        <DataArray type=\"Float64\" NumberOfComponents=\"3\" "
         << "format=\"ascii\">" << nl;
@@ -897,7 +900,7 @@ void dgFoamToVTU::writePiece(const fileName& filePath) const
 }
 
 
-void dgFoamToVTU::writePvtu(const fileName& filePath) const
+void dgFoamVolumeToVTU::writePvtu(const fileName& filePath) const
 {
     // The PVTU file is just a lightweight aggregator that points ParaView to
     // all rank-local VTU pieces produced in a parallel run.
@@ -909,12 +912,12 @@ void dgFoamToVTU::writePvtu(const fileName& filePath) const
         << "<VTKFile type=\"PUnstructuredGrid\" version=\"0.1\" "
         << "byte_order=\"LittleEndian\">" << nl
         << "  <PUnstructuredGrid GhostLevel=\"0\">" << nl
-        << "    <PPointData>" << nl
+        << "    <PPointData/>" << nl
+        << "    <PCellData>" << nl
         << "      <PDataArray type=\"Float64\" Name=\"p\" NumberOfComponents=\"1\"/>" << nl
         << "      <PDataArray type=\"Float64\" Name=\"T\" NumberOfComponents=\"1\"/>" << nl
         << "      <PDataArray type=\"Float64\" Name=\"U\" NumberOfComponents=\"3\"/>" << nl
-        << "    </PPointData>" << nl
-        << "    <PCellData/>" << nl
+        << "    </PCellData>" << nl
         << "    <PPoints>" << nl
         << "      <PDataArray type=\"Float64\" NumberOfComponents=\"3\"/>" << nl
         << "    </PPoints>" << nl;
