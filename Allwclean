@@ -5,9 +5,9 @@ set -e
 export DG_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 
 echo "==> Cleaning DG applications from $DG_ROOT/applications"
-"$DG_ROOT/applications/Allclean"
+"$DG_ROOT/applications/Allwclean"
 
 echo "==> Cleaning DG libraries from $DG_ROOT/src"
-"$DG_ROOT/src/Allclean"
+"$DG_ROOT/src/Allwclean"
 
 #------------------------------------------------------------------------------
