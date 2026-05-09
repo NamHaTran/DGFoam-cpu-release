@@ -28,42 +28,45 @@ Equation-specific details for `DGCompressibleFoam` are described in the governin
 Consider a general conservation law:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
-\nabla \cdot \mathbf{F}(\mathbf{Q}, \nabla \mathbf{Q})
+\nabla \cdot \mathbf{F}(\mathbf{U}, \nabla \mathbf{U})
 =
-\mathbf{S}
+\mathbf{Src}
 \]
 
 where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}\) | Conservative variable vector |
+| \(\mathbf{U}\) | Conservative variable vector |
 | \(\mathbf{F}\) | Total flux |
-| \(\mathbf{S}\) | Source term |
+| \(\mathbf{Src}\) | Source term |
 
 The flux can be separated into convective and diffusive parts:
 
 \[
 \mathbf{F}
 =
-\mathbf{F}_{c}(\mathbf{Q})
--
-\mathbf{F}_{v}(\mathbf{Q}, \nabla \mathbf{Q})
+\mathbf{F}_{c}(\mathbf{U})
++
+\mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
 \]
 
 Therefore, the equation can also be written as:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
-\nabla \cdot \mathbf{F}_{c}(\mathbf{Q})
--
-\nabla \cdot \mathbf{F}_{v}(\mathbf{Q}, \nabla \mathbf{Q})
+\nabla \cdot \mathbf{F}_{c}(\mathbf{U})
++
+\nabla \cdot \mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
 =
-\mathbf{S}
+\mathbf{Src}
 \]
+
+In this convention, any physical minus signs in viscous or diffusive terms are
+included inside \(\mathbf{F}_{d}\) itself.
 
 In DGFoam, the conservative variables are approximated locally inside each cell.
 
@@ -135,10 +138,10 @@ where:
 For each cell, the approximate solution is expanded using local basis functions:
 
 \[
-\mathbf{Q}_h(\mathbf{x}, t)
+\mathbf{U}_h(\mathbf{x}, t)
 =
 \sum_{j=0}^{N_p-1}
-\mathbf{Q}_{j}^{e}(t)
+\mathbf{U}_{j}^{e}(t)
 \phi_j^{e}(\mathbf{x})
 \quad
 \text{for}
@@ -150,8 +153,8 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}_h\) | DG approximation of the conservative variable |
-| \(\mathbf{Q}_{j}^{e}\) | DoF coefficient in cell \(e\) |
+| \(\mathbf{U}_h\) | DG approximation of the conservative variable |
+| \(\mathbf{U}_{j}^{e}\) | DoF coefficient in cell \(e\) |
 | \(\phi_j^{e}\) | Local basis function |
 | \(N_p\) | Number of basis functions or DoFs in the cell |
 
@@ -183,11 +186,11 @@ The governing equation is multiplied by \(\phi_i^e\) and integrated over the cel
 Starting from:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
 \nabla \cdot \mathbf{F}
 =
-\mathbf{S}
+\mathbf{Src}
 \]
 
 multiply by \(\phi_i^e\) and integrate over \(\Omega_e\):
@@ -195,7 +198,7 @@ multiply by \(\phi_i^e\) and integrate over \(\Omega_e\):
 \[
 \int_{\Omega_e}
 \phi_i^e
-\frac{\partial \mathbf{Q}_h}{\partial t}
+\frac{\partial \mathbf{U}_h}{\partial t}
 \, d\Omega
 +
 \int_{\Omega_e}
@@ -205,7 +208,7 @@ multiply by \(\phi_i^e\) and integrate over \(\Omega_e\):
 =
 \int_{\Omega_e}
 \phi_i^e
-\mathbf{S}_h
+\mathbf{Src}_h
 \, d\Omega
 \]
 
@@ -234,7 +237,7 @@ Substituting this into the weak form gives:
 \[
 \int_{\Omega_e}
 \phi_i^e
-\frac{\partial \mathbf{Q}_h}{\partial t}
+\frac{\partial \mathbf{U}_h}{\partial t}
 \, d\Omega
 -
 \int_{\Omega_e}
@@ -250,7 +253,7 @@ Substituting this into the weak form gives:
 =
 \int_{\Omega_e}
 \phi_i^e
-\mathbf{S}_h
+\mathbf{Src}_h
 \, d\Omega
 \]
 
@@ -270,7 +273,7 @@ Therefore, the DG weak form becomes:
 \[
 \int_{\Omega_e}
 \phi_i^e
-\frac{\partial \mathbf{Q}_h}{\partial t}
+\frac{\partial \mathbf{U}_h}{\partial t}
 \, d\Omega
 -
 \int_{\Omega_e}
@@ -287,7 +290,7 @@ Therefore, the DG weak form becomes:
 =
 \int_{\Omega_e}
 \phi_i^e
-\mathbf{S}_h
+\mathbf{Src}_h
 \, d\Omega
 \]
 
@@ -300,10 +303,10 @@ This equation is written for every basis function \(\phi_i^e\) in every cell.
 Substitute the local approximation:
 
 \[
-\mathbf{Q}_h(\mathbf{x}, t)
+\mathbf{U}_h(\mathbf{x}, t)
 =
 \sum_{j=0}^{N_p-1}
-\mathbf{Q}_{j}^{e}(t)
+\mathbf{U}_{j}^{e}(t)
 \phi_j^{e}(\mathbf{x})
 \]
 
@@ -312,7 +315,7 @@ into the time-derivative term:
 \[
 \int_{\Omega_e}
 \phi_i^e
-\frac{\partial \mathbf{Q}_h}{\partial t}
+\frac{\partial \mathbf{U}_h}{\partial t}
 \, d\Omega
 =
 \sum_{j=0}^{N_p-1}
@@ -322,7 +325,7 @@ into the time-derivative term:
 \phi_j^e
 \, d\Omega
 \right)
-\frac{d\mathbf{Q}_{j}^{e}}{dt}
+\frac{d\mathbf{U}_{j}^{e}}{dt}
 \]
 
 Define the local mass matrix:
@@ -341,14 +344,14 @@ Then the time term becomes:
 \[
 \sum_{j=0}^{N_p-1}
 M_{ij}^{e}
-\frac{d\mathbf{Q}_{j}^{e}}{dt}
+\frac{d\mathbf{U}_{j}^{e}}{dt}
 \]
 
 In matrix form:
 
 \[
 \mathbf{M}^{e}
-\frac{d\mathbf{Q}^{e}}{dt}
+\frac{d\mathbf{U}^{e}}{dt}
 =
 \mathbf{R}^{e}
 \]
@@ -358,7 +361,7 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(\mathbf{M}^{e}\) | Local mass matrix of cell \(e\) |
-| \(\mathbf{Q}^{e}\) | Vector of DoFs in cell \(e\) |
+| \(\mathbf{U}^{e}\) | Vector of DoFs in cell \(e\) |
 | \(\mathbf{R}^{e}\) | Local residual vector |
 
 In DGFoam, the mass-matrix operation or mass projection is handled by built-in DG components.
@@ -490,19 +493,19 @@ Because the DG solution is discontinuous across faces, the face flux cannot be e
 For an internal face, two states exist:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \quad
 \text{and}
 \quad
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 \]
 
 where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}^{-}\) | Owner-side state |
-| \(\mathbf{Q}^{+}\) | Neighbour-side state |
+| \(\mathbf{U}^{-}\) | Owner-side state |
+| \(\mathbf{U}^{+}\) | Neighbour-side state |
 
 The numerical flux is written as:
 
@@ -511,8 +514,8 @@ The numerical flux is written as:
 =
 \mathbf{F}^{*}
 \left(
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
 \mathbf{n}
 \right)
 \]
@@ -540,11 +543,11 @@ For a boundary face, there is no neighbouring cell.
 Therefore, the external state is constructed from the boundary condition:
 
 \[
-\mathbf{Q}^{+}_{b}
+\mathbf{U}^{+}_{b}
 =
 \mathcal{B}
 \left(
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \right)
 \]
 
@@ -552,8 +555,8 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}^{-}\) | Internal boundary-face state |
-| \(\mathbf{Q}^{+}_{b}\) | Boundary or ghost state |
+| \(\mathbf{U}^{-}\) | Internal boundary-face state |
+| \(\mathbf{U}^{+}_{b}\) | Boundary or ghost state |
 | \(\mathcal{B}\) | Boundary-condition operator |
 
 The numerical flux is then computed as:
@@ -563,8 +566,8 @@ The numerical flux is then computed as:
 =
 \mathbf{F}^{*}
 \left(
-\mathbf{Q}^{-},
-\mathbf{Q}^{+}_{b},
+\mathbf{U}^{-},
+\mathbf{U}^{+}_{b},
 \mathbf{n}
 \right)
 \]
@@ -579,7 +582,7 @@ Combining the mass matrix, volume residual, surface residual, and source residua
 
 \[
 \mathbf{M}^{e}
-\frac{d\mathbf{Q}^{e}}{dt}
+\frac{d\mathbf{U}^{e}}{dt}
 =
 \mathbf{R}^{e}
 \]
@@ -596,12 +599,10 @@ The local residual can be written as:
 \mathbf{R}_{src}^{e}
 \]
 
-depending on the sign convention used in the implementation.
-
 A practical implementation often stores the residual in the form:
 
 \[
-\frac{d\mathbf{Q}^{e}}{dt}
+\frac{d\mathbf{U}^{e}}{dt}
 =
 (\mathbf{M}^{e})^{-1}
 \mathbf{R}^{e}
@@ -646,19 +647,19 @@ where:
 The convective part mainly depends on:
 
 \[
-\mathbf{F}_{c}(\mathbf{Q})
+\mathbf{F}_{c}(\mathbf{U})
 \]
 
 The diffusive part depends on:
 
 \[
-\mathbf{F}_{v}(\mathbf{Q}, \nabla \mathbf{Q})
+\mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
 \]
 
 The source part depends on:
 
 \[
-\mathbf{S}(\mathbf{Q}, \mathbf{x}, t)
+\mathbf{Src}(\mathbf{U}, \mathbf{x}, t)
 \]
 
 In DGFoam, these terms are intended to be handled by built-in DG classes so that new equations can reuse the same assembly structure.
@@ -672,7 +673,7 @@ Diffusive terms require gradients.
 For example, a viscous flux may depend on:
 
 \[
-\nabla \mathbf{Q}
+\nabla \mathbf{U}
 \]
 
 or on primitive gradients such as:
@@ -692,7 +693,7 @@ A general auxiliary gradient equation can be written as:
 \[
 \mathbf{G}
 =
-\nabla \mathbf{Q}
+\nabla \mathbf{U}
 \]
 
 In weak form, for each test function \(\phi_i\):
@@ -705,7 +706,7 @@ In weak form, for each test function \(\phi_i\):
 =
 \int_{\Omega_e}
 \phi_i
-\nabla \mathbf{Q}_h
+\nabla \mathbf{U}_h
 \, d\Omega
 \]
 
@@ -719,17 +720,17 @@ After integration by parts:
 =
 \int_{\partial \Omega_e}
 \phi_i
-\mathbf{Q}^{*}
+\mathbf{U}^{*}
 \mathbf{n}
 \, d\Gamma
 -
 \int_{\Omega_e}
 \nabla \phi_i
-\mathbf{Q}_h
+\mathbf{U}_h
 \, d\Omega
 \]
 
-where \(\mathbf{Q}^{*}\) is a numerical trace for the variable.
+where \(\mathbf{U}^{*}\) is a numerical trace for the variable.
 
 This type of auxiliary reconstruction is useful for viscous and thermal terms.
 
@@ -741,30 +742,30 @@ After spatial discretization, the global system can be written as:
 
 \[
 \mathbf{M}
-\frac{d\mathbf{Q}_h}{dt}
+\frac{d\mathbf{U}_h}{dt}
 =
-\mathbf{R}(\mathbf{Q}_h)
+\mathbf{R}(\mathbf{U}_h)
 \]
 
 For explicit time integration:
 
 \[
-\frac{d\mathbf{Q}_h}{dt}
+\frac{d\mathbf{U}_h}{dt}
 =
 \mathbf{M}^{-1}
-\mathbf{R}(\mathbf{Q}_h)
+\mathbf{R}(\mathbf{U}_h)
 \]
 
 A single explicit update can be written as:
 
 \[
-\mathbf{Q}_h^{n+1}
+\mathbf{U}_h^{n+1}
 =
-\mathbf{Q}_h^{n}
+\mathbf{U}_h^{n}
 +
 \Delta t
 \mathbf{M}^{-1}
-\mathbf{R}(\mathbf{Q}_h^{n})
+\mathbf{R}(\mathbf{U}_h^{n})
 \]
 
 For multi-stage Runge-Kutta methods, the residual is evaluated several times within one time step.
@@ -791,11 +792,11 @@ The DG formulation maps to DGFoam components as follows:
 | Cell \(\Omega_e\) | DG geometric cell |
 | Face \(f\) | DG geometric face |
 | Basis function \(\phi_i\) | Reference-cell basis function |
-| DoF coefficient \(\mathbf{Q}_i^e\) | DG field degree of freedom |
+| DoF coefficient \(\mathbf{U}_i^e\) | DG field degree of freedom |
 | Cell Gauss integral | Volume integration operator |
 | Face Gauss integral | Surface integration operator |
 | Numerical flux \(\mathbf{F}^{*}\) | Flux-solver class |
-| Boundary trace \(\mathbf{Q}_b^+\) | Boundary-field class |
+| Boundary trace \(\mathbf{U}_b^+\) | Boundary-field class |
 | Residual \(\mathbf{R}\) | PDE-term assembly |
 | Mass matrix \(\mathbf{M}\) | Mass projection |
 | Time update | Time-discretization class |
@@ -809,15 +810,15 @@ This design allows DGFoam to keep the solver workflow readable while delegating 
 The DG formulation used by DGFoam can be summarized as:
 
 \[
-\mathbf{Q}_h
+\mathbf{U}_h
 =
 \sum_{j=0}^{N_p-1}
-\mathbf{Q}_j \phi_j
+\mathbf{U}_j \phi_j
 \]
 
 \[
 \mathbf{M}
-\frac{d\mathbf{Q}_h}{dt}
+\frac{d\mathbf{U}_h}{dt}
 =
 \mathbf{R}_{vol}
 -
@@ -827,10 +828,10 @@ The DG formulation used by DGFoam can be summarized as:
 \]
 
 \[
-\frac{d\mathbf{Q}_h}{dt}
+\frac{d\mathbf{U}_h}{dt}
 =
 \mathbf{M}^{-1}
-\mathbf{R}(\mathbf{Q}_h)
+\mathbf{R}(\mathbf{U}_h)
 \]
 
 The main solver does not need to manually implement every mathematical operation.  

@@ -18,28 +18,28 @@ For compressible flow, the main target is the compressible Navier-Stokes-Fourier
 In conservative form, it can be written as:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
-\nabla \cdot \mathbf{F}_{c}(\mathbf{Q})
+\nabla \cdot \mathbf{F}_{c}(\mathbf{U})
 -
-\nabla \cdot \mathbf{F}_{v}(\mathbf{Q}, \nabla \mathbf{Q})
+\nabla \cdot \mathbf{F}_{v}(\mathbf{U}, \nabla \mathbf{U})
 =
-\mathbf{S}
+\mathbf{Q}
 \]
 
 where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}\) | Conservative variable vector |
+| \(\mathbf{U}\) | Conservative variable vector |
 | \(\mathbf{F}_{c}\) | Convective flux |
 | \(\mathbf{F}_{v}\) | Viscous or diffusive flux |
-| \(\mathbf{S}\) | Source term |
+| \(\mathbf{Q}\) | Source term |
 
 For three-dimensional compressible flow, the conservative variables are commonly written as:
 
 \[
-\mathbf{Q}
+\mathbf{U}
 =
 \begin{bmatrix}
 \rho \\
@@ -53,7 +53,7 @@ For three-dimensional compressible flow, the conservative variables are commonly
 or equivalently:
 
 \[
-\mathbf{Q}
+\mathbf{U}
 =
 \begin{bmatrix}
 \rho \\
@@ -157,11 +157,11 @@ The DG method is based on the weak form of the governing equations.
 Starting from:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
 \nabla \cdot \mathbf{F}
 =
-\mathbf{S}
+\mathbf{Q}
 \]
 
 the equation is multiplied by a test function \(\phi_i\) and integrated over a cell \(\Omega_e\):
@@ -169,7 +169,7 @@ the equation is multiplied by a test function \(\phi_i\) and integrated over a c
 \[
 \int_{\Omega_e}
 \phi_i
-\frac{\partial \mathbf{Q}_h}{\partial t}
+\frac{\partial \mathbf{U}_h}{\partial t}
 \, d\Omega
 +
 \int_{\Omega_e}
@@ -178,7 +178,7 @@ the equation is multiplied by a test function \(\phi_i\) and integrated over a c
 \, d\Omega
 =
 \int_{\Omega_e}
-\phi_i \mathbf{S}_h
+\phi_i \mathbf{Src}_h
 \, d\Omega
 \]
 
@@ -187,7 +187,7 @@ After integration by parts:
 \[
 \int_{\Omega_e}
 \phi_i
-\frac{\partial \mathbf{Q}_h}{\partial t}
+\frac{\partial \mathbf{U}_h}{\partial t}
 \, d\Omega
 -
 \int_{\Omega_e}
@@ -201,7 +201,7 @@ After integration by parts:
 \, d\Gamma
 =
 \int_{\Omega_e}
-\phi_i \mathbf{S}_h
+\phi_i \mathbf{Src}_h
 \, d\Omega
 \]
 
@@ -325,24 +325,24 @@ J_{f,g}
 Because the DG solution is discontinuous between neighbouring cells, each internal face has two states:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \quad \text{and} \quad
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 \]
 
 where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}^{-}\) | Owner-side or internal-side state |
-| \(\mathbf{Q}^{+}\) | Neighbour-side or external-side state |
+| \(\mathbf{U}^{-}\) | Owner-side or internal-side state |
+| \(\mathbf{U}^{+}\) | Neighbour-side or external-side state |
 
 The physical flux at the face is replaced by a numerical flux:
 
 \[
 \mathbf{F}^{*}
 =
-\mathbf{F}^{*}(\mathbf{Q}^{-}, \mathbf{Q}^{+}, \mathbf{n})
+\mathbf{F}^{*}(\mathbf{U}^{-}, \mathbf{U}^{+}, \mathbf{n})
 \]
 
 Conceptually:
@@ -371,8 +371,8 @@ A general numerical flux can be written as:
 =
 \mathbf{F}^{*}
 \left(
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
 \mathbf{n}
 \right)
 \]
@@ -397,7 +397,7 @@ The viscous flux depends on:
 \[
 \mathbf{F}_{v}
 =
-\mathbf{F}_{v}(\mathbf{Q}, \nabla \mathbf{Q})
+\mathbf{F}_{v}(\mathbf{U}, \nabla \mathbf{U})
 \]
 
 In DG methods, gradient handling is more complex than in standard finite volume methods because the solution is discontinuous across faces.
@@ -420,9 +420,9 @@ After spatial discretization, the governing equations become a system of ordinar
 
 \[
 \mathbf{M}
-\frac{d\mathbf{Q}_h}{dt}
+\frac{d\mathbf{U}_h}{dt}
 =
-\mathbf{R}(\mathbf{Q}_h)
+\mathbf{R}(\mathbf{U}_h)
 \]
 
 where:
@@ -430,16 +430,16 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(\mathbf{M}\) | Mass matrix |
-| \(\mathbf{Q}_h\) | Vector of DG DoFs |
-| \(\mathbf{R}(\mathbf{Q}_h)\) | Residual from volume and surface terms |
+| \(\mathbf{U}_h\) | Vector of DG DoFs |
+| \(\mathbf{R}(\mathbf{U}_h)\) | Residual from volume and surface terms |
 
 For explicit methods:
 
 \[
-\frac{d\mathbf{Q}_h}{dt}
+\frac{d\mathbf{U}_h}{dt}
 =
 \mathbf{M}^{-1}
-\mathbf{R}(\mathbf{Q}_h)
+\mathbf{R}(\mathbf{U}_h)
 \]
 
 The time integration method advances the DoFs from one time level to the next.
@@ -470,11 +470,11 @@ Therefore, the solver must construct an external state from the boundary conditi
 This can be written as:
 
 \[
-\mathbf{Q}^{+}_{b}
+\mathbf{U}^{+}_{b}
 =
 \mathcal{B}
 \left(
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \right)
 \]
 
@@ -482,8 +482,8 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}^{-}\) | Internal boundary-face state |
-| \(\mathbf{Q}^{+}_{b}\) | External or ghost boundary state |
+| \(\mathbf{U}^{-}\) | Internal boundary-face state |
+| \(\mathbf{U}^{+}_{b}\) | External or ghost boundary state |
 | \(\mathcal{B}\) | Boundary-condition operator |
 
 Then the numerical flux is computed using:
@@ -493,8 +493,8 @@ Then the numerical flux is computed using:
 =
 \mathbf{F}^{*}
 \left(
-\mathbf{Q}^{-},
-\mathbf{Q}^{+}_{b},
+\mathbf{U}^{-},
+\mathbf{U}^{+}_{b},
 \mathbf{n}
 \right)
 \]

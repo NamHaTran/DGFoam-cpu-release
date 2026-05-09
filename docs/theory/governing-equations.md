@@ -6,7 +6,7 @@ This page describes the governing equations solved by `DGCompressibleFoam`.
 The solver advances the conservative variables:
 
 \[
-\mathbf{Q}
+\mathbf{U}
 =
 \begin{bmatrix}
 \rho \\
@@ -50,11 +50,11 @@ The primitive variables are used for thermodynamic reconstruction, flux evaluati
 The governing equations are written in conservative form as:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
-\nabla \cdot \mathbf{F}_{c}(\mathbf{Q})
+\nabla \cdot \mathbf{F}_{c}(\mathbf{U})
 +
-\nabla \cdot \mathbf{F}_{d}(\mathbf{Q}, \nabla \mathbf{Q})
+\nabla \cdot \mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
 =
 \mathbf{S}
 \]
@@ -63,7 +63,7 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}\) | Conservative state vector |
+| \(\mathbf{U}\) | Conservative state vector |
 | \(\mathbf{F}_{c}\) | Convective flux |
 | \(\mathbf{F}_{d}\) | Diffusive flux |
 | \(\mathbf{S}\) | Source term |
@@ -108,13 +108,13 @@ Conceptually, each equation residual is assembled from several term types:
 The residual can be viewed as:
 
 \[
-\mathbf{R}(\mathbf{Q})
+\mathbf{R}(\mathbf{U})
 =
-\mathbf{R}_{c}(\mathbf{Q})
+\mathbf{R}_{c}(\mathbf{U})
 +
-\mathbf{R}_{d}(\mathbf{Q}, \nabla \mathbf{Q})
+\mathbf{R}_{d}(\mathbf{U}, \nabla \mathbf{U})
 +
-\mathbf{R}_{s}(\mathbf{Q})
+\mathbf{R}_{s}(\mathbf{U})
 \]
 
 where:
@@ -124,6 +124,22 @@ where:
 | \(\mathbf{R}_{c}\) | Convective residual contribution |
 | \(\mathbf{R}_{d}\) | Diffusive residual contribution |
 | \(\mathbf{R}_{s}\) | Source residual contribution |
+
+For a flux \(\mathbf{F}\) and a source \(\mathbf{S}\), the implementation uses
+the weak residual convention:
+
+\[
+R(\mathbf{F}, \mathbf{S})
+=
+\int_{K} \mathbf{F} \cdot \nabla \phi \, dV
+-
+\int_{\partial K} \phi \mathbf{F}^{*}\cdot\mathbf{n}\, dS
++
+\int_{K} \phi \mathbf{S}\, dV
+\]
+
+This is the residual used by the time integrator in
+\(\mathbf{M}d\mathbf{U}/dt=\mathbf{R}\).
 
 This separation is important for development.
 
@@ -361,7 +377,8 @@ The total-energy equation is:
 \rho \mathbf{u} \cdot \mathbf{g}
 \]
 
-where the standard diffusive energy flux contains viscous work and heat conduction:
+where, without self-diffusion, the diffusive energy flux contains viscous work
+and heat conduction:
 
 \[
 \mathbf{F}_{E,d}
@@ -371,7 +388,6 @@ where the standard diffusive energy flux contains viscous work and heat conducti
 \kappa \nabla T
 \]
 
-Depending on the sign convention used in the implementation, the diffusive contribution may be assembled as a separate diffusive flux term.  
 The important physical components are:
 
 | Component | Meaning |
@@ -380,10 +396,30 @@ The important physical components are:
 | \(-\kappa \nabla T\) | Heat-conduction contribution |
 
 If self-diffusion is enabled, additional energy-diffusion terms are included.  
-A representative contribution is:
+The code uses the total momentum diffusive flux
+\(-\boldsymbol{\tau}+\boldsymbol{\tau}_{mD}\), so the energy diffusive flux is:
 
 \[
+\mathbf{F}_{E,d}
+=
+\left(
+-\boldsymbol{\tau}
++
+\boldsymbol{\tau}_{mD}
+\right)
+\cdot \mathbf{u}
+-
+\kappa \nabla T
++
 (e - E_k)\mathbf{m}_{D}
+\]
+
+The kinetic self-diffusion correction is added as a volume source:
+
+\[
+\mathbf{S}_{E,mD}
+=
+\mathbf{m}_{D}\cdot \nabla E_k
 \]
 
 The energy residual is assembled from:
@@ -466,13 +502,19 @@ The self-diffusion momentum correction is:
 
 ### Energy equation
 
-The energy equation receives additional self-diffusion contributions, including terms of the form:
+The energy equation receives the self-diffusion flux:
 
 \[
 (e - E_k)\mathbf{m}_{D}
 \]
 
-and other kinetic-energy correction terms depending on the model implementation.
+and the volume correction:
+
+\[
+\mathbf{m}_{D}\cdot \nabla E_k
+\]
+
+with the positive sign shown above in the assembled source term.
 
 The self-diffusion option is controlled by the thermophysical model.
 
@@ -619,23 +661,23 @@ In a DG method, boundary conditions are applied through face states.
 For an internal face, there are two states:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \quad \text{and} \quad
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 \]
 
 where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}^{-}\) | Owner-side state |
-| \(\mathbf{Q}^{+}\) | Neighbour-side state |
+| \(\mathbf{U}^{-}\) | Owner-side state |
+| \(\mathbf{U}^{+}\) | Neighbour-side state |
 
 For a boundary face, there is no neighbour cell.  
 Therefore, the boundary-condition system constructs an external or ghost state:
 
 \[
-\mathbf{Q}^{+}_{b}
+\mathbf{U}^{+}_{b}
 =
 \begin{bmatrix}
 \rho_b \\
@@ -647,9 +689,9 @@ E_b
 The numerical flux is then evaluated from:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \quad \text{and} \quad
-\mathbf{Q}^{+}_{b}
+\mathbf{U}^{+}_{b}
 \]
 
 Conceptually:
@@ -676,9 +718,9 @@ After DG spatial discretization, the governing equations become a system of ordi
 
 \[
 \mathbf{M}
-\frac{d\mathbf{Q}_{h}}{dt}
+\frac{d\mathbf{U}_{h}}{dt}
 =
-\mathbf{R}(\mathbf{Q}_{h})
+\mathbf{R}(\mathbf{U}_{h})
 \]
 
 where:
@@ -686,16 +728,16 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(\mathbf{M}\) | DG mass matrix |
-| \(\mathbf{Q}_{h}\) | DG approximation of the conservative variables |
-| \(\mathbf{R}(\mathbf{Q}_{h})\) | Residual from volume, surface, and source terms |
+| \(\mathbf{U}_{h}\) | DG approximation of the conservative variables |
+| \(\mathbf{R}(\mathbf{U}_{h})\) | Residual from volume, surface, and source terms |
 
 For explicit time integration:
 
 \[
-\frac{d\mathbf{Q}_{h}}{dt}
+\frac{d\mathbf{U}_{h}}{dt}
 =
 \mathbf{M}^{-1}
-\mathbf{R}(\mathbf{Q}_{h})
+\mathbf{R}(\mathbf{U}_{h})
 \]
 
 In the code, the mass projection or inverse-mass operation is handled by DG built-in components.
@@ -800,11 +842,11 @@ p \mathbf{I}
 (E+p)\mathbf{u}
 +
 \mathbf{F}_{E,d}
-+
-\mathbf{F}_{E,mD}
 \right]
 =
 \rho \mathbf{u} \cdot \mathbf{g}
++
+\mathbf{m}_{D}\cdot\nabla E_k
 \]
 
 If self-diffusion is disabled:
@@ -818,7 +860,7 @@ If self-diffusion is disabled:
 \]
 
 \[
-\mathbf{F}_{E,mD} = \mathbf{0}
+\mathbf{m}_{D}\cdot\nabla E_k = 0
 \]
 
 and the system reduces to the standard compressible Navier-Stokes-Fourier equations with optional gravity and artificial diffusion.

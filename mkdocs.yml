@@ -29,7 +29,7 @@ nav:
       - Basis Functions: theory/basis-functions.md
       - Gauss Integration: theory/gauss-integration.md
       - Numerical Flux: theory/numerical-flux.md
-      - Viscous Terms: theory/viscous-terms.md
+      - Gradient Estimation: theory/viscous-terms.md
       - Time Integration: theory/time-integration.md
 
   - User Guide:

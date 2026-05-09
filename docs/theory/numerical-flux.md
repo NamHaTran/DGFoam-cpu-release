@@ -8,17 +8,17 @@ Therefore, a unique physical flux cannot be obtained directly from one continuou
 Instead, DGFoam computes a **numerical flux** from the two face states:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \quad \text{and} \quad
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 \]
 
 where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{Q}^{-}\) | Minus state, usually the owner-cell side |
-| \(\mathbf{Q}^{+}\) | Plus state, usually the neighbour-cell or boundary side |
+| \(\mathbf{U}^{-}\) | Minus state, usually the owner-cell side |
+| \(\mathbf{U}^{+}\) | Plus state, usually the neighbour-cell or boundary side |
 | \(\mathbf{n}\) | Unit normal vector on the face |
 | \(\mathbf{F}^{*}\) | Numerical flux |
 
@@ -31,11 +31,11 @@ The numerical flux is a key part of the surface integral in the DG weak form.
 For a conservation law:
 
 \[
-\frac{\partial \mathbf{Q}}{\partial t}
+\frac{\partial \mathbf{U}}{\partial t}
 +
 \nabla \cdot \mathbf{F}
 =
-\mathbf{S}
+\mathbf{Src}
 \]
 
 the DG weak form contains the surface term:
@@ -52,19 +52,19 @@ the DG weak form contains the surface term:
 The numerical flux replaces the physical face flux:
 
 \[
-\mathbf{F}(\mathbf{Q}) \cdot \mathbf{n}
+\mathbf{F}(\mathbf{U}) \cdot \mathbf{n}
 \quad
 \rightarrow
 \quad
-\mathbf{F}^{*}(\mathbf{Q}^{-}, \mathbf{Q}^{+}, \mathbf{n})
+\mathbf{F}^{*}(\mathbf{U}^{-}, \mathbf{U}^{+}, \mathbf{n})
 \]
 
 This replacement is necessary because the DG solution has two possible values on an internal face:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \ne
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 \]
 
 The numerical flux has two main purposes:
@@ -79,13 +79,13 @@ The numerical flux has two main purposes:
 For an internal face, DGFoam follows the common DG convention:
 
 \[
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 =
 \text{owner-side state}
 \]
 
 \[
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 =
 \text{neighbour-side state}
 \]
@@ -94,17 +94,17 @@ For a boundary face, there is no neighbour cell.
 In that case, the plus state is constructed from the boundary condition:
 
 \[
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 =
-\mathbf{Q}^{+}_{b}
+\mathbf{U}^{+}_{b}
 \]
 
 where:
 
 \[
-\mathbf{Q}^{+}_{b}
+\mathbf{U}^{+}_{b}
 =
-\mathcal{B}(\mathbf{Q}^{-})
+\mathcal{B}(\mathbf{U}^{-})
 \]
 
 and \(\mathcal{B}\) represents the boundary-condition operator.
@@ -161,8 +161,8 @@ The convective numerical flux is generally written as:
 =
 \mathbf{F}_{c}^{*}
 (
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
 \mathbf{n}
 )
 \]
@@ -174,10 +174,10 @@ The diffusive numerical flux is generally written as:
 =
 \mathbf{F}_{v}^{*}
 (
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
-\nabla \mathbf{Q}^{-},
-\nabla \mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\nabla \mathbf{U}^{-},
+\nabla \mathbf{U}^{+},
 \mathbf{n}
 )
 \]
@@ -191,7 +191,7 @@ The exact form depends on the selected flux solver and the PDE term being assemb
 For the compressible Euler or Navier-Stokes equations, the convective flux in the normal direction is:
 
 \[
-\mathbf{F}_{c}(\mathbf{Q}) \cdot \mathbf{n}
+\mathbf{F}_{c}(\mathbf{U}) \cdot \mathbf{n}
 =
 \begin{bmatrix}
 \rho u_n \\
@@ -227,8 +227,8 @@ A general approximate Riemann flux can be written as:
 =
 \mathcal{R}
 \left(
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
 \mathbf{n}
 \right)
 \]
@@ -246,9 +246,9 @@ A central flux uses the average of the physical fluxes from both sides:
 =
 \frac{1}{2}
 \left[
-\mathbf{F}_{c}(\mathbf{Q}^{-})
+\mathbf{F}_{c}(\mathbf{U}^{-})
 +
-\mathbf{F}_{c}(\mathbf{Q}^{+})
+\mathbf{F}_{c}(\mathbf{U}^{+})
 \right]
 \]
 
@@ -259,9 +259,9 @@ For the normal flux:
 =
 \frac{1}{2}
 \left[
-\mathbf{F}_{c}(\mathbf{Q}^{-})\cdot\mathbf{n}
+\mathbf{F}_{c}(\mathbf{U}^{-})\cdot\mathbf{n}
 +
-\mathbf{F}_{c}(\mathbf{Q}^{+})\cdot\mathbf{n}
+\mathbf{F}_{c}(\mathbf{U}^{+})\cdot\mathbf{n}
 \right]
 \]
 
@@ -280,17 +280,17 @@ A common stabilizing flux is the local Lax-Friedrichs or Rusanov flux:
 =
 \frac{1}{2}
 \left[
-\mathbf{F}_{c}(\mathbf{Q}^{-})
+\mathbf{F}_{c}(\mathbf{U}^{-})
 +
-\mathbf{F}_{c}(\mathbf{Q}^{+})
+\mathbf{F}_{c}(\mathbf{U}^{+})
 \right]
 -
 \frac{1}{2}
 \lambda_{\max}
 \left(
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 -
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \right)
 \]
 
@@ -299,7 +299,7 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(\lambda_{\max}\) | Maximum wave-speed estimate at the face |
-| \(\mathbf{Q}^{+}-\mathbf{Q}^{-}\) | Jump in conservative variables |
+| \(\mathbf{U}^{+}-\mathbf{U}^{-}\) | Jump in conservative variables |
 
 For compressible flow, a typical wave-speed estimate is:
 
@@ -321,9 +321,9 @@ The dissipative term:
 -\frac{1}{2}
 \lambda_{\max}
 \left(
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 -
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \right)
 \]
 
@@ -337,60 +337,431 @@ This type of flux is robust and simple, but it can be more dissipative than cont
 
 For compressible flows, contact waves are important in shock-tube problems, shear layers, and many compressible-flow benchmarks.
 
-DGFoam includes contact-resolving approximate Riemann-solver families such as:
+DGFoam includes contact-resolving approximate Riemann-solver families such as AUSM, HLLC, HLLE, and Roe. These solvers are designed to provide better wave-resolution properties than a purely central or scalar-dissipation flux.
 
-- AUSM,
-- HLLC,
-- HLLE,
-- Roe.
+### 7.1 Face-local notation
 
-These solvers are designed to provide better wave-resolution properties than a purely central or scalar-dissipation flux.
-
-A general contact-resolving flux can be written as:
+Most compressible Riemann solvers are written in a one-dimensional coordinate system aligned with the face normal. For each side \(K=L,R\):
 
 \[
-\mathbf{F}_{CR}^{*}
+\mathbf{V}_K
 =
-\mathcal{R}_{CR}
+\begin{bmatrix}
+\rho_K \\
+\rho_K u_K \\
+\rho_K v_K \\
+\rho_K w_K \\
+E_K
+\end{bmatrix},
+\quad
+u_K=\mathbf{u}_K\cdot\mathbf{n}
+\]
+
+\[
+\mathbf{f}_K
+=
+\begin{bmatrix}
+\rho_K u_K \\
+\rho_K u_K^2+p_K \\
+\rho_K u_K v_K \\
+\rho_K u_K w_K \\
+u_K(E_K+p_K)
+\end{bmatrix}
+\]
+
+where \(u_K\) is the normal velocity and \(v_K,w_K\) are tangential velocity components in the face-local frame. After computing the local flux, DGFoam rotates the momentum component back to Cartesian coordinates.
+
+### 7.2 AUSM
+
+The AUSM family splits the Euler flux into an advective Mach-number part and a pressure part. DGFoam exposes this as the `AUSM` solver with variants `AUSM0`, `AUSM1`, `AUSM2`, and `AUSM3`.
+
+Define:
+
+\[
+c_A=\frac{1}{2}(a_L+a_R),
+\quad
+M_L=\frac{u_L}{c_A},
+\quad
+M_R=\frac{u_R}{c_A}
+\]
+
+The split Mach functions used by the implementation are:
+
+\[
+M_1^{\pm}(M)
+=
+\frac{1}{2}(M \pm |M|)
+\]
+
+\[
+M_2^{+}(M)
+=
+\frac{1}{4}(M+1)^2,
+\quad
+M_2^{-}(M)
+=
+-\frac{1}{4}(M-1)^2
+\]
+
+\[
+M_4^{\pm}(M)
+=
+\begin{cases}
+M_1^{\pm}(M), & |M|\ge 1, \\
+M_2^{+}(M)\left[1-16\beta M_2^{-}(M)\right], & |M|<1,\ +, \\
+M_2^{-}(M)\left[1+16\beta M_2^{+}(M)\right], & |M|<1,\ -
+\end{cases}
+\]
+
+The pressure split is:
+
+\[
+P_5^{\pm}(M)
+=
+\begin{cases}
+\dfrac{1}{M\pm\epsilon}M_1^{\pm}(M), & |M|\ge 1, \\
+M_2^{+}(M)\left[(2-M)-16\alpha M M_2^{-}(M)\right], & |M|<1,\ +, \\
+M_2^{-}(M)\left[(-2-M)+16\alpha M M_2^{+}(M)\right], & |M|<1,\ -
+\end{cases}
+\]
+
+The interface Mach number and pressure are:
+
+\[
+\bar{M}
+=
+M_4^{+}(M_L)
++
+M_4^{-}(M_R)
++
+M_p
+\]
+
+\[
+\bar{p}
+=
+p_L P_5^{+}(M_L)
++
+p_R P_5^{-}(M_R)
++
+p_u
+\]
+
+where \(M_p\) is the optional pressure-difference Mach correction and \(p_u\) is the optional velocity-difference pressure correction used by the selected AUSM variant.
+
+The final flux is upwinded by the sign of \(\bar{M}\):
+
+\[
+\mathbf{f}_{AUSM}^{*}
+=
+\begin{cases}
+\begin{bmatrix}
+c_A\bar{M}\rho_L \\
+c_A\bar{M}\rho_L u_L+\bar{p} \\
+c_A\bar{M}\rho_L v_L \\
+c_A\bar{M}\rho_L w_L \\
+c_A\bar{M}(E_L+p_L)
+\end{bmatrix},
+& \bar{M}\ge 0, \\
+\begin{bmatrix}
+c_A\bar{M}\rho_R \\
+c_A\bar{M}\rho_R u_R+\bar{p} \\
+c_A\bar{M}\rho_R v_R \\
+c_A\bar{M}\rho_R w_R \\
+c_A\bar{M}(E_R+p_R)
+\end{bmatrix},
+& \bar{M}<0.
+\end{cases}
+\]
+
+If the input state is non-physical or the split state is non-finite, the implementation falls back to a local Rusanov flux.
+
+### 7.3 HLLE
+
+HLLE uses only the two bounding signal speeds \(S_L\) and \(S_R\). It is robust, but it does not explicitly restore the contact wave.
+
+\[
+\mathbf{f}_{HLLE}^{*}
+=
+\begin{cases}
+\mathbf{f}_L, & S_L \ge 0, \\
+\mathbf{f}_R, & S_R \le 0, \\
+\dfrac{
+S_R\mathbf{f}_L
+-
+S_L\mathbf{f}_R
++
+S_LS_R(\mathbf{V}_R-\mathbf{V}_L)
+}{S_R-S_L},
+& S_L < 0 < S_R.
+\end{cases}
+\]
+
+DGFoam supports Davis and Roe-Einfeldt estimates for \(S_L,S_R\). A common Davis form is:
+
+\[
+S_L=\min(u_L-a_L,\ u_R-a_R),
+\quad
+S_R=\max(u_L+a_L,\ u_R+a_R)
+\]
+
+### 7.4 HLLC
+
+HLLC restores the contact wave by adding the middle wave speed \(S_*\). DGFoam computes:
+
+\[
+S_*
+=
+\frac{
+p_R-p_L
++
+\rho_L u_L(S_L-u_L)
+-
+\rho_R u_R(S_R-u_R)
+}{
+\rho_L(S_L-u_L)
+-
+\rho_R(S_R-u_R)
+}
+\]
+
+For \(K=L,R\), define:
+
+\[
+C_K
+=
+\rho_K
+\frac{S_K-u_K}{S_K-S_*}
+\]
+
+The HLLC star state can be written in face-local variables as:
+
+\[
+\mathbf{V}_{K*}
+=
+C_K
+\begin{bmatrix}
+1 \\
+S_* \\
+v_K \\
+w_K \\
+\dfrac{E_K}{\rho_K}
++
+(S_*-u_K)
+\left[
+S_*+\dfrac{p_K}{\rho_K(S_K-u_K)}
+\right]
+\end{bmatrix}
+\]
+
+and the star flux is:
+
+\[
+\mathbf{f}_{K*}
+=
+\mathbf{f}_K
++
+S_K
 \left(
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
-\mathbf{n}
+\mathbf{V}_{K*}
+-
+\mathbf{V}_K
 \right)
 \]
 
-where \(\mathcal{R}_{CR}\) represents the selected contact-resolving method.
+The selected HLLC flux is:
 
-The main idea is to include more information about the characteristic wave structure of the compressible equations.
+\[
+\mathbf{f}_{HLLC}^{*}
+=
+\begin{cases}
+\mathbf{f}_L, & S_L\ge 0, \\
+\mathbf{f}_{L*}, & S_L\le 0\le S_*, \\
+\mathbf{f}_{R*}, & S_*\le 0\le S_R, \\
+\mathbf{f}_R, & S_R\le 0.
+\end{cases}
+\]
+
+### 7.5 Roe
+
+Roe's solver linearizes the Euler system with density-weighted averages. Define:
+
+\[
+\tilde{u}
+=
+\frac{\sqrt{\rho_L}u_L+\sqrt{\rho_R}u_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}},
+\quad
+\tilde{v}
+=
+\frac{\sqrt{\rho_L}v_L+\sqrt{\rho_R}v_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}}
+\]
+
+\[
+\tilde{w}
+=
+\frac{\sqrt{\rho_L}w_L+\sqrt{\rho_R}w_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}},
+\quad
+\tilde{H}
+=
+\frac{\sqrt{\rho_L}H_L+\sqrt{\rho_R}H_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}}
+\]
+
+\[
+\tilde{a}
+=
+\sqrt{
+(\gamma-1)
+\left[
+\tilde{H}
+-
+\frac{1}{2}
+(\tilde{u}^2+\tilde{v}^2+\tilde{w}^2)
+\right]
+}
+\]
+
+The Roe flux is:
+
+\[
+\mathbf{f}_{Roe}^{*}
+=
+\frac{1}{2}
+\left(
+\mathbf{f}_L+\mathbf{f}_R
+\right)
+-
+\frac{1}{2}
+\sum_{m=1}^{5}
+\alpha_m
+|\lambda_m|
+\mathbf{r}_m
+\]
+
+with eigenvalues:
+
+\[
+\lambda
+=
+\left[
+\tilde{u}-\tilde{a},
+\tilde{u},
+\tilde{u},
+\tilde{u},
+\tilde{u}+\tilde{a}
+\right]
+\]
+
+where \(\alpha_m\) are wave strengths obtained by decomposing
+\(\mathbf{V}_R-\mathbf{V}_L\) in the Roe eigenvector basis \(\mathbf{r}_m\). This is the least diffusive of the listed approximate solvers, but it is less robust near non-physical states than HLLE.
 
 ---
 
 ## 8. Exact Riemann flux solver
 
-DGFoam also contains an exact Toro-type Riemann flux solver.
+DGFoam also contains an exact Toro-type Riemann flux solver. It solves the local Euler Riemann problem in the face-normal direction, then reconstructs the Cartesian flux.
+
+### 8.1 Local Riemann problem
 
 Conceptually, an exact Riemann solver computes the interface flux by solving the one-dimensional Riemann problem normal to the face:
 
 \[
-\mathbf{Q}(x,0)
+\mathbf{U}(x,0)
 =
 \begin{cases}
-\mathbf{Q}^{-}, & x < 0 \\
-\mathbf{Q}^{+}, & x > 0
+\mathbf{U}^{-}, & x < 0 \\
+\mathbf{U}^{+}, & x > 0
 \end{cases}
 \]
 
-The exact interface state is then used to compute the flux:
+The local primitive states are:
 
 \[
-\mathbf{F}^{*}
-=
-\mathbf{F}(\mathbf{Q}^{*})
+(\rho_L,u_L,v_L,w_L,p_L),
+\quad
+(\rho_R,u_R,v_R,w_R,p_R)
 \]
 
-where \(\mathbf{Q}^{*}\) is the solution state at the interface.
+### 8.2 Star pressure and star velocity
 
-Exact Riemann solvers are useful for verification and one-dimensional benchmark problems, but they are usually more expensive than approximate solvers.
+Toro's method solves the nonlinear pressure equation:
+
+\[
+f_L(p_*)+f_R(p_*)+u_R-u_L=0
+\]
+
+using Newton iteration:
+
+\[
+p_*^{(k+1)}
+=
+p_*^{(k)}
+-
+\frac{
+f_L(p_*^{(k)})+f_R(p_*^{(k)})+u_R-u_L
+}{
+f'_L(p_*^{(k)})+f'_R(p_*^{(k)})
+}
+\]
+
+After \(p_*\) is found, the star-region velocity is:
+
+\[
+u_*
+=
+\frac{1}{2}
+\left(
+u_L+u_R+f_R(p_*)-f_L(p_*)
+\right)
+\]
+
+### 8.3 Interface sampling and flux
+
+The exact solver samples the self-similar solution at the interface:
+
+\[
+\mathbf{V}_*
+=
+\mathbf{V}(\xi=0),
+\quad
+\xi=\frac{x}{t}
+\]
+
+The sampled state gives:
+
+\[
+E_*
+=
+\frac{p_*}{\gamma-1}
++
+\frac{1}{2}\rho_*
+\left(
+u_*^2+v_*^2+w_*^2
+\right)
+\]
+
+The exact interface flux is:
+
+\[
+\mathbf{f}_{Exact}^{*}
+=
+\begin{bmatrix}
+\rho_*u_* \\
+\rho_*u_*^2+p_* \\
+\rho_*u_*v_* \\
+\rho_*u_*w_* \\
+u_*(E_*+p_*)
+\end{bmatrix}
+\]
+
+The local momentum flux is rotated back to Cartesian form before being stored in the face flux field.
+
+### 8.4 Fallbacks
+
+Exact Riemann solvers are useful for verification and one-dimensional benchmark problems, but they are usually more expensive than approximate solvers. In DGFoam, `ExactToro` falls back to a local Rusanov flux if the vacuum criterion is triggered or the Newton solve does not converge.
 
 ---
 
@@ -403,19 +774,19 @@ For a diffusion-type flux:
 \[
 \mathbf{F}_{v}
 =
-\mathbf{F}_{v}(\mathbf{Q}, \nabla \mathbf{Q})
+\mathbf{F}_{v}(\mathbf{U}, \nabla \mathbf{U})
 \]
 
 a DG method needs a stable face treatment for:
 
 \[
-\mathbf{Q}^{-},
+\mathbf{U}^{-},
 \quad
-\mathbf{Q}^{+},
+\mathbf{U}^{+},
 \quad
-\nabla \mathbf{Q}^{-},
+\nabla \mathbf{U}^{-},
 \quad
-\nabla \mathbf{Q}^{+}
+\nabla \mathbf{U}^{+}
 \]
 
 A central diffusive flux can use averaged quantities:
@@ -445,9 +816,9 @@ A penalty term can be added to control jumps:
 -
 \sigma
 \left(
-\mathbf{Q}^{+}
+\mathbf{U}^{+}
 -
-\mathbf{Q}^{-}
+\mathbf{U}^{-}
 \right)
 \]
 
@@ -456,7 +827,7 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(\sigma\) | Penalty coefficient |
-| \(\mathbf{Q}^{+}-\mathbf{Q}^{-}\) | Jump across the face |
+| \(\mathbf{U}^{+}-\mathbf{U}^{-}\) | Jump across the face |
 
 In DGFoam, the `centralPenalty` solver is the diffusive flux-solver family reserved for diffusive terms.
 
@@ -588,11 +959,11 @@ In DGFoam, numerical flux solvers operate on `faceGaussField` data.
 At each face Gauss point, the solver has access to:
 
 \[
-\mathbf{Q}^{-}_{f,g}
+\mathbf{U}^{-}_{f,g}
 \]
 
 \[
-\mathbf{Q}^{+}_{f,g}
+\mathbf{U}^{+}_{f,g}
 \]
 
 and the face normal:
@@ -755,8 +1126,8 @@ The numerical flux layer is the mechanism that connects discontinuous cell solut
 The key idea is:
 
 \[
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
 \mathbf{n}
 \quad
 \rightarrow
@@ -771,8 +1142,8 @@ For convective terms:
 =
 \mathbf{F}_{c}^{*}
 (
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
 \mathbf{n}
 )
 \]
@@ -784,10 +1155,10 @@ For diffusive terms:
 =
 \mathbf{F}_{v}^{*}
 (
-\mathbf{Q}^{-},
-\mathbf{Q}^{+},
-\nabla\mathbf{Q}^{-},
-\nabla\mathbf{Q}^{+},
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\nabla\mathbf{U}^{-},
+\nabla\mathbf{U}^{+},
 \mathbf{n}
 )
 \]
