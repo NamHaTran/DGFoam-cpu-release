@@ -1,0 +1,66 @@
+site_name: DGFoam
+site_description: "A Discontinuous Galerkin CFD solver framework based on OpenFOAM"
+site_author: "Nam Ha Tran"
+
+repo_name: "NamHaTran/DGFoam"
+repo_url: "https://github.com/NamHaTran/DGFoam"
+
+theme:
+  name: readthedocs
+  
+markdown_extensions:
+  - pymdownx.arithmatex:
+      generic: true
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+nav:
+  - Home: index.md
+  - Installation: installation.md
+  - Quick Start: quick-start.md
+  - Environment Setup: environment.md
+
+  - Theory:
+      - Overview: theory/overview.md
+      - Governing Equations: theory/governing-equations.md
+      - DG Formulation: theory/dg-formulation.md
+      - Basis Functions: theory/basis-functions.md
+      - Gauss Integration: theory/gauss-integration.md
+      - Numerical Flux: theory/numerical-flux.md
+      - Viscous Terms: theory/viscous-terms.md
+      - Time Integration: theory/time-integration.md
+
+  - User Guide:
+      - Case Structure: user-guide/case-structure.md
+      - Field Files: user-guide/field-files.md
+      - Solver Settings: user-guide/solver-settings.md
+      - Boundary Conditions: user-guide/boundary-conditions.md
+      - Running Cases: user-guide/running-cases.md
+      - Post-processing: user-guide/post-processing.md
+
+  - Developer Guide:
+      - Code Structure: developer-guide/code-structure.md
+      - Build System: developer-guide/build-system.md
+      - Environment Variables: developer-guide/environment-variables.md
+      - Mesh Classes: developer-guide/mesh-classes.md
+      - Field Classes: developer-guide/field-classes.md
+      - DG Method Modules: developer-guide/dg-method-modules.md
+      - Solver Structure: developer-guide/solver-structure.md
+      - Add New Solver: developer-guide/add-new-solver.md
+      - Add New Equation: developer-guide/add-new-equation.md
+      - Add New Flux Solver: developer-guide/add-new-flux.md
+      - Add New Boundary Condition: developer-guide/add-new-boundary-condition.md
+      - Coding Style: developer-guide/coding-style.md
+
+  - API Notes:
+      - DGCoreFields: api-notes/dgcorefields.md
+      - DGMethod: api-notes/dgmethod.md
+      - Mesh: api-notes/mesh.md
+      - Thermophysical Models: api-notes/thermophysical-models.md
+
+  - Validation:
+      - Overview: validation/overview.md
+      - Sod Shock Tube: validation/sod-shock-tube.md
+      - Supersonic Flow: validation/supersonic-flow.md

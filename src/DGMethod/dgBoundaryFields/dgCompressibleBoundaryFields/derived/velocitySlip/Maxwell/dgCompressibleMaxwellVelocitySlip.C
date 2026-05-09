@@ -28,6 +28,8 @@ License
 
 #include "dgCompressibleMaxwellVelocitySlip.H"
 #include "addToRunTimeSelectionTable.H"
+#include "dgField.H"
+#include "dgGeomMesh.H"
 #include "dgThermoConservative.H"
 #include "mathematicalConstants.H"
 
@@ -79,8 +81,8 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
      * The normal velocity-gradient contribution is treated implicitly with
      * the same sign convention as the Smoluchowski temperature jump:
      *
-     *   grad_n(U_t) ~= deltaCoeff (U_t,b - U_t,minus)
-     *   U_t,b = U_ref,t - L_U deltaCoeff (U_t,b - U_t,minus)
+     *   grad_n(U_t) ~= deltaCoeff (U_t,b - U_t,mean)
+     *   U_t,b = U_ref,t - L_U deltaCoeff (U_t,b - U_t,mean)
      *
      * where
      *
@@ -89,26 +91,27 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
      * and P_t = I - n n is the tangential projector.  Solving the scalar
      * Robin equation in the tangential plane gives
      *
-     *   U_t,b = (U_ref,t + deltaCoeff L_U U_minus,t)
+     *   U_t,b = (U_ref,t + deltaCoeff L_U U_mean,t)
      *           /(1 + deltaCoeff L_U),
      *
      * with the normal component fixed to the wall-normal velocity.  No
      * explicit grad(U) is required.
      */
-    const scalar rhoMinus = max(state.rhoMinus, SMALL);
-    const vector UMinus = state.rhoUMinus/rhoMinus;
-    const scalar heMinus =
-        state.EMinus/rhoMinus - scalar(0.5)*magSqr(UMinus);
-    const scalar TMinus =
-        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMinus, heMinus);
-    const scalar pMinus =
-        thermo_.calcPressureFromRhoHe(state.cellID, rhoMinus, heMinus);
+    const dgField<scalar>& rho =
+        dgMesh_.getFvMesh().lookupObject<dgField<scalar>>("rho");
+    const dgField<vector>& rhoU =
+        dgMesh_.getFvMesh().lookupObject<dgField<vector>>("rhoU");
 
-    const scalar muMinus = thermo_.transport().calcMu(TMinus);
-    const scalar psiMinus = rhoMinus/max(pMinus, SMALL);
-    const scalar nuMinus = muMinus/rhoMinus;
+    const scalar rhoMean = max(rho.dof()[state.cellID].dof()[0], SMALL);
+    const vector UMean = rhoU.dof()[state.cellID].dof()[0]/rhoMean;
+    const scalar TMean = thermo_.TMean(state.cellID);
+    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+
+    const scalar muMean = thermo_.transport().calcMu(TMean);
+    const scalar psiMean = rhoMean/max(pMean, SMALL);
+    const scalar nuMean = muMean/rhoMean;
     const scalar C1 =
-        sqrt(psiMinus*constant::mathematical::piByTwo)
+        sqrt(psiMean*constant::mathematical::piByTwo)
        *(scalar(2) - accommodationCoeff_)/accommodationCoeff_;
 
     const tensor tangentialProjector = tensor::I - state.n*state.n;
@@ -118,22 +121,22 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
     if (thermalCreep_)
     {
         refValue -=
-            scalar(3)*nuMinus/(scalar(4)*max(TMinus, SMALL))
+            scalar(3)*nuMean/(scalar(4)*max(TMean, SMALL))
            *transform(tangentialProjector, state.gradTMinus);
     }
 
-    const scalar slipLength = C1*nuMinus;
+    const scalar slipLength = C1*nuMean;
     const scalar valueFraction =
         scalar(1)/(scalar(1) + state.normalDeltaCoeff*slipLength);
 
     const vector UwallNormal = (Uwall & state.n)*state.n;
     const vector refTangential = transform(tangentialProjector, refValue);
-    const vector UMinusTangential = transform(tangentialProjector, UMinus);
+    const vector UMeanTangential = transform(tangentialProjector, UMean);
 
     return
         UwallNormal
       + valueFraction*refTangential
-      + (scalar(1) - valueFraction)*UMinusTangential;
+      + (scalar(1) - valueFraction)*UMeanTangential;
 }
 
 } // End namespace Foam

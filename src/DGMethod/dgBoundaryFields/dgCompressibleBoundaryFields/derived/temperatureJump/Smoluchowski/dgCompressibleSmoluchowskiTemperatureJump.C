@@ -80,38 +80,37 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
      *       * 2 gamma/(Pr (gamma + 1))
      *       * (2 - alphaT)/alphaT
      *
-     * with alphaT = accommodationCoeff_.  The Robin interpolation below is
-     * equivalent to T_b = (T_wall + deltaCoeff L_T T_minus)
+     * with alphaT = accommodationCoeff_.  The Robin interpolation below uses
+     * the cell-mean temperature as the interior anchor,
+     *
+     *   grad_n(T) ~= deltaCoeff (T_b - T_mean),
+     *
+     * and is equivalent to T_b = (T_wall + deltaCoeff L_T T_mean)
      *                    /(1 + deltaCoeff L_T).
      */
     const scalar rhoMinus = max(state.rhoMinus, SMALL);
-    const vector UMinus = state.rhoUMinus/rhoMinus;
-    const scalar heMinus =
-        state.EMinus/rhoMinus - scalar(0.5)*magSqr(UMinus);
-    const scalar TMinus =
-        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMinus, heMinus);
-    const scalar pMinus =
-        thermo_.calcPressureFromRhoHe(state.cellID, rhoMinus, heMinus);
+    const scalar TMean = thermo_.TMean(state.cellID);
+    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMinus, TMean);
 
-    const scalar muMinus = thermo_.transport().calcMu(TMinus);
-    const scalar Pr = thermo_.transport().calcPr(TMinus);
-    const scalar Cp = thermo_.thermo().calcCp(TMinus);
-    const scalar Cv = thermo_.thermo().calcCv(TMinus);
+    const scalar muMean = thermo_.transport().calcMu(TMean);
+    const scalar Pr = thermo_.transport().calcPr(TMean);
+    const scalar Cp = thermo_.thermo().calcCp(TMean);
+    const scalar Cv = thermo_.thermo().calcCv(TMean);
     const scalar gamma =
         useThermoGamma_ ? thermo_.thermo().calcGamma(Cp, Cv) : gamma_;
-    const scalar psiMinus = rhoMinus/max(pMinus, SMALL);
-    const scalar nuMinus = muMinus/rhoMinus;
+    const scalar psiMean = rhoMinus/max(pMean, SMALL);
+    const scalar nuMean = muMean/rhoMinus;
 
     const scalar jumpLength =
-        nuMinus
-       *sqrt(psiMinus*constant::mathematical::piByTwo)
+        nuMean
+       *sqrt(psiMean*constant::mathematical::piByTwo)
        *scalar(2)*gamma/(Pr*(gamma + scalar(1)))
        *(scalar(2) - accommodationCoeff_)/accommodationCoeff_;
 
     const scalar valueFraction =
         scalar(1)/(scalar(1) + state.normalDeltaCoeff*jumpLength);
 
-    return valueFraction*Twall + (scalar(1) - valueFraction)*TMinus;
+    return valueFraction*Twall + (scalar(1) - valueFraction)*TMean;
 }
 
 } // End namespace Foam
