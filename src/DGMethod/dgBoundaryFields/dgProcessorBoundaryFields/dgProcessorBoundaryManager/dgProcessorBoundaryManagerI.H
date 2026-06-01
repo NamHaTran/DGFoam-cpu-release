@@ -68,7 +68,7 @@ void Foam::dgProcessorBoundaryManager<Type>::update
 {
     if (Pstream::parRun())
     {
-        const int oldTag = UPstream::incrMsgType();
+        const int oldTag = UPstream::incrMsgType(100);
 
         PstreamBuffers pBufs
         (

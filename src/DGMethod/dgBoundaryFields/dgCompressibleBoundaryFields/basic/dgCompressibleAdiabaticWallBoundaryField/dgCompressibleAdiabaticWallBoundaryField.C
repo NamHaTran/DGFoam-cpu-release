@@ -46,10 +46,10 @@ addToRunTimeSelectionTable
  * \brief Construct an adiabatic compressible wall boundary condition.
  *
  * \details
- * The constructor keeps the thermal behavior fixed to adiabatic and only reads
- * optional velocity-wall data.  If \c enableUSlip is true, the named
- * run-time-selectable velocity-slip model is constructed from the optional
- * \c USlipCoefficients sub-dictionary.
+ * The constructor keeps the thermal behavior fixed to adiabatic and reads
+ * velocity-enforcement and optional velocity-wall data.  If \c enableUSlip is
+ * true, the named run-time-selectable velocity-slip model is constructed from
+ * the optional \c USlipCoefficients sub-dictionary.
  */
 dgCompressibleAdiabaticWallBoundaryField::
 dgCompressibleAdiabaticWallBoundaryField
@@ -61,10 +61,32 @@ dgCompressibleAdiabaticWallBoundaryField
 )
 :
     dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
+    weakEnforcement_(dict.lookupOrDefault<bool>("weakEnforcement", false)),
+    weakEnforcementTangentialAngleTolDeg_
+    (
+        dict.lookupOrDefault<scalar>
+        (
+            "weakEnforcementTangentialAngleTolDeg",
+            5.0
+        )
+    ),
+    weakEnforcementTangentialMinSpeed_
+    (
+        dict.lookupOrDefault<scalar>
+        (
+            "weakEnforcementTangentialMinSpeed",
+            1e-6
+        )
+    ),
     enableUSlip_(dict.lookupOrDefault<bool>("enableUSlip", false)),
     Uwall_(dict.lookupOrDefault<vector>("Uwall", vector::zero)),
     USlipModel_(nullptr)
 {
+    weakEnforcementTangentialAngleTolDeg_ =
+        min(max(weakEnforcementTangentialAngleTolDeg_, scalar(0)), scalar(90));
+    weakEnforcementTangentialMinSpeed_ =
+        max(weakEnforcementTangentialMinSpeed_, scalar(0));
+
     if (enableUSlip_)
     {
         const dictionary& coeffDict =
@@ -184,8 +206,8 @@ vector dgCompressibleAdiabaticWallBoundaryField::wallVelocity
  * \details
  * The owner conservative variables are converted to \f$\mathbf{U}^-\f$,
  * \f$T^-\f$, and \f$p^-\f$.  The ghost state then uses \f$p^-=p^+\f$ and
- * \f$T^-=T^+\f$, with only the velocity replaced by the wall/slip velocity
- * before converting back to conservative form.
+ * \f$T^-=T^+\f$.  Strong enforcement mirrors the ghost velocity about the
+ * wall/slip velocity; weak enforcement uses the wall/slip velocity directly.
  */
 void dgCompressibleAdiabaticWallBoundaryField::updateConservativeGhostState
 (
@@ -222,11 +244,32 @@ void dgCompressibleAdiabaticWallBoundaryField::updateConservativeGhostState
             EMinus
         );
 
+    const vector UBC = wallVelocity(state, UMinus);
+    const scalar magUMinus = mag(UMinus);
+    const scalar cosTheta =
+        magUMinus > weakEnforcementTangentialMinSpeed_
+      ? min(mag(n & UMinus)/magUMinus, scalar(1))
+      : scalar(1);
+    const scalar tangentialCosTol =
+        Foam::sin
+        (
+            weakEnforcementTangentialAngleTolDeg_*constant::mathematical::pi
+           /scalar(180)
+        );
+    const bool useWeakEnforcement =
+        weakEnforcement_
+     && magUMinus > weakEnforcementTangentialMinSpeed_
+     && cosTheta <= tangentialCosTol;
+    const vector UPlus =
+        useWeakEnforcement
+      ? UBC
+      : scalar(2)*UBC - UMinus;
+
     primitiveToConservative
     (
         pMinus,
         TMinus,
-        wallVelocity(state, UMinus),
+        UPlus,
         rhoPlus,
         rhoUPlus,
         EPlus

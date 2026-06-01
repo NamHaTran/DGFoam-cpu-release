@@ -11,7 +11,7 @@ src/math/basisFunctions/basisFunctions.H
 The basis-function utilities are used to evaluate:
 
 - modal basis values,
-- derivatives with respect to reference coordinates,
+- derivatives with respect to collapsed or reference coordinates,
 - number of basis functions for each cell type,
 - high-order modal shell indices for sensors and limiters.
 
@@ -43,12 +43,12 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(q_h\) | DG approximation inside one cell |
-| \(\boldsymbol{\eta}\) | Reference coordinate |
+| \(\boldsymbol{\eta}\) | Collapsed coordinate |
 | \(q_m\) | Degree of freedom |
 | \(\psi_m\) | Modal basis function |
-| \(N_p\) | Number of basis functions |
+| \(N_p\) | Number of basis functions (degree of freedom) |
 
-For a vector of conservative variables:
+For a vector of dependent variables:
 
 \[
 \mathbf{Q}_h(\boldsymbol{\eta}, t)
@@ -58,37 +58,66 @@ For a vector of conservative variables:
 \psi_m(\boldsymbol{\eta})
 \]
 
-The basis functions are evaluated on reference cells.  
-The physical-cell derivatives are obtained by applying the geometric transformation from reference coordinates to physical coordinates.
+The basis functions are evaluated in collapsed coordinates.  
+The physical-cell derivatives are obtained by applying the geometric transformation from collapsed coordinates to physical coordinates.
 
 ---
 
-## 2. Reference coordinates
+## 2. Coordinate systems
 
-The basis functions are defined in reference coordinates:
+DGFoam uses three coordinate systems when evaluating basis functions and integrals.
+
+The first one is the physical coordinate system:
+
+\[
+\mathbf{x}
+=
+(x,y,z)
+\]
+
+This is the real coordinate system of the computational mesh. The actual mesh cells are located in this space.
+
+The second one is the element reference coordinate system:
+
+\[
+\boldsymbol{\xi}
+=
+(\xi_1,\xi_2,\xi_3)
+\]
+
+This is where the standard reference element for each cell type is defined, such as the reference hexahedron, prism, pyramid, or tetrahedron.
+
+The third one is the collapsed coordinate system:
 
 \[
 \boldsymbol{\eta}
 =
-(\eta_1, \eta_2, \eta_3)
-\]
-
-In the implementation, these coordinates are stored in an OpenFOAM `vector`.
-
-For hexahedral cells, the code names them as:
-
-\[
-(x,y,z)
-\in [-1,1]^3
-\]
-
-For prism, pyramid, and tetrahedral cells, the code uses collapsed coordinates:
-
-\[
 (\eta_1,\eta_2,\eta_3)
 \]
 
-The collapsed-coordinate formulation allows simplex and mixed cell types to be represented using tensor-product-like Jacobi polynomial expressions.
+This is the coordinate system where the modal basis functions are built and evaluated. In this space, DGFoam uses the reference hexahedral domain:
+
+\[
+\boldsymbol{\eta}
+\in
+[-1,1]^3
+\]
+
+The non-hexahedral elements are connected to this collapsed hexahedral coordinate system by reference-coordinate transformations. For example, prism, pyramid, and tetrahedral reference elements are mapped through collapsed-coordinate transformations between \(\boldsymbol{\eta}\)-space and \(\boldsymbol{\xi}\)-space.
+
+This design lets DGFoam use a common hexahedral integration domain for all supported cell types. Cell integrals are evaluated in \(\boldsymbol{\eta}\)-space and then transformed to the physical cell using the appropriate reference and geometric Jacobians.
+
+Conceptually:
+
+```text
+collapsed coordinate eta
+        ↓
+element reference coordinate xi
+        ↓
+physical coordinate x
+```
+
+For hexahedral cells, the collapsed coordinate and element reference coordinate are the same. For prism, pyramid, and tetrahedral cells, the collapsed-coordinate formulation allows these element types to be represented using tensor-product-like Jacobi polynomial expressions.
 
 ---
 
@@ -99,9 +128,9 @@ DGFoam uses modal basis functions based on Legendre and Jacobi polynomials.
 Legendre polynomials are a special case of Jacobi polynomials:
 
 \[
-P_n(x)
+P_n(\eta)
 =
-P_n^{0,0}(x)
+P_n^{0,0}(\eta)
 \]
 
 The implementation uses:
@@ -123,32 +152,9 @@ and its derivative:
 \frac{d}{d\eta}P_n^{\alpha,\beta}(\eta)
 \]
 
-The computed output arrays are:
-
-| Output array | Meaning |
-|---|---|
-| `basis` | Basis-function values |
-| `dBasis_dx` or `dBasis_deta1` | Derivative with respect to first reference coordinate |
-| `dBasis_dy` or `dBasis_deta2` | Derivative with respect to second reference coordinate |
-| `dBasis_dz` or `dBasis_deta3` | Derivative with respect to third reference coordinate |
-
 ---
 
-## 4. Number of basis functions
-
-The function:
-
-```cpp
-getNumBasis(pOrder, type)
-```
-
-returns the number of modal basis functions for a given polynomial order and cell type.
-
-The number of basis functions depends on the index constraints used by each reference-cell topology.
-
----
-
-## 5. Hexahedral basis
+## 4. Hexahedral basis
 
 The hexahedral basis is evaluated by:
 
@@ -159,15 +165,15 @@ computeHexBasisAndDerivatives
 The reference domain is:
 
 \[
-(x,y,z) \in [-1,1]^3
+(\eta_1,\eta_2,\eta_3) \in [-1,1]^3
 \]
 
 The basis is constructed from tensor products of Legendre polynomials:
 
 \[
-\psi_{i,j,k}(x,y,z)
+\psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
 =
-P_i(x)P_j(y)P_k(z)
+P_i(\eta_1)P_j(\eta_2)P_k(\eta_3)
 \]
 
 with the index constraint:
@@ -212,28 +218,26 @@ N_p
 The derivatives are:
 
 \[
-\frac{\partial \psi_{i,j,k}}{\partial x}
+\frac{\partial \psi_{i,j,k}}{\partial \eta_1}
 =
-P_i'(x)P_j(y)P_k(z)
+P_i'(\eta_1)P_j(\eta_2)P_k(\eta_3)
 \]
 
 \[
-\frac{\partial \psi_{i,j,k}}{\partial y}
+\frac{\partial \psi_{i,j,k}}{\partial \eta_2}
 =
-P_i(x)P_j'(y)P_k(z)
+P_i(\eta_1)P_j'(\eta_2)P_k(\eta_3)
 \]
 
 \[
-\frac{\partial \psi_{i,j,k}}{\partial z}
+\frac{\partial \psi_{i,j,k}}{\partial \eta_3}
 =
-P_i(x)P_j(y)P_k'(z)
+P_i(\eta_1)P_j(\eta_2)P_k'(\eta_3)
 \]
-
-> Note: The source comments describe an \(L^2\)-orthonormal scaling, but the current implementation sets the normalization factor to `1.0`.
 
 ---
 
-## 6. Prism basis
+## 5. Prism basis
 
 The prism basis is evaluated by:
 
@@ -365,11 +369,9 @@ with:
 
 for \(j>0\), and zero for \(j=0\).
 
-> Note: The source comments describe an \(L^2\)-orthonormal scaling, but the current implementation sets the normalization factor to `1.0`.
-
 ---
 
-## 7. Pyramid basis
+## 6. Pyramid basis
 
 The pyramid basis is evaluated by:
 
@@ -489,11 +491,9 @@ with:
 
 for \(i+j>0\), and zero for \(i+j=0\).
 
-> Note: The source comments describe an \(L^2\)-orthonormal scaling, but the current implementation sets the normalization factor to `1.0`.
-
 ---
 
-## 8. Tetrahedral basis
+## 7. Tetrahedral basis
 
 The tetrahedral basis is evaluated by:
 
@@ -588,130 +588,9 @@ P_k^{2i+2j+2,0}(\eta_3)
 
 The derivatives include product-rule contributions from the collapsed factors and the Jacobi polynomial derivatives.
 
-> Note: The source comments describe an \(L^2\)-orthonormal scaling, but the current implementation sets the normalization factor to `1.0`.
-
 ---
 
-## 9. High-order modal shells
-
-The function:
-
-```cpp
-highOrderModeIndices
-```
-
-returns the indices of modal basis functions located in the highest polynomial shells.
-
-This is useful for:
-
-- modal sensors,
-- troubled-cell indicators,
-- limiters,
-- artificial-diffusion sensors.
-
-The shell definition depends on the cell topology.
-
-For hexahedron and tetrahedron:
-
-\[
-\text{shell}(i,j,k)
-=
-i+j+k
-\]
-
-For prism:
-
-\[
-\text{shell}(i,j,k)
-=
-\max(i, j+k)
-\]
-
-For pyramid:
-
-\[
-\text{shell}(i,j,k)
-=
-\max(i,j)+k
-\]
-
-If `nShells = 1`, the function selects only the highest-order shell.
-
-If `nShells > 1`, the function selects multiple high-order shells.
-
-This avoids duplicating basis-ordering logic in sensors and limiters.
-
----
-
-## 10. Basis-function ordering
-
-The basis functions are stored in the same order as the nested loops used in the implementation.
-
-For hexahedron and tetrahedron:
-
-```text
-for i
-    for j
-        for k
-```
-
-with:
-
-\[
-i+j+k \le p
-\]
-
-For prism:
-
-```text
-for i
-    for j
-        for k
-```
-
-with:
-
-\[
-k \le p-j
-\]
-
-For pyramid:
-
-```text
-for k
-    for i
-        for j
-```
-
-with:
-
-\[
-i,j \le p-k
-\]
-
-This ordering is important because the DoF index in the DG field corresponds directly to this modal basis ordering.
-
----
-
-## 11. Implementation summary
-
-The basis-function utilities provide the following functions:
-
-| Function | Purpose |
-|---|---|
-| `getNumBasis` | Return number of basis functions for a cell type and polynomial order |
-| `highOrderModeIndices` | Return selected high-order modal indices |
-| `computeHexBasisAndDerivatives` | Evaluate hexahedral basis and derivatives |
-| `computePrismBasisAndDerivatives` | Evaluate prism basis and derivatives |
-| `computePyramidBasisAndDerivatives` | Evaluate pyramid basis and derivatives |
-| `computeTetBasisAndDerivatives` | Evaluate tetrahedral basis and derivatives |
-
-These functions are low-level mathematical utilities.  
-They are used by higher-level DG mesh, cell, and field classes to prepare the data required for volume and surface integration.
-
----
-
-## 12. Summary
+## 8. Summary
 
 The basis-function layer provides the polynomial representation used by DGFoam.
 

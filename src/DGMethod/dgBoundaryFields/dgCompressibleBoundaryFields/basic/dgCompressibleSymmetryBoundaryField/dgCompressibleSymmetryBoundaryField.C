@@ -50,11 +50,32 @@ dgCompressibleSymmetryBoundaryField::dgCompressibleSymmetryBoundaryField
 )
 :
     dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
-    velocityWeakEnforcement_
+    weakEnforcement_
     (
-        dict.lookupOrDefault<bool>("velocityWeakEnforcement", false)
+        dict.lookupOrDefault<bool>("weakEnforcement", false)
+    ),
+    weakEnforcementTangentialAngleTolDeg_
+    (
+        dict.lookupOrDefault<scalar>
+        (
+            "weakEnforcementTangentialAngleTolDeg",
+            5.0
+        )
+    ),
+    weakEnforcementTangentialMinSpeed_
+    (
+        dict.lookupOrDefault<scalar>
+        (
+            "weakEnforcementTangentialMinSpeed",
+            1e-6
+        )
     )
-{}
+{
+    weakEnforcementTangentialAngleTolDeg_ =
+        min(max(weakEnforcementTangentialAngleTolDeg_, scalar(0)), scalar(90));
+    weakEnforcementTangentialMinSpeed_ =
+        max(weakEnforcementTangentialMinSpeed_, scalar(0));
+}
 
 
 void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
@@ -74,7 +95,25 @@ void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
     rhoPlus  = rhoMinus;
     rhoUPlus = rhoUMinus;
 
-    if (velocityWeakEnforcement_)
+    const scalar rhoMinusSafe = max(rhoMinus, SMALL);
+    const vector UMinus = rhoUMinus/rhoMinusSafe;
+    const scalar magUMinus = mag(UMinus);
+    const scalar cosTheta =
+        magUMinus > weakEnforcementTangentialMinSpeed_
+      ? min(mag(n & UMinus)/magUMinus, scalar(1))
+      : scalar(1);
+    const scalar tangentialCosTol =
+        Foam::sin
+        (
+            weakEnforcementTangentialAngleTolDeg_*constant::mathematical::pi
+           /scalar(180)
+        );
+    const bool useWeakEnforcement =
+        weakEnforcement_
+     && magUMinus > weakEnforcementTangentialMinSpeed_
+     && cosTheta <= tangentialCosTol;
+
+    if (useWeakEnforcement)
     {
         rhoUPlus -= (n & rhoUMinus)*n;
     }

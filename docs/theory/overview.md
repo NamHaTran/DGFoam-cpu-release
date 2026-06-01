@@ -12,17 +12,16 @@ Instead, it explains the main ideas required to understand the solver structure 
 
 ## 1. Governing equations
 
-DGFoam is designed to solve conservation laws.
+DGFoam is designed to solve conservation laws and related PDE systems.
 
-For compressible flow, the main target is the compressible Navier-Stokes-Fourier system.  
-In conservative form, it can be written as:
+A general equation solved by the DG method can be written as:
 
 \[
 \frac{\partial \mathbf{U}}{\partial t}
 +
 \nabla \cdot \mathbf{F}_{c}(\mathbf{U})
 -
-\nabla \cdot \mathbf{F}_{v}(\mathbf{U}, \nabla \mathbf{U})
+\nabla \cdot \mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
 =
 \mathbf{Q}
 \]
@@ -31,45 +30,14 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{U}\) | Conservative variable vector |
+| \(\mathbf{U}\) | Dependent variable, or vector of dependent variables |
 | \(\mathbf{F}_{c}\) | Convective flux |
-| \(\mathbf{F}_{v}\) | Viscous or diffusive flux |
+| \(\mathbf{F}_{d}\) | Diffusive flux |
 | \(\mathbf{Q}\) | Source term |
 
-For three-dimensional compressible flow, the conservative variables are commonly written as:
+Depending on the equation being solved, \(\mathbf{U}\) may represent a scalar field or a vector of physical variables, such as velocity, pressure, density, energy, or other transported quantities.
 
-\[
-\mathbf{U}
-=
-\begin{bmatrix}
-\rho \\
-\rho u \\
-\rho v \\
-\rho w \\
-\rho E_c
-\end{bmatrix}
-\]
-
-or equivalently:
-
-\[
-\mathbf{U}
-=
-\begin{bmatrix}
-\rho \\
-\rho \mathbf{u} \\
-E
-\end{bmatrix}
-\]
-
-where:
-
-| Symbol | Meaning |
-|---|---|
-| \(\rho\) | Density |
-| \(\mathbf{u} = (u,v,w)\) | Velocity vector |
-| \(E_c\) | Total energy per unit mass |
-| \(E = \rho E_c\) | Total energy per unit volume |
+For example, \(\mathbf{U}\) can denote one dependent variable \(q\), or a collection of dependent variables used by a particular solver. The overview uses \(\mathbf{U}\) in this general sense rather than tying it to one specific set of governing equations.
 
 ---
 
@@ -282,7 +250,7 @@ for each cell:
 Volume terms are mainly related to:
 
 - convective flux contribution,
-- viscous or diffusive flux contribution,
+- diffusive flux contribution,
 - source terms.
 
 ---
@@ -388,21 +356,21 @@ In DGFoam, flux solvers are implemented as separate numerical components so that
 
 ---
 
-## 8. Viscous terms
+## 8. Diffusive terms
 
-For Navier-Stokes equations, viscous terms require gradients of the solution.
+Diffusive terms require gradients of the dependent variables.
 
-The viscous flux depends on:
+The diffusive flux depends on:
 
 \[
-\mathbf{F}_{v}
+\mathbf{F}_{d}
 =
-\mathbf{F}_{v}(\mathbf{U}, \nabla \mathbf{U})
+\mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
 \]
 
 In DG methods, gradient handling is more complex than in standard finite volume methods because the solution is discontinuous across faces.
 
-A DG viscous discretization usually needs:
+A DG diffusive discretization usually needs:
 
 - cell-local gradients,
 - face values,
@@ -410,7 +378,7 @@ A DG viscous discretization usually needs:
 - boundary-condition contribution,
 - stable surface terms.
 
-In DGFoam, viscous-term handling is separated from the main solver structure as much as possible, so that the formulation can be modified or improved.
+In DGFoam, diffusive-term handling is separated from the main solver structure as much as possible, so that the formulation can be modified or improved.
 
 ---
 
@@ -595,7 +563,7 @@ The theory documentation is divided into several pages:
 - **Numerical Flux**  
   Convective flux solvers and face coupling.
 
-- **Viscous Terms**  
+- **Diffusive Terms**  
   Treatment of gradients and diffusion terms.
 
 - **Time Integration**  

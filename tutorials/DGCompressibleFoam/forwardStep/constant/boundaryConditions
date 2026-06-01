@@ -1,0 +1,72 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      boundaryConditions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+internalField
+{
+    p       101325;
+    T       300;
+    U       (1041.572496421631 0 0);
+}
+
+boundaryField
+{
+    inlet
+    {
+        type        compressible::fixedValue;
+        pValue      101325;
+        TValue      300;
+        UValue      (1041.572496421631 0 0);
+    }
+
+    outlet
+    {
+        //type            compressible::zeroGradient;
+        type        compressible::RiemannInvariantBC;
+        pInf        101325;
+        TInf        300;
+        UInf        (1041.572496421631 0 0);
+    }
+
+    bottom
+    {
+        type            compressible::symmetry;
+    }
+
+    top
+    {
+        type            compressible::symmetry;
+    }
+
+    obstacle
+    {
+        type            compressible::slipWall;
+        weakEnforcement true;
+        weakEnforcementTangentialAngleTolDeg 20;
+    }
+
+    symmetryZ0
+    {
+        type            compressible::symmetry;
+    }
+    
+    symmetryZ05
+    {
+        type            compressible::symmetry;
+    }
+}
+
+
+// ************************************************************************* //

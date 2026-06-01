@@ -8,6 +8,9 @@ repo_url: "https://github.com/NamHaTran/DGFoam"
 theme:
   name: readthedocs
   
+extra_css:
+  - css/extra.css
+  
 markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
@@ -24,13 +27,13 @@ nav:
 
   - Theory:
       - Overview: theory/overview.md
-      - Governing Equations: theory/governing-equations.md
       - DG Formulation: theory/dg-formulation.md
       - Basis Functions: theory/basis-functions.md
       - Gauss Integration: theory/gauss-integration.md
       - Numerical Flux: theory/numerical-flux.md
       - Gradient Estimation: theory/viscous-terms.md
       - Time Integration: theory/time-integration.md
+      - Governing Equations: theory/governing-equations.md
 
   - User Guide:
       - Case Structure: user-guide/case-structure.md

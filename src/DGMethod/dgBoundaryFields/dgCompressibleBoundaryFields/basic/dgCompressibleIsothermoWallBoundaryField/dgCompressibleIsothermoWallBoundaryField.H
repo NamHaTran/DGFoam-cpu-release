@@ -55,7 +55,7 @@ class dgCompressibleVelocitySlipModel;
  *
  * \f[
  *     \mathbf{U}_b = \mathbf{U}_w, \qquad
- *     T^+ = T_w, \qquad
+ *     T_b = T_w, \qquad
  *     p^+ = p^- .
  * \f]
  *
@@ -87,7 +87,9 @@ class dgCompressibleVelocitySlipModel;
  * \verbatim
  * TValue                    300;       // Required fixed wall temperature
  * rampTime                  0;         // Optional linear ramp duration
- * velocityWeakEnforcement   false;     // Optional use UBC directly as ghost U
+ * weakEnforcement           false;     // Optional weak ghost values near tangential flow
+ * weakEnforcementTangentialAngleTolDeg 5;    // Optional angular tolerance around 90 deg
+ * weakEnforcementTangentialMinSpeed 1e-6;    // Optional minimum speed for angle test
  * enableUSlip               false;     // Optional velocity-slip correction
  * USlipModel                Maxwell;   // Required only when enableUSlip true
  * USlipCoefficients         { ... }    // Optional model coefficients
@@ -116,14 +118,22 @@ private:
     scalar rampTime_;
 
     /**
-     * \brief Select weak or mirrored velocity enforcement for the ghost state.
+     * \brief Select weak or mirrored enforcement for the ghost state.
      *
      * \details
-     * When true, the ghost velocity is the target boundary velocity.  When
-     * false, the ghost velocity is mirrored about the boundary value as
-     * \f$\mathbf{U}^+ = 2\mathbf{U}_b - \mathbf{U}^-\f$.
+     * When true and the owner velocity is nearly tangential to the boundary,
+     * the ghost velocity and temperature are the target boundary values.
+     * Otherwise, they are mirrored about the boundary values as
+     * \f$\mathbf{U}^+ = 2\mathbf{U}_b - \mathbf{U}^-\f$ and
+     * \f$T^+ = 2T_b - T^-\f$.
      */
-    bool velocityWeakEnforcement_;
+    bool weakEnforcement_;
+
+    /** \brief Angular tolerance in degrees for weak enforcement near tangential flow. */
+    scalar weakEnforcementTangentialAngleTolDeg_;
+
+    /** \brief Minimum speed required before applying the tangential-flow test. */
+    scalar weakEnforcementTangentialMinSpeed_;
 
     /** \brief Enable run-time selectable velocity-slip model. */
     bool enableUSlip_;
@@ -270,7 +280,7 @@ public:
      *
      * \details
      * Stores the ramped target wall state directly, without the mirrored ghost
-     * velocity used for strong enforcement.
+     * values used for strong enforcement.
      */
     virtual void updatePrimitiveBCValue
     (

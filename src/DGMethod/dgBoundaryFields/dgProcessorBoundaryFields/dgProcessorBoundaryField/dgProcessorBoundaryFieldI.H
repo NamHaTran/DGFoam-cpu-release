@@ -85,7 +85,7 @@ void dgProcessorBoundaryField<Type>::update
     // Reserve one temporary message tag for this entire processor exchange.
     // This isolates the DG communication from any other MPI traffic that may
     // happen in the solver during the same stage.
-    const int oldTag = UPstream::incrMsgType();
+    const int oldTag = UPstream::incrMsgType(100);
 
     // PstreamBuffers with nonBlocking comms implements the common OpenFOAM
     // two-phase pattern:

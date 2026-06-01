@@ -156,6 +156,15 @@ int main(int argc, char *argv[])
 
     forAll(timeDirs, timeI)
     {
+        if (timeDirs[timeI].name() == runTime.constant())
+        {
+            WarningInFunction
+                << "Skipping non-time directory '" << runTime.constant()
+                << "'. dgToVTKLagrange requires rho, rhoU, and E in a "
+                << "numeric time directory." << nl;
+            continue;
+        }
+
         runTime.setTime(timeDirs[timeI], timeI);
 
         Info<< "Exporting time " << runTime.timeName() << nl;

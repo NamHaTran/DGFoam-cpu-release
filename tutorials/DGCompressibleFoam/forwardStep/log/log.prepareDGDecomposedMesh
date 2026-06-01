@@ -1,0 +1,36 @@
+/*---------------------------------------------------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+Build  : _8dbc61e11c-20241220 OPENFOAM=2412 version=v2412
+Arch   : "LSB;label=32;scalar=64"
+Exec   : prepareDGDecomposedMesh
+Date   : Jun 01 2026
+Time   : 10:09:05
+Host   : nam
+PID    : 13230
+I/O    : uncollated
+Case   : /home/nam-ha-tran/OpenFOAM/DGFoam/tutorials/DGCompressibleFoam/forwardStep
+nProcs : 1
+trapFpe: Floating point exception trapping enabled (FOAM_SIGFPE).
+fileModificationChecking : Monitoring run-time modified files using timeStampMaster (fileModificationSkew 5, maxFileModificationPolls 20)
+allowSystemOperations : Allowing user-supplied system call operations
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+Create time
+
+Create mesh for time = 0
+
+Creating DG Geometric Mesh with polynomial order 1
+
+Detected 4 processor directories
+
+Processing processor 0
+Processing processor 1
+Processing processor 2
+Processing processor 3
+
+prepareDGDecomposedMesh finished.

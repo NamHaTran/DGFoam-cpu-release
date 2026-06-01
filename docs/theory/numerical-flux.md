@@ -1091,35 +1091,7 @@ A practical development strategy is:
 
 ---
 
-## 16. Adding a new flux solver
-
-A new flux solver should follow the existing `dgFluxSolver` interface.
-
-The general development steps are:
-
-```text
-1. Create a new derived flux-solver class.
-2. Register it with the runtime selection table.
-3. Implement computeFlux for scalar or vector faceGaussField data.
-4. Read required coefficients from dictionary.
-5. Test first with a simple scalar or one-dimensional problem.
-6. Then connect it to mass, momentum, or energy terms.
-```
-
-The new class should clearly define:
-
-| Item | Meaning |
-|---|---|
-| equation type | Which equation the solver supports |
-| flux type | Convective, diffusive, or both |
-| input state | Conservative or primitive variables required |
-| output flux | Stored quantity in the output faceGaussField |
-| wave speed | If the method uses an upwind dissipation term |
-| boundary behavior | How boundary plus states are interpreted |
-
----
-
-## 17. Summary
+## 16. Summary
 
 The numerical flux layer is the mechanism that connects discontinuous cell solutions across faces.
 

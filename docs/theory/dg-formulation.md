@@ -5,7 +5,7 @@ This page describes the Discontinuous Galerkin formulation used as the numerical
 The purpose of this page is to explain the mathematical structure behind the solver implementation:
 
 ```text
-conservation law
+transport equation
       ↓
 local polynomial approximation
       ↓
@@ -23,9 +23,9 @@ Equation-specific details for `DGCompressibleFoam` are described in the governin
 
 ---
 
-## 1. Conservation-law form
+## 1. Transport equation
 
-Consider a general conservation law:
+Consider a general transport equation:
 
 \[
 \frac{\partial \mathbf{U}}{\partial t}
@@ -39,7 +39,7 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{U}\) | Conservative variable vector |
+| \(\mathbf{U}\) | Dependent variable, or vector of dependent variables |
 | \(\mathbf{F}\) | Total flux |
 | \(\mathbf{Src}\) | Source term |
 
@@ -68,7 +68,9 @@ Therefore, the equation can also be written as:
 In this convention, any physical minus signs in viscous or diffusive terms are
 included inside \(\mathbf{F}_{d}\) itself.
 
-In DGFoam, the conservative variables are approximated locally inside each cell.
+Depending on the equation being solved, \(\mathbf{U}\) may represent one transported variable or a collection of dependent variables, such as velocity, pressure, density, energy, or other fields.
+
+In DGFoam, the dependent variables are approximated locally inside each cell.
 
 ---
 
@@ -153,7 +155,7 @@ where:
 
 | Symbol | Meaning |
 |---|---|
-| \(\mathbf{U}_h\) | DG approximation of the conservative variable |
+| \(\mathbf{U}_h\) | DG approximation of the dependent variable |
 | \(\mathbf{U}_{j}^{e}\) | DoF coefficient in cell \(e\) |
 | \(\phi_j^{e}\) | Local basis function |
 | \(N_p\) | Number of basis functions or DoFs in the cell |
@@ -339,6 +341,32 @@ M_{ij}^{e}
 \, d\Omega
 \]
 
+DGFoam uses an orthogonal basis. Therefore, different basis functions are orthogonal inside each cell:
+
+\[
+M_{ij}^{e}
+=
+0
+\quad
+\text{for}
+\quad
+i \ne j
+\]
+
+As a result, the local mass matrix is diagonal:
+
+\[
+\mathbf{M}^{e}
+=
+\text{diag}
+\left(
+M_{00}^{e},
+M_{11}^{e},
+...,
+M_{N_p-1,N_p-1}^{e}
+\right)
+\]
+
 Then the time term becomes:
 
 \[
@@ -364,7 +392,16 @@ where:
 | \(\mathbf{U}^{e}\) | Vector of DoFs in cell \(e\) |
 | \(\mathbf{R}^{e}\) | Local residual vector |
 
-In DGFoam, the mass-matrix operation or mass projection is handled by built-in DG components.
+Because \(\mathbf{M}^{e}\) is diagonal, solving
+
+\[
+\mathbf{M}^{e}
+\frac{d\mathbf{U}^{e}}{dt}
+=
+\mathbf{R}^{e}
+\]
+
+is straightforward: each DoF is divided by its corresponding diagonal mass entry. In DGFoam, this mass-matrix operation or mass projection is handled by built-in DG components.
 
 ---
 
@@ -691,7 +728,7 @@ In a DG method, these gradients may be reconstructed using auxiliary equations.
 A general auxiliary gradient equation can be written as:
 
 \[
-\mathbf{G}
+\mathbf{S}
 =
 \nabla \mathbf{U}
 \]
@@ -701,7 +738,7 @@ In weak form, for each test function \(\phi_i\):
 \[
 \int_{\Omega_e}
 \phi_i
-\mathbf{G}_h
+\mathbf{S}_h
 \, d\Omega
 =
 \int_{\Omega_e}
@@ -715,7 +752,7 @@ After integration by parts:
 \[
 \int_{\Omega_e}
 \phi_i
-\mathbf{G}_h
+\mathbf{S}_h
 \, d\Omega
 =
 \int_{\partial \Omega_e}

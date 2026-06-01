@@ -275,10 +275,11 @@ void Foam::rhoBasedConservative::update(const label& cellI)
 {
     // Conservative fields
     const GaussField<scalar>& rhoG  = rho_.gaussFields()[cellI];
+    const GaussField<vector>& rhoUG = rhoU_.gaussFields()[cellI];
     const GaussField<scalar>& EG    = E_.gaussFields()[cellI];
-    const GaussField<vector>& UG    = U_.gaussFields()[cellI];
 
     // Thermo fields
+    GaussField<vector>& UG      = U_.gaussFields()[cellI];
     GaussField<scalar>& TG      = T_.gaussFields()[cellI];
     GaussField<scalar>& pG      = p_.gaussFields()[cellI];
     GaussField<scalar>& heG     = he_.gaussFields()[cellI];
@@ -286,7 +287,28 @@ void Foam::rhoBasedConservative::update(const label& cellI)
     GaussField<scalar>& muG     = mu_.gaussFields()[cellI];
     GaussField<scalar>& kappaG  = kappa_.gaussFields()[cellI];
 
+    const scalar rhoMean = rho_.dof()[cellI].dof()[0];
+    const vector& rhoUMean = rhoU_.dof()[cellI].dof()[0];
+    const scalar EMean = E_.dof()[cellI].dof()[0];
+    const scalar rhoMeanSafe = safeDensity(rhoMean);
+    const vector UMean = rhoUMean/rhoMeanSafe;
+    const scalar heMean =
+        EMean/rhoMeanSafe - 0.5*magSqr(UMean);
+
+    setTMean
+    (
+        cellI,
+        calcRawTemperatureFromRhoHe(rhoMeanSafe, heMean)
+    );
+
     const auto rhoExpr = dg::expr(rhoG);
+
+    dg::assign
+    (
+        UG,
+        dg::expr(rhoUG)/rhoExpr
+    );
+
     const auto heExpr =
         dg::expr(EG)/rhoExpr - 0.5*dg::magSqr(dg::expr(UG));
 
@@ -304,12 +326,12 @@ void Foam::rhoBasedConservative::update(const label& cellI)
         TG,
         dg::map
         (
-            [this](const scalar rho, const scalar he)
+            [this, cellI](const scalar rho, const scalar he)
             {
                 return clampTemperature
                 (
-                    calcRawTemperatureFromRhoHe(rho, he),
-                    scalar(SMALL)
+                    cellI,
+                    calcRawTemperatureFromRhoHe(rho, he)
                 );
             },
             rhoExpr,
@@ -564,6 +586,20 @@ void Foam::rhoBasedConservative::updateBC(const label& cellI)
     boundaryGaussField<scalar> muB(rhoB.size());
     boundaryGaussField<scalar> kappaB(rhoB.size());
 
+    const scalar rhoMean = rho_.dof()[cellI].dof()[0];
+    const vector& rhoUMean = rhoU_.dof()[cellI].dof()[0];
+    const scalar EMean = E_.dof()[cellI].dof()[0];
+    const scalar rhoMeanSafe = safeDensity(rhoMean);
+    const vector UMean = rhoUMean/rhoMeanSafe;
+    const scalar heMean =
+        EMean/rhoMeanSafe - 0.5*magSqr(UMean);
+
+    setTMean
+    (
+        cellI,
+        calcRawTemperatureFromRhoHe(rhoMeanSafe, heMean)
+    );
+
     // Rebuild thermo boundary traces from the ghost conservative state.
     for (label gpI = 0; gpI < rhoB.size(); ++gpI)
     {
@@ -575,8 +611,8 @@ void Foam::rhoBasedConservative::updateBC(const label& cellI)
         const scalar T =
             clampTemperature
             (
-                calcRawTemperatureFromRhoHe(rhoB[gpI], heB[gpI]),
-                scalar(SMALL)
+                cellI,
+                calcRawTemperatureFromRhoHe(rhoB[gpI], heB[gpI])
             );
 
         TB[gpI] = T;

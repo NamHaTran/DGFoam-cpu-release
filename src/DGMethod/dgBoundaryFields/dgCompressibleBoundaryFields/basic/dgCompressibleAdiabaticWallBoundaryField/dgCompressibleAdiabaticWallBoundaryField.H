@@ -53,7 +53,7 @@ class dgCompressibleVelocitySlipModel;
  * temperature-jump model is applied by this boundary condition.
  *
  * \f[
- *     \mathbf{U}^+ = \mathbf{U}_w, \qquad
+ *     \mathbf{U}_b = \mathbf{U}_w, \qquad
  *     T^+ = T^-, \qquad
  *     p^+ = p^- .
  * \f]
@@ -66,10 +66,13 @@ class dgCompressibleVelocitySlipModel;
  *
  * Required/optional dictionary entries:
  * \verbatim
- * enableUSlip        false;       // Optional Maxwell-type slip correction
- * USlipModel         Maxwell;     // Required only when enableUSlip is true
- * USlipCoefficients  { ... }      // Optional model-specific coefficients
- * Uwall              (0 0 0);     // Optional prescribed wall velocity
+ * weakEnforcement                    false;  // Optional weak ghost velocity near tangential flow
+ * weakEnforcementTangentialAngleTolDeg 5;    // Optional angular tolerance around 90 deg
+ * weakEnforcementTangentialMinSpeed  1e-6;   // Optional minimum speed for angle test
+ * enableUSlip                        false;  // Optional Maxwell-type slip correction
+ * USlipModel                         Maxwell;// Required only when enableUSlip is true
+ * USlipCoefficients                  { ... } // Optional model-specific coefficients
+ * Uwall                              (0 0 0);// Optional prescribed wall velocity
  * \endverbatim
  *
  * The ghost conservative state is recovered from
@@ -81,6 +84,23 @@ class dgCompressibleAdiabaticWallBoundaryField
     public dgCompressibleBoundaryField
 {
 private:
+
+    /**
+     * \brief Select weak or mirrored velocity enforcement for the ghost state.
+     *
+     * \details
+     * When true and the owner velocity is nearly tangential to the boundary,
+     * the ghost velocity is the target boundary velocity.  Otherwise it is
+     * mirrored about the boundary value as
+     * \f$\mathbf{U}^+ = 2\mathbf{U}_b - \mathbf{U}^-\f$.
+     */
+    bool weakEnforcement_;
+
+    /** \brief Angular tolerance in degrees for weak enforcement near tangential flow. */
+    scalar weakEnforcementTangentialAngleTolDeg_;
+
+    /** \brief Minimum speed required before applying the tangential-flow test. */
+    scalar weakEnforcementTangentialMinSpeed_;
 
     /** \brief Enable the run-time selectable velocity-slip model. */
     bool enableUSlip_;
@@ -148,9 +168,9 @@ public:
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *
      * \details
-     * Reads \c enableUSlip, optional \c Uwall, and constructs the selected
-     * velocity-slip model when requested.  Temperature-jump entries are ignored
-     * by design for an adiabatic wall.
+     * Reads \c weakEnforcement, \c enableUSlip, optional \c Uwall, and
+     * constructs the selected velocity-slip model when requested.
+     * Temperature-jump entries are ignored by design for an adiabatic wall.
      */
     dgCompressibleAdiabaticWallBoundaryField
     (
@@ -168,8 +188,9 @@ public:
      *
      * \details
      * Reconstructs \f$T^-\f$ and \f$p^-\f$ from the owner conservative state,
-     * evaluates the wall/slip velocity, keeps \f$T_b=T^-\f$, and converts the
-     * resulting primitive wall state to conservative ghost variables.
+     * evaluates the wall/slip velocity, keeps \f$T^+=T^-\f$, applies the
+     * selected velocity enforcement, and converts the resulting primitive
+     * ghost state to conservative variables.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.
@@ -200,8 +221,8 @@ public:
      * \brief Build the conservative value used as the primitive boundary state.
      *
      * \details
-     * Uses the same target state as \c updateConservativeGhostState so that
-     * strongly imposed and diagnostic boundary values remain consistent.
+     * Stores the target boundary state directly, without the mirrored ghost
+     * velocity used for strong enforcement.
      */
     virtual void updatePrimitiveBCValue
     (

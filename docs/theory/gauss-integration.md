@@ -408,33 +408,7 @@ This structure keeps the mathematical integration code independent from the deta
 
 ---
 
-## 9. Why shared quadrature loops are used
-
-Many residual terms use the same quadrature points, weights, and geometric factors.
-
-Instead of building temporary fields and integrating them separately, DGFoam uses shared quadrature loops.
-
-For example:
-
-```text
-for each Gauss point:
-    sum active flux fields
-    multiply by basis or basis gradient
-    multiply by Jacobian and weight
-    accumulate result
-```
-
-This has several advantages:
-
-- avoids temporary summed fields,
-- reduces memory traffic,
-- keeps the integration logic centralized,
-- makes residual assembly easier to extend,
-- prepares the code structure for future GPU-oriented implementation.
-
----
-
-## 10. Summary
+## 9. Summary
 
 Gauss integration in DGFoam can be summarized as:
 

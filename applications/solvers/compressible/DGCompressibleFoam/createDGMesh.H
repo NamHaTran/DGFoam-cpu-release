@@ -1,3 +1,8 @@
+if (Pstream::parRun())
+{
+    mesh.globalData();
+}
+
 // dgGeomMesh is the bridge between fvMesh and DG operators. It owns the
 // DG cells/faces, precomputed quadrature data, basis information, and cell
 // metrics shared by all DG fields and DG operators. A useful mental model is

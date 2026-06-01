@@ -64,7 +64,9 @@ dgCompressibleIsothermoWallBoundaryField
     dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
     TValue_(Zero),
     rampTime_(Zero),
-    velocityWeakEnforcement_(false),
+    weakEnforcement_(false),
+    weakEnforcementTangentialAngleTolDeg_(5.0),
+    weakEnforcementTangentialMinSpeed_(1e-6),
     enableUSlip_(false),
     enableTJump_(false),
     Uwall_(Zero),
@@ -73,11 +75,27 @@ dgCompressibleIsothermoWallBoundaryField
 {
     TValue_ = dict.get<scalar>("TValue");
     rampTime_ = dict.lookupOrDefault<scalar>("rampTime", 0);
-    velocityWeakEnforcement_ =
-        dict.lookupOrDefault<bool>("velocityWeakEnforcement", false);
+    weakEnforcement_ = dict.lookupOrDefault<bool>("weakEnforcement", false);
+    weakEnforcementTangentialAngleTolDeg_ =
+        dict.lookupOrDefault<scalar>
+        (
+            "weakEnforcementTangentialAngleTolDeg",
+            5.0
+        );
+    weakEnforcementTangentialMinSpeed_ =
+        dict.lookupOrDefault<scalar>
+        (
+            "weakEnforcementTangentialMinSpeed",
+            1e-6
+        );
     enableUSlip_ = dict.lookupOrDefault<bool>("enableUSlip", false);
     enableTJump_ = dict.lookupOrDefault<bool>("enableTJump", false);
     Uwall_ = dict.lookupOrDefault<vector>("Uwall", vector::zero);
+
+    weakEnforcementTangentialAngleTolDeg_ =
+        min(max(weakEnforcementTangentialAngleTolDeg_, scalar(0)), scalar(90));
+    weakEnforcementTangentialMinSpeed_ =
+        max(weakEnforcementTangentialMinSpeed_, scalar(0));
 
     if (enableUSlip_)
     {
@@ -269,9 +287,9 @@ scalar dgCompressibleIsothermoWallBoundaryField::wallTemperature
  * \details
  * The owner conservative state is converted to primitive form, optional
  * slip/jump models provide target wall velocity and temperature, and ramping
- * blends those targets from the owner state.  Strong velocity enforcement uses
- * \f$\mathbf{U}^+ = 2\mathbf{U}_b - \mathbf{U}^-\f$; weak enforcement uses
- * \f$\mathbf{U}^+ = \mathbf{U}_b\f$ directly.
+ * blends those targets from the owner state.  Strong enforcement mirrors the
+ * ghost velocity and temperature about the boundary values; weak enforcement
+ * uses the boundary values directly.
  */
 void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
 (
@@ -315,12 +333,32 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
 
     rhoPlus = rhoMinus;
 
+    const scalar magUMinus = mag(UMinus);
+    const scalar cosTheta =
+        magUMinus > weakEnforcementTangentialMinSpeed_
+      ? min(mag(n & UMinus)/magUMinus, scalar(1))
+      : scalar(1);
+    const scalar tangentialCosTol =
+        Foam::sin
+        (
+            weakEnforcementTangentialAngleTolDeg_*constant::mathematical::pi
+           /scalar(180)
+        );
+    const bool useWeakEnforcement =
+        weakEnforcement_
+     && magUMinus > weakEnforcementTangentialMinSpeed_
+     && cosTheta <= tangentialCosTol;
+
     const vector UPlus =
-        velocityWeakEnforcement_
+        useWeakEnforcement
       ? UBC
       : scalar(2)*UBC - UMinus;
+    const scalar TPlus =
+        useWeakEnforcement
+      ? TBC
+      : scalar(2)*TBC - TMinus;
 
-    const scalar hePlus = thermo_.calcHeFromRhoT(rhoMinusSafe, TBC);
+    const scalar hePlus = thermo_.calcHeFromRhoT(rhoMinusSafe, TPlus);
     rhoUPlus = rhoMinusSafe*UPlus;
 
     if (thermo_.heIsInternalEnergy())
@@ -329,7 +367,7 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
     }
     else
     {
-        const scalar pPlus = thermo_.eos().calcPFromRhoT(rhoMinusSafe, TBC);
+        const scalar pPlus = thermo_.eos().calcPFromRhoT(rhoMinusSafe, TPlus);
         EPlus = rhoMinusSafe*(hePlus + 0.5*magSqr(UPlus)) - pPlus;
     }
 }
@@ -419,6 +457,7 @@ void dgCompressibleIsothermoWallBoundaryField::correctFlux
     if (thermo_.selfDiffusion())
     {
         flux -= (flux & n)*n;
+        //flux *= 0;
     }
 }
 

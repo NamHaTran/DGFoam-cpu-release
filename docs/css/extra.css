@@ -1,0 +1,22 @@
+/* Increase the main document width for readthedocs theme */
+.wy-nav-content {
+    max-width: 95vw !important;
+}
+
+/* Let wide tables scroll horizontally */
+.rst-content table.docutils,
+.rst-content table.field-list {
+    width: max-content !important;
+    min-width: 100% !important;
+}
+
+/* Add horizontal scroll for table container */
+.rst-content .wy-table-responsive {
+    overflow-x: auto !important;
+}
+
+/* Prevent long equations from wrapping badly */
+.rst-content table td,
+.rst-content table th {
+    white-space: nowrap;
+}

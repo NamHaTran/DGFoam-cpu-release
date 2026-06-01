@@ -16,15 +16,13 @@ DGFoam/
 │   ├── DGCoreFields/
 │   ├── math/
 │   ├── DGMethod/
-│   ├── thermophysicalModels/
-│   └── reference_2DCode/
-├── test/
+│   └── thermophysicalModels/
 ├── etc/
-├── doc/
+├── docs/
 └── thirdPartySources/
 ```
 
-## Main design idea
+## 1. Main design idea
 
 The code is organized around five layers:
 
@@ -54,7 +52,7 @@ dgTimeDiscretization
 Updated conservative fields
 ```
 
-## `applications/`
+## 2. Applications
 
 The `applications/` directory contains executable programs.
 
@@ -95,8 +93,7 @@ DGCompressibleFoam/
 ├── synchPrimary.H
 ├── updateBC.H
 ├── stateResiduals/
-├── derivedFunctionObjects/
-└── testOperators/
+└── derivedFunctionObjects/
 ```
 
 The main execution pattern is:
@@ -116,7 +113,7 @@ The main execution pattern is:
    - advance conservative variables,
    - write fields.
 
-## `src/mesh/`
+## 3. Mesh
 
 The `mesh/` library builds the DG geometric layer from an OpenFOAM mesh.
 
@@ -190,7 +187,7 @@ Typical responsibilities:
 
 `meshTools` contains helper tools used by the DG mesh layer. These tools should stay small and focused. Geometry algorithms that are reused by several mesh classes should be placed here instead of being duplicated inside `dgGeomCell` or `dgGeomFace`.
 
-## `src/DGCoreFields/`
+## 4. DG Core Fields
 
 `DGCoreFields` contains the main DG field containers.
 
@@ -206,7 +203,7 @@ src/DGCoreFields/
 └── lnInclude/
 ```
 
-## Field hierarchy
+## 5. Field hierarchy
 
 The field layer separates three different ideas:
 
@@ -300,7 +297,7 @@ A `dgField` can be used in two modes:
 
 This design allows the solver to keep conservative variables as modal DG fields while using Gauss-point fields for compact pointwise algebra.
 
-## `src/math/`
+## 6. Math
 
 The `math/` library contains numerical tools used by the mesh, field, and DG method layers.
 
@@ -393,7 +390,7 @@ Typical responsibilities:
 
 `dgMath.H` acts as a convenience include for common DG math tools. Solver files can include this header when they need access to the standard DG math layer.
 
-## `src/DGMethod/`
+## 7. DG Method
 
 `DGMethod` contains the numerical-method layer. This is where DG operators, flux solvers, limiters, boundary-condition processors, mass projection, artificial diffusion, and time integration are implemented.
 
@@ -412,7 +409,7 @@ src/DGMethod/
 └── lnInclude/
 ```
 
-## PDE term system
+## 8. PDE term system
 
 The PDE term system is located in:
 
@@ -511,7 +508,7 @@ Important design detail:
 
 `dgResidual` stores non-owning pointers to PDE terms. Therefore, all PDE terms passed to `dgResidual::addTerm()` must remain alive until `calcResidual()` finishes.
 
-## Flux solvers
+## 9. Flux solvers
 
 Flux solvers are located in:
 
@@ -538,7 +535,7 @@ This module contains numerical fluxes for diffusive terms.
 
 In the current solver design, diffusive fluxes are connected to auxiliary gradient projection and central diffusive operators.
 
-## Boundary fields
+## 10. Boundary fields
 
 Boundary-condition logic is located in:
 
@@ -587,7 +584,7 @@ This module contains helper functions used by boundary-condition implementations
 
 Boundary-condition classes should use this module for repeated utility operations instead of duplicating code.
 
-## Limiters
+## 11. Limiters
 
 Limiter-related code is located in:
 
@@ -622,7 +619,7 @@ Typical responsibilities:
 
 This directory contains basic limiter implementations or shared limiter utilities.
 
-## Artificial diffusion
+## 12. Artificial diffusion
 
 Artificial diffusion is located in:
 
@@ -640,7 +637,7 @@ Typical responsibilities:
 - build artificial diffusive fluxes or residual contributions,
 - help stabilize high-order DG simulations.
 
-## Mass projection
+## 13. Mass projection
 
 Mass projection is located in:
 
@@ -658,7 +655,7 @@ Typical responsibilities:
 - support auxiliary equations,
 - support gradient projection used by viscous terms.
 
-## Time discretization
+## 14. Time discretization
 
 Time discretization is located in:
 
@@ -690,7 +687,7 @@ This is the base class for time-integration schemes.
 
 This directory contains concrete time schemes such as Euler or Runge-Kutta variants, depending on the implemented classes in the current branch.
 
-## `src/thermophysicalModels/`
+## 15. Thermophysical Models
 
 The `thermophysicalModels/` library contains thermodynamic, equation-of-state, transport, and conservative-variable models.
 
@@ -761,36 +758,7 @@ primitive state: rho, U, p, T
 thermo/transport properties: e, h, mu, kappa, etc.
 ```
 
-## `src/reference_2DCode/`
-
-This directory contains reference 2D code. It should be treated as development reference material rather than the main 3D solver infrastructure.
-
-Useful purposes:
-
-- compare older 2D algorithms with current 3D implementations,
-- preserve prototype code,
-- check mathematical logic during refactoring,
-- support debugging of basis functions, fluxes, or mapping logic.
-
-## `test/`
-
-The `test/` directory contains test programs and test cases.
-
-```text
-test/
-├── solvers/
-│   └── test/
-└── testMapping/
-```
-
-Typical purposes:
-
-- test mapping from reference to physical cells,
-- test basis-function evaluation,
-- test mesh and face connectivity,
-- test small solver components before they are used in the main solver.
-
-## Build system
+## 16. Build system
 
 DGFoam follows the OpenFOAM `wmake` style.
 
@@ -805,8 +773,8 @@ applications/Allwmake
 applications/Allwclean
 src/*/Make/files
 src/*/Make/options
-applications/*/Make/files
-applications/*/Make/options
+applications/solvers/*/*/Make/files
+applications/solvers/*/*/Make/options
 ```
 
 The top-level build process is:
@@ -828,7 +796,7 @@ Each library or solver has its own `Make/files` and `Make/options` files. These 
 - include paths,
 - linked OpenFOAM and DGFoam libraries.
 
-## Recommended reading order for developers
+## 17. Recommended reading order for developers
 
 A new developer should not start from every file at once. A practical reading order is:
 
@@ -921,104 +889,7 @@ src/DGMethod/dgTimeDiscretization/
 
 Focus on how residuals are used to update conservative DoFs.
 
-## How to add a new equation term
-
-To add a new term to an existing DG equation:
-
-1. Decide whether the term is a flux term or a source term.
-2. If it is a flux term, implement the cell flux and face flux data.
-3. If it is a source term, implement a cell Gauss source field.
-4. Derive from or follow the `dgPDETerm` interface.
-5. Register the term in the solver residual assembly.
-6. Test the term on a simple case before using it in a full simulation.
-
-Typical location:
-
-```text
-src/DGMethod/dgPDETerms/
-```
-
-## How to add a new numerical flux
-
-To add a new convective numerical flux:
-
-1. Add a new class under `dgFluxSolvers/convectiveFluxSolver/`.
-2. Follow the existing base-class interface.
-3. Add runtime-selection registration if the existing flux-solver system uses it.
-4. Add the class to the corresponding `Make/files`.
-5. Select it from `system/dgSchemes`.
-6. Test it with a 1D or simple 2D benchmark before using it in 3D.
-
-For diffusive fluxes, use:
-
-```text
-src/DGMethod/dgFluxSolvers/diffusiveFluxSolver/
-```
-
-## How to add a new boundary condition
-
-To add a new DG boundary condition:
-
-1. Decide whether it is general or compressible-flow-specific.
-2. For general boundary logic, use:
-
-```text
-src/DGMethod/dgBoundaryFields/dgGeneralBoundaryFields/
-```
-
-3. For compressible boundary logic, use:
-
-```text
-src/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/
-```
-
-4. Implement the update of plus-side face values.
-5. Add runtime-selection registration if required.
-6. Add the new source file to `Make/files`.
-7. Test it using a small mesh and simple initial condition.
-
-## How to add a new thermophysical model
-
-To add a new thermophysical model:
-
-1. Identify which part is new:
-   - equation of state,
-   - energy model,
-   - thermo model,
-   - transport model,
-   - conservative-variable conversion.
-2. Add the model under the matching directory in `src/thermophysicalModels/`.
-3. Follow the interface of the existing model in the same category.
-4. Add the source file to `Make/files`.
-5. Read model parameters from the case dictionary.
-6. Test primitive-to-conservative and conservative-to-primitive conversion carefully.
-
-## Notes for GPU-oriented refactoring
-
-The current code is written for CPU execution and follows OpenFOAM conventions. However, several design choices are useful for future GPU-oriented refactoring:
-
-- cell-local operations are naturally isolated,
-- residual assembly is local to each cell,
-- Gauss-point fields expose compact pointwise algebra,
-- basis data can be precomputed and cached,
-- DoF storage is separated from Gauss-point storage,
-- PDE terms are modular.
-
-Potential GPU refactoring targets:
-
-| Code part | GPU relevance |
-|---|---|
-| `cellDof` / `dofField` | Need contiguous device-friendly DoF storage. |
-| `GaussFields` | Need flat arrays for cell and face Gauss values. |
-| `dgBasisField` | Basis data should be precomputed and copied to device memory. |
-| `dgResidual` | Cell-local residual assembly is a natural GPU kernel target. |
-| `dgFluxSolvers` | Face flux evaluation is a natural GPU kernel target. |
-| `dgMassProjection` | Local mass-matrix operations can be batched. |
-| Boundary fields | Processor and boundary updates need careful host/device design. |
-
-The main challenge is that OpenFOAM containers and runtime polymorphism are convenient on CPU but not directly efficient on GPU. A future GPU backend would likely need a flattened backend data layer while keeping the current high-level CPU API as much as possible.
-
-## Summary
+## 18. Summary
 
 DGFoam is structured as a layered DG solver framework:
 
