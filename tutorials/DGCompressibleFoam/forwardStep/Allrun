@@ -11,5 +11,5 @@ decomposePar -force > log/log.decomposePar 2>&1 || exit 1
 prepareDGDecomposedMesh > log/log.prepareDGDecomposedMesh 2>&1 || exit 1
 mpirun -n 4 DGCompressibleFoam -parallel > log/log.DGCompressibleFoam 2>&1 || exit 1
 reconstructPar > log/log.reconstructPar 2>&1 || exit 1
-
+rm -rf processor*
 #------------------------------------------------------------------------------
