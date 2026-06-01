@@ -18,7 +18,8 @@ dgField<scalar> p
         IOobject::AUTO_WRITE
     ),
     dgMesh,
-    false
+    false,           // this field doesn't have DOF
+    true             // this field has mean values field declared inside dgField
 );
 
 dgField<scalar> T
@@ -32,7 +33,8 @@ dgField<scalar> T
         IOobject::AUTO_WRITE
     ),
     dgMesh,
-    false
+    false,           // this field doesn't have DOF
+    true             // this field has mean values field declared inside dgField
 );
 
 dgField<vector> U
@@ -46,7 +48,8 @@ dgField<vector> U
         IOobject::AUTO_WRITE
     ),
     dgMesh,
-    false
+    false,           // this field doesn't have DOF
+    true             // this field has mean values field declared inside dgField
 );
 
 // Primitive gradients are derived Gauss-value fields without DoFs.

@@ -114,15 +114,15 @@ void EulerFieldState<Type>::copyField
         forAll(dst.gaussFields(), cellI)
         {
             dst.dof()[cellI] = src.dof()[cellI];
-            dst.gaussFields()[cellI] = src.gaussFields()[cellI];
-            dst.dof().updateCellDof(cellI);
+            dst.setGaussField(cellI, src.gaussFields()[cellI]);
+            dst.updateCellDof(cellI);
         }
     }
     else
     {
         forAll(dst.gaussFields(), cellI)
         {
-            dst.gaussFields()[cellI] = src.gaussFields()[cellI];
+            dst.setGaussField(cellI, src.gaussFields()[cellI]);
         }
     }
 }

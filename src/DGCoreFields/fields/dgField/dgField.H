@@ -103,6 +103,12 @@ class dgField
         /** \brief Per-cell Gauss-point representation of the DG field. */
         List<GaussField<Type>> gaussFields_;
 
+        /** \brief Whether to keep a persistent cell-average volField. */
+        bool declareMeanField_;
+
+        /** \brief Optional persistent cell-average volField owned by this field. */
+        mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>> meanFieldPtr_;
+
         /**
          * Lazy processor-boundary synchronizer for this field.
          *
@@ -118,6 +124,23 @@ class dgField
          * be written in a ParaView-readable OpenFOAM volume-field format.
          */
         tmp<GeometricField<Type, fvPatchField, volMesh>> cellAverageVolField() const;
+
+        /**
+         * \brief Fill a volField with cell-average values from this DG field.
+         *
+         * \param avgField OpenFOAM volume field receiving the cell averages.
+         */
+        void updateMeanField
+        (
+            GeometricField<Type, fvPatchField, volMesh>& avgField
+        ) const;
+
+        /** \brief Update one cell value in a cell-average volField. */
+        void updateMeanFieldCell
+        (
+            GeometricField<Type, fvPatchField, volMesh>& avgField,
+            const label cellI
+        ) const;
 
 public:
 
@@ -143,7 +166,8 @@ public:
         (
             const IOobject& io,
             const dgGeomMesh& mesh,
-            bool hasDof = true
+            bool hasDof = true,
+            bool declareMeanField = false
         );
 
         /** \brief Copy construction is disabled. */
@@ -221,6 +245,52 @@ public:
         {
             return regIOobject::name();
         }
+
+        /** \brief Return true if this field owns a persistent mean volField. */
+        inline bool hasMeanField() const
+        {
+            return meanFieldPtr_.valid();
+        }
+
+        /**
+         * \brief Return the persistent mean volField, updating values first.
+         *
+         * Fatal error if the field was constructed without declareMeanField.
+         */
+        const GeometricField<Type, fvPatchField, volMesh>& meanField() const;
+
+        /**
+         * \brief Update the persistent mean volField owned by this DG field.
+         *
+         * Fatal error if the field was constructed without declareMeanField.
+         */
+        void updateMeanField() const;
+
+        /**
+         * \brief Update one persistent mean-field cell if this field owns one.
+         *
+         * This is a no-op when declareMeanField was false.
+         */
+        void updateMeanFieldCellIfPresent(const label cellI) const;
+
+        /**
+         * \brief Interpolate one cell from DOFs and refresh its mean value.
+         */
+        void interpolateFromDof(const label cellI);
+
+        /**
+         * \brief Rebuild one cell's DOF storage from its backing volFields.
+         */
+        void updateCellDof(const label cellI);
+
+        /**
+         * \brief Replace one cell GaussField and refresh its mean value.
+         */
+        void setGaussField
+        (
+            const label cellI,
+            const GaussField<Type>& field
+        );
 
         /**
          * \brief Synchronize processor-boundary data for this DG field.

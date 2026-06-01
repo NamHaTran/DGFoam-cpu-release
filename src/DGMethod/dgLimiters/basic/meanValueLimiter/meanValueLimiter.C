@@ -377,17 +377,17 @@ bool meanValueLimiter::limitCellMeanValue(const label cellID)
 
     if (updateRho)
     {
-        densityFieldPtr_->dof().updateCellDof(cellID);
+        densityFieldPtr_->updateCellDof(cellID);
     }
 
     if (updateRhoU)
     {
-        momentumFieldPtr_->dof().updateCellDof(cellID);
+        momentumFieldPtr_->updateCellDof(cellID);
     }
 
     if (updateE)
     {
-        energyFieldPtr_->dof().updateCellDof(cellID);
+        energyFieldPtr_->updateCellDof(cellID);
     }
 
     return updateRho || updateRhoU || updateE;

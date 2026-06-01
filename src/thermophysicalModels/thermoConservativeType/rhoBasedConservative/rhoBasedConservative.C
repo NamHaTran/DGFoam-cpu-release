@@ -398,6 +398,14 @@ void Foam::rhoBasedConservative::update(const label& cellI)
             dg::expr(TG)
         )
     );
+
+    U_.updateMeanFieldCellIfPresent(cellI);
+    T_.updateMeanFieldCellIfPresent(cellI);
+    p_.updateMeanFieldCellIfPresent(cellI);
+    he_.updateMeanFieldCellIfPresent(cellI);
+    a_.updateMeanFieldCellIfPresent(cellI);
+    mu_.updateMeanFieldCellIfPresent(cellI);
+    kappa_.updateMeanFieldCellIfPresent(cellI);
 }
 
 
@@ -553,6 +561,9 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
 
         compressibleBC.correctGradient(gradTG);
     }
+
+    gradP_.updateMeanFieldCellIfPresent(cellI);
+    gradT_.updateMeanFieldCellIfPresent(cellI);
 }
 
 

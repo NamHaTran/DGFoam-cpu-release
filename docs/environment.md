@@ -87,6 +87,7 @@ The DGFoam environment file defines several variables used by the build system a
 | `DG_ROOT` | Root directory of the DGFoam repository |
 | `DG_SRC` | Source-code directory of DGFoam |
 | `DG_APP` | Application directory of DGFoam |
+| `DGFOAM_TUTORIALS` | Tutorial cases directory |
 | `DG_THIRD_PARTY` | Third-party source directory used by DGFoam |
 | `DG_LIBBIN` | Directory for compiled DGFoam libraries |
 | `DG_APPBIN` | Directory for compiled DGFoam applications |

@@ -252,8 +252,8 @@ void dgLimiter::rebuildLimitedCellGaussFields()
             forAll(rebuildCellIDs, rebuildCellI)
             {
                 const label cellID = rebuildCellIDs[rebuildCellI];
-                field.dof().updateCellDof(cellID);
-                field.gaussFields()[cellID].interpolateFromDof();
+                field.updateCellDof(cellID);
+                field.interpolateFromDof(cellID);
             }
         }
         else
@@ -268,8 +268,8 @@ void dgLimiter::rebuildLimitedCellGaussFields()
             forAll(rebuildCellIDs, rebuildCellI)
             {
                 const label cellID = rebuildCellIDs[rebuildCellI];
-                field.dof().updateCellDof(cellID);
-                field.gaussFields()[cellID].interpolateFromDof();
+                field.updateCellDof(cellID);
+                field.interpolateFromDof(cellID);
             }
         }
     }

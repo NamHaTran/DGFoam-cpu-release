@@ -21,6 +21,7 @@
 #       - $DG_ROOT          : root directory of DGFS
 #       - $DG_SRC           : source code path
 #       - $DG_APP           : application path
+#       - $DGFOAM_TUTORIALS : tutorial cases path
 #       - $DG_THIRD_PARTY   : third-party sources (e.g., Boost, etc.)
 #
 #     Libraries will be installed in:
@@ -55,6 +56,7 @@ fi
 #-------------------------------------------------------------------------------
 export DG_SRC=$DG_ROOT/src
 export DG_APP=$DG_ROOT/applications
+export DGFOAM_TUTORIALS=$DG_ROOT/tutorials
 export DG_THIRD_PARTY=$DG_ROOT/thirdPartySources
 
 #-------------------------------------------------------------------------------
@@ -85,4 +87,5 @@ echo "  DG_ROOT          : $DG_ROOT"
 echo "  WM_COMPILE_OPTION: $WM_COMPILE_OPTION"
 echo "  DG_LIBBIN        : $DG_LIBBIN"
 echo "  DG_APPBIN        : $DG_APPBIN"
+echo "  DGFOAM_TUTORIALS : $DGFOAM_TUTORIALS"
 echo "-----------------------------------------------"

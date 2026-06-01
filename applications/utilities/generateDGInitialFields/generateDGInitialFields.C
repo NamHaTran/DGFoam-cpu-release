@@ -66,8 +66,8 @@ void setCellDof0
         dofs[dofI] = pTraits<Type>::zero;
     }
 
-    field.dof().updateCellDof(cellI);
-    field.gaussFields()[cellI].interpolateFromDof();
+    field.updateCellDof(cellI);
+    field.interpolateFromDof(cellI);
 }
 
 template<class Type>

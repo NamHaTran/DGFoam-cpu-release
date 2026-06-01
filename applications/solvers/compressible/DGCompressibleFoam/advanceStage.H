@@ -37,6 +37,8 @@ forAll(mesh.cells(), cellI)
         dg::expr(rhoUG.faceField())/dg::expr(rhoG.faceField())
     );
 
+    U.updateMeanFieldCellIfPresent(cellI);
+
     // Reconstruct p, T, he, a, gamma, etc. from the stage-consistent
     // conservative state. This keeps the primitive and thermo layers in sync
     // before the next stage begins.

@@ -97,9 +97,9 @@ forAll(mesh.cells(), cellI)
 // DoFs, which may have been updated after an earlier cell was projected.
 forAll(mesh.cells(), cellI)
 {
-    SRho.gaussFields()[cellI].interpolateFromDof();
-    SRhoU.gaussFields()[cellI].interpolateFromDof();
-    SE.gaussFields()[cellI].interpolateFromDof();
+    SRho.interpolateFromDof(cellI);
+    SRhoU.interpolateFromDof(cellI);
+    SE.interpolateFromDof(cellI);
 }
 
 SRho.synch();

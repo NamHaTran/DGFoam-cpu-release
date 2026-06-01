@@ -53,13 +53,17 @@ dgField<Type>::dgField
 (
     const IOobject& io,
     const dgGeomMesh& mesh,
-    bool hasDof
+    bool hasDof,
+    bool declareMeanField
 )
 :
     regIOobject(io),
     mesh_(mesh),
     hasDof_(hasDof),
     dofPtr_(nullptr),
+    gaussFields_(),
+    declareMeanField_(declareMeanField),
+    meanFieldPtr_(nullptr),
     procSyncPtr_(nullptr)
 {
     const label nCells = mesh_.nCells();
@@ -103,6 +107,31 @@ dgField<Type>::dgField
         //    << ">: constructed primary field " << io.name()
         //    << " (no DOF)." << nl;
     }
+
+    if (declareMeanField_)
+    {
+        meanFieldPtr_.reset
+        (
+            new GeometricField<Type, fvPatchField, volMesh>
+            (
+                IOobject
+                (
+                    io.name() + "Mean",
+                    io.instance(),
+                    mesh_.getFvMesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                mesh_.getFvMesh(),
+                dimensioned<Type>("zero", dimless, pTraits<Type>::zero)
+            )
+        );
+
+        if (hasDof_)
+        {
+            updateMeanField();
+        }
+    }
 }
 
 // * * * * * * * * * Member Functions  * * * * * * * * //
@@ -139,43 +168,166 @@ dgField<Type>::cellAverageVolField() const
             dimensioned<Type>("zero", dimless, pTraits<Type>::zero)
         )
     );
-    auto& avgField = tAvgField.ref();
 
-    forAll(gaussFields_, cellI)
-    {
-        const dgGeomCell& cell = *mesh_.cells()[cellI];
-        const cellGaussField<Type>& cellField = gaussFields_[cellI].cellField();
-        const List<scalar>& weights = cell.weights();
-        const List<scalar>& J3D = cell.J3D();
-
-        Type integral = pTraits<Type>::zero;
-        scalar totalWeight = 0.0;
-
-        forAll(weights, gpI)
-        {
-            // J3D is det(dX/deta), including collapsed-coordinate factors.
-            const scalar quadWeight = weights[gpI]*J3D[gpI];
-            integral += cellField[gpI]*quadWeight;
-            totalWeight += quadWeight;
-        }
-
-        if (mag(totalWeight) <= SMALL)
-        {
-            FatalErrorInFunction
-                << "Non-positive quadrature weight while writing averaged field "
-                << this->name() << " in cell " << cellI << nl
-                << abort(FatalError);
-        }
-
-        avgField[cellI] = integral/totalWeight;
-    }
+    updateMeanField(tAvgField.ref());
 
     return tAvgField;
 }
 
 template<class Type>
+void dgField<Type>::updateMeanField
+(
+    GeometricField<Type, fvPatchField, volMesh>& avgField
+) const
+{
+    forAll(gaussFields_, cellI)
+    {
+        updateMeanFieldCell(avgField, cellI);
+    }
+
+    typename GeometricField<Type, fvPatchField, volMesh>::Boundary&
+        boundaryField = avgField.boundaryFieldRef();
+
+    forAll(boundaryField, patchI)
+    {
+        boundaryField[patchI] = boundaryField[patchI].patchInternalField();
+    }
+}
+
+template<class Type>
+void dgField<Type>::updateMeanFieldCell
+(
+    GeometricField<Type, fvPatchField, volMesh>& avgField,
+    const label cellI
+) const
+{
+    if (cellI < 0 || cellI >= gaussFields_.size())
+    {
+        FatalErrorInFunction
+            << "Cell index " << cellI << " is out of range [0, "
+            << gaussFields_.size() - 1 << "] for field " << this->name()
+            << abort(FatalError);
+    }
+
+    const dgGeomCell& cell = *mesh_.cells()[cellI];
+    const cellGaussField<Type>& cellField = gaussFields_[cellI].cellField();
+    const List<scalar>& weights = cell.weights();
+    const List<scalar>& J3D = cell.J3D();
+
+    Type integral = pTraits<Type>::zero;
+    scalar totalWeight = 0.0;
+
+    forAll(weights, gpI)
+    {
+        // J3D is det(dX/deta), including collapsed-coordinate factors.
+        const scalar quadWeight = weights[gpI]*J3D[gpI];
+        integral += cellField[gpI]*quadWeight;
+        totalWeight += quadWeight;
+    }
+
+    if (mag(totalWeight) <= SMALL)
+    {
+        FatalErrorInFunction
+            << "Non-positive quadrature weight while writing averaged field "
+            << this->name() << " in cell " << cellI << nl
+            << abort(FatalError);
+    }
+
+    avgField[cellI] = integral/totalWeight;
+}
+
+template<class Type>
+void dgField<Type>::updateMeanField() const
+{
+    if (!meanFieldPtr_.valid())
+    {
+        FatalErrorInFunction
+            << "Field " << this->name()
+            << " was not constructed with a persistent mean volField"
+            << abort(FatalError);
+    }
+
+    updateMeanField(meanFieldPtr_());
+}
+
+template<class Type>
+void dgField<Type>::updateMeanFieldCellIfPresent(const label cellI) const
+{
+    if (!meanFieldPtr_.valid())
+    {
+        return;
+    }
+
+    updateMeanFieldCell(meanFieldPtr_(), cellI);
+
+    typename GeometricField<Type, fvPatchField, volMesh>::Boundary&
+        boundaryField = meanFieldPtr_().boundaryFieldRef();
+
+    forAll(boundaryField, patchI)
+    {
+        boundaryField[patchI] = boundaryField[patchI].patchInternalField();
+    }
+}
+
+template<class Type>
+const GeometricField<Type, fvPatchField, volMesh>&
+dgField<Type>::meanField() const
+{
+    updateMeanField();
+
+    return meanFieldPtr_();
+}
+
+template<class Type>
+void dgField<Type>::interpolateFromDof(const label cellI)
+{
+    if (!dofPtr_)
+    {
+        FatalErrorInFunction
+            << "Attempt to interpolate field " << this->name()
+            << " from non-existing DOF storage"
+            << abort(FatalError);
+    }
+
+    gaussFields_[cellI].interpolateFromDof();
+    updateMeanFieldCellIfPresent(cellI);
+}
+
+template<class Type>
+void dgField<Type>::updateCellDof(const label cellI)
+{
+    if (!dofPtr_)
+    {
+        FatalErrorInFunction
+            << "Attempt to update DOF storage for field " << this->name()
+            << " without DOF storage"
+            << abort(FatalError);
+    }
+
+    dofPtr_->updateCellDof(cellI);
+}
+
+template<class Type>
+void dgField<Type>::setGaussField
+(
+    const label cellI,
+    const GaussField<Type>& field
+)
+{
+    gaussFields_[cellI] = field;
+    updateMeanFieldCellIfPresent(cellI);
+}
+
+template<class Type>
 bool dgField<Type>::writeData(Ostream& os) const
 {
+    if (declareMeanField_)
+    {
+        updateMeanField();
+
+        return meanFieldPtr_().writeData(os);
+    }
+
     return cellAverageVolField().cref().writeData(os);
 }
 
@@ -191,16 +343,15 @@ bool dgField<Type>::writeObject
         dofPtr_->write();
     }
 
+    if (declareMeanField_)
+    {
+        updateMeanField();
+
+        return meanFieldPtr_().writeObject(streamOpt, writeOnProc);
+    }
+
     tmp<GeometricField<Type, fvPatchField, volMesh>> tAvgField =
         cellAverageVolField();
-
-    typename GeometricField<Type, fvPatchField, volMesh>::Boundary&
-        boundaryField = tAvgField.ref().boundaryFieldRef();
-
-    forAll(boundaryField, patchI)
-    {
-        boundaryField[patchI] = boundaryField[patchI].patchInternalField();
-    }
 
     return tAvgField.ref().writeObject(streamOpt, writeOnProc);
 }
@@ -216,6 +367,12 @@ dgField<Type>& dgField<Type>::operator=
     {
         gaussFields_[cellI] = value;
     }
+
+    if (meanFieldPtr_.valid())
+    {
+        updateMeanField();
+    }
+
     return *this;
 }
 

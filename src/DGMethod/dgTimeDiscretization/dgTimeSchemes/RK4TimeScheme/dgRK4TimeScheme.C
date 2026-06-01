@@ -55,7 +55,7 @@ void saveOldCell(RK4FieldState<Type>& state, const label cellID)
     }
 
     UOld.dof()[cellID] = U.dof()[cellID];
-    UOld.gaussFields()[cellID] = U.gaussFields()[cellID];
+    UOld.setGaussField(cellID, U.gaussFields()[cellID]);
 }
 
 
@@ -75,7 +75,7 @@ void restoreOldCell(RK4FieldState<Type>& state, const label cellID)
     }
 
     U.dof()[cellID] = UOld.dof()[cellID];
-    U.gaussFields()[cellID] = UOld.gaussFields()[cellID];
+    U.setGaussField(cellID, UOld.gaussFields()[cellID]);
 }
 
 
@@ -194,8 +194,8 @@ void updateRK4Stage
         }
     }
 
-    U.gaussFields()[cellID].interpolateFromDof();
-    U.dof().updateCellDof(cellID);
+    U.interpolateFromDof(cellID);
+    U.updateCellDof(cellID);
 }
 
 // * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //

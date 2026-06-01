@@ -55,7 +55,7 @@ void saveOldCell(EulerFieldState<Type>& state, const label cellID)
     }
 
     UOld.dof()[cellID] = U.dof()[cellID];
-    UOld.gaussFields()[cellID] = U.gaussFields()[cellID];
+    UOld.setGaussField(cellID, U.gaussFields()[cellID]);
 }
 
 
@@ -75,7 +75,7 @@ void restoreOldCell(EulerFieldState<Type>& state, const label cellID)
     }
 
     U.dof()[cellID] = UOld.dof()[cellID];
-    U.gaussFields()[cellID] = UOld.gaussFields()[cellID];
+    U.setGaussField(cellID, UOld.gaussFields()[cellID]);
 }
 
 
@@ -123,8 +123,8 @@ void updateEulerState
         UCellDof[dofI] = UOldCellDof[dofI] + dt*(RCell[dofI]/massDiag[dofI]);
     }
 
-    U.gaussFields()[cellID].interpolateFromDof();
-    U.dof().updateCellDof(cellID);
+    U.interpolateFromDof(cellID);
+    U.updateCellDof(cellID);
 }
 
 // * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //

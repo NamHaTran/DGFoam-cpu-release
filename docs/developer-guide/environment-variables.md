@@ -155,6 +155,24 @@ applications/
 
 ---
 
+### `DGFOAM_TUTORIALS`
+
+Tutorial cases directory.
+
+```bash
+DGFOAM_TUTORIALS=$DG_ROOT/tutorials
+```
+
+Use this variable when copying or referencing tutorial cases without hard-coded absolute paths.
+
+Example:
+
+```bash
+cp -r $DGFOAM_TUTORIALS/DGCompressibleFoam/forwardStep "$FOAM_RUN/"
+```
+
+---
+
 ### `DG_THIRD_PARTY`
 
 Third-party source directory.

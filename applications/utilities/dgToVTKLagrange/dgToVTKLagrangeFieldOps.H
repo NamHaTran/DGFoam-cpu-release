@@ -139,7 +139,7 @@ void scaleHighOrderModes
         cellModes[modeI] *= theta;
     }
 
-    field.dof().updateCellDof(cellI);
+    field.updateCellDof(cellI);
 }
 
 

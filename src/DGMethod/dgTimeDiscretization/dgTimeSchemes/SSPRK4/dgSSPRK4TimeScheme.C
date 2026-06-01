@@ -51,7 +51,7 @@ void copyCell(dgField<Type>& dst, const dgField<Type>& src, const label cellID)
             << abort(FatalError);
     }
 
-    dst.gaussFields()[cellID] = src.gaussFields()[cellID];
+    dst.setGaussField(cellID, src.gaussFields()[cellID]);
 
     if (src.hasDof())
     {
@@ -64,8 +64,8 @@ template<class Type>
 void syncUpdatedCell(dgField<Type>& U, const label cellID)
 {
     // Update the Gauss representation after changing the DoFs.
-    U.gaussFields()[cellID].interpolateFromDof();
-    U.dof().updateCellDof(cellID);
+    U.interpolateFromDof(cellID);
+    U.updateCellDof(cellID);
 }
 
 

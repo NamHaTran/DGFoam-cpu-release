@@ -401,7 +401,7 @@ void dgArtificialDiffusionNonSmooth::setCellMuAV
     }
 
     cellDof[0] = mu;
-    muAV_.dof().updateCellDof(cellID);
+    muAV_.updateCellDof(cellID);
 }
 
 
@@ -434,7 +434,7 @@ dgField<scalar>& dgArtificialDiffusionNonSmooth::updateMuAV()
 
     for (label cellI = 0; cellI < mesh_.nCells(); ++cellI)
     {
-        muAV_.gaussFields()[cellI].interpolateFromDof();
+        muAV_.interpolateFromDof(cellI);
     }
 
     muAV_.synch();

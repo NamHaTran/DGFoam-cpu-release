@@ -337,8 +337,8 @@ void dgMassProjection::solveFieldCell
         cellDof[dofI] = cellResidual[dofI]/massDiag[dofI];
     }
 
-    field.gaussFields()[cellID].interpolateFromDof();
-    field.dof().updateCellDof(cellID);
+    field.interpolateFromDof(cellID);
+    field.updateCellDof(cellID);
 }
 
 
