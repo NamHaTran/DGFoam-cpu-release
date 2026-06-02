@@ -1,0 +1,49 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dgOptions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+limiters
+{
+	ppLimiter
+	{
+		type			positivityPreserving;
+		report			true;
+		density			rho;
+		momentum		rhoU;
+		energy			E;
+		tolerance		1e-6;
+		writeTheta		true;
+		Tmin        200;
+		Tmax        15000;
+		rhoMin      1e-6;
+		rhoMax      1000;
+		magUMax     5e3;
+		// fields		(rho rhoU E);
+	}
+}
+
+
+/*
+artificialDiffusion
+{
+	enabled true;
+	type    NonSmooth;
+	mu0     1.0e-6;
+	sensorOffset 1;
+	Skappa -6.0;
+	Kappa  	0.25;
+	diffusiveCFL 0.1;
+}
+*/
+// ************************************************************************* //

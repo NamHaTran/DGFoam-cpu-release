@@ -1,0 +1,106 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+
+
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dgSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+dgDiscretization
+{
+    pOrder      1;
+}
+
+ddtSchemes
+{
+    scheme                      SSPRK4;
+    localTimeStepping           no;
+    localTimeStepMaxRatio       20;
+}
+fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        		LaxFriedrichs;
+        momentumConvTermFlux    		LaxFriedrichs;
+        energyConvTermFlux      		LaxFriedrichs;
+        momentumDiffTermFlux    		central;
+        energyDiffTermFlux      		central;
+        
+        selfDiffusionMassTermFlux		central;
+        selfDiffusionMomentumTermFlux		central;
+        selfDiffusionEnergyTermFlux		central;
+        kineticMassDiffFluxTermFlux		central;
+        
+        
+        artificialDiffusionMassTermFlux		centralPenalty;
+        artificialDiffusionMomentumTermFlux	centralPenalty;
+        artificialDiffusionEnergyTermFlux	centralPenalty;
+    }
+
+    fluxSolversCoeffs
+    {
+            HLLCCoeffs
+            {
+            	speedEstimate roeEinfeldt;
+            }
+            
+            momentumDiffTermFluxCoeffs
+	    {
+		diffCoef  mu;
+		CIP 20.0;
+	    }
+	    
+	    energyDiffTermFluxCoeffs
+	    {
+		diffCoef  mu;
+		CIP 20.0;
+	    }
+            
+            selfDiffusionMassTermFluxCoeffs
+	    {
+		diffCoef  mu;
+		CIP 100.0;
+	    }
+
+	    selfDiffusionMomentumTermFluxCoeffs
+	    {
+		diffCoef  mu;
+		CIP 100.0;
+	    }
+
+	    selfDiffusionEnergyTermFluxCoeffs
+	    {
+		diffCoef  mu;
+		CIP 100.0;
+	    }
+	    
+	    artificialDiffusionMassTermFluxCoeffs
+	    {
+		diffCoef  muAV;
+		CIP 10.0;
+	    }
+
+	    artificialDiffusionMomentumTermFluxCoeffs
+	    {
+		diffCoef  muAV;
+		CIP 10.0;
+	    }
+
+	    artificialDiffusionEnergyTermFluxCoeffs
+	    {
+		diffCoef  muAV;
+		CIP 10.0;
+	    }
+    }
+}
+// ************************************************************************* //

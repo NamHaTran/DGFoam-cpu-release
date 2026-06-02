@@ -1,0 +1,60 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      thermophysicalProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dgThermo
+{
+    type            rhoBasedConservative;
+    transport       Sutherland;
+    thermo          constantCp;
+    equationOfState idealGas;
+    energy          sensibleInternalEnergy;
+    selfDiffusion   false;
+}
+
+mixture
+{
+    specie
+    {
+        //- Molar mass of argon [g/mol]
+        molWeight   39.95;
+    }
+
+    thermodynamics
+    {
+        //- Constant-pressure specific heat [J/kg/K]
+        Cp          518.7;
+    }
+
+    transport
+    {
+        //- Sutherland constant As [Pa.s.K^(-1/2)]
+        As          1.93e-06;
+
+        //- Sutherland reference temperature [K]
+        Ts          142;
+        
+        Pr          0.67;
+    }
+    
+    selfDiffusion
+    {
+        //- Constant-pressure specific heat [J/kg/K]
+        D0          0.9;
+    }
+}
+
+
+// ************************************************************************* //

@@ -1,0 +1,50 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+
+
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dgSchemes;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+dgDiscretization
+{
+    pOrder      1;
+}
+
+ddtSchemes
+{
+    scheme                      SSPRK4;
+    localTimeStepping           no;
+    localTimeStepMaxRatio       20;
+}
+fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        		LaxFriedrichs;
+        momentumConvTermFlux    		LaxFriedrichs;
+        energyConvTermFlux      		LaxFriedrichs;
+        momentumDiffTermFlux    		central;
+        energyDiffTermFlux      		central;
+        
+        selfDiffusionMassTermFlux		central;
+        selfDiffusionMomentumTermFlux		central;
+        selfDiffusionEnergyTermFlux		central;
+        kineticMassDiffFluxTermFlux		central;
+    }
+
+    fluxSolversCoeffs
+    {
+           
+    }
+}
+// ************************************************************************* //

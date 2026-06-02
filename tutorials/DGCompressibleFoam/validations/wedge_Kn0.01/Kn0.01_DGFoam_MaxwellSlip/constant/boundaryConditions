@@ -1,0 +1,91 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2412                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      boundaryConditions;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+internalField
+{
+    p       1.17;
+    T       200;
+    U       (2636.387680141143 0 0);
+}
+
+boundaryField
+{
+    inlet
+    {
+        type            compressible::fixedValue;
+        pValue      1.17;
+        TValue      200;
+        UValue      (2636.387680141143 0 0);
+    }
+
+    outlet2
+    {
+        type        compressible::RiemannInvariantBC;
+        pInf        1.17;
+        TInf        200;
+        UInf        (2636.387680141143 0 0);
+    }
+
+    outlet1
+    {
+        type        compressible::zeroGradient;
+        nonReflective	yes;
+        pValue        	1.17;
+    }
+
+    wall
+    {
+        type            compressible::isothermoWall;
+        TValue      	500;
+        rampTime	1e-6;
+        weakEnforcement false;
+        
+        enableUSlip     yes;
+	    USlipModel      Maxwell;
+	    USlipCoefficients
+	    {
+		accommodationCoeff 1;
+		thermalCreep yes;
+	    }
+
+	    enableTJump     yes;
+	    TJumpModel      Smoluchowski;
+	    TJumpCoefficients
+	    {
+		accommodationCoeff 1;
+		useThermoGamma yes;
+	    }
+    }
+
+    symmetryBottom
+    {
+        type            compressible::symmetry;
+        velocityWeakEnforcement false;
+    }
+
+    symmetryZ0
+    {
+        type            compressible::symmetry;
+    }
+
+    symmetryZ05
+    {
+        type            compressible::symmetry;
+    }
+}
+
+
+// ************************************************************************* //

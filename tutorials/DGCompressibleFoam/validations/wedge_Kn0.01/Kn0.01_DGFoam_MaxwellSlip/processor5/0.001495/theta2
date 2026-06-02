@@ -1,0 +1,263 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2412                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       volScalarField;
+    location    "0.001495";
+    object      theta2;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 0 0 0 0 0 0];
+
+internalField   nonuniform List<scalar> 
+184
+(
+0
+0.233743
+0.729705
+0.828027
+0.858501
+0.862495
+0.879853
+0.894186
+0.927815
+0.971573
+1
+1
+1
+0
+0
+0
+0
+0
+0.579124
+0.785414
+0.864588
+0.867274
+0.880311
+0.897795
+0.91758
+0.95581
+0.997387
+1
+1
+1
+1
+1
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0.759859
+0.844968
+0.875742
+0.884708
+0.903707
+0.912698
+0.946742
+0.987998
+1
+1
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0
+0.674563
+0.830713
+0.883678
+0.888948
+0.907203
+0.918486
+0.946639
+1
+1
+1
+1
+1
+1
+1
+1
+0.815787
+0
+0
+0
+0
+0
+0
+0.440881
+0.829783
+0.885223
+0.896364
+1
+0
+0
+0
+0
+0
+0
+1
+1
+1
+1
+0.89428
+0
+0
+0
+0
+0
+0
+0.467603
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+0.957471
+0.929945
+0.978439
+0
+0
+0
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+0.902103
+0.919953
+0.954799
+1
+1
+1
+0
+0
+0
+0
+0
+1
+1
+1
+0
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+1
+)
+;
+
+boundaryField
+{
+    inlet
+    {
+        type            calculated;
+        value           nonuniform List<scalar> 0();
+    }
+    outlet2
+    {
+        type            calculated;
+        value           uniform 1;
+    }
+    outlet1
+    {
+        type            calculated;
+        value           nonuniform List<scalar> 0();
+    }
+    wall
+    {
+        type            calculated;
+        value           nonuniform List<scalar> 0();
+    }
+    symmetryBottom
+    {
+        type            symmetry;
+    }
+    symmetryZ0
+    {
+        type            symmetry;
+    }
+    symmetryZ05
+    {
+        type            symmetry;
+    }
+    procBoundary5to1
+    {
+        type            processor;
+        value           uniform 1;
+    }
+    procBoundary5to3
+    {
+        type            processor;
+        value           uniform 1;
+    }
+    procBoundary5to4
+    {
+        type            processor;
+        value           uniform 1;
+    }
+}
+
+
+// ************************************************************************* //
