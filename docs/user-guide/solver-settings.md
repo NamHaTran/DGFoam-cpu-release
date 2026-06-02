@@ -63,6 +63,16 @@ For explicit DG schemes, the stable time step decreases as the polynomial order 
 
 So increasing `pOrder` normally requires a smaller time step or a smaller `maxCo`.
 
+### Function objects and mean fields
+
+DGFoam fields such as `p`, `T`, `U`, `rho`, `rhoU`, and `E` can expose an OpenFOAM `volField` with the suffix `Mean`, for example `pMean`, `TMean`, `UMean`, `rhoMean`, `rhoUMean`, and `EMean`. These fields contain the DoF-0 value of the DG field, which is the cell-average value over each cell.
+
+Because these `*Mean` fields are regular OpenFOAM volume fields, DGFoam can in principle reuse OpenFOAM function objects that only read and process fields, such as sampling or simple field post-processing utilities. For example, a function object can sample `pMean` instead of the full DG field.
+
+Function objects that need to read OpenFOAM mathematical or physical models, such as OpenFOAM thermo, turbulence, or transport-model objects, are not supported by DGFoam by default. Users can add custom DGFoam-aware function objects for those workflows if needed.
+
+This feature gives DGFoam a practical path to reuse OpenFOAM's large post-processing ecosystem.
+
 ---
 
 ## 2. `system/dgSchemes`
@@ -117,6 +127,8 @@ dgDiscretization
 
 Higher `pOrder` increases accuracy for smooth solutions, but also increases memory cost, computation cost, and time-step restriction.
 
+DGFoam is designed so that `pOrder` can be changed during a restart workflow. For example, a user can run a case at a lower `pOrder`, stop the solver, increase `pOrder` in `system/dgSchemes`, and continue from `latestTime`. If the latest time directory does not contain the newly required higher-order DoF files, DGFoam initializes those new DoFs to zero. Conversely, when restarting from a higher `pOrder` to a lower `pOrder`, DGFoam reads only the DoFs required by the lower-order basis and discards the extra higher-order DoFs.
+
 ### Time integration
 
 Time integration is selected in:
@@ -162,7 +174,7 @@ For steady-state acceleration or pseudo-time marching, local time stepping can b
 
 ## 3. Flux Schemes
 
-Flux solvers are selected by equation term:
+The flux settings in this section describe the current `DGCompressibleFoam` flux configuration. Flux solvers are selected by equation term:
 
 ```text
 fluxSchemes
@@ -192,23 +204,79 @@ The term names describe where the flux is used:
 | `artificialDiffusionMomentumTermFlux` | Artificial diffusion for momentum |
 | `artificialDiffusionEnergyTermFlux` | Artificial diffusion for energy |
 
-Common convective flux choices include:
+Available convective flux solvers include:
 
-| Flux solver | Typical use |
-|---|---|
-| `central` | Smooth problems, low numerical dissipation |
-| `LaxFriedrichs` | Robust baseline for compressible flow |
-| `HLLE` | Robust approximate Riemann solver |
-| `HLLC` | Contact-resolving approximate Riemann solver |
-| `Roe` | Contact-resolving approximate Riemann solver |
-| `AUSM` | Mach-number splitting flux family |
-| `ExactToro` | Exact Toro-type Riemann flux |
+| Flux solver | Character | Robustness | Diffusivity | Typical use |
+|---|---|---|---|---|
+| `central` | Non-upwind arithmetic average | Low for hyperbolic shocks | Very low | Smooth problems, auxiliary equations, or cases with separate stabilization |
+| `LaxFriedrichs` | Local Lax-Friedrichs/Rusanov flux | Very high | High | First stable baseline for compressible cases and strong shocks |
+| `HLLE` | Two-wave approximate Riemann solver | Very high | Medium-high | Shock-dominated flows where robustness is more important than contact resolution |
+| `HLLC` | Contact-resolving HLL-family solver | High | Medium | Compressible flows with shocks and contact/shear waves |
+| `Roe` | Roe linearized approximate Riemann solver | Medium | Low-medium | Sharp contacts and waves after stability is established |
+| `AUSM` | Mach-number splitting flux family | Medium-high | Medium | Compressible and hypersonic flows where Mach splitting is useful |
+| `ExactToro` | Exact Toro-type Riemann solver | Medium | Low | Reference comparisons or simple perfect-gas Euler tests; more expensive than approximate solvers |
+
+`central` is generally not suitable for convection-dominated compressible flow by itself. For a new shock case, start with `LaxFriedrichs` or `HLLE`, then try less diffusive choices such as `HLLC`, `Roe`, or `AUSM` once the case is stable.
+
+Some flux solvers accept additional settings through `fluxSolversCoeffs`, placed beside the `fluxSolvers` subdictionary:
+
+```text
+fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        HLLC;
+        momentumConvTermFlux    HLLC;
+        energyConvTermFlux      HLLC;
+    }
+
+    fluxSolversCoeffs
+    {
+        HLLCCoeffs
+        {
+            speedEstimate       roeEinfeldt;
+        }
+    }
+}
+```
+
+For `HLLC` and `HLLE`, `speedEstimate` can be `davis` or `roeEinfeldt`. The default is `davis`, which is usually more dissipative and robust. `roeEinfeldt` is typically less diffusive.
+
+For `AUSM`, use `AUSMCoeffs`:
+
+```text
+fluxSolversCoeffs
+{
+    AUSMCoeffs
+    {
+        variant             AUSM2;
+        // Mco              0.01;   // used by AUSM3
+    }
+}
+```
+
+Available `variant` values are `AUSM0`, `AUSM1`, `AUSM2`, and `AUSM3`; the default is `AUSM2`.
 
 For diffusive or artificial-diffusion terms, use a diffusive flux such as:
 
 ```text
 centralPenalty
 ```
+
+`centralPenalty` requires a diffusion-coefficient field name, and can also take a penalty coefficient:
+
+```text
+fluxSolversCoeffs
+{
+    centralPenaltyCoeffs
+    {
+        diffCoef            muAV;
+        CIP                 1.0;
+    }
+}
+```
+
+For term-specific settings, use `<termName>Coeffs`, for example `momentumDiffTermFluxCoeffs`, instead of the shared `centralPenaltyCoeffs` block.
 
 The `forwardStep` case defines artificial-diffusion flux entries even though the artificial-diffusion model is commented out in `constant/dgOptions`:
 
@@ -222,21 +290,28 @@ This makes it easy to enable artificial diffusion later without restructuring `d
 
 ---
 
-## 4. Flux Coefficients
+## 4. Term-specific Flux Coefficients
 
-Some flux solvers have optional coefficient dictionaries:
+When several terms use the same flux solver but need different settings, use a term-specific coefficient dictionary named `<termName>Coeffs`:
 
 ```text
 fluxSchemes
 {
+    fluxSolvers
+    {
+        artificialDiffusionMassTermFlux     centralPenalty;
+        artificialDiffusionEnergyTermFlux   centralPenalty;
+    }
+
     fluxSolversCoeffs
     {
-        HLLCCoeffs
+        artificialDiffusionMassTermFluxCoeffs
         {
-            speedEstimate roeEinfeldt;
+            diffCoef  muAV;
+            CIP       5.0;
         }
 
-        artificialDiffusionMassTermFluxCoeffs
+        artificialDiffusionEnergyTermFluxCoeffs
         {
             diffCoef  muAV;
             CIP       5.0;
@@ -245,28 +320,12 @@ fluxSchemes
 }
 ```
 
-For `HLLC` and `HLLE`, `speedEstimate` controls the wave-speed estimate. For `centralPenalty`, common entries are:
+For `centralPenalty`, common entries are:
 
 | Entry | Meaning |
 |---|---|
 | `diffCoef` | Name of the diffusion coefficient field, such as `muAV` |
 | `CIP` | Penalty coefficient |
-
-When adding coefficients, use the term-specific coefficient dictionary name:
-
-```text
-<termName>Coeffs
-```
-
-For example:
-
-```text
-artificialDiffusionEnergyTermFluxCoeffs
-{
-    diffCoef  muAV;
-    CIP       5.0;
-}
-```
 
 ---
 
@@ -404,4 +463,3 @@ Common symptoms and settings to check:
 | Excessive oscillations near shocks | Limiter, artificial diffusion, more dissipative flux |
 | Contacts are too smeared | Try `HLLC`, `Roe`, or `AUSM` after stability is established |
 | Runtime selection error for a flux or time scheme | Check the dictionary name and spelling in `system/dgSchemes` |
-

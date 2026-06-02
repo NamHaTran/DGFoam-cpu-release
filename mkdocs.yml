@@ -40,8 +40,10 @@ nav:
       - Field Files: user-guide/field-files.md
       - Solver Settings: user-guide/solver-settings.md
       - Boundary Conditions: user-guide/boundary-conditions.md
+      - Thermal Physical Models: user-guide/thermal-physical-models.md
+      - Limiters: user-guide/limiters.md
       - Running Cases: user-guide/running-cases.md
-      - Post-processing: user-guide/post-processing.md
+#      - Post-processing: user-guide/post-processing.md
 
   - Developer Guide:
       - Code Structure: developer-guide/code-structure.md
@@ -49,21 +51,21 @@ nav:
       - Environment Variables: developer-guide/environment-variables.md
       - Mesh Classes: developer-guide/mesh-classes.md
       - Field Classes: developer-guide/field-classes.md
-      - DG Method Modules: developer-guide/dg-method-modules.md
-      - Solver Structure: developer-guide/solver-structure.md
-      - Add New Solver: developer-guide/add-new-solver.md
-      - Add New Equation: developer-guide/add-new-equation.md
-      - Add New Flux Solver: developer-guide/add-new-flux.md
-      - Add New Boundary Condition: developer-guide/add-new-boundary-condition.md
-      - Coding Style: developer-guide/coding-style.md
+#      - DG Method Modules: developer-guide/dg-method-modules.md
+#      - Solver Structure: developer-guide/solver-structure.md
+#      - Add New Solver: developer-guide/add-new-solver.md
+#      - Add New Equation: developer-guide/add-new-equation.md
+#      - Add New Flux Solver: developer-guide/add-new-flux.md
+#      - Add New Boundary Condition: developer-guide/add-new-boundary-condition.md
+#      - Coding Style: developer-guide/coding-style.md
 
-  - API Notes:
-      - DGCoreFields: api-notes/dgcorefields.md
-      - DGMethod: api-notes/dgmethod.md
-      - Mesh: api-notes/mesh.md
-      - Thermophysical Models: api-notes/thermophysical-models.md
+#  - API Notes:
+#      - DGCoreFields: api-notes/dgcorefields.md
+#      - DGMethod: api-notes/dgmethod.md
+#      - Mesh: api-notes/mesh.md
+#      - Thermophysical Models: api-notes/thermophysical-models.md
 
   - Validation:
       - Overview: validation/overview.md
-      - Sod Shock Tube: validation/sod-shock-tube.md
-      - Supersonic Flow: validation/supersonic-flow.md
+      - Hypersonic flow over a wedge: validation/hypersonic-flow-over-a-wedge.md
+#      - Supersonic Flow: validation/supersonic-flow.md

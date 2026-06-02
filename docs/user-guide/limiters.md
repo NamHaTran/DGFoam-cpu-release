@@ -1,0 +1,228 @@
+# Limiters
+
+DGFoam limiters are configured in:
+
+```text
+constant/dgOptions
+```
+
+The limiter manager reads the `limiters` subdictionary, constructs each limiter in dictionary order, and applies them after conservative-field updates. If the `limiters` subdictionary is absent, no limiter is applied.
+
+A typical compressible case uses:
+
+```text
+limiters
+{
+    ppLimiter
+    {
+        type        positivityPreserving;
+        report      true;
+        density     rho;
+        momentum    rhoU;
+        energy      E;
+        tolerance   1e-6;
+        writeTheta  true;
+        Tmin        200;
+        Tmax        15000;
+        rhoMin      1e-6;
+        rhoMax      1000;
+        magUMax     5e3;
+    }
+}
+```
+
+The limiter name, such as `ppLimiter`, is user-defined. The `type` entry selects the runtime limiter implementation.
+
+---
+
+## 1. Available Limiters
+
+These are the currently available runtime limiter types:
+
+| Type | Detector required | Main purpose |
+|---|---|---|
+| `positivityPreserving` | no | Clamp conservative means and apply Zhang-Shu-style high-order positivity limiting |
+
+`positivityPreserving` operates directly on every cell and does not require a troubled-cell detector. It always runs the mean-value limiting step first. The high-order modal limiting step is applied only when `pOrder > 0`; for `pOrder 0`, only the cell mean exists.
+
+When `report true` is set on a limiter, DGFoam writes a `limitedCell` volume field. In the current implementation, `limitedCell = 1` marks cells modified by the limiter and `limitedCell = 0` marks cells not modified.
+
+---
+
+## 2. Common Limiter Entries
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `type` | word | yes | none | Limiter runtime type |
+| `report` | bool | no | `false` | Write the `limitedCell` indicator field |
+
+Detector-based limiters also use the base entries below, but `positivityPreserving` injects its conservative fields internally.
+
+| Entry | Type | Required by detector-based limiters | Meaning |
+|---|---|---|---|
+| `fields` | wordList | yes | DG scalar/vector fields to limit |
+| `detector` | word | yes | Troubled-cell detector type |
+| `<detector>Coeffs` | dictionary | yes | Coefficients for the selected detector, for example `KXRCFCoeffs` |
+
+---
+
+## 3. `positivityPreserving`
+
+`positivityPreserving` always starts by clamping the conservative cell mean if the configured density, velocity, or temperature bounds are violated. When `pOrder > 0`, it also limits high-order modal content so sampled density and thermodynamic energy remain positive.
+
+```text
+limiters
+{
+    ppLimiter
+    {
+        type        positivityPreserving;
+        report      true;
+        density     rho;
+        momentum    rhoU;
+        energy      E;
+        tolerance   1e-8;
+        rhoMin      1e-8;
+        Tmin        1e-8;
+        writeTheta  false;
+    }
+}
+```
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `density` | word | yes | none | Conservative density DG field, normally `rho` |
+| `momentum` | word | yes | none | Conservative momentum DG field, normally `rhoU` |
+| `energy` | word | yes | none | Conservative total-energy DG field, normally `E` |
+| `tolerance` | scalar | no | `1e-8` | Positive numerical tolerance |
+| `rhoMin` | scalar | no | `tolerance` | Minimum allowed density |
+| `rhoMax` | scalar | no | `GREAT` | Maximum allowed mean density |
+| `magUMax` | scalar | no | `GREAT` | Maximum allowed mean velocity magnitude |
+| `Tmin` | scalar | no | `tolerance` | Minimum allowed temperature used for positivity |
+| `Tmax` | scalar | no | `GREAT` | Maximum allowed mean temperature |
+| `writeTheta` | bool | no | `false` | Write cell-wise `theta1` and `theta2` limiter coefficients |
+| `fields` | wordList | no | none | Extra DG fields to scale with `theta2` |
+
+`theta1` is associated with density positivity. `theta2` is associated with thermodynamic-energy positivity. Values near `1` mean little or no high-order limiting; smaller values mean stronger high-order damping. If the mean-value step clamps a cell, both coefficients are set to `0` for that cell.
+
+---
+
+## 4. Available Troubled-Cell Detectors
+
+Troubled-cell detectors are runtime-selectable sensors for limiter workflows that need troubled-cell marking. The currently available detector types are:
+
+| Type | Sensor idea | Typical checked fields |
+|---|---|---|
+| `KXRCF` | Inflow-face jump sensor | `rho`, `rhoU`, `E` |
+| `PerssonPeraire` | Highest-order modal-energy sensor | `rho` |
+| `TVBMinmod` | Face-average TVB-minmod jump check | `rho`, `rhoU`, `E` |
+
+Detector dictionaries are named from the detector type. A detector-based limiter dictionary follows this pattern:
+
+```text
+someLimiter
+{
+    type      <detectorBasedLimiter>;
+    fields    (rho rhoU E);
+    detector  KXRCF;
+
+    KXRCFCoeffs
+    {
+        checkFields (rho);
+        directionField rhoU;
+        threshold   1.0;
+    }
+}
+```
+
+---
+
+## 5. Common Detector Entries
+
+All troubled-cell detectors share these entries:
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `checkFields` | wordList | yes | none | DG scalar/vector fields checked by the detector |
+| `report` | bool | no | `false` | Write the `limitingIndicator` volume field |
+
+Each name in `checkFields` is normally a DG field name. It can also be an alias if the detector dictionary contains an entry with the same name. For example, `checkFields (pressureSensor); pressureSensor p;` checks the field `p`.
+
+When `report true` is set on a detector, `limitingIndicator = 1` marks cells detected as troubled and `0` marks cells not detected as troubled.
+
+---
+
+## 6. `KXRCF`
+
+`KXRCF` detects troubled cells from jumps across inflow faces. The inflow direction is determined from a vector field, normally `rhoU`.
+
+```text
+KXRCFCoeffs
+{
+    checkFields          (rho);
+    directionField       rhoU;
+    LPRMode              false;
+    threshold            1.0;
+    includeBoundaryFaces true;
+    report               false;
+}
+```
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `checkFields` | wordList | yes | none | Fields used in the jump sensor |
+| `directionField` | word | no | `rhoU` | Vector DG field used to classify inflow faces |
+| `LPRMode` | bool | no | `false` | Use the LPR-style normalization instead of the original KXRCF normalization |
+| `threshold` | scalar | no | `1.0` | Sensor cutoff; smaller values are more aggressive |
+| `includeBoundaryFaces` | bool | no | `true` | Include physical boundary faces in the inflow-face integral |
+| `report` | bool | no | `false` | Write `limitingIndicator` |
+
+Start with `threshold 1.0`. Decrease it if oscillations are missed, and increase it if smooth regions are over-detected.
+
+---
+
+## 7. `PerssonPeraire`
+
+`PerssonPeraire` compares the energy in the highest-order modal shell with the total modal energy in each cell.
+
+```text
+PerssonPeraireCoeffs
+{
+    checkFields (rho);
+    kappa       1.0;
+    report      false;
+}
+```
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `checkFields` | wordList | yes | none | Fields used in the modal sensor |
+| `s0` | scalar | no | `log10(1/(pOrder + 1)^4)` | Logarithmic activation center |
+| `kappa` | scalar | no | `1.0` | Activation-band width in log-sensor space |
+| `report` | bool | no | `false` | Write `limitingIndicator` |
+
+This detector is most natural for identifying loss of modal smoothness. It is commonly checked on density first.
+
+---
+
+## 8. `TVBMinmod`
+
+`TVBMinmod` compares face-average jumps with a TVB-relaxed minmod condition.
+
+```text
+TVBMinmodCoeffs
+{
+    checkFields          (rho rhoU E);
+    M                    1.0;
+    includeBoundaryFaces true;
+    report               false;
+}
+```
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `checkFields` | wordList | yes | none | Fields checked by the minmod sensor |
+| `M` | scalar | no | `1.0` | TVB relaxation constant in the `M h^2` threshold |
+| `includeBoundaryFaces` | bool | no | `true` | Include boundary faces using exterior face states |
+| `report` | bool | no | `false` | Write `limitingIndicator` |
+
+Larger `M` values relax the detector and usually reduce limiting in smooth regions. Smaller values make the detector stricter.

@@ -1,6 +1,6 @@
 # Case Structure
 
-DGFoam cases follow the standard OpenFOAM case layout, with a small number of DG-specific dictionaries and field files added on top. A typical case is organized around three main directories:
+DGFoam cases follow the standard OpenFOAM case layout, with a small number of DG-specific dictionaries and field files added on top. The exact files depend on the solver, physics, mesh-generation workflow, and enabled runtime models, but most cases are organized around three main directories:
 
 ```text
 caseName/
@@ -9,7 +9,9 @@ caseName/
 `-- system/
 ```
 
-The `forwardStep` tutorial for `DGCompressibleFoam` is a representative example:
+The examples on this page use the `tutorials/DGCompressibleFoam/forwardStep` tutorial only as a concrete reference. Other DGFoam cases may use different field names, patch names, physical models, or optional dictionaries.
+
+For example, the `forwardStep` tutorial is arranged as:
 
 ```text
 forwardStep/
@@ -39,7 +41,7 @@ After running the case, additional time directories and processor directories ma
 
 ## 1. Initial Time Directory
 
-The `0/` directory stores the initial conservative DG fields. For `DGCompressibleFoam`, the main solved variables are:
+The `0/` directory stores initial fields. For compressible conservative DG solvers, these are typically conservative DG fields such as density, momentum, and energy. In the `forwardStep` example, `DGCompressibleFoam` starts from:
 
 | File | Field | Meaning |
 |---|---|---|
@@ -47,7 +49,7 @@ The `0/` directory stores the initial conservative DG fields. For `DGCompressibl
 | `rhoU_dof0` | `rhoU` | momentum |
 | `E_dof0` | `E` | total energy per unit volume |
 
-The suffix `_dof0` means the file stores the zeroth degree of freedom of the DG expansion. For a uniform initial condition, only `_dof0` is needed in the initial time directory. Higher-order DoF fields such as `_dof1`, `_dof2`, and `_dof3` may be written later as part of the computed solution.
+The suffix `_dof0` means the file stores the zeroth degree of freedom of the DG expansion. For a uniform initial condition, only `_dof0` is usually needed in the initial time directory. Higher-order DoF fields such as `_dof1`, `_dof2`, and `_dof3` may be written later as part of the computed solution, depending on the polynomial order and write settings.
 
 Each field file keeps the normal OpenFOAM field-file structure:
 
@@ -78,13 +80,13 @@ For vector fields such as `rhoU_dof0`, the field class is `volVectorField` and v
 internalField   uniform (1225.742293187104 0 0);
 ```
 
-The initial conservative fields should be consistent with the primitive state and thermodynamic model used in the case. In the `forwardStep` example, the corresponding primitive state is defined in `constant/boundaryConditions` using `p`, `T`, and `U`.
+The initial fields should be consistent with the primitive state and physical model used in the case. In the `forwardStep` example, the corresponding primitive state is defined in `constant/boundaryConditions` using `p`, `T`, and `U`.
 
 ---
 
 ## 2. Constant Directory
 
-The `constant/` directory contains physical models, DG options, boundary-condition data, gravity, and the mesh.
+The `constant/` directory contains physical models, DG options, boundary-condition data, gravity, and the mesh. A compressible-flow case may look like this:
 
 ```text
 constant/
@@ -111,11 +113,11 @@ and written into:
 constant/polyMesh/
 ```
 
-The `forwardStep` case uses a thin three-dimensional mesh to represent a two-dimensional forward-step problem. The front and back patches use symmetry conditions.
+Some two-dimensional examples are represented by a thin three-dimensional mesh with front and back symmetry patches. The `forwardStep` tutorial uses that approach, but other cases may use fully three-dimensional meshes or different patch layouts.
 
 ### `constant/thermophysicalProperties`
 
-This file defines the thermodynamic and transport model. The `forwardStep` case uses a conservative density-based ideal-gas model:
+This file defines the thermodynamic and transport model. For example, `forwardStep` uses a conservative density-based ideal-gas model:
 
 ```text
 dgThermo
@@ -133,7 +135,7 @@ The `mixture` subdictionary then provides gas properties such as molecular weigh
 
 ### `constant/boundaryConditions`
 
-DGFoam stores the physical boundary-condition setup in a separate dictionary:
+DGFoam stores physical boundary-condition setup in a separate dictionary. A compressible example is:
 
 ```text
 internalField
@@ -157,7 +159,7 @@ boundaryField
 
 This file describes primitive states and physical boundary behavior. The patch names must match the mesh patches in `constant/polyMesh/boundary` or in the source mesh dictionary such as `system/blockMeshDict`.
 
-In the `forwardStep` case, the main patches are:
+The required patch entries are case-specific. For example, the `forwardStep` tutorial contains:
 
 | Patch | Mesh type | DGFoam boundary condition |
 |---|---|---|
@@ -173,7 +175,7 @@ The field files in `0/` still contain OpenFOAM-style patch entries such as `calc
 
 ### `constant/dgOptions`
 
-This file contains optional DG runtime models. In the `forwardStep` case, it enables a positivity-preserving limiter:
+This file contains optional DG runtime models. For example, a compressible case may enable a positivity-preserving limiter:
 
 ```text
 limiters
@@ -200,13 +202,13 @@ The same file can also hold other DG options, such as artificial diffusion setti
 
 ### `constant/g`
 
-The `g` file stores gravitational acceleration in standard OpenFOAM format. Even if gravity is not important for a compressible-flow case, the solver may still read this file during setup.
+The `g` file stores gravitational acceleration in standard OpenFOAM format. Some solvers or case setups may read this file during setup even when gravity is not important for the simulated flow.
 
 ---
 
 ## 3. System Directory
 
-The `system/` directory controls mesh generation, solver execution, time stepping, discretization choices, and parallel decomposition.
+The `system/` directory controls mesh generation, solver execution, time stepping, discretization choices, and parallel decomposition. A typical compressible DG case may contain:
 
 ```text
 system/
@@ -220,7 +222,7 @@ system/
 
 ### `system/controlDict`
 
-`controlDict` selects the solver and controls the run:
+`controlDict` selects the solver and controls the run. For example:
 
 ```text
 application     DGCompressibleFoam;
@@ -252,7 +254,7 @@ Important entries are:
 
 ### `system/dgSchemes`
 
-`dgSchemes` contains DG discretization and flux settings:
+`dgSchemes` contains DG discretization and flux settings. For example:
 
 ```text
 dgDiscretization
@@ -300,18 +302,18 @@ The most important entries are:
 - field files in `0/`
 - `constant/polyMesh/boundary` after mesh generation
 
-For example, the `forwardStep` case declares patches named `inlet`, `outlet`, `bottom`, `top`, `obstacle`, `symmetryZ0`, and `symmetryZ05`.
+For example, the `forwardStep` tutorial declares patches named `inlet`, `outlet`, `bottom`, `top`, `obstacle`, `symmetryZ0`, and `symmetryZ05`. Other cases should use names that match their own geometry and boundary-condition setup.
 
 ### `system/decomposeParDict`
 
-This file controls parallel decomposition. The `forwardStep` case uses four subdomains:
+This file controls parallel decomposition. For example:
 
 ```text
 numberOfSubdomains  4;
 method              scotch;
 ```
 
-After running `decomposePar`, directories such as `processor0/`, `processor1/`, `processor2/`, and `processor3/` are created.
+After running `decomposePar`, directories such as `processor0/`, `processor1/`, and so on are created. The number of processor directories follows `numberOfSubdomains`.
 
 ### `system/fvSchemes` and `system/fvSolution`
 
@@ -321,7 +323,7 @@ These files are part of the standard OpenFOAM case structure. Even though DGFoam
 
 ## 4. Generated Output
 
-During a run, DGFoam writes OpenFOAM-style time directories. For example:
+During a run, DGFoam writes OpenFOAM-style time directories. In parallel runs, these appear under processor directories. For example:
 
 ```text
 processor0/
@@ -331,7 +333,7 @@ processor0/
 `-- ...
 ```
 
-Output directories may contain conservative DoF fields, reconstructed primitive fields, limiter fields, artificial-viscosity fields, and diagnostic fields:
+Output directories may contain conservative DoF fields, reconstructed primitive fields, limiter fields, artificial-viscosity fields, and diagnostic fields. For example, a compressible case may write fields such as:
 
 ```text
 rho
@@ -364,6 +366,6 @@ Before running a DGFoam case, check that:
 2. `system/dgSchemes` defines the desired polynomial order, time scheme, and flux solvers.
 3. `constant/thermophysicalProperties` matches the physical model expected by the solver.
 4. `constant/boundaryConditions` contains every mesh patch and uses suitable DGFoam boundary-condition types.
-5. The initial conservative fields in `0/` are present and consistent with the primitive state.
+5. The required initial fields in `0/` are present and consistent with the selected solver and physical model.
 6. Mesh patch names are consistent across `blockMeshDict`, `boundaryConditions`, and the field files.
 7. `decomposeParDict` matches the intended number of MPI processes when running in parallel.

@@ -2,7 +2,7 @@
 
 This page explains the field files used in a DGFoam case. The examples use the `forwardStep` tutorial for `DGCompressibleFoam`.
 
-DGFoam keeps the OpenFOAM field-file format, but the main unknowns are stored as DG conservative variables and degrees of freedom (DoFs).
+DGFoam keeps the OpenFOAM field-file format, but the main unknowns are stored as DG conservative variables and degrees of freedom (DoFs). In these files, OpenFOAM field syntax is mainly used as a convenient read/write container for DGFoam data.
 
 ---
 
@@ -80,9 +80,15 @@ The important parts are:
 |---|---|
 | `class` | OpenFOAM field class, such as `volScalarField` or `volVectorField` |
 | `object` | field name; this must match the file name |
-| `dimensions` | physical dimensions of the field |
+| `dimensions` | OpenFOAM dimensions entry; DGFoam field files should normally use `[0 0 0 0 0 0 0]` |
 | `internalField` | value inside the computational domain |
 | `boundaryField` | values or OpenFOAM patch handling for each boundary |
+
+DGFoam does not use these OpenFOAM field files to enforce dimensional analysis for the DG unknowns. They are used to read and write data through OpenFOAM infrastructure, so the field files should normally keep:
+
+```text
+dimensions      [0 0 0 0 0 0 0];
+```
 
 For vector fields, use `volVectorField` and vector values:
 
@@ -151,7 +157,9 @@ For an ideal-gas conservative setup, this means:
 
 ## 4. Boundary Field Entries
 
-The boundary entries in `0/*_dof0` files are OpenFOAM patch-field entries. In the `forwardStep` initial fields, patches such as `inlet`, `outlet`, and `obstacle` use `calculated`:
+The boundary entries in `0/*_dof0` files are OpenFOAM patch-field entries used for data storage. If a patch has mesh type `patch` or `wall` in `constant/polyMesh/boundary`, set the corresponding entry in the DGFoam field file to `calculated`.
+
+In the `forwardStep` initial fields, patches such as `inlet`, `outlet`, and `obstacle` use `calculated`:
 
 ```text
 boundaryField
@@ -164,7 +172,7 @@ boundaryField
 }
 ```
 
-Symmetry patches use `symmetry`:
+Mesh patches whose type is `symmetry` should use `symmetry` in the field files:
 
 ```text
 boundaryField
@@ -207,6 +215,10 @@ The patch names must be identical in:
 - `constant/polyMesh/boundary`
 - `constant/boundaryConditions`
 - each field file in `0/`
+
+The field-file patch type is therefore not the physical DGFoam boundary condition for `patch` and `wall` boundaries. For those boundaries, use `calculated` in the field file and set the actual DGFoam boundary behavior in `constant/boundaryConditions`.
+
+DGFoam also provides the `generateDGInitialFields` utility to create the `0/` directory from `constant/boundaryConditions`. At present, this utility is compatible with `DGCompressibleFoam`.
 
 ---
 
@@ -284,9 +296,9 @@ When preparing field files for a new case:
 1. Create the conservative initial fields required by the solver.
 2. Make sure each file name matches its `FoamFile.object`.
 3. Use `volScalarField` for scalar fields and `volVectorField` for vector fields.
-4. Keep patch names consistent with the mesh boundary file.
-5. Use `calculated` for conservative-field patches whose physical behavior is handled by DGFoam boundary conditions.
-6. Use `symmetry` for symmetry patches in both the mesh and field files.
-7. Check that conservative initial values match the primitive state in `constant/boundaryConditions`.
-8. Treat higher-order DoF fields, primitive fields, limiter fields, and processor fields as generated output unless the case specifically requires non-uniform high-order initial data.
-
+4. Set `dimensions` to `[0 0 0 0 0 0 0]` unless a specific workflow requires otherwise.
+5. Keep patch names consistent with the mesh boundary file.
+6. Use `calculated` in field files for mesh patches whose type is `patch` or `wall`.
+7. Use `symmetry` for symmetry patches in both the mesh and field files.
+8. Check that conservative initial values match the primitive state in `constant/boundaryConditions`.
+9. Treat higher-order DoF fields, primitive fields, limiter fields, and processor fields as generated output unless the case specifically requires non-uniform high-order initial data.
