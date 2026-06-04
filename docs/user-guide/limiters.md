@@ -41,6 +41,7 @@ These are the currently available runtime limiter types:
 
 | Type | Detector required | Main purpose |
 |---|---|---|
+| `TVBLimiter` | no | TVB-corrected minmod damping of high-order modal coefficients near shocks |
 | `positivityPreserving` | no | Clamp conservative means and apply Zhang-Shu-style high-order positivity limiting |
 
 `positivityPreserving` operates directly on every cell and does not require a troubled-cell detector. It always runs the mean-value limiting step first. The high-order modal limiting step is applied only when `pOrder > 0`; for `pOrder 0`, only the cell mean exists.
@@ -66,7 +67,38 @@ Detector-based limiters also use the base entries below, but `positivityPreservi
 
 ---
 
-## 3. `positivityPreserving`
+## 3. `TVBLimiter`
+
+`TVBLimiter` applies the TVB-corrected minmod function to face-average jumps. It preserves the cell mean and damps the high-order modal coefficients in cells where the TVB-minmod correction is active. Without a `detector` entry it checks every cell directly; with a detector it only visits detected cells.
+
+```text
+limiters
+{
+    tvbLimiter
+    {
+        type                 TVBLimiter;
+        fields               (rho rhoU E);
+        M                    50;
+        includeBoundaryFaces true;
+        tolerance            1e-10;
+        report               true;
+    }
+}
+```
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `fields` | wordList | yes | none | DG scalar/vector fields to limit |
+| `M` | scalar | no | `50` | TVB constant in the relaxed minmod threshold `M h^2` |
+| `includeBoundaryFaces` | bool | no | `true` | Include boundary faces using exterior face states |
+| `tolerance` | scalar | no | `1e-10` | Numerical tolerance for jump comparison |
+| `detector` | word | no | none | Optional troubled-cell detector used before applying TVB limiting |
+
+For shock calculations a typical sequence is to run `TVBLimiter` before `positivityPreserving`, so oscillatory high-order content is reduced before the positivity limiter enforces density and pressure/temperature bounds.
+
+---
+
+## 4. `positivityPreserving`
 
 `positivityPreserving` always starts by clamping the conservative cell mean if the configured density, velocity, or temperature bounds are violated. When `pOrder > 0`, it also limits high-order modal content so sampled density and thermodynamic energy remain positive.
 
@@ -106,7 +138,7 @@ limiters
 
 ---
 
-## 4. Available Troubled-Cell Detectors
+## 5. Available Troubled-Cell Detectors
 
 Troubled-cell detectors are runtime-selectable sensors for limiter workflows that need troubled-cell marking. The currently available detector types are:
 
@@ -136,7 +168,7 @@ someLimiter
 
 ---
 
-## 5. Common Detector Entries
+## 6. Common Detector Entries
 
 All troubled-cell detectors share these entries:
 
@@ -151,7 +183,7 @@ When `report true` is set on a detector, `limitingIndicator = 1` marks cells det
 
 ---
 
-## 6. `KXRCF`
+## 7. `KXRCF`
 
 `KXRCF` detects troubled cells from jumps across inflow faces. The inflow direction is determined from a vector field, normally `rhoU`.
 
@@ -180,7 +212,7 @@ Start with `threshold 1.0`. Decrease it if oscillations are missed, and increase
 
 ---
 
-## 7. `PerssonPeraire`
+## 8. `PerssonPeraire`
 
 `PerssonPeraire` compares the energy in the highest-order modal shell with the total modal energy in each cell.
 
@@ -204,7 +236,7 @@ This detector is most natural for identifying loss of modal smoothness. It is co
 
 ---
 
-## 8. `TVBMinmod`
+## 9. `TVBMinmod`
 
 `TVBMinmod` compares face-average jumps with a TVB-relaxed minmod condition.
 

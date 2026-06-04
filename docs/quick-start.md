@@ -8,7 +8,7 @@ The `forwardStep` tutorial simulates compressible air flow through a channel wit
 
 ![Forward step boundary-condition schematic](images/quick-start/forwardStep_BCDescription.png)
 
-The figure is a schematic of the geometry and boundary placement. The numerical values used by the current case are read from the case dictionaries.
+The figure is a schematic of the geometry and boundary placement.
 
 The case uses `DGCompressibleFoam` with a density-based conservative thermodynamic model, an ideal-gas equation of state, constant `Cp`, and Sutherland transport. The main boundary-condition setup is:
 
