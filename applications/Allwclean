@@ -23,4 +23,7 @@ wclean
 echo "==> Cleaning compressible applications from $APP_ROOT/solvers/compressible/DGCompressibleFoam"
 "$APP_ROOT/solvers/compressible/DGCompressibleFoam/Allwclean"
 
+echo "==> Cleaning compressible applications from $APP_ROOT/solvers/compressible/gDGCompressibleFoam"
+"$APP_ROOT/solvers/compressible/gDGCompressibleFoam/Allwclean"
+
 #------------------------------------------------------------------------------

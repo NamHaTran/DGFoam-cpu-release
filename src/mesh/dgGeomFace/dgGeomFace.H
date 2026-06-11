@@ -214,6 +214,9 @@ public:
         /** Return face index */
         inline const label& id() const { return faceID_; }
 
+        /** Return DG face type */
+        inline dgFaceType type() const { return type_; }
+
         /** Return Jacobian 2D at Gauss points */
         inline const List<scalar>& J2D() const
         {
@@ -286,6 +289,24 @@ public:
         /** Return true if this face lies on a processor patch */
         inline bool isProcessorPatch() const { return isProcessorPatch_; }
 
+        /** Return owner cell ID */
+        inline label ownerId() const { return ownerId_; }
+
+        /** Return neighbour cell ID */
+        inline label neighborId() const { return neighborId_; }
+
+        /** Return owner-side face position */
+        inline dgFacePosition ownerPos() const { return ownerPos_; }
+
+        /** Return neighbour-side face position */
+        inline dgFacePosition neighborPos() const { return neighborPos_; }
+
+        /** Return owner cell type */
+        inline dgCellType ownerCellType() const { return ownerCellType_; }
+
+        /** Return neighbour cell type */
+        inline dgCellType neighborCellType() const { return neighborCellType_; }
+
         /** Check if the given cell is the owner of this face */
         inline bool isOwner(const label cellID) const
         {
@@ -323,6 +344,12 @@ public:
         inline const List<vector2D>& flatCoords() const
         {
             return flattenedPoints_;
+        }
+
+        /** Return ordered physical face vertices */
+        inline const List<vector>& globalPoints() const
+        {
+            return globalPoints_;
         }
 
         /** Return fvMesh face-owner list */

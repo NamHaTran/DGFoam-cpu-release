@@ -10,6 +10,10 @@ echo "==> Linking includes in $SRC_ROOT/mesh"
 cd "$SRC_ROOT/mesh"
 wmakeLnInclude -f .
 
+echo "==> Linking includes in $SRC_ROOT/gpuInterface"
+cd "$SRC_ROOT/gpuInterface"
+wmakeLnInclude -f .
+
 echo "==> Linking includes in $SRC_ROOT/math"
 cd "$SRC_ROOT/math"
 wmakeLnInclude -f .
@@ -35,6 +39,11 @@ wmake libso
 # Build mesh library
 echo "==> Building libDGMesh from $SRC_ROOT/mesh"
 cd "$SRC_ROOT/mesh"
+wmake libso
+
+# Build GPU interface library after mesh; it depends on dgGeomMesh
+echo "==> Building libDGGPUInterface from $SRC_ROOT/gpuInterface"
+cd "$SRC_ROOT/gpuInterface"
 wmake libso
 
 # Build thermophysicalModels library

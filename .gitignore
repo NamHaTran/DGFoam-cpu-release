@@ -3,6 +3,7 @@ platforms/
 
 # Object files, shared libs, and compilation logs
 *.o
+*.0
 *.dep
 *.so
 *.log
@@ -27,6 +28,10 @@ Thumbs.db
 *~
 *.old
 *.backup
+
+# Local CUDA test artifacts
+testCUDA/build/
+testCUDA/.vscode/
 
 # Paraview files
 *.foam
