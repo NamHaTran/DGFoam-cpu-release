@@ -132,6 +132,19 @@ public:
     /** Virtual destructor */
     virtual ~rhoBasedConservative() = default;
 
+    inline label modelId() const override
+    {
+        return thermoModelIds::toLabel
+        (
+            thermoModelIds::thermoConservativeType::rhoBasedConservative
+        );
+    }
+
+    virtual void packGpuConfig
+    (
+        dgDeviceThermoConservativeConfig& config
+    ) const override;
+
 
     // Model setup interface
 

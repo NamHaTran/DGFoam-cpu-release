@@ -30,6 +30,7 @@ License
 #include "addToRunTimeSelectionTable.H"
 #include "mathematicalConstants.H"
 #include "IOstreams.H"
+#include "gpuThermoConfig.H"
 #include <cmath>
 
 namespace Foam
@@ -102,6 +103,23 @@ Foam::powerVHS::powerVHS
 
 
 // * * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * //
+
+void Foam::powerVHS::packGpuConfig(dgDeviceTransportConfig& config) const
+{
+    config = {};
+    config.modelId = modelId();
+
+    dgDevicePowerVHSParams& params = config.params.powerVHS;
+    params.molMass = molMass_;
+    params.dRef = dRef_;
+    params.TRef = TRef_;
+    params.omega = omega_;
+    params.Pr = Pr0_;
+    params.kB = kB_;
+    params.NA = NA_;
+    params.muRef = muRef_;
+}
+
 
 Foam::scalar Foam::powerVHS::calcMu(const scalar T) const
 {

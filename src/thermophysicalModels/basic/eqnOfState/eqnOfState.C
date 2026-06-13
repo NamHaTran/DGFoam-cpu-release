@@ -117,8 +117,20 @@ Foam::autoPtr<Foam::eqnOfState> Foam::eqnOfState::New
             << exit(FatalIOError);
     }
 
-    // 3) Invoke constructor and return autoPtr
-    return cstrIter()(name, dict, mesh);
+    autoPtr<eqnOfState> model = cstrIter()(name, dict, mesh);
+
+    if (!thermoModelIds::isConcreteEqnOfStateModelId(model->modelId()))
+    {
+        FatalIOErrorInFunction(dict)
+            << "Equation-of-state model " << model->type()
+            << " returned unregistered model ID " << model->modelId()
+            << ". ID 0 is reserved for the eqnOfState base class. Add a "
+            << "unique positive ID to thermoModelIds.H and override "
+            << "modelId()."
+            << exit(FatalIOError);
+    }
+
+    return model;
 }
 
 

@@ -47,9 +47,12 @@ SourceFiles
 #include "boundaryGaussField.H"
 #include "dgGeomMesh.H"
 #include "dgMath.H"
+#include "thermoModelIds.H"
 
 namespace Foam
 {
+
+struct dgDeviceEqnOfStateConfig;
 
 /*---------------------------------------------------------------------------*\
                        Class eqnOfState Declaration
@@ -172,6 +175,18 @@ public:
     //====================================================================//
     //                    General EOS interface
     //====================================================================//
+
+    /** Return the reserved base ID unless overridden by a concrete model */
+    virtual label modelId() const
+    {
+        return thermoModelIds::toLabel
+        (
+            thermoModelIds::eqnOfStateModel::eqnOfStateBase
+        );
+    }
+
+    /** Pack the selected model ID and coefficients for device execution. */
+    virtual void packGpuConfig(dgDeviceEqnOfStateConfig& config) const = 0;
 
     /**
      * \brief Return gas constant R

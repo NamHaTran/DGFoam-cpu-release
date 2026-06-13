@@ -29,6 +29,7 @@ License
 #include "Sutherland.H"
 #include "addToRunTimeSelectionTable.H"
 #include "IOstreams.H"
+#include "gpuThermoConfig.H"
 
 #include <cmath>
 
@@ -77,6 +78,18 @@ Sutherland::Sutherland
 
 
 // * * * * * * * * * * * * Member Functions * * * * * * * * * * * * //
+
+void Sutherland::packGpuConfig(dgDeviceTransportConfig& config) const
+{
+    config = {};
+    config.modelId = modelId();
+
+    dgDeviceSutherlandParams& params = config.params.Sutherland;
+    params.As = As_;
+    params.S = S_;
+    params.Pr = Pr0_;
+}
+
 
 Foam::scalar Sutherland::calcMu(const scalar T) const
 {

@@ -82,6 +82,15 @@ public:
 
     TypeName("compressible::symmetry");
 
+    inline label boundaryConditionId() const override
+    {
+        return boundaryConditionIds::toLabel
+        (
+            boundaryConditionIds::compressibleBoundaryCondition::
+                dgCompressibleSymmetryBoundaryField
+        );
+    }
+
     dgCompressibleSymmetryBoundaryField
     (
         const fvPatch& patch,

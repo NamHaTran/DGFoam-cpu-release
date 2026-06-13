@@ -48,9 +48,12 @@ SourceFiles
 #include "dgGeomMesh.H"
 #include "dgMath.H"
 #include "thermoLaw.H"
+#include "thermoModelIds.H"
 
 namespace Foam
 {
+
+struct dgDeviceTransportConfig;
 
 /*---------------------------------------------------------------------------*\
                        Class transportLaw Declaration
@@ -170,6 +173,18 @@ public:
     //====================================================================//
     //                  Transport evaluation (pointwise)
     //====================================================================//
+
+        /** Return the reserved base ID unless overridden by a concrete model */
+        virtual label modelId() const
+        {
+            return thermoModelIds::toLabel
+            (
+                thermoModelIds::transportModel::transportLawBase
+            );
+        }
+
+        /** Pack the selected model ID and coefficients for device execution. */
+        virtual void packGpuConfig(dgDeviceTransportConfig& config) const = 0;
 
         virtual scalar calcMu(const scalar T) const = 0;
 

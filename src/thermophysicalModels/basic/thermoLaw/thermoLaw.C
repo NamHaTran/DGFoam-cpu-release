@@ -90,8 +90,20 @@ Foam::autoPtr<Foam::thermoLaw> Foam::thermoLaw::New
             << exit(FatalIOError);
     }
 
-    // Construct and return the selected model
-    return cstrIter()(name, dict, mesh, eos);
+    autoPtr<thermoLaw> model = cstrIter()(name, dict, mesh, eos);
+
+    if (!thermoModelIds::isConcreteThermoModelId(model->modelId()))
+    {
+        FatalIOErrorInFunction(dict)
+            << "Thermodynamic-law model " << model->type()
+            << " returned unregistered model ID " << model->modelId()
+            << ". ID 0 is reserved for the thermoLaw base class. Add a "
+            << "unique positive ID to thermoModelIds.H and override "
+            << "modelId()."
+            << exit(FatalIOError);
+    }
+
+    return model;
 }
 
 

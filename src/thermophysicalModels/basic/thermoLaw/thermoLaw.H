@@ -48,9 +48,12 @@ SourceFiles
 #include "dgGeomMesh.H"
 #include "eqnOfState.H"
 #include "dgMath.H"
+#include "thermoModelIds.H"
 
 namespace Foam
 {
+
+struct dgDeviceThermoLawConfig;
 
 /*---------------------------------------------------------------------------*\
                        Class thermoLaw Declaration
@@ -176,6 +179,18 @@ public:
     //====================================================================//
     //             General thermodynamic interface (pointwise)
     //====================================================================//
+
+    /** Return the reserved base ID unless overridden by a concrete model */
+    virtual label modelId() const
+    {
+        return thermoModelIds::toLabel
+        (
+            thermoModelIds::thermoModel::thermoLawBase
+        );
+    }
+
+    /** Pack the selected model ID and coefficients for device execution. */
+    virtual void packGpuConfig(dgDeviceThermoLawConfig& config) const = 0;
 
     virtual scalar calcTFromInternalE(const scalar e) const = 0;
 

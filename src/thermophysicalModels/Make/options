@@ -1,5 +1,6 @@
 EXE_INC = \
     -I$(PWD) \
+    -I$(PWD)/gpuConfig \
     -I$(FOAM_SRC)/OpenFOAM/lnInclude \
     -I$(FOAM_SRC)/meshTools/lnInclude \
     -I$(FOAM_SRC)/finiteVolume/lnInclude \

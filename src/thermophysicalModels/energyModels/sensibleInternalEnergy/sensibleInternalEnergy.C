@@ -28,6 +28,7 @@ License
 
 #include "sensibleInternalEnergy.H"
 #include "addToRunTimeSelectionTable.H"
+#include "gpuThermoConfig.H"
 
 namespace Foam
 {
@@ -54,6 +55,18 @@ Foam::sensibleInternalEnergy::sensibleInternalEnergy
 
 
 // * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
+
+void Foam::sensibleInternalEnergy::packGpuConfig
+(
+    dgDeviceEnergyConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.params.sensibleInternalEnergy.heType =
+        static_cast<label>(heTypeValue());
+}
+
 
 Foam::scalar Foam::sensibleInternalEnergy::calcEnthalpy(const scalar T) const
 {

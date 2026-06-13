@@ -30,6 +30,7 @@ Thumbs.db
 *.backup
 
 # Local CUDA test artifacts
+build/
 testCUDA/build/
 testCUDA/.vscode/
 

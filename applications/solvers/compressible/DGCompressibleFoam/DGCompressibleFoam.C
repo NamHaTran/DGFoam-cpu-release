@@ -72,7 +72,6 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #include "fvCFD.H"
-#include "pisoControl.H"
 #include "dgGeomMesh.H"
 
 // DG libs (must have)

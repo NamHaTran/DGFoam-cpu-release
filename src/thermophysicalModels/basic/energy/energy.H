@@ -51,9 +51,12 @@ SourceFiles
 #include "dgMath.H"
 #include "thermoLaw.H"
 #include "vector.H"
+#include "thermoModelIds.H"
 
 namespace Foam
 {
+
+struct dgDeviceEnergyConfig;
 
 /*---------------------------------------------------------------------------*\
                            Class energy Declaration
@@ -177,6 +180,18 @@ public:
     );
 
     // * * * * * * * * * * * * Member Functions * * * * * * * * * * * * //
+
+    /** Return the reserved base ID unless overridden by a concrete model */
+    virtual label modelId() const
+    {
+        return thermoModelIds::toLabel
+        (
+            thermoModelIds::energyModel::energyBase
+        );
+    }
+
+    /** Pack the selected model ID and coefficients for device execution. */
+    virtual void packGpuConfig(dgDeviceEnergyConfig& config) const = 0;
 
     virtual scalar calcEnthalpy(const scalar T) const = 0;
 

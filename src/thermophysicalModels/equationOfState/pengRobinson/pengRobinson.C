@@ -30,6 +30,7 @@ License
 #include "addToRunTimeSelectionTable.H"
 #include "constants.H"
 #include "error.H"
+#include "gpuThermoConfig.H"
 
 #include <cmath>
 
@@ -159,6 +160,25 @@ pengRobinson::pengRobinson
     fw_ = 0.37464 + 1.54226*omega_ - 0.26992*omega_*omega_;
     aCoeff_ = 0.45724*R_*R_*Tc_*Tc_/Pc_;
     bCoeff_ = 0.07780*R_*Tc_/Pc_;
+}
+
+
+void pengRobinson::packGpuConfig(dgDeviceEqnOfStateConfig& config) const
+{
+    config = {};
+    config.modelId = modelId();
+
+    dgDevicePengRobinsonParams& params = config.params.pengRobinson;
+    params.R = R_;
+    params.Tc = Tc_;
+    params.Pc = Pc_;
+    params.omega = omega_;
+    params.fw = fw_;
+    params.aCoeff = aCoeff_;
+    params.bCoeff = bCoeff_;
+    params.cpIdeal = cpIdeal_;
+    params.cvIdeal = cvIdeal_;
+    params.gammaIdeal = gammaIdeal_;
 }
 
 

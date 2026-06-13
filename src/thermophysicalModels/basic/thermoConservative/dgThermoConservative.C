@@ -213,7 +213,23 @@ Foam::autoPtr<Foam::dgThermoConservative> Foam::dgThermoConservative::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(name, dict, mesh);
+    autoPtr<dgThermoConservative> model = cstrIter()(name, dict, mesh);
+
+    if
+    (
+        !thermoModelIds::isConcreteThermoConservativeTypeId(model->modelId())
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "Conservative thermo wrapper " << model->type()
+            << " returned unregistered model ID " << model->modelId()
+            << ". ID 0 is reserved for the dgThermoConservative base class. "
+            << "Add a unique positive ID to thermoModelIds.H and override "
+            << "modelId()."
+            << exit(FatalIOError);
+    }
+
+    return model;
 }
 
 bool Foam::dgThermoConservative::writeData(Ostream& os) const

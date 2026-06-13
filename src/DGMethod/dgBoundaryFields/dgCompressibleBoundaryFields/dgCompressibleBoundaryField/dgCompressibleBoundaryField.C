@@ -99,7 +99,43 @@ autoPtr<dgCompressibleBoundaryField> dgCompressibleBoundaryField::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(patch, dgMesh, thermo, dict);
+    autoPtr<dgCompressibleBoundaryField> model =
+        cstrIter()(patch, dgMesh, thermo, dict);
+
+    if
+    (
+        !boundaryConditionIds::isConcreteBoundaryFieldId
+        (
+            model->boundaryFieldId()
+        )
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "Boundary field " << model->type()
+            << " returned unregistered boundary-field ID "
+            << model->boundaryFieldId() << "."
+            << exit(FatalIOError);
+    }
+
+    if
+    (
+        !boundaryConditionIds::isConcreteCompressibleBoundaryConditionId
+        (
+            model->boundaryConditionId()
+        )
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "Compressible boundary condition " << model->type()
+            << " returned unregistered condition ID "
+            << model->boundaryConditionId() << ". ID 0 is reserved for the "
+            << "dgCompressibleBoundaryField base class. Add a unique positive "
+            << "ID to boundaryConditionIds.H and override "
+            << "boundaryConditionId()."
+            << exit(FatalIOError);
+    }
+
+    return model;
 }
 
 

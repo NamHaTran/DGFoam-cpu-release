@@ -106,6 +106,15 @@ public:
 
     TypeName("compressible::pressureOutflow");
 
+    inline label boundaryConditionId() const override
+    {
+        return boundaryConditionIds::toLabel
+        (
+            boundaryConditionIds::compressibleBoundaryCondition::
+                dgCompressiblePressureOutflowBoundaryField
+        );
+    }
+
     dgCompressiblePressureOutflowBoundaryField
     (
         const fvPatch& patch,

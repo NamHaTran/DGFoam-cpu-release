@@ -116,6 +116,16 @@ public:
 
     // * * * * * * * * * * * * Member Functions * * * * * * * * * * * * //
 
+    inline label modelId() const override
+    {
+        return thermoModelIds::toLabel
+        (
+            thermoModelIds::energyModel::sensibleInternalEnergy
+        );
+    }
+
+    virtual void packGpuConfig(dgDeviceEnergyConfig& config) const override;
+
     /**
      * \brief Compute enthalpy from temperature
      *

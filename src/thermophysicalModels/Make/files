@@ -3,6 +3,7 @@ basic/eqnOfState/eqnOfState.C
 basic/thermoLaw/thermoLaw.C
 basic/transportLaw/transportLaw.C
 basic/energy/energy.C
+modelIds/thermoModelIds.C
 
 
 thermoConservativeType/rhoBasedConservative/rhoBasedConservative.C

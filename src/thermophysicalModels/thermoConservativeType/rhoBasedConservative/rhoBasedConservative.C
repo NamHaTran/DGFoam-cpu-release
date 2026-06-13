@@ -35,6 +35,7 @@ License
 #include "error.H"
 #include "dgExpr.H"
 #include "dgCompressibleBoundaryManager.H"
+#include "gpuThermoConfig.H"
 
 namespace Foam
 {
@@ -268,6 +269,20 @@ void Foam::rhoBasedConservative::validateModels()
             << "Detected transport type: " << tr.type()
             << exit(FatalError);
     }
+}
+
+
+void Foam::rhoBasedConservative::packGpuConfig
+(
+    dgDeviceThermoConservativeConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.params.rhoBasedConservative.selfDiffusion =
+        selfDiffusion_ ? label(1) : label(0);
+    config.params.rhoBasedConservative.selfDiffCoeffScale =
+        selfDiffCoeffScale_;
 }
 
 

@@ -32,6 +32,7 @@ License
 #include "IOobject.H"
 #include "mathematicalConstants.H"
 #include "constants.H"   // for constant::physicoChemical::R
+#include "gpuThermoConfig.H"
 
 #include <cmath>
 
@@ -145,6 +146,19 @@ Foam::constantCp::constantCp
 
 
 // * * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * //
+
+void Foam::constantCp::packGpuConfig(dgDeviceThermoLawConfig& config) const
+{
+    config = {};
+    config.modelId = modelId();
+
+    dgDeviceConstantCpParams& params = config.params.constantCp;
+    params.Cp = Cp_;
+    params.R = R_;
+    params.Cv = Cv_;
+    params.gamma = gamma_;
+}
+
 
 Foam::scalar Foam::constantCp::calcCp(const scalar) const
 {

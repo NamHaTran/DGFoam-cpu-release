@@ -54,9 +54,12 @@ SourceFiles
 #include "thermoLaw.H"
 #include "transportLaw.H"
 #include "energy.H"
+#include "thermoModelIds.H"
 
 namespace Foam
 {
+
+struct dgDeviceThermoConservativeConfig;
 
 class eqnOfState;
 class thermoLaw;
@@ -281,6 +284,22 @@ public:
     //====================================================================//
     //                         Model initialization
     //====================================================================//
+
+        /** Return the reserved base ID unless overridden by a concrete model */
+        virtual label modelId() const
+        {
+            return thermoModelIds::toLabel
+            (
+                thermoModelIds::thermoConservativeType::
+                    dgThermoConservativeBase
+            );
+        }
+
+        /** Pack the selected wrapper ID and coefficients for device execution. */
+        virtual void packGpuConfig
+        (
+            dgDeviceThermoConservativeConfig& config
+        ) const = 0;
 
         /**
          * \brief Construct EOS, thermo, transport, and energy models

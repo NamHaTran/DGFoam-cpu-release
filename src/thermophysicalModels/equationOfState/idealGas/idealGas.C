@@ -29,6 +29,7 @@ License
 #include "idealGas.H"
 #include "addToRunTimeSelectionTable.H" 
 #include "constants.H"
+#include "gpuThermoConfig.H"
 
 namespace Foam
 {
@@ -57,6 +58,14 @@ Foam::idealGas::idealGas
 
 
 // * * * * * * * * * * * * Member Functions * * * * * * * * * * * * * //
+
+void Foam::idealGas::packGpuConfig(dgDeviceEqnOfStateConfig& config) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.params.idealGas.R = R_;
+}
+
 
 // rho = p / (R * T)
 Foam::scalar Foam::idealGas::calcRhoFromPT

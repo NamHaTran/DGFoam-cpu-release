@@ -93,8 +93,20 @@ Foam::autoPtr<Foam::transportLaw> Foam::transportLaw::New
             << exit(FatalIOError);
     }
 
-    // Construct and return the selected model
-    return cstrIter()(name, dict, mesh, thermo);
+    autoPtr<transportLaw> model = cstrIter()(name, dict, mesh, thermo);
+
+    if (!thermoModelIds::isConcreteTransportModelId(model->modelId()))
+    {
+        FatalIOErrorInFunction(dict)
+            << "Transport model " << model->type()
+            << " returned unregistered model ID " << model->modelId()
+            << ". ID 0 is reserved for the transportLaw base class. Add a "
+            << "unique positive ID to thermoModelIds.H and override "
+            << "modelId()."
+            << exit(FatalIOError);
+    }
+
+    return model;
 }
 
 

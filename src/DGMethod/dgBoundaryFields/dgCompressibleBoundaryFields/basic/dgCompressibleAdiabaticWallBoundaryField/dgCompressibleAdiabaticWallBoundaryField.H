@@ -164,6 +164,15 @@ public:
 
     TypeName("compressible::adiabaticWall");
 
+    inline label boundaryConditionId() const override
+    {
+        return boundaryConditionIds::toLabel
+        (
+            boundaryConditionIds::compressibleBoundaryCondition::
+                dgCompressibleAdiabaticWallBoundaryField
+        );
+    }
+
     /**
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *

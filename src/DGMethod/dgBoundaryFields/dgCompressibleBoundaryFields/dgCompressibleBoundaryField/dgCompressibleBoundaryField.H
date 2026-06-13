@@ -43,6 +43,7 @@ Description
 #include "fvPatch.H"
 #include "scalar.H"
 #include "vector.H"
+#include "boundaryConditionIds.H"
 
 namespace Foam
 {
@@ -135,6 +136,25 @@ public:
     );
 
     virtual ~dgCompressibleBoundaryField() = default;
+
+    /** Return the GPU boundary-field group ID */
+    virtual label boundaryFieldId() const
+    {
+        return boundaryConditionIds::toLabel
+        (
+            boundaryConditionIds::boundaryField::dgCompressibleBoundaryField
+        );
+    }
+
+    /** Return the reserved base-condition ID unless overridden */
+    virtual label boundaryConditionId() const
+    {
+        return boundaryConditionIds::toLabel
+        (
+            boundaryConditionIds::compressibleBoundaryCondition::
+                dgCompressibleBoundaryFieldBase
+        );
+    }
 
     static autoPtr<dgCompressibleBoundaryField> New
     (

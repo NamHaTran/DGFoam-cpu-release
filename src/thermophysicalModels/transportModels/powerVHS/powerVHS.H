@@ -177,6 +177,13 @@ public:
     /** Virtual destructor */
     virtual ~powerVHS() override = default;
 
+    inline label modelId() const override
+    {
+        return thermoModelIds::toLabel(thermoModelIds::transportModel::powerVHS);
+    }
+
+    virtual void packGpuConfig(dgDeviceTransportConfig& config) const override;
+
 
     //====================================================================//
     //                   Transport-law interface
