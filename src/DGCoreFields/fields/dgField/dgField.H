@@ -240,6 +240,12 @@ public:
             return gaussFields_.size();
         }
 
+        /** \brief Return the DG geometric mesh on which the field is defined. */
+        inline const dgGeomMesh& dgMesh() const
+        {
+            return mesh_;
+        }
+
         /** \brief Return the registered object name of the field. */
         inline const word& name() const
         {

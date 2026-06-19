@@ -59,6 +59,10 @@ nav:
 #      - Add New Boundary Condition: developer-guide/add-new-boundary-condition.md
 #      - Coding Style: developer-guide/coding-style.md
 
+  - Developer Guide (GPU):
+      - CPU-GPU Interfaces: developer-guide-gpu/gpu-cpu-interface.md
+      - GPU Thermophysical Models: developer-guide-gpu/gpu-thermophysical-models.md
+
 #  - API Notes:
 #      - DGCoreFields: api-notes/dgcorefields.md
 #      - DGMethod: api-notes/dgmethod.md

@@ -54,32 +54,6 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                 Struct dgDeviceThermoModelIds Declaration
-\*---------------------------------------------------------------------------*/
-
-/**
- * \struct Foam::dgDeviceThermoModelIds
- * \brief Stable IDs for the complete selected thermophysical hierarchy
- */
-struct dgDeviceThermoModelIds
-{
-    /** Selected energy model ID */
-    label energyModel;
-
-    /** Selected equation-of-state model ID */
-    label eqnOfStateModel;
-
-    /** Selected thermodynamic-law model ID */
-    label thermoModel;
-
-    /** Selected transport-law model ID */
-    label transportModel;
-
-    /** Selected conservative thermodynamics wrapper ID */
-    label thermoConservativeType;
-};
-
-/*---------------------------------------------------------------------------*\
                   Equation-of-state parameter payloads
 \*---------------------------------------------------------------------------*/
 
@@ -294,14 +268,9 @@ struct dgDeviceThermoConservativeConfig
  * \brief Complete POD thermophysical configuration copied to the device
  *
  * Each category config stores the active model ID beside its parameter union.
- * The duplicated \c modelIds summary provides compact dispatch metadata for
- * kernels and preserves compatibility with existing model-ID consumers.
  */
 struct dgDeviceThermoConfig
 {
-    /** Compact summary of all selected model IDs */
-    dgDeviceThermoModelIds modelIds;
-
     /** Conservative thermodynamics wrapper and settings */
     dgDeviceThermoConservativeConfig conservative;
 
