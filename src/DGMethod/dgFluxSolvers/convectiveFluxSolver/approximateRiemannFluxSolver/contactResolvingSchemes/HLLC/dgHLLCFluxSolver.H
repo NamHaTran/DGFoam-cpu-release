@@ -237,6 +237,18 @@ public:
      * \param dict Flux-solver dictionary
      */
     virtual void read(const dictionary& dict) override;
+
+    virtual label fluxSolverFamilyId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::fluxSolverFamily::convectiveFluxSolver); }
+
+    virtual label modelId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::convectiveFluxSolver::HLLC); }
+
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override
+    {
+        dgFluxSolver::packGpuConfig(config);
+        config.solver.convective.params.HLLC.speedEstimate = speedEst_;
+    }
 };
 
 } // End namespace Foam

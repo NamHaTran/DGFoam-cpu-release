@@ -1,0 +1,4 @@
+#ifndef Foam_gpuDgCompressibleZeroGradientBoundaryFieldConfig_H
+#define Foam_gpuDgCompressibleZeroGradientBoundaryFieldConfig_H
+namespace Foam { struct dgDeviceCompressibleZeroGradientBoundaryFieldParams {}; }
+#endif

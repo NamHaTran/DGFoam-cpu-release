@@ -44,6 +44,8 @@ SourceFiles
 #include "autoPtr.H"
 #include "dgGeomMesh.H"
 #include "faceGaussField.H"
+#include "fluxSolverIds.H"
+#include "gpuFluxSolverConfig.H"
 
 namespace Foam
 {
@@ -265,6 +267,45 @@ public:
 
         /** Return flux type */
         inline fluxType getFluxType() const { return fType_; }
+
+        /** Stable flux-solver family ID. Base classes reserve ID 0. */
+        virtual label fluxSolverFamilyId() const
+        {
+            return fluxSolverIds::toLabel
+            (
+                fluxSolverIds::fluxSolverFamily::fluxSolverBase
+            );
+        }
+
+        /** Stable concrete solver ID within its flux-solver family. */
+        virtual label modelId() const { return 0; }
+
+        /** Pack the selected solver ID and its GPU parameters. */
+        virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const
+        {
+            config = {};
+            config.familyId = fluxSolverFamilyId();
+            if
+            (
+                config.familyId == fluxSolverIds::toLabel
+                (
+                    fluxSolverIds::fluxSolverFamily::convectiveFluxSolver
+                )
+            )
+            {
+                config.solver.convective.modelId = modelId();
+            }
+            else if
+            (
+                config.familyId == fluxSolverIds::toLabel
+                (
+                    fluxSolverIds::fluxSolverFamily::diffusiveFluxSolver
+                )
+            )
+            {
+                config.solver.diffusive.modelId = modelId();
+            }
+        }
 
 };
 

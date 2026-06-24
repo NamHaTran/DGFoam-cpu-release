@@ -317,6 +317,23 @@ public:
      * The \c Mco entry is only used by the \c AUSM3 variant.
      */
     virtual void read(const dictionary& dict) override;
+
+    virtual label fluxSolverFamilyId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::fluxSolverFamily::convectiveFluxSolver); }
+
+    virtual label modelId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::convectiveFluxSolver::AUSM); }
+
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override
+    {
+        dgFluxSolver::packGpuConfig(config);
+        auto& p = config.solver.convective.params.AUSM;
+        p.variant = static_cast<label>(variant_);
+        p.beta = beta_; p.alpha = alpha_; p.Kp = Kp_; p.Ku = Ku_;
+        p.sigma = sigma_; p.Mco = Mco_;
+        p.usePressureMachCorrection = usePressureMachCorrection_;
+        p.useVelocityPressureCorrection = useVelocityPressureCorrection_;
+    }
 };
 
 } // End namespace Foam

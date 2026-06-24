@@ -213,6 +213,18 @@ public:
      * \brief Read solver configuration
      */
     virtual void read(const dictionary& dict) override;
+
+    virtual label fluxSolverFamilyId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::fluxSolverFamily::convectiveFluxSolver); }
+
+    virtual label modelId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::convectiveFluxSolver::HLLE); }
+
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override
+    {
+        dgFluxSolver::packGpuConfig(config);
+        config.solver.convective.params.HLLE.speedEstimate = speedEst_;
+    }
 };
 
 } // End namespace Foam

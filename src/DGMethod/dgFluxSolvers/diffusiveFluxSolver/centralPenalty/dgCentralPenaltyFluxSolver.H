@@ -101,6 +101,18 @@ public:
     virtual void reset() override {}
 
     virtual void read(const dictionary& dict) override;
+
+    virtual label fluxSolverFamilyId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::fluxSolverFamily::diffusiveFluxSolver); }
+
+    virtual label modelId() const override
+    { return fluxSolverIds::toLabel(fluxSolverIds::diffusiveFluxSolver::dgCentralPenalty); }
+
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override
+    {
+        dgFluxSolver::packGpuConfig(config);
+        config.solver.diffusive.params.dgCentralPenalty.CIP = CIP_;
+    }
 };
 
 } // End namespace Foam

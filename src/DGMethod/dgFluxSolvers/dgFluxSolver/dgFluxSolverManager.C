@@ -279,6 +279,33 @@ dgFluxSolver& dgFluxSolverManager::solver
 }
 
 
+void dgFluxSolverManager::packGpuConfigs
+(
+    List<dgDeviceFluxSolverConfig>& configs
+) const
+{
+    const label nDefaults =
+        label(defaultConvectiveFluxSolver_.valid())
+      + label(defaultDiffusiveFluxSolver_.valid());
+
+    configs.setSize(nDefaults + fluxSolverList_.size());
+    label i = 0;
+
+    if (defaultConvectiveFluxSolver_.valid())
+    {
+        defaultConvectiveFluxSolver_().packGpuConfig(configs[i++]);
+    }
+    if (defaultDiffusiveFluxSolver_.valid())
+    {
+        defaultDiffusiveFluxSolver_().packGpuConfig(configs[i++]);
+    }
+    forAll(fluxSolverList_, solverI)
+    {
+        fluxSolverList_[solverI].packGpuConfig(configs[i++]);
+    }
+}
+
+
 void dgFluxSolverManager::listTerms(Ostream& os) const
 {
     os  << "dgFluxSolverManager: configured terms = "

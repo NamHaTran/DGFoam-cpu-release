@@ -231,6 +231,37 @@ public:
          * \param os Output stream
          */
         void listTerms(Ostream& os) const;
+
+        /** Pack defaults followed by term-specific solver configurations. */
+        void packGpuConfigs(List<dgDeviceFluxSolverConfig>& configs) const;
+
+        /** Return the stable entry in packGpuConfigs() selected for term.
+         * The mapping is fixed when fluxSchemes is read in the constructor. */
+        inline label gpuConfigIndex
+        (
+            const word& term,
+            dgFluxSolver::fluxType fType
+        ) const
+        {
+            solver(term, fType);
+
+            const label defaultConvectiveIndex = 0;
+            const label defaultDiffusiveIndex =
+                label(defaultConvectiveFluxSolver_.valid());
+            const label termStart = defaultDiffusiveIndex
+                + label(defaultDiffusiveFluxSolver_.valid());
+
+            forAll(termList_, termI)
+            {
+                if (termList_[termI] == term)
+                {
+                    return termStart + termI;
+                }
+            }
+
+            return fType == dgFluxSolver::fluxType::convective
+                ? defaultConvectiveIndex : defaultDiffusiveIndex;
+        }
 };
 
 } // End namespace Foam

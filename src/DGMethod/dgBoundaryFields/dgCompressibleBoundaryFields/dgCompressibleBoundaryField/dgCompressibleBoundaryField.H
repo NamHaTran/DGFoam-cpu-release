@@ -156,6 +156,12 @@ public:
         );
     }
 
+    /** Return the immutable source settings used by the GPU bridge. */
+    const dictionary& configDictionary() const
+    {
+        return dict_;
+    }
+
     static autoPtr<dgCompressibleBoundaryField> New
     (
         const fvPatch& patch,
