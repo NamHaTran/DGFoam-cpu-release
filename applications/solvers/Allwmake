@@ -1,0 +1,10 @@
+#!/bin/sh
+
+set -e
+
+SOLVER_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+
+echo "==> Building compressible solvers"
+"$SOLVER_ROOT/compressible/Allwmake"
+
+#------------------------------------------------------------------------------

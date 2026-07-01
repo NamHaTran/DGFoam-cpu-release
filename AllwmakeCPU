@@ -1,0 +1,37 @@
+#!/bin/sh
+
+set -e
+
+export DG_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+
+if [ -z "${BUILD_JOBS:-}" ]; then
+    if [ -t 0 ]; then
+        default_jobs="${WM_NCOMPPROCS:-}"
+        if [ -z "$default_jobs" ] && command -v nproc >/dev/null 2>&1; then
+            default_jobs="$(nproc)"
+        fi
+        default_jobs="${default_jobs:-4}"
+        printf "Number of CPU build jobs [%s]: " "$default_jobs"
+        read jobs
+        BUILD_JOBS="${jobs:-$default_jobs}"
+    else
+        BUILD_JOBS="${WM_NCOMPPROCS:-}"
+        if [ -z "$BUILD_JOBS" ] && command -v nproc >/dev/null 2>&1; then
+            BUILD_JOBS="$(nproc)"
+        fi
+        BUILD_JOBS="${BUILD_JOBS:-4}"
+    fi
+fi
+
+export BUILD_JOBS
+
+echo "==> Building CPU/wmake src stack using $BUILD_JOBS job(s)"
+"$DG_ROOT/src/Allwmake"
+
+echo "==> Building CPU/wmake gSrc stack using $BUILD_JOBS job(s)"
+"$DG_ROOT/gSrc/Allwmake"
+
+echo "==> Building CPU/wmake applications stack using $BUILD_JOBS job(s)"
+"$DG_ROOT/applications/Allwmake"
+
+#------------------------------------------------------------------------------

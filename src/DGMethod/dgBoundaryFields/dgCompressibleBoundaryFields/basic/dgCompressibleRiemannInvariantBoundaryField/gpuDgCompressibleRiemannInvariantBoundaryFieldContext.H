@@ -1,0 +1,68 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\/     A nd           | www.openfoam.com
+     \/                   |
+-------------------------------------------------------------------------------
+    Copyright (C) 2024-2026 Ha Nam Tran
+-------------------------------------------------------------------------------
+License
+    This file is part of DGFoam.
+\*---------------------------------------------------------------------------*/
+
+#ifndef Foam_gpuDgCompressibleRiemannInvariantBoundaryFieldContext_H
+#define Foam_gpuDgCompressibleRiemannInvariantBoundaryFieldContext_H
+
+#include "dictionary.H"
+#include "vector.H"
+#include "gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"
+
+namespace Foam
+{
+
+namespace detail
+{
+
+inline void setGpuRiemannInvariantVector
+(
+    scalar (&target)[3],
+    const vector& value
+)
+{
+    target[0] = value.x();
+    target[1] = value.y();
+    target[2] = value.z();
+}
+
+} // End namespace detail
+
+
+inline void writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
+(
+    const dictionary& dict,
+    dgDeviceCompressibleRiemannInvariantBoundaryFieldParams& params
+)
+{
+    params.pInf =
+        dict.found("pInf") ? dict.get<scalar>("pInf") : dict.get<scalar>("pValue");
+    params.TInf =
+        dict.found("TInf") ? dict.get<scalar>("TInf") : dict.get<scalar>("TValue");
+    detail::setGpuRiemannInvariantVector
+    (
+        params.UInf,
+        dict.found("UInf") ? dict.get<vector>("UInf") : dict.get<vector>("UValue")
+    );
+    params.fallbackToZeroGradientIfTangential =
+        dict.lookupOrDefault<bool>("fallbackToZeroGradientIfTangential", true);
+    params.tangentialAngleTolDeg =
+        dict.lookupOrDefault<scalar>("tangentialAngleTolDeg", 5.0);
+    params.tangentialMinSpeed =
+        dict.lookupOrDefault<scalar>("tangentialMinSpeed", 1e-6);
+}
+
+} // End namespace Foam
+
+#endif
+
+// ************************************************************************* //

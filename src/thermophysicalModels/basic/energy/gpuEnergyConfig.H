@@ -2,7 +2,7 @@
 #define Foam_gpuEnergyConfig_H
 
 #include "label.H"
-#include "../../energyModels/sensibleInternalEnergy/gpuSensibleInternalEnergyConfig.H"
+#include "gpuSensibleInternalEnergyConfig.H"
 namespace Foam
 {
 struct dgDeviceEnergyConfig

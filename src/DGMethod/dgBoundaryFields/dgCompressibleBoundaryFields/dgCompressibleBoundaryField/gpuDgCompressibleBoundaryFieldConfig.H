@@ -6,16 +6,16 @@
 #define Foam_gpuDgCompressibleBoundaryFieldConfig_H
 
 #include "label.H"
-#include "../basic/dgCompressibleFixedValueBoundaryField/gpuDgCompressibleFixedValueBoundaryFieldConfig.H"
-#include "../basic/dgCompressibleZeroGradientBoundaryField/gpuDgCompressibleZeroGradientBoundaryFieldConfig.H"
-#include "../basic/dgCompressibleSymmetryBoundaryField/gpuDgCompressibleSymmetryBoundaryFieldConfig.H"
-#include "../basic/dgCompressibleSlipWallBoundaryField/gpuDgCompressibleSlipWallBoundaryFieldConfig.H"
-#include "../basic/dgCompressibleAdiabaticWallBoundaryField/gpuDgCompressibleAdiabaticWallBoundaryFieldConfig.H"
-#include "../basic/dgCompressibleIsothermoWallBoundaryField/gpuDgCompressibleIsothermoWallBoundaryFieldConfig.H"
-#include "../basic/dgCompressiblePressureOutflowBoundaryField/gpuDgCompressiblePressureOutflowBoundaryFieldConfig.H"
-#include "../basic/dgCompressiblePressureMachTemperatureBoundaryField/gpuDgCompressiblePressureMachTemperatureBoundaryFieldConfig.H"
-#include "../basic/dgCompressibleRiemannInvariantBoundaryField/gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"
-#include "../derived/dgCompressibleMachInletKnudsenOutletCouplingBoundaryField/gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldConfig.H"
+#include "gpuDgCompressibleFixedValueBoundaryFieldConfig.H"
+#include "gpuDgCompressibleZeroGradientBoundaryFieldConfig.H"
+#include "gpuDgCompressibleSymmetryBoundaryFieldConfig.H"
+#include "gpuDgCompressibleSlipWallBoundaryFieldConfig.H"
+#include "gpuDgCompressibleAdiabaticWallBoundaryFieldConfig.H"
+#include "gpuDgCompressibleIsothermoWallBoundaryFieldConfig.H"
+#include "gpuDgCompressiblePressureOutflowBoundaryFieldConfig.H"
+#include "gpuDgCompressiblePressureMachTemperatureBoundaryFieldConfig.H"
+#include "gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"
+#include "gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldConfig.H"
 
 #include <type_traits>
 

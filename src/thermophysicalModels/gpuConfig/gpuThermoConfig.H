@@ -5,11 +5,11 @@
 #ifndef Foam_gpuThermoConfig_H
 #define Foam_gpuThermoConfig_H
 
-#include "../basic/energy/gpuEnergyConfig.H"
-#include "../basic/eqnOfState/gpuEqnOfStateConfig.H"
-#include "../basic/thermoLaw/gpuThermoLawConfig.H"
-#include "../basic/transportLaw/gpuTransportConfig.H"
-#include "../basic/thermoConservative/gpuThermoConservativeConfig.H"
+#include "gpuEnergyConfig.H"
+#include "gpuEqnOfStateConfig.H"
+#include "gpuThermoLawConfig.H"
+#include "gpuTransportConfig.H"
+#include "gpuThermoConservativeConfig.H"
 
 #include <type_traits>
 

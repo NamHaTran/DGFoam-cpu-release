@@ -6,14 +6,14 @@
 #define Foam_gpuFluxSolverConfig_H
 
 #include "label.H"
-#include "../convectiveFluxSolver/approximateRiemannFluxSolver/centralSchemes/central/gpuCentralConfig.H"
-#include "../convectiveFluxSolver/approximateRiemannFluxSolver/centralSchemes/LaxFriedrichs/gpuLaxFriedrichsConfig.H"
-#include "../convectiveFluxSolver/approximateRiemannFluxSolver/contactResolvingSchemes/AUSM/gpuAUSMConfig.H"
-#include "../convectiveFluxSolver/approximateRiemannFluxSolver/contactResolvingSchemes/HLLC/gpuHLLCConfig.H"
-#include "../convectiveFluxSolver/approximateRiemannFluxSolver/contactResolvingSchemes/HLLE/gpuHLLEConfig.H"
-#include "../convectiveFluxSolver/approximateRiemannFluxSolver/contactResolvingSchemes/Roe/gpuRoeConfig.H"
-#include "../convectiveFluxSolver/exactRiemannFluxSolver/ExactToro/gpuExactToroConfig.H"
-#include "../diffusiveFluxSolver/centralPenalty/gpuCentralPenaltyConfig.H"
+#include "gpuCentralConfig.H"
+#include "gpuLaxFriedrichsConfig.H"
+#include "gpuAUSMConfig.H"
+#include "gpuHLLCConfig.H"
+#include "gpuHLLEConfig.H"
+#include "gpuRoeConfig.H"
+#include "gpuExactToroConfig.H"
+#include "gpuCentralPenaltyConfig.H"
 
 #include <type_traits>
 

@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -e
+
+export DG_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+
+echo "==> Cleaning CPU/wmake src stack"
+"$DG_ROOT/src/Allwclean"
+
+echo "==> Cleaning CPU/wmake gSrc stack"
+"$DG_ROOT/gSrc/Allwclean"
+
+echo "==> Cleaning CPU/wmake applications stack"
+"$DG_ROOT/applications/Allwclean"
+
+#------------------------------------------------------------------------------

@@ -1,0 +1,28 @@
+#!/bin/sh
+
+set -e
+
+UTIL_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+
+wmake_parallel()
+{
+    wmake -j "${BUILD_JOBS:-${WM_NCOMPPROCS:-1}}" "$@"
+}
+
+echo "==> Building prepareDGDecomposedMesh"
+cd "$UTIL_ROOT/prepareDGDecomposedMesh"
+wmake_parallel
+
+echo "==> Building dgToVTKLagrange"
+cd "$UTIL_ROOT/dgToVTKLagrange"
+wmake_parallel
+
+echo "==> Building convertFoamResultsToDG"
+cd "$UTIL_ROOT/convertFoamResultsToDG"
+wmake_parallel
+
+echo "==> Building generateDGInitialFields"
+cd "$UTIL_ROOT/generateDGInitialFields"
+wmake_parallel
+
+#------------------------------------------------------------------------------

@@ -1,0 +1,10 @@
+#!/bin/sh
+
+set -e
+
+COMPRESSIBLE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+
+echo "==> Building DGCompressibleFoam"
+"$COMPRESSIBLE_ROOT/DGCompressibleFoam/Allwmake"
+
+#------------------------------------------------------------------------------

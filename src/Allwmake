@@ -4,14 +4,15 @@ set -e
 
 SRC_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 
+wmake_parallel()
+{
+    wmake -j "${BUILD_JOBS:-${WM_NCOMPPROCS:-1}}" "$@"
+}
+
 # Create symbolic includes
 #--------------------------------------------#
 echo "==> Linking includes in $SRC_ROOT/mesh"
 cd "$SRC_ROOT/mesh"
-wmakeLnInclude -f .
-
-echo "==> Linking includes in $SRC_ROOT/gpuInterface"
-cd "$SRC_ROOT/gpuInterface"
 wmakeLnInclude -f .
 
 echo "==> Linking includes in $SRC_ROOT/math"
@@ -34,25 +35,20 @@ wmakeLnInclude -f .
 # Build DGCoreFields library first; it exposes field symbols needed by DGMesh
 echo "==> Building libDGCoreFields from $SRC_ROOT/DGCoreFields"
 cd "$SRC_ROOT/DGCoreFields"
-wmake libso
+wmake_parallel libso
 
 # Build mesh library
 echo "==> Building libDGMesh from $SRC_ROOT/mesh"
 cd "$SRC_ROOT/mesh"
-wmake libso
-
-# Build GPU interface library after mesh; it depends on dgGeomMesh
-echo "==> Building libDGGPUInterface from $SRC_ROOT/gpuInterface"
-cd "$SRC_ROOT/gpuInterface"
-wmake libso
+wmake_parallel libso
 
 # Build thermophysicalModels library
 echo "==> Building libDGFluidThermophysicalModels from $SRC_ROOT/thermophysicalModels"
 cd "$SRC_ROOT/thermophysicalModels"
-wmake libso
+wmake_parallel libso
 
 # Build DGMethod library
 echo "==> Building libDGMethod from $SRC_ROOT/DGMethod"
 cd "$SRC_ROOT/DGMethod"
-wmake libso
+wmake_parallel libso
 #------------------------------------------------------------------------------

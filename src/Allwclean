@@ -6,7 +6,7 @@ SRC_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 cd "$SRC_DIR"
 
 echo "==> Cleaning lnInclude directories"
-for dir in mesh gpuInterface math DGCoreFields thermophysicalModels DGMethod
+for dir in mesh math DGCoreFields thermophysicalModels DGMethod
 do
     if [ -d "$dir/lnInclude" ]
     then
@@ -20,10 +20,6 @@ wclean libso
 
 echo "==> Cleaning libDGMesh"
 cd "$SRC_DIR/mesh"
-wclean libso
-
-echo "==> Cleaning libDGGPUInterface"
-cd "$SRC_DIR/gpuInterface"
 wclean libso
 
 echo "==> Cleaning libDGFluidThermophysicalModels"

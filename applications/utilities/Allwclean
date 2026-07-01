@@ -1,0 +1,23 @@
+#!/bin/sh
+
+set -e
+
+UTIL_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+
+echo "==> Cleaning prepareDGDecomposedMesh"
+cd "$UTIL_ROOT/prepareDGDecomposedMesh"
+wclean
+
+echo "==> Cleaning dgToVTKLagrange"
+cd "$UTIL_ROOT/dgToVTKLagrange"
+wclean
+
+echo "==> Cleaning convertFoamResultsToDG"
+cd "$UTIL_ROOT/convertFoamResultsToDG"
+wclean
+
+echo "==> Cleaning generateDGInitialFields"
+cd "$UTIL_ROOT/generateDGInitialFields"
+wclean
+
+#------------------------------------------------------------------------------
