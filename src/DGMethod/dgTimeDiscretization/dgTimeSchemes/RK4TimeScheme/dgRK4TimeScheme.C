@@ -224,6 +224,57 @@ void Foam::dgRK4TimeScheme::read(const dictionary& dict)
     dict_ = dict;
 }
 
+
+Foam::dgTimeSchemeStorageRequirements
+Foam::dgRK4TimeScheme::gpuStorageRequirements() const
+{
+    return {4, 1, 4};
+}
+
+
+void Foam::dgRK4TimeScheme::packGpuConfig
+(
+    dgDeviceTimeSchemeConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.nStages = 4;
+    config.nStateSlots = 1;
+    config.nResidualSlots = 4;
+
+    const scalar stageFactors[3] = {0.5, 0.5, 1.0};
+    for (label stageI = 0; stageI < 3; ++stageI)
+    {
+        dgDeviceTimeStageConfig& s = config.params.RK4.stages[stageI];
+        s.nStateTerms = 1;
+        s.stateSlot[0] = 0;
+        s.stateCoeff[0] = 1;
+        s.nResidualTerms = 1;
+        s.residualSlot[0] = stageI;
+        s.residualCoeff[0] = stageFactors[stageI];
+        s.assemblyResidualSlot = stageI;
+        s.outputStateSlot = dgTimeNoOutputState;
+        s.saveCurrentAsOld = (stageI == 0);
+    }
+
+    dgDeviceTimeStageConfig& last = config.params.RK4.stages[3];
+    last.nStateTerms = 1;
+    last.stateSlot[0] = 0;
+    last.stateCoeff[0] = 1;
+    last.nResidualTerms = 4;
+    const scalar weights[4] = {1.0/6.0, 1.0/3.0, 1.0/3.0, 1.0/6.0};
+    for (label i = 0; i < 4; ++i)
+    {
+        last.residualSlot[i] = i;
+        last.residualCoeff[i] = weights[i];
+    }
+    last.assemblyResidualSlot = 3;
+    last.clearResidualMask = 0xFu;
+    last.outputStateSlot = dgTimeNoOutputState;
+    last.finalStage = 1;
+}
+
 // * * * * * * * * * * * * * * * Private Helpers  * * * * * * * * * * * * * //
 
 label Foam::dgRK4TimeScheme::findScalarIndex(const word& fieldName) const

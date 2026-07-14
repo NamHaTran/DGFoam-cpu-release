@@ -17,6 +17,7 @@ linux64Gcc*/
 # Editor and system files
 .vscode/
 .idea/
+AGENTS.md
 *.swp
 *.swo
 *.bak

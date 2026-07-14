@@ -145,6 +145,14 @@ public:
 
     TypeName("SSPRK4");
 
+        inline label modelId() const override
+        {
+            return timeSchemeIds::toLabel(timeSchemeIds::timeScheme::SSPRK4);
+        }
+
+        dgTimeSchemeStorageRequirements gpuStorageRequirements() const override;
+        void packGpuConfig(dgDeviceTimeSchemeConfig& config) const override;
+
         /**
          * \brief Construct the SSPRK4 time scheme.
          *

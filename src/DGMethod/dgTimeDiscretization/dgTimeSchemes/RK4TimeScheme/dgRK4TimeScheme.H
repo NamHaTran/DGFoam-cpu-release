@@ -123,6 +123,14 @@ public:
 
     TypeName("RK4");
 
+        inline label modelId() const override
+        {
+            return timeSchemeIds::toLabel(timeSchemeIds::timeScheme::RK4);
+        }
+
+        dgTimeSchemeStorageRequirements gpuStorageRequirements() const override;
+        void packGpuConfig(dgDeviceTimeSchemeConfig& config) const override;
+
         /**
          * \brief Construct the RK4 time scheme.
          *

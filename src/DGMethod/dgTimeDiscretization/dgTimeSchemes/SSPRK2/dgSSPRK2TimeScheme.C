@@ -210,6 +210,52 @@ void Foam::dgSSPRK2TimeScheme::read(const dictionary& dict)
     dict_ = dict;
 }
 
+
+Foam::dgTimeSchemeStorageRequirements
+Foam::dgSSPRK2TimeScheme::gpuStorageRequirements() const
+{
+    return {2, 2, 1};
+}
+
+
+void Foam::dgSSPRK2TimeScheme::packGpuConfig
+(
+    dgDeviceTimeSchemeConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.nStages = 2;
+    config.nStateSlots = 2;
+    config.nResidualSlots = 1;
+
+    dgDeviceTimeStageConfig& s0 = config.params.SSPRK2.stages[0];
+    s0.nStateTerms = 1;
+    s0.stateSlot[0] = 0;
+    s0.stateCoeff[0] = 1;
+    s0.nResidualTerms = 1;
+    s0.residualSlot[0] = 0;
+    s0.residualCoeff[0] = 1;
+    s0.assemblyResidualSlot = 0;
+    s0.clearResidualMask = 1u;
+    s0.outputStateSlot = 1;
+    s0.saveCurrentAsOld = 1;
+
+    dgDeviceTimeStageConfig& s1 = config.params.SSPRK2.stages[1];
+    s1.nStateTerms = 2;
+    s1.stateSlot[0] = 0;
+    s1.stateCoeff[0] = 0.5;
+    s1.stateSlot[1] = 1;
+    s1.stateCoeff[1] = 0.5;
+    s1.nResidualTerms = 1;
+    s1.residualSlot[0] = 0;
+    s1.residualCoeff[0] = 0.5;
+    s1.assemblyResidualSlot = 0;
+    s1.clearResidualMask = 1u;
+    s1.outputStateSlot = dgTimeNoOutputState;
+    s1.finalStage = 1;
+}
+
 label Foam::dgSSPRK2TimeScheme::findScalarIndex(const word& fieldName) const
 {
     forAll(scalarNames_, i)

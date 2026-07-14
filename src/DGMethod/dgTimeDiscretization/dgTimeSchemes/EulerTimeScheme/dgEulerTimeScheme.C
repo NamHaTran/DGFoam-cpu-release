@@ -153,6 +153,39 @@ void Foam::dgEulerTimeScheme::read(const dictionary& dict)
     dict_ = dict;
 }
 
+
+Foam::dgTimeSchemeStorageRequirements
+Foam::dgEulerTimeScheme::gpuStorageRequirements() const
+{
+    return {1, 1, 1};
+}
+
+
+void Foam::dgEulerTimeScheme::packGpuConfig
+(
+    dgDeviceTimeSchemeConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.nStages = 1;
+    config.nStateSlots = 1;
+    config.nResidualSlots = 1;
+
+    dgDeviceTimeStageConfig& s = config.params.Euler.stages[0];
+    s.nStateTerms = 1;
+    s.stateSlot[0] = dgTimeCurrentState;
+    s.stateCoeff[0] = 1;
+    s.nResidualTerms = 1;
+    s.residualSlot[0] = 0;
+    s.residualCoeff[0] = 1;
+    s.assemblyResidualSlot = 0;
+    s.clearResidualMask = 1u;
+    s.outputStateSlot = dgTimeNoOutputState;
+    s.saveCurrentAsOld = 1;
+    s.finalStage = 1;
+}
+
 // * * * * * * * * * * * * * * * Private Helpers  * * * * * * * * * * * * * //
 
 

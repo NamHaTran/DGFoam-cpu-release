@@ -71,7 +71,19 @@ autoPtr<dgTimeScheme> Foam::dgTimeScheme::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(name, dict, mesh);
+    autoPtr<dgTimeScheme> scheme = cstrIter()(name, dict, mesh);
+
+    if (!timeSchemeIds::isConcreteTimeSchemeId(scheme->modelId()))
+    {
+        FatalIOErrorInFunction(dict)
+            << "dgTimeScheme type " << timeSchemeType
+            << " returned unregistered model ID " << scheme->modelId() << ". "
+            << "ID 0 is reserved for the base class; add a unique positive "
+            << "ID to timeSchemeIds.H and override modelId()."
+            << exit(FatalIOError);
+    }
+
+    return scheme;
 }
 
 } // End namespace Foam

@@ -204,6 +204,51 @@ void Foam::dgSSPRK3TimeScheme::read(const dictionary& dict)
 }
 
 
+Foam::dgTimeSchemeStorageRequirements
+Foam::dgSSPRK3TimeScheme::gpuStorageRequirements() const
+{
+    return {3, 1, 1};
+}
+
+
+void Foam::dgSSPRK3TimeScheme::packGpuConfig
+(
+    dgDeviceTimeSchemeConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.nStages = 3;
+    config.nStateSlots = 1;
+    config.nResidualSlots = 1;
+
+    const scalar oldCoeff[3] = {1, 0.75, 1.0/3.0};
+    const scalar currentCoeff[3] = {0, 0.25, 2.0/3.0};
+    const scalar residualCoeff[3] = {1, 0.25, 2.0/3.0};
+
+    for (label stageI = 0; stageI < 3; ++stageI)
+    {
+        dgDeviceTimeStageConfig& s = config.params.SSPRK3.stages[stageI];
+        s.nStateTerms = currentCoeff[stageI] == 0 ? 1 : 2;
+        s.stateSlot[0] = 0;
+        s.stateCoeff[0] = oldCoeff[stageI];
+        if (s.nStateTerms == 2)
+        {
+            s.stateSlot[1] = dgTimeCurrentState;
+            s.stateCoeff[1] = currentCoeff[stageI];
+        }
+        s.nResidualTerms = 1;
+        s.residualSlot[0] = 0;
+        s.residualCoeff[0] = residualCoeff[stageI];
+        s.assemblyResidualSlot = 0;
+        s.clearResidualMask = 1u;
+        s.outputStateSlot = dgTimeNoOutputState;
+        s.saveCurrentAsOld = (stageI == 0);
+        s.finalStage = (stageI == 2);
+    }
+}
+
+
 label Foam::dgSSPRK3TimeScheme::findScalarIndex(const word& fieldName) const
 {
     forAll(scalarNames_, i)

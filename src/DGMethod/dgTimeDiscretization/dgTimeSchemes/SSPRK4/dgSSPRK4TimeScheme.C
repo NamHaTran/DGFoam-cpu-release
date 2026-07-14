@@ -283,6 +283,72 @@ void Foam::dgSSPRK4TimeScheme::read(const dictionary& dict)
 }
 
 
+Foam::dgTimeSchemeStorageRequirements
+Foam::dgSSPRK4TimeScheme::gpuStorageRequirements() const
+{
+    return {5, 5, 2};
+}
+
+
+void Foam::dgSSPRK4TimeScheme::packGpuConfig
+(
+    dgDeviceTimeSchemeConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.nStages = 5;
+    config.nStateSlots = 5;
+    config.nResidualSlots = 2;
+
+    const scalar oldCoeff[4] =
+        {1, 0.444370493651235, 0.620101851488403, 0.178079954393132};
+    const scalar stageCoeff[4] =
+        {0, 0.555629506348765, 0.379898148511597, 0.821920045606868};
+    const scalar residualCoeff[4] =
+        {0.391752226571890, 0.368410593050371,
+         0.251891774247377, 0.544974750228521};
+
+    for (label stageI = 0; stageI < 4; ++stageI)
+    {
+        dgDeviceTimeStageConfig& s = config.params.SSPRK4.stages[stageI];
+        s.nStateTerms = stageI == 0 ? 1 : 2;
+        s.stateSlot[0] = 0;
+        s.stateCoeff[0] = oldCoeff[stageI];
+        if (stageI > 0)
+        {
+            s.stateSlot[1] = stageI;
+            s.stateCoeff[1] = stageCoeff[stageI];
+        }
+        s.nResidualTerms = 1;
+        s.residualSlot[0] = 0;
+        s.residualCoeff[0] = residualCoeff[stageI];
+        s.assemblyResidualSlot = 0;
+        s.clearResidualMask = stageI < 3 ? 1u : 0u;
+        s.outputStateSlot = stageI + 1;
+        s.saveCurrentAsOld = (stageI == 0);
+    }
+
+    dgDeviceTimeStageConfig& last = config.params.SSPRK4.stages[4];
+    last.nStateTerms = 3;
+    last.stateSlot[0] = 2;
+    last.stateCoeff[0] = 0.517231671970585;
+    last.stateSlot[1] = 3;
+    last.stateCoeff[1] = 0.096059710526147;
+    last.stateSlot[2] = 4;
+    last.stateCoeff[2] = 0.386708617503269;
+    last.nResidualTerms = 2;
+    last.residualSlot[0] = 0;
+    last.residualCoeff[0] = 0.063692468666290;
+    last.residualSlot[1] = 1;
+    last.residualCoeff[1] = 0.226007483236906;
+    last.assemblyResidualSlot = 1;
+    last.clearResidualMask = 3u;
+    last.outputStateSlot = dgTimeNoOutputState;
+    last.finalStage = 1;
+}
+
+
 label Foam::dgSSPRK4TimeScheme::findScalarIndex(const word& fieldName) const
 {
     forAll(scalarNames_, i)

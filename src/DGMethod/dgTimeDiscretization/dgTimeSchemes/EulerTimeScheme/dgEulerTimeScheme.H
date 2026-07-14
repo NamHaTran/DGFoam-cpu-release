@@ -110,6 +110,14 @@ public:
 
     TypeName("Euler");
 
+        inline label modelId() const override
+        {
+            return timeSchemeIds::toLabel(timeSchemeIds::timeScheme::Euler);
+        }
+
+        dgTimeSchemeStorageRequirements gpuStorageRequirements() const override;
+        void packGpuConfig(dgDeviceTimeSchemeConfig& config) const override;
+
         /**
          * \brief Construct the Euler time scheme.
          *

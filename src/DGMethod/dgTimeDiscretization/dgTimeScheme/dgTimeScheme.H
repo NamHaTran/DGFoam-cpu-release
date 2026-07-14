@@ -52,6 +52,8 @@ SourceFiles
 #include "dgGeomMesh.H"
 #include "dgField.H"
 #include "runTimeSelectionTables.H"
+#include "timeSchemeIds.H"
+#include "gpuTimeSchemeConfig.H"
 
 namespace Foam
 {
@@ -111,6 +113,21 @@ protected:
         label stageI_;
 
 public:
+
+    /** Stable GPU-dispatch ID; zero is reserved for this base class. */
+    virtual label modelId() const
+    {
+        return timeSchemeIds::toLabel
+        (
+            timeSchemeIds::timeScheme::dgTimeSchemeBase
+        );
+    }
+
+    /** Describe the persistent device storage required by this scheme. */
+    virtual dgTimeSchemeStorageRequirements gpuStorageRequirements() const = 0;
+
+    /** Pack the selected scheme into a trivially-copyable device config. */
+    virtual void packGpuConfig(dgDeviceTimeSchemeConfig& config) const = 0;
 
     //====================================================================//
     //                     Runtime type information
