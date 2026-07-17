@@ -1,4 +1,9 @@
 EXE_INC = \
+    -I$(DG_SRC)/DGCore/generalHeaders \
+    -I$(DG_SRC)/DGCore/compressible \
+    -I$(DG_SRC)/DGCore/compressible/generalheaders \
+    -I$(DG_SRC)/DGCore/compressible/NSFEqns \
+    -I$(DG_SRC)/DGCore/compressible/artificialDiffusion \
     -I$(LIB_SRC)/finiteVolume/lnInclude \
     -I$(LIB_SRC)/meshTools/lnInclude \
     -I$(DG_THIRD_PARTY)/boost_1_88_0 \

@@ -19,12 +19,7 @@ if (runTime.isAdjustTimeStep() || timeDiscretization.localTimeStepping())
     // Here we use the common (p+1)^2 scaling.
     const scalar pScale = sqr(scalar(dgMesh.pOrder() + 1));
     List<scalar> candidateDeltaT(dgMesh.nCells(), runTime.deltaTValue());
-    const bool artificialDiffusion = artificialDiffusionNonSmooth.enabled();
-
-    if (artificialDiffusion)
-    {
-        artificialDiffusionNonSmooth.updateMuAV();
-    }
+    #include "updateArtificialDiffusionDeltaT.H"
 
     for (label cellI = 0; cellI < dgMesh.nCells(); ++cellI)
     {
@@ -39,8 +34,19 @@ if (runTime.isAdjustTimeStep() || timeDiscretization.localTimeStepping())
         }
 
         const auto lambdaExpr =
-            dg::expr(thermo->a().gaussFields()[cellI].cellField())
-          + dg::mag(dg::expr(U.gaussFields()[cellI].cellField()));
+            dg::expr
+            (
+                stateFields.thermophysical.a()
+                    .gaussFields()[cellI].cellField()
+            )
+          + dg::mag
+            (
+                dg::expr
+                (
+                    stateFields.primitive.U()
+                        .gaussFields()[cellI].cellField()
+                )
+            );
 
         // Keep the original CFL semantics: only interior Gauss points
         // contribute to the local time-step estimate.
@@ -56,14 +62,7 @@ if (runTime.isAdjustTimeStep() || timeDiscretization.localTimeStepping())
 
         scalar dtCell = CFL*h/(pScale*lambdaMax);
 
-        if (artificialDiffusion)
-        {
-            dtCell = min
-            (
-                dtCell,
-                artificialDiffusionNonSmooth.diffusiveDeltaT(cellI)
-            );
-        }
+        #include "limitArtificialDiffusionDeltaT.H"
 
         dtCell = min(dtCell, maxDeltaT);
         candidateDeltaT[cellI] = dtCell;

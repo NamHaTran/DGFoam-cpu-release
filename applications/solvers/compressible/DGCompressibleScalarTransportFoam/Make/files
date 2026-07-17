@@ -1,0 +1,3 @@
+DGCompressibleScalarTransportFoam.C
+
+EXE = $(DG_APPBIN)/DGCompressibleScalarTransportFoam

@@ -144,6 +144,42 @@ public:
         scalar& EBC
     ) const override;
 
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const scalar& minus,
+        scalar& plus,
+        scalar& mid
+    ) const override;
+
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& minus,
+        vector& plus,
+        vector& mid
+    ) const override;
+
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const tensor& minus,
+        tensor& plus,
+        tensor& mid
+    ) const override;
+
     virtual void correctFlux
     (
         const label cellID,

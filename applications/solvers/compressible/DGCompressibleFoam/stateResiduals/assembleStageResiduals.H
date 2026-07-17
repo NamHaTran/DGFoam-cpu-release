@@ -14,11 +14,7 @@
 //     energy   : convective + mechanical/thermal fluxes + volume sources
 const bool selfDiffusion = thermo->selfDiffusion();
 const scalar selfDiffCoeffScale = thermo->selfDiffCoeffScale();
-const bool artificialDiffusion = artificialDiffusionNonSmooth.enabled();
-const dgField<scalar>& muAV =
-    artificialDiffusion
-  ? artificialDiffusionNonSmooth.updateMuAV()
-  : artificialDiffusionNonSmooth.muAV();
+#include "prepareArtificialDiffusion.H"
 
 forAll(mesh.cells(), cellI)
 {
@@ -26,25 +22,8 @@ forAll(mesh.cells(), cellI)
     // is reused by every PDE term assembled on this cell.
     const Foam::dgBasisField& basisField = dgMesh.basisField(cellI);
 
-    GaussField<vector>& UG      = U.gaussFields()[cellI];
-    GaussField<scalar>& TG      = T.gaussFields()[cellI];
-    GaussField<scalar>& pG      = p.gaussFields()[cellI];
-    GaussField<scalar>& EG      = E.gaussFields()[cellI];
-    GaussField<scalar>& rhoG    = rho.gaussFields()[cellI];
-    GaussField<vector>& rhoUG   = rhoU.gaussFields()[cellI];
-    GaussField<vector>& SRhoG   = SRho.gaussFields()[cellI];
-    GaussField<tensor>& SRhoUG  = SRhoU.gaussFields()[cellI];
-    GaussField<vector>& SEG     = SE.gaussFields()[cellI];
-    GaussField<tensor>& gradUG  = gradU.gaussFields()[cellI];
-    GaussField<vector>& gradPG  = gradP.gaussFields()[cellI];
-    GaussField<vector>& gradTG  = gradT.gaussFields()[cellI];
-    const GaussField<scalar>& muAVG = muAV.gaussFields()[cellI];
-
-    // Transport properties are cached by dgThermo during update/updateBC from
-    // the limited/clamped temperature field.
-    const GaussField<scalar>& muG = thermo->mu().gaussFields()[cellI];
-    const GaussField<scalar>& kappaG =
-        thermo->kappa().gaussFields()[cellI];
+    #include "accessGaussFields.H"
+    #include "accessArtificialDiffusionGaussField.H"
 
     tmp<GaussField<vector>> tMassDiffFlux;
 

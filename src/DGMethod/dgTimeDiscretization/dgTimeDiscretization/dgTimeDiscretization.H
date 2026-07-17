@@ -45,6 +45,7 @@ SourceFiles
 #include "dgConvectiveTerm.H"
 #include "dgDiffusiveTerm.H"
 #include "dgTimeScheme.H"
+#include "dgFieldContext.H"
 #include "error.H"
 
 #include <type_traits>
@@ -328,6 +329,45 @@ public:
         inline void registerField(dgField<vector>& U)
         {
             timeScheme_().registerField(U);
+        }
+
+        /**
+         * \brief Register a complete conservative-field context.
+         *
+         * This is a compatibility overload: the existing per-field API
+         * remains available. Additional scalar and vector conservative
+         * fields are registered in their stable context order.
+         */
+        inline void registerFields(dgConservativeFieldContext& fields)
+        {
+            registerField(fields.rho());
+            registerField(fields.rhoU());
+            registerField(fields.E());
+
+            const dgAdditionalFieldRegistry& additional =
+                fields.additionalFields();
+
+            for (label fieldI = 0; fieldI < additional.size(); ++fieldI)
+            {
+                const dgFieldContextEntry& entry = additional[fieldI];
+
+                if (entry.isType<scalar>())
+                {
+                    registerField(entry.field<scalar>());
+                }
+                else if (entry.isType<vector>())
+                {
+                    registerField(entry.field<vector>());
+                }
+                else
+                {
+                    FatalErrorInFunction
+                        << "Time integration does not support additional "
+                        << "conservative field " << entry.name()
+                        << " with value type " << entry.valueType()
+                        << exit(FatalError);
+                }
+            }
         }
 
     // Driver API

@@ -139,6 +139,7 @@ Foam::dgThermoConservative::dgThermoConservative
         mesh,
         false
     ),
+    fields_(he_, a_, mu_, kappa_),
     rho_
     (
         mesh_.getFvMesh().lookupObject<dgField<scalar>>("rho")

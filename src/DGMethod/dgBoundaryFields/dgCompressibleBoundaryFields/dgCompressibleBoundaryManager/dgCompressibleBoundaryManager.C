@@ -364,6 +364,135 @@ void dgCompressibleBoundaryManager::update
 }
 
 
+template<class Type>
+static void updateAdditionalBoundaryField
+(
+    const word& fieldName,
+    GaussField<Type>& field,
+    const labelList& patchToCondition,
+    const DynamicList<autoPtr<dgCompressibleBoundaryField>>& conditions
+)
+{
+    faceGaussField<Type>& face = field.faceField();
+
+    for (label faceI = 0; faceI < face.nFaces(); ++faceI)
+    {
+        if (!face.isBoundary(faceI))
+        {
+            continue;
+        }
+
+        const label patchID = face.getOwnerPatchID(faceI);
+        const label conditionI = patchToCondition[patchID];
+
+        if (conditionI < 0)
+        {
+            continue;
+        }
+
+        const vector n = face.faces()[faceI]->normal();
+
+        for (label g = 0; g < face.nGaussPerFace(); ++g)
+        {
+            conditions[conditionI]->updateAdditionalState
+            (
+                fieldName,
+                field.cellID(),
+                faceI,
+                g,
+                n,
+                face.minusValueOnFace(faceI, g),
+                face.plusValueOnFace(faceI, g),
+                face.midValueOnFace(faceI, g)
+            );
+        }
+    }
+}
+
+
+void dgCompressibleBoundaryManager::update
+(
+    dgConservativeFieldContext& conservative,
+    dgPrimitiveFieldContext& primitive,
+    const label cellI
+) const
+{
+    update
+    (
+        conservative.rho().gaussFields()[cellI],
+        conservative.rhoU().gaussFields()[cellI],
+        conservative.E().gaussFields()[cellI],
+        primitive.U().gaussFields()[cellI]
+    );
+
+    const dgAdditionalFieldRegistry& additional =
+        conservative.additionalFields();
+
+    for (label fieldI = 0; fieldI < additional.size(); ++fieldI)
+    {
+        const dgFieldContextEntry& entry = additional[fieldI];
+
+        if (entry.isType<scalar>())
+        {
+            updateAdditionalBoundaryField
+            (
+                entry.name(),
+                entry.field<scalar>().gaussFields()[cellI],
+                patchToCondition_,
+                bConditions_
+            );
+        }
+        else if (entry.isType<vector>())
+        {
+            updateAdditionalBoundaryField
+            (
+                entry.name(),
+                entry.field<vector>().gaussFields()[cellI],
+                patchToCondition_,
+                bConditions_
+            );
+        }
+        else if (entry.isType<tensor>())
+        {
+            updateAdditionalBoundaryField
+            (
+                entry.name(),
+                entry.field<tensor>().gaussFields()[cellI],
+                patchToCondition_,
+                bConditions_
+            );
+        }
+        else if (entry.isType<symmTensor>())
+        {
+            updateAdditionalBoundaryField
+            (
+                entry.name(),
+                entry.field<symmTensor>().gaussFields()[cellI],
+                patchToCondition_,
+                bConditions_
+            );
+        }
+        else if (entry.isType<sphericalTensor>())
+        {
+            updateAdditionalBoundaryField
+            (
+                entry.name(),
+                entry.field<sphericalTensor>().gaussFields()[cellI],
+                patchToCondition_,
+                bConditions_
+            );
+        }
+        else
+        {
+            FatalErrorInFunction
+                << "Unsupported additional conservative field "
+                << entry.name() << " with value type " << entry.valueType()
+                << exit(FatalError);
+        }
+    }
+}
+
+
 void dgCompressibleBoundaryManager::correctFlux
 (
     GaussField<vector>& flux

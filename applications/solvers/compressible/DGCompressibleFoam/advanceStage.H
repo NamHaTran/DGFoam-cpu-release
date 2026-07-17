@@ -21,9 +21,12 @@ forAll(mesh.cells(), cellI)
 {
     // Rebuild the kinematic primitive field outside thermo so the thermo layer
     // remains focused on thermal variables.
-    const GaussField<scalar>& rhoG = rho.gaussFields()[cellI];
-    const GaussField<vector>& rhoUG = rhoU.gaussFields()[cellI];
-    GaussField<vector>& UG = U.gaussFields()[cellI];
+    const GaussField<scalar>& rhoG =
+        stateFields.conservative.rho().gaussFields()[cellI];
+    const GaussField<vector>& rhoUG =
+        stateFields.conservative.rhoU().gaussFields()[cellI];
+    GaussField<vector>& UG =
+        stateFields.primitive.U().gaussFields()[cellI];
 
     dg::assign
     (
@@ -37,7 +40,7 @@ forAll(mesh.cells(), cellI)
         dg::expr(rhoUG.faceField())/dg::expr(rhoG.faceField())
     );
 
-    U.updateMeanFieldCellIfPresent(cellI);
+    stateFields.primitive.U().updateMeanFieldCellIfPresent(cellI);
 
     // Reconstruct p, T, he, a, gamma, etc. from the stage-consistent
     // conservative state. This keeps the primitive and thermo layers in sync
@@ -48,6 +51,7 @@ forAll(mesh.cells(), cellI)
 // he, a, and mu are thermo-owned fields, so thermo handles their processor
 // synchronization internally after the cell-local reconstruction is complete.
 thermo->synch();
+stateFields.primitive.synch();
 
 // Once the primitive layer has been reconstructed from the synchronized
 // conservative state, exchange p/T/U so the next stage sees consistent

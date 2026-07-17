@@ -43,6 +43,7 @@ Description
 #include "dgGeomMesh.H"
 #include "dgCompressibleBoundaryField.H"
 #include "dgBoundaryHelper.H"
+#include "dgFieldContext.H"
 
 namespace Foam
 {
@@ -163,6 +164,13 @@ public:
         GaussField<vector>& rhoUG,
         GaussField<scalar>& EG,
         GaussField<vector>& UG
+    ) const;
+
+    void update
+    (
+        dgConservativeFieldContext& conservative,
+        dgPrimitiveFieldContext& primitive,
+        const label cellI
     ) const;
 
     void correctFlux

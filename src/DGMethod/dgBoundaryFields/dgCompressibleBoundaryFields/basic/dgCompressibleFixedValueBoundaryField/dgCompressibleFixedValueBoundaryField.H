@@ -148,6 +148,66 @@ public:
         scalar& EBC
     ) const override;
 
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const scalar& minus,
+        scalar& plus,
+        scalar& mid
+    ) const override;
+
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& minus,
+        vector& plus,
+        vector& mid
+    ) const override;
+
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const tensor& minus,
+        tensor& plus,
+        tensor& mid
+    ) const override;
+
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const symmTensor& minus,
+        symmTensor& plus,
+        symmTensor& mid
+    ) const override;
+
+    virtual void updateAdditionalState
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const sphericalTensor& minus,
+        sphericalTensor& plus,
+        sphericalTensor& mid
+    ) const override;
+
     /** \brief Check that the boundary condition is applied on a supported patch type. */
     virtual void checkPatchType() const override;
 };

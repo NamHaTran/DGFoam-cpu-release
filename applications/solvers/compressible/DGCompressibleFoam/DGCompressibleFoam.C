@@ -71,29 +71,8 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#include "fvCFD.H"
-#include "dgGeomMesh.H"
-
-// DG libs (must have)
-#include "dgField.H"
-#include "dgExpr.H"
-#include "dgMath.H"
-#include "dgCompressibleBoundaryManager.H"
-#include "dgFluxSolverManager.H"
-#include "dgArtificialDiffusionNonSmooth.H"
-#include "dgLimiterManager.H"
-#include "dgMassProjection.H"
-#include "dgTimeDiscretization.H"
-#include "dgThermoConservative.H"
-#include "dgConvectiveTerm.H"
-#include "dgDiffusiveTerm.H"
-#include "dgSourceTerm.H"
-#include "dgResidual.H"
-#include "auxEqnResidual.H"
-
-#include <optional>
-
-#include "dgBasisField.H"
+#include "DGGenerals.H"
+#include "DGCompressible.H"
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

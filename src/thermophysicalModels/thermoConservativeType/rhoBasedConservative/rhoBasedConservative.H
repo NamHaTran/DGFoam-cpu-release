@@ -167,6 +167,12 @@ public:
 
     // Core API
 
+        // Keep the context-based compatibility overloads visible when this
+        // concrete type is used directly instead of through the base class.
+        using dgThermoConservative::update;
+        using dgThermoConservative::updateBC;
+        using dgThermoConservative::updateGradient;
+
         /**
          * \brief Update thermodynamic state for a given cell
          *

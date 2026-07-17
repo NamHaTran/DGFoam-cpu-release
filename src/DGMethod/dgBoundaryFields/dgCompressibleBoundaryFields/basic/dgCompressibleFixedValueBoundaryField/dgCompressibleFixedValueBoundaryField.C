@@ -32,6 +32,31 @@ License
 namespace Foam
 {
 
+template<class Type>
+static void updateAdditionalFixedValue
+(
+    const dictionary& dict,
+    const word& fieldName,
+    Type& plus,
+    Type& mid
+)
+{
+    const word valueEntry(fieldName + "Value");
+
+    if (!dict.found(valueEntry))
+    {
+        FatalIOErrorInFunction(dict)
+            << "Boundary condition " << dict.get<word>("type")
+            << " requires entry '" << valueEntry
+            << "' for additional field '" << fieldName << "'"
+            << exit(FatalIOError);
+    }
+
+    const Type value = dict.get<Type>(valueEntry);
+    plus = value;
+    mid = value;
+}
+
 defineTypeNameAndDebug(dgCompressibleFixedValueBoundaryField, 0);
 addToRunTimeSelectionTable
 (
@@ -98,6 +123,86 @@ void dgCompressibleFixedValueBoundaryField::updatePrimitiveBCValue
     rhoBC  = rhoValue_;
     rhoUBC = rhoUValue_;
     EBC    = EValue_;
+}
+
+
+void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+(
+    const word& fieldName,
+    const label,
+    const label,
+    const label,
+    const vector&,
+    const scalar&,
+    scalar& plus,
+    scalar& mid
+) const
+{
+    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
+}
+
+
+void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+(
+    const word& fieldName,
+    const label,
+    const label,
+    const label,
+    const vector&,
+    const vector&,
+    vector& plus,
+    vector& mid
+) const
+{
+    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
+}
+
+
+void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+(
+    const word& fieldName,
+    const label,
+    const label,
+    const label,
+    const vector&,
+    const tensor&,
+    tensor& plus,
+    tensor& mid
+) const
+{
+    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
+}
+
+
+void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+(
+    const word& fieldName,
+    const label,
+    const label,
+    const label,
+    const vector&,
+    const symmTensor&,
+    symmTensor& plus,
+    symmTensor& mid
+) const
+{
+    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
+}
+
+
+void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+(
+    const word& fieldName,
+    const label,
+    const label,
+    const label,
+    const vector&,
+    const sphericalTensor&,
+    sphericalTensor& plus,
+    sphericalTensor& mid
+) const
+{
+    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
 }
 
 

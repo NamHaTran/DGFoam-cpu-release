@@ -42,6 +42,7 @@ SourceFiles
 #include "regIOobject.H"
 #include "dgGeomMesh.H"
 #include "dgField.H"
+#include "dgFieldContext.H"
 #include "autoPtr.H"
 #include "runTimeSelectionTables.H"
 #include "word.H"
@@ -158,6 +159,9 @@ protected:
 
         /** Thermal conductivity */
         dgField<scalar> kappa_;
+
+        /** Non-owning grouped view of thermo-owned DG fields */
+        dgThermophysicalFieldContext fields_;
 
         /** Conservative density field (read-only) */
         const dgField<scalar>& rho_;
@@ -323,11 +327,39 @@ public:
         virtual void update(const label& cellID) = 0;
 
         /**
+         * \brief Context-based thermodynamic update extension point.
+         *
+         * The default implementation preserves the existing model API. A
+         * composition-dependent model can override this overload and inspect
+         * registered additional conservative or primitive fields.
+         */
+        virtual void update
+        (
+            const dgConservativeFieldContext& conservative,
+            dgPrimitiveFieldContext& primitive,
+            const label& cellID
+        )
+        {
+            update(cellID);
+        }
+
+        /**
          * \brief Update thermodynamic fields on boundary face Gauss points
          *
          * \param cellID DG cell index
          */
         virtual void updateBC(const label& cellID) = 0;
+
+        /** Context-based boundary reconstruction extension point. */
+        virtual void updateBC
+        (
+            const dgConservativeFieldContext& conservative,
+            dgPrimitiveFieldContext& primitive,
+            const label& cellID
+        )
+        {
+            updateBC(cellID);
+        }
 
         /**
          * \brief Update pressure and temperature gradients for a cell.
@@ -337,6 +369,19 @@ public:
          * variables and selected sub-models.
          */
         virtual void updateGradient(const label& cellID) = 0;
+
+        /** Context-based conservative-to-primitive gradient extension point. */
+        virtual void updateGradient
+        (
+            const dgConservativeFieldContext& conservative,
+            const dgConservativeGradientFieldContext& conservativeGrad,
+            const dgPrimitiveFieldContext& primitive,
+            dgPrimitiveGradientFieldContext& primitiveGrad,
+            const label& cellID
+        )
+        {
+            updateGradient(cellID);
+        }
 
         /**
          * \brief Synchronize thermo-owned scalar fields across processor faces
@@ -383,6 +428,18 @@ public:
 
         /** Return stored energy variable name ("e" or "h") */
         inline const word& heName() const { return energy_().he(); }
+
+        /** Return the grouped view of thermo-owned DG fields. */
+        inline const dgThermophysicalFieldContext& fields() const
+        {
+            return fields_;
+        }
+
+        /** Return a writable grouped view of thermo-owned DG fields. */
+        inline dgThermophysicalFieldContext& fieldsRef()
+        {
+            return fields_;
+        }
 
         /** Return true if he stores sensible internal energy */
         inline bool heIsInternalEnergy() const

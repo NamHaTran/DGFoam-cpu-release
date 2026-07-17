@@ -1,0 +1,19 @@
+#!/bin/sh
+
+set -e
+
+APP_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+BASE_SOLVER_ROOT="$APP_ROOT/../DGCompressibleFoam"
+
+wmake_parallel()
+{
+    wmake -j "${BUILD_JOBS:-${WM_NCOMPPROCS:-1}}" "$@"
+}
+
+echo "==> Building shared derivedFunctionObjects from $BASE_SOLVER_ROOT/derivedFunctionObjects"
+cd "$BASE_SOLVER_ROOT/derivedFunctionObjects"
+wmake_parallel libso
+
+echo "==> Building DGCompressibleFoam from $APP_ROOT"
+cd "$APP_ROOT"
+wmake_parallel

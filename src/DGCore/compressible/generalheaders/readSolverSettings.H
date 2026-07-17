@@ -16,16 +16,7 @@ IOdictionary dgSchemesDict
     )
 );
 
-// NonSmooth artificial diffusion owns and registers muAV before the flux
-// manager is built, so artificial-diffusion flux solvers can use muAV in their
-// penalty coefficients.
-dgArtificialDiffusionNonSmooth artificialDiffusionNonSmooth
-(
-    dgMesh,
-    rho,
-    U,
-    thermo->a()
-);
+#include "createArtificialDiffusion.H"
 
 // fluxSolverManager is the indirection layer that picks the right numerical
 // flux for each equation term when dgConvectiveTerm asks for a surface flux.
@@ -57,9 +48,7 @@ dgTimeDiscretization timeDiscretization
 // Only conservative fields are registered because those are the unknowns
 // advanced by the explicit update formula. Primitive fields are derived data
 // and are reconstructed again after each stage update.
-timeDiscretization.registerField(rho);
-timeDiscretization.registerField(rhoU);
-timeDiscretization.registerField(E);
+timeDiscretization.registerFields(stateFields.conservative);
 
 // Auxiliary mass projection for conservative gradients
 //     S = grad(C), C = (rho, rhoU, E).
@@ -67,11 +56,9 @@ timeDiscretization.registerField(E);
 // not time-advanced by dgTimeDiscretization.
 dgMassProjection massProjection(dgMesh);
 
-massProjection.registerField(SRho);
-massProjection.registerField(SRhoU);
-massProjection.registerField(SE);
+massProjection.registerFields(stateFields.conservativeGrad);
 
 timeDiscretization.writeInfo(Info);
 massProjection.writeInfo(Info);
-artificialDiffusionNonSmooth.writeInfo(Info);
+#include "writeArtificialDiffusionInfo.H"
 limiterManager.listLimiters(Info);

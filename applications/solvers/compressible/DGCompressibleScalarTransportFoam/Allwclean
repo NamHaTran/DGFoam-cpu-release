@@ -1,0 +1,16 @@
+#!/bin/sh
+
+set -e
+
+APP_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
+BASE_SOLVER_ROOT="$APP_ROOT/../DGCompressibleFoam"
+
+echo "==> Cleaning DGCompressibleFoam from $APP_ROOT"
+cd "$APP_ROOT"
+wclean
+
+echo "==> Cleaning shared derivedFunctionObjects from $BASE_SOLVER_ROOT/derivedFunctionObjects"
+cd "$BASE_SOLVER_ROOT/derivedFunctionObjects"
+wclean libso
+
+#------------------------------------------------------------------------------

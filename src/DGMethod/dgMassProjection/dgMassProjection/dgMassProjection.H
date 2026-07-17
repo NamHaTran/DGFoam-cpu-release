@@ -41,6 +41,7 @@ SourceFiles
 #include "List.H"
 #include "Ostream.H"
 #include "dgField.H"
+#include "dgFieldContext.H"
 #include "dgGeomMesh.H"
 #include "error.H"
 #include "pTraits.H"
@@ -243,6 +244,47 @@ public:
          */
         template<class Type>
         void registerField(dgField<Type>& field);
+
+        /**
+         * \brief Register all fields in a conservative-gradient context.
+         */
+        inline void registerFields
+        (
+            dgConservativeGradientFieldContext& fields
+        )
+        {
+            registerField(fields.rho());
+            registerField(fields.rhoU());
+            registerField(fields.E());
+
+            const dgAdditionalFieldRegistry& additional =
+                fields.additionalFields();
+
+            for (label fieldI = 0; fieldI < additional.size(); ++fieldI)
+            {
+                const dgFieldContextEntry& entry = additional[fieldI];
+
+                if (entry.isType<scalar>())
+                {
+                    registerField(entry.field<scalar>());
+                }
+                else if (entry.isType<vector>())
+                {
+                    registerField(entry.field<vector>());
+                }
+                else if (entry.isType<tensor>())
+                {
+                    registerField(entry.field<tensor>());
+                }
+                else
+                {
+                    FatalErrorInFunction
+                        << "Mass projection does not support context field "
+                        << entry.name() << " with value type "
+                        << entry.valueType() << abort(FatalError);
+                }
+            }
+        }
 
     // Field/residual access
 

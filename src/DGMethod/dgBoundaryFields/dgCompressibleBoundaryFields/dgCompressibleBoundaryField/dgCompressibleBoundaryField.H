@@ -43,6 +43,9 @@ Description
 #include "fvPatch.H"
 #include "scalar.H"
 #include "vector.H"
+#include "tensor.H"
+#include "symmTensor.H"
+#include "sphericalTensor.H"
 #include "boundaryConditionIds.H"
 
 namespace Foam
@@ -206,6 +209,91 @@ public:
         rhoBC  = rhoMinus;
         rhoUBC = rhoUMinus;
         EBC    = EMinus;
+    }
+
+    /** Update an additional scalar conservative trace. */
+    virtual void updateAdditionalState
+    (
+        const word&,
+        const label,
+        const label,
+        const label,
+        const vector&,
+        const scalar& minus,
+        scalar& plus,
+        scalar& mid
+    ) const
+    {
+        plus = minus;
+        mid = minus;
+    }
+
+    /** Update an additional vector conservative trace. */
+    virtual void updateAdditionalState
+    (
+        const word&,
+        const label,
+        const label,
+        const label,
+        const vector&,
+        const vector& minus,
+        vector& plus,
+        vector& mid
+    ) const
+    {
+        plus = minus;
+        mid = minus;
+    }
+
+    /** Update an additional tensor conservative trace. */
+    virtual void updateAdditionalState
+    (
+        const word&,
+        const label,
+        const label,
+        const label,
+        const vector&,
+        const tensor& minus,
+        tensor& plus,
+        tensor& mid
+    ) const
+    {
+        plus = minus;
+        mid = minus;
+    }
+
+    /** Update an additional symmetric-tensor conservative trace. */
+    virtual void updateAdditionalState
+    (
+        const word&,
+        const label,
+        const label,
+        const label,
+        const vector&,
+        const symmTensor& minus,
+        symmTensor& plus,
+        symmTensor& mid
+    ) const
+    {
+        plus = minus;
+        mid = minus;
+    }
+
+    /** Update an additional spherical-tensor conservative trace. */
+    virtual void updateAdditionalState
+    (
+        const word&,
+        const label,
+        const label,
+        const label,
+        const vector&,
+        const sphericalTensor& minus,
+        sphericalTensor& plus,
+        sphericalTensor& mid
+    ) const
+    {
+        plus = minus;
+        mid = minus;
     }
 
     virtual void correctGradient

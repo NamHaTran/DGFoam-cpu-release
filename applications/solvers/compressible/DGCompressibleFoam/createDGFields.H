@@ -11,11 +11,26 @@ Tutorial note:
   faceGaussField data. That layering is what makes local DG algebra compact.
 */
 
-// Create conservative fields
-#include "createConservativeFields.H"
+// Create the conservative fields of the Navier-Stokes-Fourier system.
+#include "createNSFConservativeFields.H"
 
-// Create primary fields
-#include "createPrimaryFields.H"
+// Create the primitive fields of the Navier-Stokes-Fourier system.
+#include "createNSFPrimitiveFields.H"
+
+dgConservativeFieldContext conservativeFields(rho, rhoU, E);
+dgConservativeGradientFieldContext conservativeGradientFields
+(
+    SRho,
+    SRhoU,
+    SE
+);
+dgPrimitiveFieldContext primitiveFields(rho, U, T, p);
+dgPrimitiveGradientFieldContext primitiveGradientFields
+(
+    gradU,
+    gradT,
+    gradP
+);
 
 // Thermo reconstruction is separated from the solver loop so that the solver
 // can ask for p, T, he-derived properties, a, gamma, etc. without duplicating thermodynamic
@@ -41,19 +56,38 @@ word dgThermoTypeName(thermoType.lookup("type"));
 
 // The constructor immediately looks up the already-created DG fields and
 // initializes thermo-derived quantities on all cells.
-autoPtr<dgThermoConservative> thermo = dgThermoConservative::New(dgThermoTypeName, thermoDict, dgMesh);
+autoPtr<dgThermoConservative> thermo =
+    dgThermoConservative::New(dgThermoTypeName, thermoDict, dgMesh);
+
+const dgThermophysicalFieldContext& thermophysicalFields = thermo->fields();
+[[maybe_unused]] dgCompressibleStateContext stateFields
+{
+    conservativeFields,
+    conservativeGradientFields,
+    primitiveFields,
+    primitiveGradientFields,
+    thermophysicalFields
+};
 
 // Physical BCs now act directly on ghost conservative states.
-IOobject boundaryConditionsIO
+IOdictionary boundaryConditionsDict
 (
-    "boundaryConditions",
-    runTime.constant(),
-    mesh,
-    IOobject::MUST_READ,
-    IOobject::NO_WRITE
+    IOobject
+    (
+        "boundaryConditions",
+        runTime.constant(),
+        mesh,
+        IOobject::MUST_READ,
+        IOobject::NO_WRITE
+    )
 );
 
 autoPtr<dgCompressibleBoundaryManager> compressibleBC
 (
-    new dgCompressibleBoundaryManager(boundaryConditionsIO, thermo(), dgMesh)
+    new dgCompressibleBoundaryManager
+    (
+        static_cast<const dictionary&>(boundaryConditionsDict),
+        thermo(),
+        dgMesh
+    )
 );

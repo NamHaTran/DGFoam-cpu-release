@@ -146,6 +146,58 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveBCValue
 }
 
 
+void dgCompressibleSymmetryBoundaryField::updateAdditionalState
+(
+    const word&,
+    const label,
+    const label,
+    const label,
+    const vector&,
+    const scalar& minus,
+    scalar& plus,
+    scalar& mid
+) const
+{
+    plus = minus;
+    mid = minus;
+}
+
+
+void dgCompressibleSymmetryBoundaryField::updateAdditionalState
+(
+    const word&,
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    const vector& minus,
+    vector& plus,
+    vector& mid
+) const
+{
+    plus = minus - 2.0*(n & minus)*n;
+    mid = 0.5*(minus + plus);
+}
+
+
+void dgCompressibleSymmetryBoundaryField::updateAdditionalState
+(
+    const word&,
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    const tensor& minus,
+    tensor& plus,
+    tensor& mid
+) const
+{
+    const tensor reflection(tensor::I - 2.0*sqr(n));
+    plus = reflection & minus & reflection;
+    mid = 0.5*(minus + plus);
+}
+
+
 void dgCompressibleSymmetryBoundaryField::correctFlux
 (
     const label,
