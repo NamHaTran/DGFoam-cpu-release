@@ -7,6 +7,10 @@ namespace Foam { struct dgDeviceCompressibleRiemannInvariantBoundaryFieldParams
         scalar pInf; 
         scalar TInf; 
         scalar UInf[3]; 
+        scalar rhoInf;
+        scalar gammaInf;
+        scalar cInf;
+        scalar sInf;
         label fallbackToZeroGradientIfTangential; 
         scalar tangentialAngleTolDeg; 
         scalar tangentialMinSpeed; 

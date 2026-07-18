@@ -165,6 +165,12 @@ public:
         return dict_;
     }
 
+    /** Return the thermophysical model used by this boundary condition. */
+    const dgThermoConservative& thermo() const
+    {
+        return thermo_;
+    }
+
     static autoPtr<dgCompressibleBoundaryField> New
     (
         const fvPatch& patch,

@@ -24,6 +24,8 @@ namespace Foam
 struct dgDeviceCompressibleBoundaryFieldConfig
 {
     label modelId;
+    label additionalFixedValueOffset;
+    label nAdditionalFixedValues;
     union
     {
         dgDeviceCompressibleFixedValueBoundaryFieldParams fixedValue;

@@ -16,6 +16,7 @@ License
 
 #include "dictionary.H"
 #include "vector.H"
+#include "dgThermoConservative.H"
 #include "gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"
 
 namespace Foam
@@ -41,6 +42,7 @@ inline void setGpuRiemannInvariantVector
 inline void writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
 (
     const dictionary& dict,
+    const dgThermoConservative& thermo,
     dgDeviceCompressibleRiemannInvariantBoundaryFieldParams& params
 )
 {
@@ -53,6 +55,15 @@ inline void writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
         params.UInf,
         dict.found("UInf") ? dict.get<vector>("UInf") : dict.get<vector>("UValue")
     );
+
+    params.rhoInf = thermo.eos().calcRhoFromPT(params.pInf, params.TInf);
+
+    const scalar CpInf = thermo.thermo().calcCp(params.TInf);
+    const scalar CvInf = thermo.thermo().calcCv(params.TInf);
+    params.gammaInf = thermo.thermo().calcGamma(CpInf, CvInf);
+    params.cInf = thermo.thermo().calcSpeedOfSound(params.TInf, params.gammaInf);
+    params.sInf = params.pInf/Foam::pow(params.rhoInf, params.gammaInf);
+
     params.fallbackToZeroGradientIfTangential =
         dict.lookupOrDefault<bool>("fallbackToZeroGradientIfTangential", true);
     params.tangentialAngleTolDeg =

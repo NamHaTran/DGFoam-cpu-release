@@ -661,6 +661,31 @@ struct dgCompressibleStateContext
     dgPrimitiveFieldContext& primitive;
     dgPrimitiveGradientFieldContext& primitiveGrad;
     const dgThermophysicalFieldContext& thermophysical;
+
+    dgConservativeFieldContext& accessHostConservativeFields()
+    {
+        return conservative;
+    }
+
+    dgConservativeGradientFieldContext& accessHostConservativeGradFields()
+    {
+        return conservativeGrad;
+    }
+
+    dgPrimitiveFieldContext& accessHostPrimitiveFields()
+    {
+        return primitive;
+    }
+
+    dgPrimitiveGradientFieldContext& accessHostPrimitiveGradFields()
+    {
+        return primitiveGrad;
+    }
+
+    const dgThermophysicalFieldContext& accessHostThermophysicalFields() const
+    {
+        return thermophysical;
+    }
 };
 
 } // End namespace Foam
