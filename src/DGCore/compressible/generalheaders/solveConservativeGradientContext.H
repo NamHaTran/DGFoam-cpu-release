@@ -13,14 +13,6 @@ const dgAdditionalFieldRegistry& additionalConservative =
 const dgAdditionalFieldRegistry& additionalGradients =
     stateFields.conservativeGrad.additionalFields();
 
-if (additionalConservative.size() != additionalGradients.size())
-{
-    FatalErrorInFunction
-        << "Conservative and conservative-gradient contexts have different "
-        << "numbers of additional fields: " << additionalConservative.size()
-        << " and " << additionalGradients.size() << exit(FatalError);
-}
-
 forAll(mesh.cells(), cellI)
 {
     const dgBasisField& basisField = dgMesh.basisField(cellI);
