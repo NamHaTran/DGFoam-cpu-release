@@ -110,7 +110,12 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
     const scalar valueFraction =
         scalar(1)/(scalar(1) + state.normalDeltaCoeff*jumpLength);
 
-    return valueFraction*Twall + (scalar(1) - valueFraction)*TMean;
+    const scalar TJumpValue =
+        valueFraction*Twall + (scalar(1) - valueFraction)*TMean;
+
+    writeBoundaryTemperature(state, TJumpValue);
+
+    return TJumpValue;
 }
 
 } // End namespace Foam

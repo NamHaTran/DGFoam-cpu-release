@@ -161,7 +161,7 @@ protected:
         dgField<scalar> kappa_;
 
         /** Non-owning grouped view of thermo-owned DG fields */
-        dgThermophysicalFieldContext fields_;
+        dgThermoFieldCtext fields_;
 
         /** Conservative density field (read-only) */
         const dgField<scalar>& rho_;
@@ -335,8 +335,8 @@ public:
          */
         virtual void update
         (
-            const dgConservativeFieldContext& conservative,
-            dgPrimitiveFieldContext& primitive,
+            const dgConsFieldCtxt& conservative,
+            dgPrimFieldCtext& primitive,
             const label& cellID
         )
         {
@@ -353,8 +353,8 @@ public:
         /** Context-based boundary reconstruction extension point. */
         virtual void updateBC
         (
-            const dgConservativeFieldContext& conservative,
-            dgPrimitiveFieldContext& primitive,
+            const dgConsFieldCtxt& conservative,
+            dgPrimFieldCtext& primitive,
             const label& cellID
         )
         {
@@ -373,10 +373,10 @@ public:
         /** Context-based conservative-to-primitive gradient extension point. */
         virtual void updateGradient
         (
-            const dgConservativeFieldContext& conservative,
-            const dgConservativeGradientFieldContext& conservativeGrad,
-            const dgPrimitiveFieldContext& primitive,
-            dgPrimitiveGradientFieldContext& primitiveGrad,
+            const dgConsFieldCtxt& conservative,
+            const dgConsGradFieldCtext& conservativeGrad,
+            const dgPrimFieldCtext& primitive,
+            dgPrimGradFieldCtext& primitiveGrad,
             const label& cellID
         )
         {
@@ -430,13 +430,13 @@ public:
         inline const word& heName() const { return energy_().he(); }
 
         /** Return the grouped view of thermo-owned DG fields. */
-        inline const dgThermophysicalFieldContext& fields() const
+        inline const dgThermoFieldCtext& fields() const
         {
             return fields_;
         }
 
         /** Return a writable grouped view of thermo-owned DG fields. */
-        inline dgThermophysicalFieldContext& fieldsRef()
+        inline dgThermoFieldCtext& fieldsRef()
         {
             return fields_;
         }

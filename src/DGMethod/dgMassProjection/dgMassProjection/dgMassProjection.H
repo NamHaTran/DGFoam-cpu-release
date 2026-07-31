@@ -250,7 +250,7 @@ public:
          */
         inline void registerFields
         (
-            dgConservativeGradientFieldContext& fields
+            dgConsGradFieldCtext& fields
         )
         {
             registerField(fields.rho());

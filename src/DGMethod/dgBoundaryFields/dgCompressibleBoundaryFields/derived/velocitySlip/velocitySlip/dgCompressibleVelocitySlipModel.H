@@ -32,8 +32,10 @@ License
 #include "autoPtr.H"
 #include "dictionary.H"
 #include "dgCompressibleBoundaryState.H"
+#include "dgField.H"
 #include "runTimeSelectionTables.H"
 #include "vector.H"
+#include "volFieldsFwd.H"
 #include "word.H"
 
 namespace Foam
@@ -68,8 +70,27 @@ protected:
     /// Conservative thermodynamic model and transport laws.
     const dgThermoConservative& thermo_;
 
+    /// Cached conservative density field.
+    const dgField<scalar>& rho_;
+
+    /// Cached conservative momentum field.
+    const dgField<vector>& rhoU_;
+
     /// Model dictionary retained for diagnostics and derived classes.
     const dictionary dict_;
+
+    /// Optional OpenFOAM field updated on this patch with the computed slip velocity.
+    volVectorField* UFieldPtr_;
+
+    /// Optional OpenFOAM field name used for patch-value post-processing.
+    word UFieldName_;
+
+    /// Write the computed wall-adjacent slip velocity onto the configured patch field.
+    void writeBoundaryVelocity
+    (
+        const dgCompressibleBoundaryState& state,
+        const vector& U
+    ) const;
 
 public:
 

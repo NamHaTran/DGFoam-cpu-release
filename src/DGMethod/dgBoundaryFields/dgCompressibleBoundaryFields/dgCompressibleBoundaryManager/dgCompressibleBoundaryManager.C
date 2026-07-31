@@ -412,8 +412,8 @@ static void updateAdditionalBoundaryField
 
 void dgCompressibleBoundaryManager::update
 (
-    dgConservativeFieldContext& conservative,
-    dgPrimitiveFieldContext& primitive,
+    dgConsFieldCtxt& conservative,
+    dgPrimFieldCtext& primitive,
     const label cellI
 ) const
 {

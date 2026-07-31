@@ -27,8 +27,11 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleTemperatureJumpModel.H"
+#include "dgField.H"
+#include "dgGeomMesh.H"
 #include "dgThermoConservative.H"
 #include "fvPatch.H"
+#include "volFields.H"
 
 namespace Foam
 {
@@ -47,8 +50,28 @@ dgCompressibleTemperatureJumpModel::dgCompressibleTemperatureJumpModel
     patch_(patch),
     dgMesh_(dgMesh),
     thermo_(thermo),
-    dict_(dict)
-{}
+    rho_(dgMesh_.getFvMesh().lookupObject<dgField<scalar>>("rho")),
+    rhoU_(dgMesh_.getFvMesh().lookupObject<dgField<vector>>("rhoU")),
+    dict_(dict),
+    TFieldPtr_(nullptr),
+    TFieldName_(word::null)
+{
+    if (dict.found("TField"))
+    {
+        TFieldName_ = dict.get<word>("TField");
+
+        if (!dgMesh_.getFvMesh().foundObject<volScalarField>(TFieldName_))
+        {
+            FatalIOErrorInFunction(dict)
+                << "Requested TField '" << TFieldName_ << "' was not found "
+                << "in the fvMesh objectRegistry"
+                << exit(FatalIOError);
+        }
+
+        TFieldPtr_ =
+            &dgMesh_.getFvMesh().lookupObjectRef<volScalarField>(TFieldName_);
+    }
+}
 
 
 autoPtr<dgCompressibleTemperatureJumpModel>
@@ -73,6 +96,29 @@ dgCompressibleTemperatureJumpModel::New
     }
 
     return cstrIter()(patch, dgMesh, thermo, dict);
+}
+
+
+void dgCompressibleTemperatureJumpModel::writeBoundaryTemperature
+(
+    const dgCompressibleBoundaryState& state,
+    const scalar T
+) const
+{
+    if (!TFieldPtr_)
+    {
+        return;
+    }
+
+    const label globalFaceID =
+        dgMesh_.cells()[state.cellID]->faces()[state.faceLocalID];
+    const label patchFaceID =
+        dgMesh_.getLocalFaceID(globalFaceID, patch_.index());
+
+    // Boundary volFields only store one value per face.  Since the jump model
+    // is evaluated once per Gauss point, the last Gauss point visited on a
+    // face intentionally overwrites earlier writes for the same face.
+    TFieldPtr_->boundaryFieldRef()[patch_.index()][patchFaceID] = T;
 }
 
 } // End namespace Foam

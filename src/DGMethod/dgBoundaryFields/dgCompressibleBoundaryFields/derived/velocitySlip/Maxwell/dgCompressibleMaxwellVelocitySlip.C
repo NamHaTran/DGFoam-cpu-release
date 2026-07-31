@@ -97,13 +97,8 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
      * with the normal component fixed to the wall-normal velocity.  No
      * explicit grad(U) is required.
      */
-    const dgField<scalar>& rho =
-        dgMesh_.getFvMesh().lookupObject<dgField<scalar>>("rho");
-    const dgField<vector>& rhoU =
-        dgMesh_.getFvMesh().lookupObject<dgField<vector>>("rhoU");
-
-    const scalar rhoMean = max(rho.dof()[state.cellID].dof()[0], SMALL);
-    const vector UMean = rhoU.dof()[state.cellID].dof()[0]/rhoMean;
+    const scalar rhoMean = max(rho_.dof()[state.cellID].dof()[0], SMALL);
+    const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
     const scalar TMean = thermo_.TMean(state.cellID);
     const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
 
@@ -133,10 +128,14 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
     const vector refTangential = transform(tangentialProjector, refValue);
     const vector UMeanTangential = transform(tangentialProjector, UMean);
 
-    return
+    const vector USlipValue =
         UwallNormal
       + valueFraction*refTangential
       + (scalar(1) - valueFraction)*UMeanTangential;
+
+    writeBoundaryVelocity(state, USlipValue);
+
+    return USlipValue;
 }
 
 } // End namespace Foam

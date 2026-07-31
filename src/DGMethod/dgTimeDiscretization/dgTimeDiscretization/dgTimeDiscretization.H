@@ -338,7 +338,7 @@ public:
          * remains available. Additional scalar and vector conservative
          * fields are registered in their stable context order.
          */
-        inline void registerFields(dgConservativeFieldContext& fields)
+        inline void registerFields(dgConsFieldCtxt& fields)
         {
             registerField(fields.rho());
             registerField(fields.rhoU());

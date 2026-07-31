@@ -19,17 +19,17 @@ Tutorial note:
 #include "createAdditionalConservativeFields.H"
 #include "createAdditionalPrimitiveFields.H"
 
-dgConservativeFieldContext conservativeFields(rho, rhoU, E);
+dgConsFieldCtxt conservativeFields(rho, rhoU, E);
 
-dgConservativeGradientFieldContext conservativeGradientFields
+dgConsGradFieldCtext conservativeGradientFields
 (
     SRho,
     SRhoU,
     SE
 );
 
-dgPrimitiveFieldContext primitiveFields(rho, U, T, p);
-dgPrimitiveGradientFieldContext primitiveGradientFields
+dgPrimFieldCtext primitiveFields(rho, U, T, p);
+dgPrimGradFieldCtext primitiveGradientFields
 (
     gradU,
     gradT,
@@ -72,7 +72,7 @@ word dgThermoTypeName(thermoType.lookup("type"));
 autoPtr<dgThermoConservative> thermo =
     dgThermoConservative::New(dgThermoTypeName, thermoDict, dgMesh);
 
-const dgThermophysicalFieldContext& thermophysicalFields = thermo->fields();
+const dgThermoFieldCtext& thermophysicalFields = thermo->fields();
 [[maybe_unused]] dgCompressibleStateContext stateFields
 {
     conservativeFields,

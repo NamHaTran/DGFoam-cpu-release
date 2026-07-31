@@ -60,6 +60,15 @@ autoPtr<dgFluxSolver> Foam::dgFluxSolver::New
     const dgGeomMesh& mesh
 )
 {
+    if (fluxSolverType == "centralPenalty")
+    {
+        FatalIOErrorInFunction(dict)
+            << "The CPU flux solver \"centralPenalty\" selected for \""
+            << name << "\" has not been tested thoroughly yet." << nl
+            << "Please switch to central flux instead."
+            << nl << exit(FatalIOError);
+    }
+
     auto cstrIter = dictionaryConstructorTablePtr_->find(fluxSolverType);
 
     if (!cstrIter.found())
