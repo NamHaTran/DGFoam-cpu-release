@@ -73,8 +73,6 @@ Description
 
 #include "DGGenerals.H"
 #include "DGCompressible.H"
-
-
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])

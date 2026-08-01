@@ -100,6 +100,20 @@ dgDiffusiveTerm<vector, tensor> momentumDiffTerm
 );
 
 momentumConvTerm.updateFlux();
+
+/*
+Foam::debugTools::writeDiffusiveInputs
+(
+    timeDiscretization.stage(),
+    cellI,
+    dgMesh,
+    gradPG,
+    gradTG,
+    gradUG,
+    muG
+);
+*/
+
 momentumDiffTerm.updateFlux();
 
 dgResidual<vector, tensor> momentumResidual(basisField);

@@ -135,6 +135,17 @@ dgDiffusiveTerm<scalar, vector> energyDiffTerm
 energyConvTerm.updateFlux();
 energyDiffTerm.updateFlux();
 
+/*
+Foam::debugTools::writeDiffusiveFluxes
+(
+    timeDiscretization.stage(),
+    cellI,
+    dgMesh,
+    momentumDiffTerm,
+    energyDiffTerm
+);
+*/
+
 dgResidual<scalar, vector> energyResidual(basisField);
 energyResidual.addTerm(energyConvTerm);
 energyResidual.addTerm(energyDiffTerm);

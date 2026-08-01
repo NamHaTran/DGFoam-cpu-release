@@ -29,6 +29,15 @@
 //    thermo->updateGradient() then applies the energy/EOS chain rules to get
 //    grad(T) and grad(p) from SRho, SE, and gradU.
 
+/*
+Foam::debugTools::writeAuxiliaryBoundaryMidState
+(
+    timeDiscretization.stage(),
+    dgMesh,
+    stateFields.conservative
+);
+*/
+
 #include "solveConservativeGradientContext.H"
 
 forAll(mesh.cells(), cellI)

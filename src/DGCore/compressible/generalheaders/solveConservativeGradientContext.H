@@ -125,6 +125,16 @@ forAll(mesh.cells(), cellI)
     massProjection.solve(cellI);
 }
 
+/*
+Foam::debugTools::writeAuxiliaryResiduals
+(
+    timeDiscretization.stage(),
+    dgMesh,
+    massProjection,
+    stateFields.conservativeGrad
+);
+*/
+
 // Re-interpolate all projected DoFs after every cell has been solved so that
 // neighbour-side face values observe the final projected state.
 forAll(mesh.cells(), cellI)
