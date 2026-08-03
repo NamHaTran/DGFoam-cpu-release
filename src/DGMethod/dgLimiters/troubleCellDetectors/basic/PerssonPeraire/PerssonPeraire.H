@@ -135,6 +135,14 @@ public:
     /** \brief Runtime type information. */
     TypeName("PerssonPeraire");
 
+    label detectorId() const override
+    {
+        return troubleCellDetectorIds::toLabel
+        (
+            troubleCellDetectorIds::detector::PerssonPeraire
+        );
+    }
+
     /**
      * \brief Construct the Persson-Peraire detector.
      *

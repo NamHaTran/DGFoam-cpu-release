@@ -470,7 +470,38 @@ void TVBLimiter::correct()
 
     if (hasDetector())
     {
-        dgLimiter::correct();
+        preCorrect();
+
+        nLimitedCells_ = 0;
+        detector_->resetDetectionState();
+
+        for (label cellID = 0; cellID < mesh_.nCells(); ++cellID)
+        {
+            if (!detector_->detect(cellID))
+            {
+                continue;
+            }
+
+            ++nLimitedCells_;
+            cacheLimitedCell(cellID);
+
+            currentCellLimited_ = false;
+
+            forAll(limitedFields_, fieldI)
+            {
+                limitCell(limitedFields_[fieldI], cellID);
+            }
+        }
+
+        postCorrect();
+
+        label nTroubledCells = detector_->nTroubledCells();
+        reduce(nTroubledCells, sumOp<label>());
+
+        Info<< "Limiter " << type()
+            << " applied on " << nTroubledCells
+            << " cell(s)." << nl;
+
         return;
     }
 

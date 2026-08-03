@@ -93,10 +93,8 @@ TVBMinmod::TVBMinmod
 
 bool TVBMinmod::detect(const label cellID) const
 {
-    // Step 1: gather geometry and face/cell data for the target cell.
     const dgGeomCell& cell = *mesh_.cells()[cellID];
 
-    // Step 2: loop through the configured checkFields list in order.
     forAll(checkFields(), fieldI)
     {
         const checkedField& checkField = checkFields()[fieldI];
@@ -123,7 +121,6 @@ bool TVBMinmod::detect(const label cellID) const
             continue;
         }
 
-        // Step 3: vector fields are checked component-by-component.
         for (direction cmpt = 0; cmpt < vector::nComponents; ++cmpt)
         {
             if
@@ -147,6 +144,7 @@ bool TVBMinmod::detect(const label cellID) const
     }
 
     setLimitingIndicator(cellID, false);
+
     return false;
 }
 
@@ -355,7 +353,6 @@ static scalar weightedFaceMean
     return sumVal/max(sumArea, VSMALL);
 }
 
-
 /**
  * \brief Apply the face-by-face TVB-minmod check to one scalar DG field.
  *
@@ -394,21 +391,18 @@ static bool detectScalarField
             continue;
         }
 
-        args[0] = weightedFaceMean(faceField, localFaceI, false) - meanP;
-
         if (neighID >= 0)
         {
+            args[0] = weightedFaceMean(faceField, localFaceI, false) - meanP;
             args[1] = cellMean(field, neighID) - meanP;
         }
         else
         {
+            args[0] = weightedFaceMean(faceField, localFaceI, false) - meanP;
             args[1] = weightedFaceMean(faceField, localFaceI, true) - meanP;
         }
 
-        if (mag(tvbMinmodValue(args, condition) - args[0]) > 1e-10)
-        {
-            return true;
-        }
+        if (mag(tvbMinmodValue(args, condition) - args[0]) > 1e-10) return true;
     }
 
     return false;
@@ -455,21 +449,18 @@ static bool detectVectorComponent
             continue;
         }
 
-        args[0] = weightedFaceMean(faceField, localFaceI, cmpt, false) - meanP;
-
         if (neighID >= 0)
         {
+            args[0] = weightedFaceMean(faceField, localFaceI, cmpt, false) - meanP;
             args[1] = cellMean(field, neighID, cmpt) - meanP;
         }
         else
         {
+            args[0] = weightedFaceMean(faceField, localFaceI, cmpt, false) - meanP;
             args[1] = weightedFaceMean(faceField, localFaceI, cmpt, true) - meanP;
         }
 
-        if (mag(tvbMinmodValue(args, condition) - args[0]) > 1e-10)
-        {
-            return true;
-        }
+        if (mag(tvbMinmodValue(args, condition) - args[0]) > 1e-10) return true;
     }
 
     return false;

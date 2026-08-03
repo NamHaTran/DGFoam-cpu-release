@@ -1,5 +1,7 @@
 dgBoundaryFields/dgGeneralBoundaryFields/dgGeneralBoundaryField/dgGeneralBoundaryField.C
 modelIds/boundaryConditionIds.C
+modelIds/limiterIds.C
+modelIds/troubleCellDetectorIds.C
 dgTimeDiscretization/modelIds/timeSchemeIds.C
 dgBoundaryFields/dgGeneralBoundaryFields/basic/dgGeneralFixedValueBoundaryField/dgGeneralFixedValueBoundaryField.C
 dgBoundaryFields/dgGeneralBoundaryFields/basic/dgGeneralInletOutletBoundaryField/dgGeneralInletOutletBoundaryField.C

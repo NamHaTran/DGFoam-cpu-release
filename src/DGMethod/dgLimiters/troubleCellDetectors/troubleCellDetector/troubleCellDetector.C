@@ -132,6 +132,7 @@ troubleCellDetector::troubleCellDetector
     mesh_(mesh),
     report_(dict.lookupOrDefault<bool>("report", false)),
     checkFields_(),
+    nTroubledCells_(0),
     limitingIndicatorPtr_(nullptr)
 {
     initializeCheckFields();
@@ -166,6 +167,11 @@ void troubleCellDetector::setLimitingIndicator
     const bool flagged
 ) const
 {
+    if (flagged)
+    {
+        ++nTroubledCells_;
+    }
+
     if (!report_ || !limitingIndicatorPtr_.valid())
     {
         return;
@@ -190,6 +196,13 @@ void troubleCellDetector::resetLimitingIndicator() const
     {
         indicator.boundaryFieldRef()[patchI] = Zero;
     }
+}
+
+
+void troubleCellDetector::resetDetectionState() const
+{
+    nTroubledCells_ = 0;
+    resetLimitingIndicator();
 }
 
 

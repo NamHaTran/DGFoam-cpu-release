@@ -133,10 +133,40 @@ public:
             return limiters_.empty();
         }
 
+        /** Return const access to a limiter by list index. */
+        inline const dgLimiter& limiter(const label limiterI) const
+        {
+            return limiters_[limiterI];
+        }
+
+        /** Return mutable access to a limiter by list index. */
+        inline dgLimiter& limiter(const label limiterI)
+        {
+            return limiters_[limiterI];
+        }
+
         /** Return the configured limiter names. */
         inline const List<word>& names() const
         {
             return limiterNames_;
+        }
+
+        /** Return the shared DG mesh referenced by this manager. */
+        inline const dgGeomMesh& mesh() const
+        {
+            return mesh_;
+        }
+
+        /** Return true if the indexed limiter has a configured detector. */
+        inline bool hasDetector(const label limiterI) const
+        {
+            return limiters_[limiterI].hasDetector();
+        }
+
+        /** Return the detector of the indexed limiter, or nullptr if absent. */
+        inline const troubleCellDetector* detectorPtr(const label limiterI) const
+        {
+            return hasDetector(limiterI) ? &limiters_[limiterI].detector() : nullptr;
         }
 
         /** Return true if a limiter with the given name exists. */

@@ -43,6 +43,7 @@ SourceFiles
 #include "runTimeSelectionTables.H"
 #include "dgField.H"
 #include "dgGeomMesh.H"
+#include "limiterIds.H"
 #include "troubleCellDetector.H"
 #include "DynamicList.H"
 #include "volFieldsFwd.H"
@@ -79,7 +80,7 @@ namespace Foam
  * \f]
  *
  * Derived classes implement the actual limiting action through
- * \c limitField() for scalar and vector DG fields, and may override
+ * \c limitField() for scalar or vector DG fields, and may override
  * \c correct() when they need to operate on every cell directly instead of
  * using a detector-driven pass.
  */
@@ -96,7 +97,7 @@ public:
             /** True when the resolved field is a vector DG field. */
             bool isVector;
 
-            /** Pointer to scalar DG field when \c isVector is false. */
+            /** Pointer to scalar DG field when the resolved field is scalar. */
             dgField<scalar>* scalarFieldPtr;
 
             /** Pointer to vector DG field when \c isVector is true. */
@@ -278,6 +279,11 @@ public:
     inline bool report() const
     {
         return report_;
+    }
+
+    virtual label limiterId() const
+    {
+        return limiterIds::toLabel(limiterIds::limiter::dgLimiterBase);
     }
 };
 

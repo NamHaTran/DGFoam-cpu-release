@@ -43,6 +43,7 @@ SourceFiles
 #include "runTimeSelectionTables.H"
 #include "dgField.H"
 #include "dgGeomMesh.H"
+#include "troubleCellDetectorIds.H"
 #include "volFieldsFwd.H"
 
 namespace Foam
@@ -98,6 +99,9 @@ protected:
 
         /** Resolved list of fields that this detector should check. */
         List<checkedField> checkFields_;
+
+        /** Number of cells marked troubled in the most recent detection pass. */
+        mutable label nTroubledCells_;
 
         /** Optional cell-wise 0/1 scalar field marking troubled cells. */
         mutable autoPtr<volScalarField> limitingIndicatorPtr_;
@@ -203,8 +207,17 @@ protected:
         return checkFields_;
     }
 
+    /** \brief Return the number of troubled cells marked in the last pass. */
+    inline label nTroubledCells() const
+    {
+        return nTroubledCells_;
+    }
+
     /** \brief Reset the limiting-indicator field to zero on all cells. */
     void resetLimitingIndicator() const;
+
+    /** \brief Reset per-pass detection state, including the troubled-cell count. */
+    void resetDetectionState() const;
 
     /**
      * \brief Detect whether a cell should be marked as troubled.
@@ -216,6 +229,14 @@ protected:
      * \return True if the cell is detected as troubled
      */
     virtual bool detect(const label cellID) const = 0;
+
+    virtual label detectorId() const
+    {
+        return troubleCellDetectorIds::toLabel
+        (
+            troubleCellDetectorIds::detector::none
+        );
+    }
 };
 
 } // End namespace Foam

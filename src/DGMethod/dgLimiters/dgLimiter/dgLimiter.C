@@ -29,9 +29,11 @@ License
 #include "dgLimiter.H"
 #include "addToRunTimeSelectionTable.H"
 #include "IOobject.H"
+#include "IOstreams.H"
 #include "dimensionedType.H"
 #include "DynamicList.H"
 #include "error.H"
+#include "PstreamReduceOps.H"
 #include "volFields.H"
 
 namespace Foam
@@ -403,7 +405,7 @@ void dgLimiter::correct()
     preCorrect();
 
     nLimitedCells_ = 0;
-    detector_->resetLimitingIndicator();
+    detector_->resetDetectionState();
 
     for (label cellID = 0; cellID < mesh_.nCells(); ++cellID)
     {
@@ -422,6 +424,23 @@ void dgLimiter::correct()
     }
 
     postCorrect();
+
+    if
+    (
+        detector_->detectorId()
+        == troubleCellDetectorIds::toLabel
+        (
+            troubleCellDetectorIds::detector::TVBMinmod
+        )
+    )
+    {
+        label nTroubledCells = detector_->nTroubledCells();
+        reduce(nTroubledCells, sumOp<label>());
+
+        Info<< "Detector " << detector_->type()
+            << " marked " << nTroubledCells
+            << " trouble cell(s)." << nl;
+    }
 }
 
 } // End namespace Foam
