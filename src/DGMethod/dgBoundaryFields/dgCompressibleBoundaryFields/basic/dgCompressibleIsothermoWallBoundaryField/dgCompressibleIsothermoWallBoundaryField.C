@@ -353,10 +353,15 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
         useWeakEnforcement
       ? UBC
       : scalar(2)*UBC - UMinus;
-    const scalar TPlus =
+    scalar TPlus =
         useWeakEnforcement
       ? TBC
       : scalar(2)*TBC - TMinus;
+
+    if (!useWeakEnforcement && TPlus < 0)
+    {
+        TPlus = TBC;
+    }
 
     const scalar hePlus = thermo_.calcHeFromRhoT(rhoMinusSafe, TPlus);
     rhoUPlus = rhoMinusSafe*UPlus;
