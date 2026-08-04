@@ -111,6 +111,67 @@ scalar cellMean
     return cellDof[0].component(cmpt);
 }
 
+
+inline bool isSymmetryPatchType(const word& type)
+{
+    return type == "symmetry" || type == "symmetryPlane";
+}
+
+
+template<class Type>
+bool usePhysicalSymmetryState
+(
+    const faceGaussField<Type>& faceField,
+    const label localFaceI
+)
+{
+    if (!faceField.isBoundary(localFaceI))
+    {
+        return false;
+    }
+
+    const label patchID = faceField.getOwnerPatchID(localFaceI);
+
+    if (patchID < 0)
+    {
+        return false;
+    }
+
+    const word& patchType =
+        faceField.dgMesh()->getFvMesh().boundary()[patchID].type();
+
+    return isSymmetryPatchType(patchType);
+}
+
+
+template<class Type>
+const Type& boundaryComparisonValue
+(
+    const faceGaussField<Type>& faceField,
+    const label localFaceI,
+    const label gpI
+)
+{
+    return usePhysicalSymmetryState(faceField, localFaceI)
+      ? faceField.midValueOnFace(localFaceI, gpI)
+      : faceField.plusValueOnFace(localFaceI, gpI);
+}
+
+
+inline const vector& directionValueForBeta
+(
+    const faceGaussField<vector>& faceField,
+    const label localFaceI,
+    const label gpI
+)
+{
+    // Symmetry faces should behave like a zero-normal physical boundary for
+    // smoothness sensing instead of a reflected ghost jump.
+    return usePhysicalSymmetryState(faceField, localFaceI)
+      ? faceField.midValueOnFace(localFaceI, gpI)
+      : faceField.minusValueOnFace(localFaceI, gpI);
+}
+
 } // End anonymous namespace
 
 defineTypeNameAndDebug(KXRCF, 0);
@@ -175,8 +236,8 @@ bool KXRCF::detect(const label cellID) const
 
                 forAll(weights, gpI)
                 {
-                    const vector directionVal =
-                        directionFace.minusValueOnFace(localFaceI, gpI);
+                    const vector& directionVal =
+                        directionValueForBeta(directionFace, localFaceI, gpI);
                     const scalar beta =
                         directionVal & directionFace.normals()[localFaceI];
 
@@ -189,7 +250,8 @@ bool KXRCF::detect(const label cellID) const
                     }
 
                     const scalar ds = weights[gpI]*J2D[gpI];
-                    const scalar qPlus = qFace.plusValueOnFace(localFaceI, gpI);
+                    const scalar qPlus =
+                        boundaryComparisonValue(qFace, localFaceI, gpI);
 
                     inflowJumpIntegral += (qMinus - qPlus)*ds;
                     inflowMeasure += ds;
@@ -252,8 +314,8 @@ bool KXRCF::detect(const label cellID) const
 
                 forAll(weights, gpI)
                 {
-                    const vector directionVal =
-                        directionFace.minusValueOnFace(localFaceI, gpI);
+                    const vector& directionVal =
+                        directionValueForBeta(directionFace, localFaceI, gpI);
                     const scalar beta =
                         directionVal & directionFace.normals()[localFaceI];
 
@@ -268,7 +330,8 @@ bool KXRCF::detect(const label cellID) const
 
                     const scalar ds = weights[gpI]*J2D[gpI];
                     const scalar qPlus =
-                        qFace.plusValueOnFace(localFaceI, gpI).component(cmpt);
+                        boundaryComparisonValue(qFace, localFaceI, gpI)
+                        .component(cmpt);
 
                     inflowJumpIntegral += (qMinus - qPlus)*ds;
                     inflowMeasure += ds;

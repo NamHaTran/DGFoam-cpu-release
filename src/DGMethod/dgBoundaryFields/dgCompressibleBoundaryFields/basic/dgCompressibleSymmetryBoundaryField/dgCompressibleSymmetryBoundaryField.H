@@ -67,17 +67,6 @@ class dgCompressibleSymmetryBoundaryField
 :
     public dgCompressibleBoundaryField
 {
-private:
-
-    /** \brief Enable weak momentum enforcement only for nearly tangential flow. */
-    bool weakEnforcement_;
-
-    /** \brief Angular tolerance in degrees around 90 deg. */
-    scalar weakEnforcementTangentialAngleTolDeg_;
-
-    /** \brief Minimum speed required before applying the tangential-flow test. */
-    scalar weakEnforcementTangentialMinSpeed_;
-
 public:
 
     TypeName("compressible::symmetry");

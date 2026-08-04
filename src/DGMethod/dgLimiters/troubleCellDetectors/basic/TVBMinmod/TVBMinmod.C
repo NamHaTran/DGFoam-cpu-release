@@ -77,6 +77,16 @@ static bool detectVectorComponent
     const GaussField<vector>& gaussField,
     const direction cmpt
 );
+static bool usePhysicalSymmetryState
+(
+    const faceGaussField<scalar>& faceField,
+    const label localFaceI
+);
+static bool usePhysicalSymmetryState
+(
+    const faceGaussField<vector>& faceField,
+    const label localFaceI
+);
 
 
 TVBMinmod::TVBMinmod
@@ -276,6 +286,58 @@ static scalar cellMean
 }
 
 
+static bool isSymmetryPatchType(const word& type)
+{
+    return type == "symmetry" || type == "symmetryPlane";
+}
+
+
+template<class Type>
+static bool usePhysicalSymmetryStateImpl
+(
+    const faceGaussField<Type>& faceField,
+    const label localFaceI
+)
+{
+    if (!faceField.isBoundary(localFaceI))
+    {
+        return false;
+    }
+
+    const label patchID = faceField.getOwnerPatchID(localFaceI);
+
+    if (patchID < 0)
+    {
+        return false;
+    }
+
+    const word& patchType =
+        faceField.dgMesh()->getFvMesh().boundary()[patchID].type();
+
+    return isSymmetryPatchType(patchType);
+}
+
+
+static bool usePhysicalSymmetryState
+(
+    const faceGaussField<scalar>& faceField,
+    const label localFaceI
+)
+{
+    return usePhysicalSymmetryStateImpl(faceField, localFaceI);
+}
+
+
+static bool usePhysicalSymmetryState
+(
+    const faceGaussField<vector>& faceField,
+    const label localFaceI
+)
+{
+    return usePhysicalSymmetryStateImpl(faceField, localFaceI);
+}
+
+
 /**
  * \brief Compute a quadrature-weighted mean on one scalar face trace.
  *
@@ -302,7 +364,9 @@ static scalar weightedFaceMean
     {
         const scalar ds = weights[gpI]*J2D[gpI];
         const scalar value =
-            usePlus
+            usePlus && usePhysicalSymmetryState(faceField, localFaceI)
+          ? faceField.midValueOnFace(localFaceI, gpI)
+          : usePlus
           ? faceField.plusValueOnFace(localFaceI, gpI)
           : faceField.minusValueOnFace(localFaceI, gpI);
 
@@ -342,7 +406,9 @@ static scalar weightedFaceMean
     {
         const scalar ds = weights[gpI]*J2D[gpI];
         const vector value =
-            usePlus
+            usePlus && usePhysicalSymmetryState(faceField, localFaceI)
+          ? faceField.midValueOnFace(localFaceI, gpI)
+          : usePlus
           ? faceField.plusValueOnFace(localFaceI, gpI)
           : faceField.minusValueOnFace(localFaceI, gpI);
 

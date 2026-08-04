@@ -134,6 +134,38 @@ scalar cellMean
 }
 
 
+inline bool isSymmetryPatchType(const word& type)
+{
+    return type == "symmetry" || type == "symmetryPlane";
+}
+
+
+template<class Type>
+bool usePhysicalSymmetryState
+(
+    const faceGaussField<Type>& faceField,
+    const label localFaceI
+)
+{
+    if (!faceField.isBoundary(localFaceI))
+    {
+        return false;
+    }
+
+    const label patchID = faceField.getOwnerPatchID(localFaceI);
+
+    if (patchID < 0)
+    {
+        return false;
+    }
+
+    const word& patchType =
+        faceField.dgMesh()->getFvMesh().boundary()[patchID].type();
+
+    return isSymmetryPatchType(patchType);
+}
+
+
 scalar weightedFaceMean
 (
     const faceGaussField<scalar>& faceField,
@@ -152,7 +184,9 @@ scalar weightedFaceMean
     {
         const scalar ds = weights[gpI]*J2D[gpI];
         const scalar value =
-            usePlus
+            usePlus && usePhysicalSymmetryState(faceField, localFaceI)
+          ? faceField.midValueOnFace(localFaceI, gpI)
+          : usePlus
           ? faceField.plusValueOnFace(localFaceI, gpI)
           : faceField.minusValueOnFace(localFaceI, gpI);
 
@@ -183,7 +217,9 @@ scalar weightedFaceMean
     {
         const scalar ds = weights[gpI]*J2D[gpI];
         const vector value =
-            usePlus
+            usePlus && usePhysicalSymmetryState(faceField, localFaceI)
+          ? faceField.midValueOnFace(localFaceI, gpI)
+          : usePlus
           ? faceField.plusValueOnFace(localFaceI, gpI)
           : faceField.minusValueOnFace(localFaceI, gpI);
 
