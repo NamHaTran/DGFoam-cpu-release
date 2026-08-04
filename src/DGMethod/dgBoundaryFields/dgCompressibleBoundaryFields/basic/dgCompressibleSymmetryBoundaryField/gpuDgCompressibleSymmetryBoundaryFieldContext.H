@@ -26,12 +26,8 @@ inline void writeGpuDgCompressibleSymmetryBoundaryFieldContext
     dgDeviceCompressibleSymmetryBoundaryFieldParams& params
 )
 {
-    params.weakEnforcement =
-        dict.lookupOrDefault<bool>("weakEnforcement", false);
-    params.tangentialAngleTolDeg =
-        dict.lookupOrDefault<scalar>("weakEnforcementTangentialAngleTolDeg", 5.0);
-    params.tangentialMinSpeed =
-        dict.lookupOrDefault<scalar>("weakEnforcementTangentialMinSpeed", 1e-6);
+    params.strongImpose =
+        dict.lookupOrDefault<bool>("strongImpose", false);
 }
 
 } // End namespace Foam

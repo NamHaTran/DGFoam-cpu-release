@@ -328,15 +328,35 @@ void dgCompressibleBoundaryManager::update
 
         for (label g = 0; g < rhoFace.nGaussPerFace(); ++g)
         {
+            scalar rhoMinus = rhoFace.minusValueOnFace(faceI, g);
+            vector rhoUMinus = rhoUFace.minusValueOnFace(faceI, g);
+            scalar EMinus = EFace.minusValueOnFace(faceI, g);
+
+            bConditions_[conditionI]->correctOwnerTrace
+            (
+                cellID,
+                faceI,
+                g,
+                n,
+                rhoMinus,
+                rhoUMinus,
+                EMinus
+            );
+
+            rhoFace.minusValueOnFace(faceI, g) = rhoMinus;
+            rhoUFace.minusValueOnFace(faceI, g) = rhoUMinus;
+            EFace.minusValueOnFace(faceI, g) = EMinus;
+            UFace.minusValueOnFace(faceI, g) = rhoUMinus/max(rhoMinus, SMALL);
+
             bConditions_[conditionI]->updateConservativeGhostState
             (
                 cellID,
                 faceI,
                 g,
                 n,
-                rhoFace.minusValueOnFace(faceI, g),
-                rhoUFace.minusValueOnFace(faceI, g),
-                EFace.minusValueOnFace(faceI, g),
+                rhoMinus,
+                rhoUMinus,
+                EMinus,
                 rhoFace.plusValueOnFace(faceI, g),
                 rhoUFace.plusValueOnFace(faceI, g),
                 EFace.plusValueOnFace(faceI, g)
@@ -352,9 +372,9 @@ void dgCompressibleBoundaryManager::update
                 faceI,
                 g,
                 n,
-                rhoFace.minusValueOnFace(faceI, g),
-                rhoUFace.minusValueOnFace(faceI, g),
-                EFace.minusValueOnFace(faceI, g),
+                rhoMinus,
+                rhoUMinus,
+                EMinus,
                 rhoFace.midValueOnFace(faceI, g),
                 rhoUFace.midValueOnFace(faceI, g),
                 EFace.midValueOnFace(faceI, g)

@@ -69,14 +69,8 @@ class dgCompressibleSlipWallBoundaryField
 {
 private:
 
-    /** \brief Enable weak momentum enforcement only for nearly tangential flow. */
-    bool weakEnforcement_;
-
-    /** \brief Angular tolerance in degrees around 90 deg. */
-    scalar weakEnforcementTangentialAngleTolDeg_;
-
-    /** \brief Minimum speed required before applying the tangential-flow test. */
-    scalar weakEnforcementTangentialMinSpeed_;
+    /** \brief Strongly project the owner trace onto the wall tangent plane. */
+    bool strongImpose_;
     
 public:
 
@@ -113,6 +107,17 @@ public:
         scalar& rhoPlus,
         vector& rhoUPlus,
         scalar& EPlus
+    ) const override;
+
+    virtual void correctOwnerTrace
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        scalar& rhoMinus,
+        vector& rhoUMinus,
+        scalar& EMinus
     ) const override;
 
     virtual void updatePrimitiveBCValue

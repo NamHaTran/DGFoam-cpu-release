@@ -49,7 +49,8 @@ dgCompressibleSymmetryBoundaryField::dgCompressibleSymmetryBoundaryField
     const dictionary& dict
 )
 :
-    dgCompressibleBoundaryField(patch, dgMesh, thermo, dict)
+    dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
+    strongImpose_(dict.lookupOrDefault<bool>("strongImpose", false))
 {
 }
 
@@ -71,6 +72,24 @@ void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
     rhoPlus  = rhoMinus;
     rhoUPlus = rhoUMinus - 2.0*(n & rhoUMinus)*n;
     EPlus    = EMinus;
+}
+
+
+void dgCompressibleSymmetryBoundaryField::correctOwnerTrace
+(
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    scalar&,
+    vector& rhoUMinus,
+    scalar&
+) const
+{
+    if (strongImpose_)
+    {
+        rhoUMinus -= (n & rhoUMinus)*n;
+    }
 }
 
 

@@ -198,6 +198,18 @@ public:
         EPlus    = EMinus;
     }
 
+    virtual void correctOwnerTrace
+    (
+        const label,
+        const label,
+        const label,
+        const vector&,
+        scalar&,
+        vector&,
+        scalar&
+    ) const
+    {}
+
     virtual void updatePrimitiveBCValue
     (
         const label cellID,
