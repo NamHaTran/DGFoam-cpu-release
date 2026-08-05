@@ -69,9 +69,6 @@ class dgCompressibleSlipWallBoundaryField
 {
 private:
 
-    /** \brief Strongly project the owner trace onto the wall tangent plane. */
-    bool strongImpose_;
-    
 public:
 
     TypeName("compressible::slipWall");
@@ -107,17 +104,6 @@ public:
         scalar& rhoPlus,
         vector& rhoUPlus,
         scalar& EPlus
-    ) const override;
-
-    virtual void correctOwnerTrace
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        scalar& rhoMinus,
-        vector& rhoUMinus,
-        scalar& EMinus
     ) const override;
 
     virtual void updatePrimitiveBCValue

@@ -49,30 +49,8 @@ dgCompressibleSlipWallBoundaryField::dgCompressibleSlipWallBoundaryField
     const dictionary& dict
 )
 :
-    dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
-    strongImpose_
-    (
-        dict.lookupOrDefault<bool>("strongImpose", false)
-    )
+    dgCompressibleBoundaryField(patch, dgMesh, thermo, dict)
 {}
-
-
-void dgCompressibleSlipWallBoundaryField::correctOwnerTrace
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    scalar&,
-    vector& rhoUMinus,
-    scalar&
-) const
-{
-    if (strongImpose_)
-    {
-        rhoUMinus -= (n & rhoUMinus)*n;
-    }
-}
 
 
 void dgCompressibleSlipWallBoundaryField::updateConservativeGhostState
