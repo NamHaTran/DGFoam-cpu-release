@@ -22,12 +22,10 @@ namespace Foam
 
 inline void writeGpuDgCompressibleSymmetryBoundaryFieldContext
 (
-    const dictionary& dict,
-    dgDeviceCompressibleSymmetryBoundaryFieldParams& params
+    const dictionary&,
+    dgDeviceCompressibleSymmetryBoundaryFieldParams&
 )
 {
-    params.strongImpose =
-        dict.lookupOrDefault<bool>("strongImpose", false);
 }
 
 } // End namespace Foam

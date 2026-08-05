@@ -69,9 +69,6 @@ class dgCompressibleSymmetryBoundaryField
 {
 private:
 
-    /** \brief Strongly project the owner trace onto the symmetry plane. */
-    bool strongImpose_;
-
 public:
 
     TypeName("compressible::symmetry");
@@ -122,17 +119,6 @@ public:
         scalar& rhoPlus,
         vector& rhoUPlus,
         scalar& EPlus
-    ) const override;
-
-    virtual void correctOwnerTrace
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        scalar& rhoMinus,
-        vector& rhoUMinus,
-        scalar& EMinus
     ) const override;
 
     virtual void updatePrimitiveBCValue
