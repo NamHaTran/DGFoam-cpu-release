@@ -33,6 +33,45 @@ License
 namespace Foam
 {
 
+namespace
+{
+
+scalar safeDensityForDivision(const scalar rho)
+{
+    return
+        mag(rho) > SMALL
+      ? rho
+      : (rho >= 0 ? SMALL : -SMALL);
+}
+
+scalar rebuildTotalEnergy
+(
+    const dgThermoConservative& thermo,
+    const label cellID,
+    const scalar rho,
+    const vector& rhoUOld,
+    const scalar EOld,
+    const vector& rhoUNew
+)
+{
+    const scalar rhoSafe = safeDensityForDivision(rho);
+    const vector UOld = rhoUOld/rhoSafe;
+    const scalar heOld = EOld/rhoSafe - 0.5*magSqr(UOld);
+    const scalar T = thermo.calcTemperatureFromRhoHe(cellID, rhoSafe, heOld);
+    const vector UNew = rhoUNew/rhoSafe;
+    const scalar heNew = thermo.calcHeFromRhoT(rhoSafe, T);
+    scalar ENew = rho*(heNew + 0.5*magSqr(UNew));
+
+    if (thermo.heIsEnthalpy())
+    {
+        ENew -= thermo.eos().calcPFromRhoT(rhoSafe, T);
+    }
+
+    return ENew;
+}
+
+}
+
 defineTypeNameAndDebug(dgCompressibleSymmetryBoundaryField, 0);
 addToRunTimeSelectionTable
 (
@@ -77,18 +116,28 @@ void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
 
 void dgCompressibleSymmetryBoundaryField::correctOwnerTrace
 (
-    const label,
+    const label cellID,
     const label,
     const label,
     const vector& n,
-    scalar&,
+    scalar& rhoMinus,
     vector& rhoUMinus,
-    scalar&
+    scalar& EMinus
 ) const
 {
     if (strongImpose_)
     {
+        const vector rhoUOld = rhoUMinus;
         rhoUMinus -= (n & rhoUMinus)*n;
+        EMinus = rebuildTotalEnergy
+        (
+            thermo_,
+            cellID,
+            rhoMinus,
+            rhoUOld,
+            EMinus,
+            rhoUMinus
+        );
     }
 }
 
