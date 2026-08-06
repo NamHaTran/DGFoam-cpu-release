@@ -134,7 +134,7 @@ public:
         scalar& EPlus
     ) const override;
 
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,
@@ -148,7 +148,7 @@ public:
         scalar& EBC
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -160,7 +160,7 @@ public:
         scalar& mid
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -172,7 +172,7 @@ public:
         vector& mid
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -184,7 +184,7 @@ public:
         tensor& mid
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -196,7 +196,7 @@ public:
         symmTensor& mid
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,

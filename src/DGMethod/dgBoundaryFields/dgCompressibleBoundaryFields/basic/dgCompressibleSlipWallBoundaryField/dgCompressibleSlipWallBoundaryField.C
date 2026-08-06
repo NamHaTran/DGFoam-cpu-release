@@ -73,7 +73,7 @@ void dgCompressibleSlipWallBoundaryField::updateConservativeGhostState
 }
 
 
-void dgCompressibleSlipWallBoundaryField::updatePrimitiveBCValue
+void dgCompressibleSlipWallBoundaryField::updateConservativeBCValue
 (
     const label,
     const label,
@@ -93,19 +93,32 @@ void dgCompressibleSlipWallBoundaryField::updatePrimitiveBCValue
 }
 
 
-void dgCompressibleSlipWallBoundaryField::correctFlux
+void dgCompressibleSlipWallBoundaryField::correctGradient
 (
     const label,
     const label,
     const label,
     const vector& n,
-    vector& flux
+    vector& gradMinus,
+    vector& gradPlus
 ) const
 {
-    if (thermo_.selfDiffusion())
-    {
-        flux -= (flux & n)*n;
-    }
+    gradPlus = gradMinus - 2.0*(n & gradMinus)*n;
+}
+
+
+void dgCompressibleSlipWallBoundaryField::correctGradient
+(
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    tensor& gradMinus,
+    tensor& gradPlus
+) const
+{
+    const tensor reflection(tensor::I - 2.0*sqr(n));
+    gradPlus = reflection & gradMinus & reflection;
 }
 
 

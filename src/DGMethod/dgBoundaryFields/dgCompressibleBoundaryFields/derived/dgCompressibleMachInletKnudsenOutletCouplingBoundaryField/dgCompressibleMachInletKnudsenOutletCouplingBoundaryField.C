@@ -289,7 +289,7 @@ dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeGho
 
 
 void
-dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updatePrimitiveBCValue
+dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeBCValue
 (
     const label cellID,
     const label faceLocalID,

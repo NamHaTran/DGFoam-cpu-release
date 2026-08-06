@@ -366,7 +366,7 @@ void dgCompressibleBoundaryManager::update
                 rhoUFace.plusValueOnFace(faceI, g)
                /rhoFace.plusValueOnFace(faceI, g);
 
-            bConditions_[conditionI]->updatePrimitiveBCValue
+            bConditions_[conditionI]->updateConservativeBCValue
             (
                 cellID,
                 faceI,
@@ -414,7 +414,7 @@ static void updateAdditionalBoundaryField
 
         for (label g = 0; g < face.nGaussPerFace(); ++g)
         {
-            conditions[conditionI]->updateAdditionalState
+            conditions[conditionI]->updateAdditionalFieldGhostState
             (
                 fieldName,
                 field.cellID(),
@@ -589,11 +589,50 @@ void dgCompressibleBoundaryManager::correctGradient
                 faceI,
                 g,
                 n,
-                gradFace.minusValueOnFace(faceI, g)
+                gradFace.minusValueOnFace(faceI, g),
+                gradFace.plusValueOnFace(faceI, g)
             );
+        }
+    }
+}
 
-            gradFace.plusValueOnFace(faceI, g) =
-                gradFace.minusValueOnFace(faceI, g);
+
+void dgCompressibleBoundaryManager::correctGradient
+(
+    GaussField<tensor>& grad
+) const
+{
+    const label cellID = grad.cellID();
+    faceGaussField<tensor>& gradFace = grad.faceField();
+
+    for (label faceI = 0; faceI < gradFace.nFaces(); ++faceI)
+    {
+        if (!gradFace.isBoundary(faceI))
+        {
+            continue;
+        }
+
+        const label patchID = gradFace.getOwnerPatchID(faceI);
+        const label conditionI = patchToCondition_[patchID];
+
+        if (conditionI < 0)
+        {
+            continue;
+        }
+
+        const vector n = gradFace.faces()[faceI]->normal();
+
+        for (label g = 0; g < gradFace.nGaussPerFace(); ++g)
+        {
+            bConditions_[conditionI]->correctGradient
+            (
+                cellID,
+                faceI,
+                g,
+                n,
+                gradFace.minusValueOnFace(faceI, g),
+                gradFace.plusValueOnFace(faceI, g)
+            );
         }
     }
 }

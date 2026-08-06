@@ -121,7 +121,7 @@ public:
         scalar& EPlus
     ) const override;
 
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,
@@ -135,7 +135,7 @@ public:
         scalar& EBC
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -147,7 +147,7 @@ public:
         scalar& mid
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -159,7 +159,7 @@ public:
         vector& mid
     ) const override;
 
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
         const label cellID,
@@ -171,13 +171,24 @@ public:
         tensor& mid
     ) const override;
 
-    virtual void correctFlux
+    virtual void correctGradient
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& flux
+        vector& gradMinus,
+        vector& gradPlus
+    ) const override;
+
+    virtual void correctGradient
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        tensor& gradMinus,
+        tensor& gradPlus
     ) const override;
 
     /** \brief Check that the boundary condition is applied on a symmetry patch. */

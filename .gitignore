@@ -32,6 +32,7 @@ Thumbs.db
 
 # Local CUDA test artifacts
 build/
+build-profile/
 testCUDA/build/
 testCUDA/.vscode/
 

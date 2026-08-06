@@ -233,7 +233,7 @@ public:
      * Stores the target boundary state directly, without the mirrored ghost
      * velocity used for strong enforcement.
      */
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,
@@ -260,23 +260,8 @@ public:
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& grad
-    ) const override;
-
-    /**
-     * \brief Correct diffusive/self-diffusion fluxes at the wall.
-     *
-     * \details
-     * When self diffusion is active, the boundary flux is forced to zero to
-     * preserve the impermeable adiabatic-wall constraint.
-     */
-    virtual void correctFlux
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        vector& flux
+        vector& gradMinus,
+        vector& gradPlus
     ) const override;
 
     /** \brief Check that the boundary condition is applied on a wall patch. */

@@ -182,6 +182,11 @@ public:
     (
         GaussField<vector>& grad
     ) const;
+
+    void correctGradient
+    (
+        GaussField<tensor>& grad
+    ) const;
 };
 
 } // End namespace Foam

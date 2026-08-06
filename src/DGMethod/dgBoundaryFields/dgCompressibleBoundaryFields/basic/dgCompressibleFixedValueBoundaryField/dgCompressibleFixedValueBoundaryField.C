@@ -106,7 +106,7 @@ void dgCompressibleFixedValueBoundaryField::updateConservativeGhostState
 }
 
 
-void dgCompressibleFixedValueBoundaryField::updatePrimitiveBCValue
+void dgCompressibleFixedValueBoundaryField::updateConservativeBCValue
 (
     const label,
     const label,
@@ -126,7 +126,7 @@ void dgCompressibleFixedValueBoundaryField::updatePrimitiveBCValue
 }
 
 
-void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
 (
     const word& fieldName,
     const label,
@@ -142,7 +142,7 @@ void dgCompressibleFixedValueBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
 (
     const word& fieldName,
     const label,
@@ -158,7 +158,7 @@ void dgCompressibleFixedValueBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
 (
     const word& fieldName,
     const label,
@@ -174,7 +174,7 @@ void dgCompressibleFixedValueBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
 (
     const word& fieldName,
     const label,
@@ -190,7 +190,7 @@ void dgCompressibleFixedValueBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleFixedValueBoundaryField::updateAdditionalState
+void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
 (
     const word& fieldName,
     const label,

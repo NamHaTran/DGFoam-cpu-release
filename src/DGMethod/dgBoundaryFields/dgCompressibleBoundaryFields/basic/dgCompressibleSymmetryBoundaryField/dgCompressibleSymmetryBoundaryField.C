@@ -73,7 +73,7 @@ void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
     EPlus    = EMinus;
 }
 
-void dgCompressibleSymmetryBoundaryField::updatePrimitiveBCValue
+void dgCompressibleSymmetryBoundaryField::updateConservativeBCValue
 (
     const label,
     const label,
@@ -93,7 +93,7 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveBCValue
 }
 
 
-void dgCompressibleSymmetryBoundaryField::updateAdditionalState
+void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 (
     const word&,
     const label,
@@ -110,7 +110,7 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleSymmetryBoundaryField::updateAdditionalState
+void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 (
     const word&,
     const label,
@@ -127,7 +127,7 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleSymmetryBoundaryField::updateAdditionalState
+void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 (
     const word&,
     const label,
@@ -145,19 +145,32 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalState
 }
 
 
-void dgCompressibleSymmetryBoundaryField::correctFlux
+void dgCompressibleSymmetryBoundaryField::correctGradient
 (
     const label,
     const label,
     const label,
     const vector& n,
-    vector& flux
+    vector& gradMinus,
+    vector& gradPlus
 ) const
 {
-    if (thermo_.selfDiffusion())
-    {
-        flux -= (flux & n)*n;
-    }
+    gradPlus = gradMinus - 2.0*(n & gradMinus)*n;
+}
+
+
+void dgCompressibleSymmetryBoundaryField::correctGradient
+(
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    tensor& gradMinus,
+    tensor& gradPlus
+) const
+{
+    const tensor reflection(tensor::I - 2.0*sqr(n));
+    gradPlus = reflection & gradMinus & reflection;
 }
 
 

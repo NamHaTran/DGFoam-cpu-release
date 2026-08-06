@@ -232,7 +232,7 @@ void dgCompressibleRiemannInvariantBoundaryField::updateConservativeGhostState
 }
 
 
-void dgCompressibleRiemannInvariantBoundaryField::updatePrimitiveBCValue
+void dgCompressibleRiemannInvariantBoundaryField::updateConservativeBCValue
 (
     const label cellID,
     const label faceLocalID,

@@ -178,7 +178,7 @@ Foam::dgThermoConservative::dgThermoConservative
     ),
     gradU_
     (
-        mesh_.getFvMesh().lookupObject<dgField<tensor>>("gradU")
+        mesh_.getFvMesh().lookupObjectRef<dgField<tensor>>("gradU")
     ),
     gradP_
     (

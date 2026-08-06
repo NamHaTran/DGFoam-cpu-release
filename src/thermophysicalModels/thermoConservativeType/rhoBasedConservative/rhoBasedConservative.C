@@ -433,7 +433,7 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
     const GaussField<scalar>& heG = he_.gaussFields()[cellI];
     const GaussField<vector>& SRhoG = SRho_.gaussFields()[cellI];
     const GaussField<vector>& SEG = SE_.gaussFields()[cellI];
-    const GaussField<tensor>& gradUG = gradU_.gaussFields()[cellI];
+    GaussField<tensor>& gradUG = gradU_.gaussFields()[cellI];
 
     GaussField<vector>& gradPG = gradP_.gaussFields()[cellI];
     GaussField<vector>& gradTG = gradT_.gaussFields()[cellI];
@@ -574,9 +574,12 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
                 "dgCompressibleBoundaryManager"
             );
 
+        compressibleBC.correctGradient(gradUG);
+        compressibleBC.correctGradient(gradPG);
         compressibleBC.correctGradient(gradTG);
     }
 
+    gradU_.updateMeanFieldCellIfPresent(cellI);
     gradP_.updateMeanFieldCellIfPresent(cellI);
     gradT_.updateMeanFieldCellIfPresent(cellI);
 }

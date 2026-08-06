@@ -291,7 +291,7 @@ public:
      * Stores the ramped target wall state directly, without the mirrored ghost
      * values used for strong enforcement.
      */
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,
@@ -303,21 +303,6 @@ public:
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC
-    ) const override;
-
-    /**
-     * \brief Correct diffusive/self-diffusion fluxes at the wall.
-     *
-     * \details
-     * When self diffusion is active, the boundary flux is forced to zero.
-     */
-    virtual void correctFlux
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        vector& flux
     ) const override;
 
     /** \brief Check that the boundary condition is applied on a wall patch. */

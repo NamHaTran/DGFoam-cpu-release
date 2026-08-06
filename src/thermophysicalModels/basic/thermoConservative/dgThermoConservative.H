@@ -190,8 +190,8 @@ protected:
         /** Temperature field (output storage) */
         dgField<scalar>& T_;
 
-        /** Velocity-gradient field computed outside thermo (read-only) */
-        const dgField<tensor>& gradU_;
+        /** Velocity-gradient field computed outside thermo and corrected on boundaries */
+        dgField<tensor>& gradU_;
 
         /** Pressure-gradient field (output storage) */
         dgField<vector>& gradP_;

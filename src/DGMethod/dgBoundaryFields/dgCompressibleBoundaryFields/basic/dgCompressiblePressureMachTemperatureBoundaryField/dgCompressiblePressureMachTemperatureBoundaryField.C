@@ -90,7 +90,7 @@ void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeGhost
 }
 
 
-void dgCompressiblePressureMachTemperatureBoundaryField::updatePrimitiveBCValue
+void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeBCValue
 (
     const label,
     const label,

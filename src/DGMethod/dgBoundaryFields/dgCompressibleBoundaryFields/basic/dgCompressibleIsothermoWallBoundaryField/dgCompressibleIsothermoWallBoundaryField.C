@@ -386,7 +386,7 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
  * the owner, momentum uses \f$\rho^-\mathbf{U}_b\f$, and energy is reconstructed
  * from the thermodynamic model using the ramped boundary temperature.
  */
-void dgCompressibleIsothermoWallBoundaryField::updatePrimitiveBCValue
+void dgCompressibleIsothermoWallBoundaryField::updateConservativeBCValue
 (
     const label cellID,
     const label faceLocalID,
@@ -439,30 +439,6 @@ void dgCompressibleIsothermoWallBoundaryField::updatePrimitiveBCValue
     {
         const scalar pBC = thermo_.eos().calcPFromRhoT(rhoBCSafe, TBC);
         EBC = rhoBCSafe*(heBC + 0.5*magSqr(UBC)) - pBC;
-    }
-}
-
-
-/**
- * \brief Apply wall flux correction for self-diffusion mode.
- *
- * \details
- * When self-diffusion is enabled, the full diffusive flux through the wall is
- * set to zero.
- */
-void dgCompressibleIsothermoWallBoundaryField::correctFlux
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    vector& flux
-) const
-{
-    if (thermo_.selfDiffusion())
-    {
-        flux -= (flux & n)*n;
-        //flux *= 0;
     }
 }
 

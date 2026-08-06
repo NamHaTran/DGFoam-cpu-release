@@ -163,7 +163,7 @@ public:
     ) const override;
 
     /// Update the primitive boundary value used for output/diagnostics.
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,

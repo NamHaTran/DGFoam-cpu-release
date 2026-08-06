@@ -154,7 +154,7 @@ public:
         scalar& EPlus
     ) const override;
 
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,

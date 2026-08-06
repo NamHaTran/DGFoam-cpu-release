@@ -285,7 +285,7 @@ void dgCompressibleAdiabaticWallBoundaryField::updateConservativeGhostState
  * reconstructed from the owner state, temperature is not jumped, and velocity
  * is supplied by \c wallVelocity().
  */
-void dgCompressibleAdiabaticWallBoundaryField::updatePrimitiveBCValue
+void dgCompressibleAdiabaticWallBoundaryField::updateConservativeBCValue
 (
     const label cellID,
     const label faceLocalID,
@@ -345,33 +345,12 @@ void dgCompressibleAdiabaticWallBoundaryField::correctGradient
     const label,
     const label,
     const vector& n,
-    vector& grad
+    vector& gradMinus,
+    vector& gradPlus
 ) const
 {
-    grad -= (grad & n)*n;
-}
-
-
-/**
- * \brief Apply wall flux correction for self-diffusion mode.
- *
- * \details
- * When self-diffusion is enabled, the full diffusive flux through the wall is
- * set to zero, enforcing the impermeable adiabatic boundary.
- */
-void dgCompressibleAdiabaticWallBoundaryField::correctFlux
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    vector& flux
-) const
-{
-    if (thermo_.selfDiffusion())
-    {
-        flux -= (flux & n)*n;
-    }
+    gradMinus -= (gradMinus & n)*n;
+    gradPlus = gradMinus;
 }
 
 

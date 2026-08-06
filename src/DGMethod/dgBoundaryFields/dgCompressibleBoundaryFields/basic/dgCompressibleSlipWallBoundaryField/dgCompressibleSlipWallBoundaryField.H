@@ -106,7 +106,7 @@ public:
         scalar& EPlus
     ) const override;
 
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,
@@ -120,13 +120,24 @@ public:
         scalar& EBC
     ) const override;
 
-    virtual void correctFlux
+    virtual void correctGradient
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& flux
+        vector& gradMinus,
+        vector& gradPlus
+    ) const override;
+
+    virtual void correctGradient
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        tensor& gradMinus,
+        tensor& gradPlus
     ) const override;
 
     virtual void checkPatchType() const override;

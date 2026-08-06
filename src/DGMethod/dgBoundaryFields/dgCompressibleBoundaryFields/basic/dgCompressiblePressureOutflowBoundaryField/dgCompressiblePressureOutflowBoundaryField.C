@@ -100,7 +100,7 @@ void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
 }
 
 
-void dgCompressiblePressureOutflowBoundaryField::updatePrimitiveBCValue
+void dgCompressiblePressureOutflowBoundaryField::updateConservativeBCValue
 (
     const label cellID,
     const label faceLocalID,

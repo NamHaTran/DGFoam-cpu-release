@@ -210,7 +210,7 @@ public:
     ) const
     {}
 
-    virtual void updatePrimitiveBCValue
+    virtual void updateConservativeBCValue
     (
         const label cellID,
         const label faceLocalID,
@@ -230,7 +230,7 @@ public:
     }
 
     /** Update an additional scalar conservative trace. */
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word&,
         const label,
@@ -247,7 +247,7 @@ public:
     }
 
     /** Update an additional vector conservative trace. */
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word&,
         const label,
@@ -264,7 +264,7 @@ public:
     }
 
     /** Update an additional tensor conservative trace. */
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word&,
         const label,
@@ -281,7 +281,7 @@ public:
     }
 
     /** Update an additional symmetric-tensor conservative trace. */
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word&,
         const label,
@@ -298,7 +298,7 @@ public:
     }
 
     /** Update an additional spherical-tensor conservative trace. */
-    virtual void updateAdditionalState
+    virtual void updateAdditionalFieldGhostState
     (
         const word&,
         const label,
@@ -320,7 +320,21 @@ public:
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& grad
+        vector& gradMinus,
+        vector& gradPlus
+    ) const
+    {
+        gradPlus = gradMinus;
+    }
+
+    virtual void correctGradient
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        tensor& gradMinus,
+        tensor& gradPlus
     ) const
     {}
 
