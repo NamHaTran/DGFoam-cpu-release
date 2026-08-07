@@ -18,6 +18,8 @@ License
 #include "messageStream.H"
 #include "vector.H"
 #include "word.H"
+#include "derivedBoundaryTemperatureJumpIds.H"
+#include "derivedBoundaryVelocitySlipIds.H"
 #include "gpuDgCompressibleIsothermoWallBoundaryFieldConfig.H"
 
 namespace Foam
@@ -60,20 +62,35 @@ inline void writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)
     );
+    params.enableUSlip = dict.lookupOrDefault<bool>("enableUSlip", false);
+    params.enableTJump = dict.lookupOrDefault<bool>("enableTJump", false);
+    params.USlip = {};
+    params.TJump = {};
+    params.USlip.modelId =
+        derivedBoundaryVelocitySlipIds::toLabel
+        (
+            derivedBoundaryVelocitySlipIds::velocitySlipModel::velocitySlipBase
+        );
+    params.TJump.modelId =
+        derivedBoundaryTemperatureJumpIds::toLabel
+        (
+            derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
+                temperatureJumpBase
+        );
 
-    if (dict.lookupOrDefault<bool>("enableUSlip", false))
+    if (params.enableUSlip)
     {
         WarningInFunction
             << "Patch boundary condition " << conditionType
-            << " enables USlip, which is not available on the GPU. "
-            << "Using the basic isothermal-wall GPU condition." << nl;
+            << " enables USlip but its packed model config must be supplied by "
+            << "the owning wall boundary object." << nl;
     }
-    if (dict.lookupOrDefault<bool>("enableTJump", false))
+    if (params.enableTJump)
     {
         WarningInFunction
             << "Patch boundary condition " << conditionType
-            << " enables TJump, which is not available on the GPU. "
-            << "Using the basic isothermal-wall GPU condition." << nl;
+            << " enables TJump but its packed model config must be supplied by "
+            << "the owning wall boundary object." << nl;
     }
     if (params.rampTime > SMALL)
     {

@@ -30,9 +30,11 @@ License
 #define Foam_dgCompressibleVelocitySlipModel_H
 
 #include "autoPtr.H"
+#include "derivedBoundaryVelocitySlipIds.H"
 #include "dictionary.H"
 #include "dgCompressibleBoundaryState.H"
 #include "dgField.H"
+#include "gpuDgCompressibleVelocitySlipConfig.H"
 #include "runTimeSelectionTables.H"
 #include "vector.H"
 #include "volFieldsFwd.H"
@@ -123,6 +125,16 @@ public:
     /// Destructor.
     virtual ~dgCompressibleVelocitySlipModel() = default;
 
+    /// Return the reserved base-model ID unless overridden by a concrete model.
+    virtual label modelId() const
+    {
+        return derivedBoundaryVelocitySlipIds::toLabel
+        (
+            derivedBoundaryVelocitySlipIds::velocitySlipModel::
+                velocitySlipBase
+        );
+    }
+
     /// Create the named velocity-slip model from the dictionary table.
     static autoPtr<dgCompressibleVelocitySlipModel> New
     (
@@ -145,6 +157,24 @@ public:
         const dgCompressibleBoundaryState& state,
         const vector& Uwall
     ) const = 0;
+
+    /// Pack the selected model ID and coefficients for GPU-side dispatch.
+    virtual void writeGpuConfig
+    (
+        dgDeviceCompressibleVelocitySlipConfig& config
+    ) const = 0;
+
+    /// Return true when this model mirrors its result into an OpenFOAM field.
+    bool writesBoundaryVelocityField() const
+    {
+        return UFieldPtr_ != nullptr;
+    }
+
+    /// Return the configured OpenFOAM field name used for slip output.
+    const word& boundaryVelocityFieldName() const
+    {
+        return UFieldName_;
+    }
 };
 
 } // End namespace Foam

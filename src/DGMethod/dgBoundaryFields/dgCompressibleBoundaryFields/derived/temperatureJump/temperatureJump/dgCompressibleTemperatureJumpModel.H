@@ -30,9 +30,11 @@ License
 #define Foam_dgCompressibleTemperatureJumpModel_H
 
 #include "autoPtr.H"
+#include "derivedBoundaryTemperatureJumpIds.H"
 #include "dictionary.H"
 #include "dgCompressibleBoundaryState.H"
 #include "dgField.H"
+#include "gpuDgCompressibleTemperatureJumpConfig.H"
 #include "runTimeSelectionTables.H"
 #include "scalar.H"
 #include "volFieldsFwd.H"
@@ -124,6 +126,16 @@ public:
     /// Destructor.
     virtual ~dgCompressibleTemperatureJumpModel() = default;
 
+    /// Return the reserved base-model ID unless overridden by a concrete model.
+    virtual label modelId() const
+    {
+        return derivedBoundaryTemperatureJumpIds::toLabel
+        (
+            derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
+                temperatureJumpBase
+        );
+    }
+
     /// Create the named temperature-jump model from the dictionary table.
     static autoPtr<dgCompressibleTemperatureJumpModel> New
     (
@@ -146,6 +158,24 @@ public:
         const dgCompressibleBoundaryState& state,
         const scalar Twall
     ) const = 0;
+
+    /// Pack the selected model ID and coefficients for GPU-side dispatch.
+    virtual void writeGpuConfig
+    (
+        dgDeviceCompressibleTemperatureJumpConfig& config
+    ) const = 0;
+
+    /// Return true when this model mirrors its result into an OpenFOAM field.
+    bool writesBoundaryTemperatureField() const
+    {
+        return TFieldPtr_ != nullptr;
+    }
+
+    /// Return the configured OpenFOAM field name used for T-jump output.
+    const word& boundaryTemperatureFieldName() const
+    {
+        return TFieldName_;
+    }
 };
 
 } // End namespace Foam

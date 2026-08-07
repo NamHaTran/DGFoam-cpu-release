@@ -32,6 +32,7 @@ License
 #include "autoPtr.H"
 #include "dgCompressibleBoundaryField.H"
 #include "dgCompressibleBoundaryState.H"
+#include "gpuDgCompressibleVelocitySlipConfig.H"
 
 namespace Foam
 {
@@ -110,6 +111,12 @@ private:
 
     /** \brief Optional velocity-slip model, allocated only when enabled. */
     autoPtr<dgCompressibleVelocitySlipModel> USlipModel_;
+
+    /** \brief Packed GPU-side velocity-slip configuration for this patch. */
+    dgDeviceCompressibleVelocitySlipConfig gpuUSlipConfig_;
+
+    /** \brief Optional OpenFOAM field name used for GPU-slip post-processing. */
+    word USlipFieldName_;
 
     /**
      * \brief Return the finite-volume normal distance coefficient for a face.
@@ -266,6 +273,21 @@ public:
 
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
+
+    bool enableUSlip() const
+    {
+        return enableUSlip_;
+    }
+
+    const dgDeviceCompressibleVelocitySlipConfig& gpuUSlipConfig() const
+    {
+        return gpuUSlipConfig_;
+    }
+
+    const word& USlipOutputFieldName() const
+    {
+        return USlipFieldName_;
+    }
 };
 
 } // End namespace Foam

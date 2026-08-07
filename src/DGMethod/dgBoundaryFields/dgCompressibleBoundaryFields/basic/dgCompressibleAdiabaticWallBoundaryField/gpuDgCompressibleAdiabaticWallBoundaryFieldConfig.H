@@ -2,5 +2,17 @@
 #define Foam_gpuDgCompressibleAdiabaticWallBoundaryFieldConfig_H
 #include "label.H"
 #include "scalar.H"
-namespace Foam { struct dgDeviceCompressibleAdiabaticWallBoundaryFieldParams { label weakEnforcement; scalar tangentialAngleTolDeg; scalar tangentialMinSpeed; scalar Uwall[3]; }; }
+#include "gpuDgCompressibleVelocitySlipConfig.H"
+namespace Foam
+{
+    struct dgDeviceCompressibleAdiabaticWallBoundaryFieldParams
+    {
+        label weakEnforcement;
+        scalar tangentialAngleTolDeg;
+        scalar tangentialMinSpeed;
+        scalar Uwall[3];
+        label enableUSlip;
+        dgDeviceCompressibleVelocitySlipConfig USlip;
+    };
+}
 #endif

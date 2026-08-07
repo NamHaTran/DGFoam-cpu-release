@@ -65,6 +65,14 @@ public:
     /// Run-time type name.
     TypeName("Maxwell");
 
+    inline label modelId() const override
+    {
+        return derivedBoundaryVelocitySlipIds::toLabel
+        (
+            derivedBoundaryVelocitySlipIds::velocitySlipModel::Maxwell
+        );
+    }
+
     /// Construct from the patch, mesh, thermo model and coefficient dictionary.
     dgCompressibleMaxwellVelocitySlip
     (
@@ -85,6 +93,11 @@ public:
     (
         const dgCompressibleBoundaryState& state,
         const vector& Uwall
+    ) const override;
+
+    virtual void writeGpuConfig
+    (
+        dgDeviceCompressibleVelocitySlipConfig& config
     ) const override;
 };
 

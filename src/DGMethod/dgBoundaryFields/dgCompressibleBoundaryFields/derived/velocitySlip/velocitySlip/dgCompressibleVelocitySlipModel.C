@@ -95,7 +95,27 @@ dgCompressibleVelocitySlipModel::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(patch, dgMesh, thermo, dict);
+    autoPtr<dgCompressibleVelocitySlipModel> model =
+        cstrIter()(patch, dgMesh, thermo, dict);
+
+    if
+    (
+        !derivedBoundaryVelocitySlipIds::isConcreteVelocitySlipModelId
+        (
+            model->modelId()
+        )
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "Velocity-slip model " << model->type()
+            << " returned unregistered model ID " << model->modelId() << ". "
+            << "ID 0 is reserved for the velocitySlip base class. "
+            << "Add a unique positive ID to derivedBoundaryVelocitySlipIds.H "
+            << "and override modelId()."
+            << exit(FatalIOError);
+    }
+
+    return model;
 }
 
 

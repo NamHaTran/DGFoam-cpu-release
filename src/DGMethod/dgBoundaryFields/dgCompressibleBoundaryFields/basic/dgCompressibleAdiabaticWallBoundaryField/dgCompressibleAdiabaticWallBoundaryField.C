@@ -80,7 +80,9 @@ dgCompressibleAdiabaticWallBoundaryField
     ),
     enableUSlip_(dict.lookupOrDefault<bool>("enableUSlip", false)),
     Uwall_(dict.lookupOrDefault<vector>("Uwall", vector::zero)),
-    USlipModel_(nullptr)
+    USlipModel_(nullptr),
+    gpuUSlipConfig_(),
+    USlipFieldName_(word::null)
 {
     weakEnforcementTangentialAngleTolDeg_ =
         min(max(weakEnforcementTangentialAngleTolDeg_, scalar(0)), scalar(90));
@@ -102,6 +104,22 @@ dgCompressibleAdiabaticWallBoundaryField
             thermo,
             coeffDict
         );
+
+        USlipModel_->writeGpuConfig(gpuUSlipConfig_);
+        if (USlipModel_->writesBoundaryVelocityField())
+        {
+            USlipFieldName_ = USlipModel_->boundaryVelocityFieldName();
+        }
+    }
+    else
+    {
+        gpuUSlipConfig_ = {};
+        gpuUSlipConfig_.modelId =
+            derivedBoundaryVelocitySlipIds::toLabel
+            (
+                derivedBoundaryVelocitySlipIds::velocitySlipModel::
+                    velocitySlipBase
+            );
     }
 }
 

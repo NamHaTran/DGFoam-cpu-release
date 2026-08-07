@@ -138,6 +138,18 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
     return USlipValue;
 }
 
+
+void dgCompressibleMaxwellVelocitySlip::writeGpuConfig
+(
+    dgDeviceCompressibleVelocitySlipConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.params.maxwell.accommodationCoeff_ = accommodationCoeff_;
+    config.params.maxwell.thermalCreep_ = thermalCreep_;
+}
+
 } // End namespace Foam
 
 // ************************************************************************* //

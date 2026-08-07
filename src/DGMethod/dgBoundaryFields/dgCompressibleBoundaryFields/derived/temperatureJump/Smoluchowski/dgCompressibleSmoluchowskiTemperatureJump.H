@@ -68,6 +68,15 @@ public:
     /// Run-time type name.
     TypeName("Smoluchowski");
 
+    inline label modelId() const override
+    {
+        return derivedBoundaryTemperatureJumpIds::toLabel
+        (
+            derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
+                Smoluchowski
+        );
+    }
+
     /// Construct from the patch, mesh, thermo model and coefficient dictionary.
     dgCompressibleSmoluchowskiTemperatureJump
     (
@@ -88,6 +97,11 @@ public:
     (
         const dgCompressibleBoundaryState& state,
         const scalar Twall
+    ) const override;
+
+    virtual void writeGpuConfig
+    (
+        dgDeviceCompressibleTemperatureJumpConfig& config
     ) const override;
 };
 

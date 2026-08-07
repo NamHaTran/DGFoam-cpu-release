@@ -71,7 +71,11 @@ dgCompressibleIsothermoWallBoundaryField
     enableTJump_(false),
     Uwall_(Zero),
     USlipModel_(nullptr),
-    TJumpModel_(nullptr)
+    TJumpModel_(nullptr),
+    gpuUSlipConfig_(),
+    gpuTJumpConfig_(),
+    USlipFieldName_(word::null),
+    TJumpFieldName_(word::null)
 {
     TValue_ = dict.get<scalar>("TValue");
     rampTime_ = dict.lookupOrDefault<scalar>("rampTime", 0);
@@ -112,6 +116,22 @@ dgCompressibleIsothermoWallBoundaryField
             thermo,
             coeffDict
         );
+
+        USlipModel_->writeGpuConfig(gpuUSlipConfig_);
+        if (USlipModel_->writesBoundaryVelocityField())
+        {
+            USlipFieldName_ = USlipModel_->boundaryVelocityFieldName();
+        }
+    }
+    else
+    {
+        gpuUSlipConfig_ = {};
+        gpuUSlipConfig_.modelId =
+            derivedBoundaryVelocitySlipIds::toLabel
+            (
+                derivedBoundaryVelocitySlipIds::velocitySlipModel::
+                    velocitySlipBase
+            );
     }
 
     if (enableTJump_)
@@ -129,6 +149,22 @@ dgCompressibleIsothermoWallBoundaryField
             thermo,
             coeffDict
         );
+
+        TJumpModel_->writeGpuConfig(gpuTJumpConfig_);
+        if (TJumpModel_->writesBoundaryTemperatureField())
+        {
+            TJumpFieldName_ = TJumpModel_->boundaryTemperatureFieldName();
+        }
+    }
+    else
+    {
+        gpuTJumpConfig_ = {};
+        gpuTJumpConfig_.modelId =
+            derivedBoundaryTemperatureJumpIds::toLabel
+            (
+                derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
+                    temperatureJumpBase
+            );
     }
 
     if (rampTime_ < 0)

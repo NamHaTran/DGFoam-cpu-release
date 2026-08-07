@@ -9,7 +9,9 @@ EXE_INC = \
     -I$(DG_SRC)/DGMethod/dgFluxSolvers/fluxSolverIds \
     -I$(DG_SRC)/DGMethod/dgFluxSolvers/dgFluxSolver \
     -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/dgCompressibleBoundaryState \
+    -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/temperatureJump/Smoluchowski \
     -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/temperatureJump/temperatureJump \
+    -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/velocitySlip/Maxwell \
     -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/velocitySlip/velocitySlip \
     -I$(DG_THIRD_PARTY)/boost_1_88_0
 

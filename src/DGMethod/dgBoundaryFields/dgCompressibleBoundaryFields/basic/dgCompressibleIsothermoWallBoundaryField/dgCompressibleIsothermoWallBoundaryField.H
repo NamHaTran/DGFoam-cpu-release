@@ -32,6 +32,8 @@ License
 #include "autoPtr.H"
 #include "dgCompressibleBoundaryField.H"
 #include "dgCompressibleBoundaryState.H"
+#include "gpuDgCompressibleTemperatureJumpConfig.H"
+#include "gpuDgCompressibleVelocitySlipConfig.H"
 
 namespace Foam
 {
@@ -149,6 +151,18 @@ private:
 
     /** \brief Optional temperature-jump model, allocated only when enabled. */
     autoPtr<dgCompressibleTemperatureJumpModel> TJumpModel_;
+
+    /** \brief Packed GPU-side velocity-slip configuration for this patch. */
+    dgDeviceCompressibleVelocitySlipConfig gpuUSlipConfig_;
+
+    /** \brief Packed GPU-side temperature-jump configuration for this patch. */
+    dgDeviceCompressibleTemperatureJumpConfig gpuTJumpConfig_;
+
+    /** \brief Optional OpenFOAM field name used for GPU-slip post-processing. */
+    word USlipFieldName_;
+
+    /** \brief Optional OpenFOAM field name used for GPU temperature-jump output. */
+    word TJumpFieldName_;
 
     /**
      * \brief Return the current linear ramp fraction.
@@ -307,6 +321,36 @@ public:
 
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
+
+    bool enableUSlip() const
+    {
+        return enableUSlip_;
+    }
+
+    bool enableTJump() const
+    {
+        return enableTJump_;
+    }
+
+    const dgDeviceCompressibleVelocitySlipConfig& gpuUSlipConfig() const
+    {
+        return gpuUSlipConfig_;
+    }
+
+    const dgDeviceCompressibleTemperatureJumpConfig& gpuTJumpConfig() const
+    {
+        return gpuTJumpConfig_;
+    }
+
+    const word& USlipOutputFieldName() const
+    {
+        return USlipFieldName_;
+    }
+
+    const word& TJumpOutputFieldName() const
+    {
+        return TJumpFieldName_;
+    }
 };
 
 } // End namespace Foam

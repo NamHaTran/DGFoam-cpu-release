@@ -118,6 +118,19 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
     return TJumpValue;
 }
 
+
+void dgCompressibleSmoluchowskiTemperatureJump::writeGpuConfig
+(
+    dgDeviceCompressibleTemperatureJumpConfig& config
+) const
+{
+    config = {};
+    config.modelId = modelId();
+    config.params.smoluchowski.accommodationCoeff_ = accommodationCoeff_;
+    config.params.smoluchowski.gamma_ = gamma_;
+    config.params.smoluchowski.useThermoGamma_ = useThermoGamma_;
+}
+
 } // End namespace Foam
 
 // ************************************************************************* //
