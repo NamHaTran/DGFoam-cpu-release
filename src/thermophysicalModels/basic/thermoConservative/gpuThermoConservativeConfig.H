@@ -7,7 +7,10 @@ namespace Foam
 struct dgDeviceThermoConservativeConfig
 {
     label modelId;
-    union { dgDeviceRhoBasedConservativeParams rhoBasedConservative; } params;
+    union 
+    { 
+        dgDeviceRhoBasedConservativeParams rhoBasedConservative; 
+    } params;
 };
 }
 #endif

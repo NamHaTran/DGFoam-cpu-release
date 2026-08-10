@@ -56,21 +56,18 @@ dgCompressibleTemperatureJumpModel::dgCompressibleTemperatureJumpModel
     TFieldPtr_(nullptr),
     TFieldName_(word::null)
 {
-    if (dict.found("TField"))
+    TFieldName_ = dict.get<word>("TField");
+
+    if (!dgMesh_.getFvMesh().foundObject<volScalarField>(TFieldName_))
     {
-        TFieldName_ = dict.get<word>("TField");
-
-        if (!dgMesh_.getFvMesh().foundObject<volScalarField>(TFieldName_))
-        {
-            FatalIOErrorInFunction(dict)
-                << "Requested TField '" << TFieldName_ << "' was not found "
-                << "in the fvMesh objectRegistry"
-                << exit(FatalIOError);
-        }
-
-        TFieldPtr_ =
-            &dgMesh_.getFvMesh().lookupObjectRef<volScalarField>(TFieldName_);
+        FatalIOErrorInFunction(dict)
+            << "Requested TField '" << TFieldName_ << "' was not found "
+            << "in the fvMesh objectRegistry"
+            << exit(FatalIOError);
     }
+
+    TFieldPtr_ =
+        &dgMesh_.getFvMesh().lookupObjectRef<volScalarField>(TFieldName_);
 }
 
 
@@ -125,10 +122,6 @@ void dgCompressibleTemperatureJumpModel::writeBoundaryTemperature
     const scalar T
 ) const
 {
-    if (!TFieldPtr_)
-    {
-        return;
-    }
 
     const label globalFaceID =
         dgMesh_.cells()[state.cellID]->faces()[state.faceLocalID];

@@ -56,21 +56,18 @@ dgCompressibleVelocitySlipModel::dgCompressibleVelocitySlipModel
     UFieldPtr_(nullptr),
     UFieldName_(word::null)
 {
-    if (dict.found("UField"))
+    UFieldName_ = dict.get<word>("UField");
+
+    if (!dgMesh_.getFvMesh().foundObject<volVectorField>(UFieldName_))
     {
-        UFieldName_ = dict.get<word>("UField");
-
-        if (!dgMesh_.getFvMesh().foundObject<volVectorField>(UFieldName_))
-        {
-            FatalIOErrorInFunction(dict)
-                << "Requested UField '" << UFieldName_ << "' was not found "
-                << "in the fvMesh objectRegistry"
-                << exit(FatalIOError);
-        }
-
-        UFieldPtr_ =
-            &dgMesh_.getFvMesh().lookupObjectRef<volVectorField>(UFieldName_);
+        FatalIOErrorInFunction(dict)
+            << "Requested UField '" << UFieldName_ << "' was not found "
+            << "in the fvMesh objectRegistry"
+            << exit(FatalIOError);
     }
+
+    UFieldPtr_ =
+        &dgMesh_.getFvMesh().lookupObjectRef<volVectorField>(UFieldName_);
 }
 
 
@@ -125,11 +122,6 @@ void dgCompressibleVelocitySlipModel::writeBoundaryVelocity
     const vector& U
 ) const
 {
-    if (!UFieldPtr_)
-    {
-        return;
-    }
-
     const label globalFaceID =
         dgMesh_.cells()[state.cellID]->faces()[state.faceLocalID];
     const label patchFaceID =
