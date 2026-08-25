@@ -1,9 +1,9 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\\\    /   O peration     |
+    \\\\  /    A nd           | www.openfoam.com
+     \\\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2015-2024 OpenCFD Ltd.
     Copyright (C) 2024-2026 Ha Nam Tran
@@ -63,72 +63,7 @@ dgCompressiblePressureOutflowBoundaryField
         );
 }
 
-
-void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
-(
-    const label cellID,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus
-) const
-{
-    const scalar rhoMinusSafe = max(rhoMinus, scalar(SMALL));
-    const vector UMinus = rhoUMinus/rhoMinusSafe;
-    const scalar kMinus = 0.5*magSqr(UMinus);
-    const scalar heMinus = EMinus/rhoMinusSafe - kMinus;
-    const scalar aMinus =
-        max(thermo_.calcSpeedOfSoundFromRhoHe(cellID, rhoMinusSafe, heMinus), scalar(SMALL));
-    const scalar machMinus = mag(n & UMinus)/aMinus;
-
-    if (machMinus >= subsonicMachThreshold_)
-    {
-        rhoPlus = rhoMinus;
-        rhoUPlus = rhoUMinus;
-        EPlus = EMinus;
-        return;
-    }
-
-    rhoPlus = rhoMinus;
-    rhoUPlus = rhoUMinus;
-    EPlus = pressureVelocityToConservativeEnergy(pValue_, rhoMinusSafe, UMinus);
-}
-
-
-void dgCompressiblePressureOutflowBoundaryField::updateConservativeBCValue
-(
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    updateConservativeGhostState
-    (
-        cellID,
-        faceLocalID,
-        localGauss,
-        n,
-        rhoMinus,
-        rhoUMinus,
-        EMinus,
-        rhoBC,
-        rhoUBC,
-        EBC
-    );
-}
-
+#include "compressiblePressureOutflowUpdateConservativeFieldStatesI.H"
 
 void dgCompressiblePressureOutflowBoundaryField::checkPatchType() const
 {

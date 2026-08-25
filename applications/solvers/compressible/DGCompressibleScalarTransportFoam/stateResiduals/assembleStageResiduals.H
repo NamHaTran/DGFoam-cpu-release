@@ -39,8 +39,6 @@ forAll(mesh.cells(), cellI)
 
         tMassDiffFlux =
             dg::evaluate<vector>(massDiffFluxExpr, cellI, &dgMesh);
-
-        compressibleBC->correctFlux(tMassDiffFlux.ref());
     }
 
     #include "stateResiduals/assembleMassEqnResiduals.H"

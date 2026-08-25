@@ -1,9 +1,9 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\\\    /   O peration     |
+    \\\\  /    A nd           | www.openfoam.com
+     \\\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2015-2024 OpenCFD Ltd.
     Copyright (C) 2024-2025 Ha Nam Tran
@@ -31,31 +31,6 @@ License
 
 namespace Foam
 {
-
-template<class Type>
-static void updateAdditionalFixedValue
-(
-    const dictionary& dict,
-    const word& fieldName,
-    Type& plus,
-    Type& mid
-)
-{
-    const word valueEntry(fieldName + "Value");
-
-    if (!dict.found(valueEntry))
-    {
-        FatalIOErrorInFunction(dict)
-            << "Boundary condition " << dict.get<word>("type")
-            << " requires entry '" << valueEntry
-            << "' for additional field '" << fieldName << "'"
-            << exit(FatalIOError);
-    }
-
-    const Type value = dict.get<Type>(valueEntry);
-    plus = value;
-    mid = value;
-}
 
 defineTypeNameAndDebug(dgCompressibleFixedValueBoundaryField, 0);
 addToRunTimeSelectionTable
@@ -85,126 +60,7 @@ dgCompressibleFixedValueBoundaryField::dgCompressibleFixedValueBoundaryField
     primitiveToConservative(pValue, TValue, UValue, rhoValue_, rhoUValue_, EValue_);
 }
 
-
-void dgCompressibleFixedValueBoundaryField::updateConservativeGhostState
-(
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus
-) const
-{
-    rhoPlus  = rhoValue_;
-    rhoUPlus = rhoUValue_;
-    EPlus    = EValue_;
-}
-
-
-void dgCompressibleFixedValueBoundaryField::updateConservativeBCValue
-(
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    rhoBC  = rhoValue_;
-    rhoUBC = rhoUValue_;
-    EBC    = EValue_;
-}
-
-
-void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
-(
-    const word& fieldName,
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar&,
-    scalar& plus,
-    scalar& mid
-) const
-{
-    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
-}
-
-
-void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
-(
-    const word& fieldName,
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const vector&,
-    vector& plus,
-    vector& mid
-) const
-{
-    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
-}
-
-
-void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
-(
-    const word& fieldName,
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const tensor&,
-    tensor& plus,
-    tensor& mid
-) const
-{
-    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
-}
-
-
-void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
-(
-    const word& fieldName,
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const symmTensor&,
-    symmTensor& plus,
-    symmTensor& mid
-) const
-{
-    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
-}
-
-
-void dgCompressibleFixedValueBoundaryField::updateAdditionalFieldGhostState
-(
-    const word& fieldName,
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const sphericalTensor&,
-    sphericalTensor& plus,
-    sphericalTensor& mid
-) const
-{
-    updateAdditionalFixedValue(dict_, fieldName, plus, mid);
-}
-
+#include "fixedValueUpdateConservativeFieldStatesI.H"
 
 void dgCompressibleFixedValueBoundaryField::checkPatchType() const
 {

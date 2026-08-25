@@ -501,6 +501,43 @@ boundaryGaussField<Type> Foam::faceGaussField<Type>::extractBCGhostState() const
 
 
 template<class Type>
+boundaryGaussField<Type> Foam::faceGaussField<Type>::extractBCState() const
+{
+    label nBoundaryGauss = 0;
+
+    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    {
+        if (isBoundary(faceI))
+        {
+            nBoundaryGauss += nGaussPerFace_;
+        }
+    }
+
+    boundaryGaussField<Type> bgf(2*nBoundaryGauss);
+
+    label bgi = 0;
+    label midOffset = nBoundaryGauss;
+
+    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    {
+        if (!isBoundary(faceI))
+        {
+            continue;
+        }
+
+        for (label gI = 0; gI < nGaussPerFace_; ++gI)
+        {
+            bgf[bgi] = plusValueOnFace(faceI, gI);
+            bgf[midOffset + bgi] = midValueOnFace(faceI, gI);
+            ++bgi;
+        }
+    }
+
+    return bgf;
+}
+
+
+template<class Type>
 void Foam::faceGaussField<Type>::assignBCGhostState
 (
     const boundaryGaussField<Type>& bgf
@@ -536,6 +573,50 @@ void Foam::faceGaussField<Type>::assignBCGhostState
         for (label gI = 0; gI < nGaussPerFace_; ++gI)
         {
             plusValueOnFace(faceI, gI) = bgf[bgi++];
+        }
+    }
+}
+
+
+template<class Type>
+void Foam::faceGaussField<Type>::assignBCState
+(
+    const boundaryGaussField<Type>& bgf
+)
+{
+    label nBoundaryGauss = 0;
+
+    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    {
+        if (isBoundary(faceI))
+        {
+            nBoundaryGauss += nGaussPerFace_;
+        }
+    }
+
+    if (bgf.size() != 2*nBoundaryGauss)
+    {
+        FatalErrorInFunction
+            << "boundaryGaussField size mismatch for cell " << cellID_ << nl
+            << "Expected " << 2*nBoundaryGauss << " values but received "
+            << bgf.size() << abort(FatalError);
+    }
+
+    label bgi = 0;
+    const label midOffset = nBoundaryGauss;
+
+    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    {
+        if (!isBoundary(faceI))
+        {
+            continue;
+        }
+
+        for (label gI = 0; gI < nGaussPerFace_; ++gI)
+        {
+            plusValueOnFace(faceI, gI) = bgf[bgi];
+            midValueOnFace(faceI, gI) = bgf[midOffset + bgi];
+            ++bgi;
         }
     }
 }

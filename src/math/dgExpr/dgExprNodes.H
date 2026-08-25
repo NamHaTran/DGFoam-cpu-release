@@ -123,6 +123,11 @@ public:
     {
         return Op::apply(operand_.facePlusValueOnFace(faceI, gpI));
     }
+
+    inline value_type faceMidValueOnFace(const label faceI, const label gpI) const
+    {
+        return Op::apply(operand_.faceMidValueOnFace(faceI, gpI));
+    }
 };
 
 
@@ -201,6 +206,11 @@ public:
     inline value_type facePlusValueOnFace(const label faceI, const label gpI) const
     {
         return func_(operand_.facePlusValueOnFace(faceI, gpI));
+    }
+
+    inline value_type faceMidValueOnFace(const label faceI, const label gpI) const
+    {
+        return func_(operand_.faceMidValueOnFace(faceI, gpI));
     }
 };
 
@@ -317,6 +327,15 @@ public:
             rhs_.facePlusValueOnFace(faceI, gpI)
         );
     }
+
+    inline value_type faceMidValueOnFace(const label faceI, const label gpI) const
+    {
+        return Op::apply
+        (
+            lhs_.faceMidValueOnFace(faceI, gpI),
+            rhs_.faceMidValueOnFace(faceI, gpI)
+        );
+    }
 };
 
 
@@ -407,6 +426,15 @@ public:
         (
             lhs_.facePlusValueOnFace(faceI, gpI),
             rhs_.facePlusValueOnFace(faceI, gpI)
+        );
+    }
+
+    inline value_type faceMidValueOnFace(const label faceI, const label gpI) const
+    {
+        return func_
+        (
+            lhs_.faceMidValueOnFace(faceI, gpI),
+            rhs_.faceMidValueOnFace(faceI, gpI)
         );
     }
 };

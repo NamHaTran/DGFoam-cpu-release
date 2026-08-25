@@ -60,9 +60,16 @@ namespace Foam
  * \f]
  *
  * For subsonic outflow, density and momentum are extrapolated from the
- * interior while the pressure is replaced by a prescribed outlet value
- * \f$p_{\mathrm{out}}\f$. The boundary total energy is rebuilt from
- * \f$(p_{\mathrm{out}}, \rho^-, \boldsymbol{U}^-)\f$:
+ * interior while the ghost pressure is reflected about the prescribed outlet
+ * value \f$p_{\mathrm{out}}\f$:
+ *
+ * \f[
+ *     p^+ = 2p_{\mathrm{out}} - p^-,
+ * \f]
+ *
+ * where \f$p^-\f$ is reconstructed from the minus conservative state. The
+ * boundary total energy is rebuilt from
+ * \f$(p^+, \rho^-, \boldsymbol{U}^-)\f$:
  *
  * \f[
  *     \rho^+ = \rho^-,
@@ -71,7 +78,7 @@ namespace Foam
  * \f]
  *
  * \f[
- *     T^+ = T(p_{\mathrm{out}}, \rho^-),
+ *     T^+ = T(p^+, \rho^-),
  *     \qquad
  *     h_e^+ = h_e(\rho^+, T^+),
  * \f]
@@ -82,7 +89,7 @@ namespace Foam
  *         \rho^+\!\left(h_e^+ + \frac{1}{2}\left|\boldsymbol{U}^-\right|^2\right),
  *         & \text{internal-energy formulation}, \\
  *         \rho^+\!\left(h_e^+ + \frac{1}{2}\left|\boldsymbol{U}^-\right|^2\right)
- *         - p_{\mathrm{out}},
+ *         - p^+,
  *         & \text{enthalpy formulation}.
  *     \end{cases}
  * \f]

@@ -173,19 +173,28 @@ public:
         const label cellI
     ) const;
 
-    void correctFlux
+    void updatePrimitiveGradient
     (
-        GaussField<vector>& flux
+        GaussField<vector>& gradRho,
+        GaussField<tensor>& gradU,
+        GaussField<vector>& gradT,
+        GaussField<vector>& gradP
     ) const;
 
-    void correctGradient
+    void updatePrimitiveGradient
     (
-        GaussField<vector>& grad
+        GaussField<vector>& gradRho,
+        GaussField<symmTensor>& gradU,
+        GaussField<vector>& gradT,
+        GaussField<vector>& gradP
     ) const;
 
-    void correctGradient
+    void updatePrimitiveGradient
     (
-        GaussField<tensor>& grad
+        GaussField<vector>& gradRho,
+        GaussField<sphericalTensor>& gradU,
+        GaussField<vector>& gradT,
+        GaussField<vector>& gradP
     ) const;
 };
 

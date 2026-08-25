@@ -54,7 +54,13 @@ dgCompressibleMaxwellVelocitySlip::dgCompressibleMaxwellVelocitySlip
 :
     dgCompressibleVelocitySlipModel(patch, dgMesh, thermo, dict),
     accommodationCoeff_(dict.lookupOrDefault<scalar>("accommodationCoeff", 1)),
-    thermalCreep_(dict.lookupOrDefault<Switch>("thermalCreep", true))
+    thermalCreep_(dict.lookupOrDefault<Switch>("thermalCreep", true)),
+    curvature_
+    (
+        dict.found("curvature")
+      ? dict.get<Switch>("curvature")
+      : dict.lookupOrDefault<Switch>("cuvature", false)
+    )
 {
     if (accommodationCoeff_ <= SMALL || accommodationCoeff_ > 2)
     {
@@ -86,7 +92,7 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
      *
      * where
      *
-     *   U_ref = U_wall - 3 nu/(4 T) P_t grad(T)
+     *   U_ref = U_wall - L_U/mu P_t (n . Pi_mc) - 3 nu/(4 T) P_t grad(T)
      *
      * and P_t = I - n n is the tangential projector.  Solving the scalar
      * Robin equation in the tangential plane gives
@@ -111,7 +117,23 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
 
     const tensor tangentialProjector = tensor::I - state.n*state.n;
 
+    const scalar slipLength = C1*nuMean;
     vector refValue = Uwall;
+
+    if (curvature_)
+    {
+        const tensor PImc =
+            muMean
+           *
+            (
+                state.gradUMinus.T()
+              - (scalar(2)/scalar(3))*tr(state.gradUMinus)*tensor::I
+            );
+
+        refValue -=
+            (slipLength/muMean)
+           *transform(tangentialProjector, state.n & PImc);
+    }
 
     if (thermalCreep_)
     {
@@ -120,7 +142,6 @@ vector dgCompressibleMaxwellVelocitySlip::USlip
            *transform(tangentialProjector, state.gradTMinus);
     }
 
-    const scalar slipLength = C1*nuMean;
     const scalar valueFraction =
         scalar(1)/(scalar(1) + state.normalDeltaCoeff*slipLength);
 
@@ -148,6 +169,7 @@ void dgCompressibleMaxwellVelocitySlip::writeGpuConfig
     config.modelId = modelId();
     config.params.maxwell.accommodationCoeff_ = accommodationCoeff_;
     config.params.maxwell.thermalCreep_ = thermalCreep_;
+    config.params.maxwell.curvature_ = curvature_;
 }
 
 } // End namespace Foam

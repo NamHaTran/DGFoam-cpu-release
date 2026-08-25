@@ -431,7 +431,8 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
     const GaussField<vector>& UG = U_.gaussFields()[cellI];
     const GaussField<scalar>& TG = T_.gaussFields()[cellI];
     const GaussField<scalar>& heG = he_.gaussFields()[cellI];
-    const GaussField<vector>& SRhoG = SRho_.gaussFields()[cellI];
+    GaussField<vector>& SRhoG =
+        const_cast<dgField<vector>&>(SRho_).gaussFields()[cellI];
     const GaussField<vector>& SEG = SE_.gaussFields()[cellI];
     GaussField<tensor>& gradUG = gradU_.gaussFields()[cellI];
 
@@ -561,9 +562,9 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
         )
     );
 
-    // Correct thermo-derived gradients on boundary faces using the boundary
-    // manager so wall/outlet BCs can enforce their face-normal constraints on
-    // both grad(T) and grad(p).
+    // Update primitive gradients on boundary faces after the thermo-derived
+    // fields are assembled so the active compressible BC can enforce
+    // consistent ghost and physical-middle gradient traces.
     const objectRegistry& obr = mesh_.getFvMesh();
 
     if (obr.foundObject<dgCompressibleBoundaryManager>("dgCompressibleBoundaryManager"))
@@ -574,9 +575,7 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
                 "dgCompressibleBoundaryManager"
             );
 
-        compressibleBC.correctGradient(gradUG);
-        compressibleBC.correctGradient(gradPG);
-        compressibleBC.correctGradient(gradTG);
+        compressibleBC.updatePrimitiveGradient(SRhoG, gradUG, gradTG, gradPG);
     }
 
     gradU_.updateMeanFieldCellIfPresent(cellI);
@@ -594,6 +593,7 @@ void Foam::rhoBasedConservative::updateBC(const label& cellI)
     const GaussField<vector>& rhoUG = rhoU_.gaussFields()[cellI];
     const GaussField<scalar>& EG    = E_.gaussFields()[cellI];
 
+    GaussField<vector>& UG      = U_.gaussFields()[cellI];
     GaussField<scalar>& TG      = T_.gaussFields()[cellI];
     GaussField<scalar>& pG      = p_.gaussFields()[cellI];
     GaussField<scalar>& heG     = he_.gaussFields()[cellI];
@@ -602,12 +602,13 @@ void Foam::rhoBasedConservative::updateBC(const label& cellI)
     GaussField<scalar>& kappaG  = kappa_.gaussFields()[cellI];
 
     const boundaryGaussField<scalar> rhoB =
-        rhoG.faceField().extractBCGhostState();
+        rhoG.faceField().extractBCState();
     const boundaryGaussField<vector> rhoUB =
-        rhoUG.faceField().extractBCGhostState();
+        rhoUG.faceField().extractBCState();
     const boundaryGaussField<scalar> EB =
-        EG.faceField().extractBCGhostState();
+        EG.faceField().extractBCState();
 
+    boundaryGaussField<vector> UB(rhoB.size());
     boundaryGaussField<scalar> TB(rhoB.size());
     boundaryGaussField<scalar> pB(rhoB.size());
     boundaryGaussField<scalar> heB(rhoB.size());
@@ -629,10 +630,12 @@ void Foam::rhoBasedConservative::updateBC(const label& cellI)
         calcRawTemperatureFromRhoHe(rhoMeanSafe, heMean)
     );
 
-    // Rebuild thermo boundary traces from the ghost conservative state.
+    // Rebuild thermo boundary traces from both ghost and middle
+    // conservative boundary states.
     for (label gpI = 0; gpI < rhoB.size(); ++gpI)
     {
         const vector U = rhoUB[gpI]/rhoB[gpI];
+        UB[gpI] = U;
         const scalar k = 0.5*magSqr(U);
 
         heB[gpI] = EB[gpI]/rhoB[gpI] - k;
@@ -655,12 +658,13 @@ void Foam::rhoBasedConservative::updateBC(const label& cellI)
         kappaB[gpI] = muB[gpI]*Cp/transport().calcPr(T);
     }
 
-    TG.faceField().assignBCGhostState(TB);
-    pG.faceField().assignBCGhostState(pB);
-    heG.faceField().assignBCGhostState(heB);
-    aG.faceField().assignBCGhostState(aB);
-    muG.faceField().assignBCGhostState(muB);
-    kappaG.faceField().assignBCGhostState(kappaB);
+    UG.faceField().assignBCState(UB);
+    TG.faceField().assignBCState(TB);
+    pG.faceField().assignBCState(pB);
+    heG.faceField().assignBCState(heB);
+    aG.faceField().assignBCState(aB);
+    muG.faceField().assignBCState(muB);
+    kappaG.faceField().assignBCState(kappaB);
 }
 
 } // End namespace Foam

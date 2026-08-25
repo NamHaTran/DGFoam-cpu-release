@@ -32,8 +32,8 @@ Description
 
     Stores only a flat list of values on boundary-face Gauss points.
     The ordering is defined externally by faceGaussField helpers such as
-    extractBCGhostState()/assignBCGhostState() and
-    extractMidValue()/assignMidValue().
+    extractBCGhostState()/assignBCGhostState(), extractMidValue()/
+    assignMidValue(), extractBCState(), and assignBCState().
 
 SourceFiles
     boundaryGaussFieldI.H

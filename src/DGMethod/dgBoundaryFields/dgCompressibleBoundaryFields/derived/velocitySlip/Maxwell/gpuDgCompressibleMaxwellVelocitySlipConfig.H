@@ -10,6 +10,7 @@ struct dgDeviceCompressibleMaxwellVelocitySlipParams
 {
     scalar accommodationCoeff_;
     bool thermalCreep_;
+    bool curvature_;
 };
 
 } // End namespace Foam

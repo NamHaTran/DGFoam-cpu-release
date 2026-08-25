@@ -528,11 +528,28 @@ public:
         boundaryGaussField<Type> extractBCGhostState() const;
 
         /**
+         * \brief Extract both ghost and middle states on boundary faces into
+         * a flat boundaryGaussField.
+         *
+         * The first `nBoundaryGauss` entries store ghost-state values and the
+         * next `nBoundaryGauss` entries store middle-state values, both using
+         * local-face order then Gauss-point order.
+         */
+        boundaryGaussField<Type> extractBCState() const;
+
+        /**
          * \brief Assign flat boundaryGaussField values back to ghost-state
          * values on boundary faces using the same ordering as
          * extractBCGhostState().
          */
         void assignBCGhostState(const boundaryGaussField<Type>& bgf);
+
+        /**
+         * \brief Assign flat boundaryGaussField values back to both ghost
+         * and middle states on boundary faces using the same ordering as
+         * extractBCState().
+         */
+        void assignBCState(const boundaryGaussField<Type>& bgf);
 
         /**
          * \brief Extract middle-state values on boundary faces into a flat

@@ -60,6 +60,9 @@ private:
     /// Include the thermal-creep contribution.
     Switch thermalCreep_;
 
+    /// Include the curvature correction through the PImc term.
+    Switch curvature_;
+
 public:
 
     /// Run-time type name.

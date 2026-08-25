@@ -109,12 +109,55 @@ Foam::dgDiffusiveTerm<UType, FType>::dgDiffusiveTerm
 template<class UType, class FType>
 void Foam::dgDiffusiveTerm<UType, FType>::updateFlux()
 {
-    termFluxSolver_.computeFlux
-    (
-        cellID_,
-        F_.ref().faceField(),
-        U_.faceField()
-    );
+    faceGaussField<FType>& fluxFace = F_.ref().faceField();
+
+    bool hasInternalOrProcessorFace = false;
+
+    for (label faceI = 0; faceI < fluxFace.nFaces(); ++faceI)
+    {
+        if (!fluxFace.isBoundary(faceI) || fluxFace.isProcessorPatch(faceI))
+        {
+            hasInternalOrProcessorFace = true;
+            break;
+        }
+    }
+
+    if (hasInternalOrProcessorFace)
+    {
+        termFluxSolver_.computeFlux
+        (
+            cellID_,
+            fluxFace,
+            U_.faceField()
+        );
+    }
+
+    for (label faceI = 0; faceI < fluxFace.nFaces(); ++faceI)
+    {
+        if (!fluxFace.isBoundary(faceI) || fluxFace.isProcessorPatch(faceI))
+        {
+            continue;
+        }
+
+        const vector& n = fluxFace.normals()[faceI];
+
+        for (label gaussI = 0; gaussI < fluxFace.nGaussPerFace(); ++gaussI)
+        {
+            // F has already been evaluated at the BC middle state.  Store
+            // its normal flux in the representation expected by
+            // surfaceIntegral().
+            const FType& FBC = fluxFace.midValueOnFace(faceI, gaussI);
+
+            if constexpr (std::is_same<FType, vector>::value)
+            {
+                fluxFace.fluxOnFace(faceI, gaussI) = (FBC & n)*n;
+            }
+            else
+            {
+                fluxFace.fluxOnFace(faceI, gaussI) = FBC & n;
+            }
+        }
+    }
 }
 
 

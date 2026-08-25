@@ -33,6 +33,63 @@ License
 
 namespace Foam
 {
+namespace
+{
+template<class GradUType>
+void updatePrimitiveGradientImpl
+(
+    const DynamicList<autoPtr<dgCompressibleBoundaryField>>& bConditions,
+    const labelList& patchToCondition,
+    GaussField<vector>& gradRho,
+    GaussField<GradUType>& gradU,
+    GaussField<vector>& gradT,
+    GaussField<vector>& gradP
+)
+{
+    const label cellID = gradRho.cellID();
+    faceGaussField<vector>& gradRhoFace = gradRho.faceField();
+    faceGaussField<GradUType>& gradUFace = gradU.faceField();
+    faceGaussField<vector>& gradTFace = gradT.faceField();
+    faceGaussField<vector>& gradPFace = gradP.faceField();
+
+    for (label faceI = 0; faceI < gradRhoFace.nFaces(); ++faceI)
+    {
+        if (!gradRhoFace.isBoundary(faceI))
+        {
+            continue;
+        }
+
+        const label conditionI = patchToCondition[gradRhoFace.getOwnerPatchID(faceI)];
+
+        if (conditionI < 0)
+        {
+            continue;
+        }
+
+        const vector n = gradRhoFace.faces()[faceI]->normal();
+
+        for (label g = 0; g < gradRhoFace.nGaussPerFace(); ++g)
+        {
+            bConditions[conditionI]->updatePrimitiveGradFieldStates
+            (
+                cellID, faceI, g, n,
+                gradRhoFace.minusValueOnFace(faceI, g),
+                gradUFace.minusValueOnFace(faceI, g),
+                gradTFace.minusValueOnFace(faceI, g),
+                gradPFace.minusValueOnFace(faceI, g),
+                gradRhoFace.plusValueOnFace(faceI, g),
+                gradUFace.plusValueOnFace(faceI, g),
+                gradTFace.plusValueOnFace(faceI, g),
+                gradPFace.plusValueOnFace(faceI, g),
+                gradRhoFace.midValueOnFace(faceI, g),
+                gradUFace.midValueOnFace(faceI, g),
+                gradTFace.midValueOnFace(faceI, g),
+                gradPFace.midValueOnFace(faceI, g)
+            );
+        }
+    }
+}
+}
 
 defineTypeNameAndDebug(dgCompressibleBoundaryManager, 0);
 
@@ -328,27 +385,12 @@ void dgCompressibleBoundaryManager::update
 
         for (label g = 0; g < rhoFace.nGaussPerFace(); ++g)
         {
-            scalar rhoMinus = rhoFace.minusValueOnFace(faceI, g);
-            vector rhoUMinus = rhoUFace.minusValueOnFace(faceI, g);
-            scalar EMinus = EFace.minusValueOnFace(faceI, g);
-
-            bConditions_[conditionI]->correctOwnerTrace
-            (
-                cellID,
-                faceI,
-                g,
-                n,
-                rhoMinus,
-                rhoUMinus,
-                EMinus
-            );
-
-            rhoFace.minusValueOnFace(faceI, g) = rhoMinus;
-            rhoUFace.minusValueOnFace(faceI, g) = rhoUMinus;
-            EFace.minusValueOnFace(faceI, g) = EMinus;
+            const scalar rhoMinus = rhoFace.minusValueOnFace(faceI, g);
+            const vector rhoUMinus = rhoUFace.minusValueOnFace(faceI, g);
+            const scalar EMinus = EFace.minusValueOnFace(faceI, g);
             UFace.minusValueOnFace(faceI, g) = rhoUMinus/max(rhoMinus, SMALL);
 
-            bConditions_[conditionI]->updateConservativeGhostState
+            bConditions_[conditionI]->updateConservativeFieldStates
             (
                 cellID,
                 faceI,
@@ -359,26 +401,16 @@ void dgCompressibleBoundaryManager::update
                 EMinus,
                 rhoFace.plusValueOnFace(faceI, g),
                 rhoUFace.plusValueOnFace(faceI, g),
-                EFace.plusValueOnFace(faceI, g)
+                EFace.plusValueOnFace(faceI, g),
+                rhoFace.midValueOnFace(faceI, g),
+                rhoUFace.midValueOnFace(faceI, g),
+                EFace.midValueOnFace(faceI, g)
             );
 
             UFace.plusValueOnFace(faceI, g) =
                 rhoUFace.plusValueOnFace(faceI, g)
                /rhoFace.plusValueOnFace(faceI, g);
 
-            bConditions_[conditionI]->updateConservativeBCValue
-            (
-                cellID,
-                faceI,
-                g,
-                n,
-                rhoMinus,
-                rhoUMinus,
-                EMinus,
-                rhoFace.midValueOnFace(faceI, g),
-                rhoUFace.midValueOnFace(faceI, g),
-                EFace.midValueOnFace(faceI, g)
-            );
         }
     }
 }
@@ -414,7 +446,7 @@ static void updateAdditionalBoundaryField
 
         for (label g = 0; g < face.nGaussPerFace(); ++g)
         {
-            conditions[conditionI]->updateAdditionalFieldGhostState
+            conditions[conditionI]->updateAdditionalFieldStates
             (
                 fieldName,
                 field.cellID(),
@@ -513,128 +545,63 @@ void dgCompressibleBoundaryManager::update
 }
 
 
-void dgCompressibleBoundaryManager::correctFlux
+void dgCompressibleBoundaryManager::updatePrimitiveGradient
 (
-    GaussField<vector>& flux
+    GaussField<vector>& gradRho,
+    GaussField<tensor>& gradU,
+    GaussField<vector>& gradT,
+    GaussField<vector>& gradP
 ) const
 {
-    const label cellID = flux.cellID();
-    faceGaussField<vector>& fluxFace = flux.faceField();
-
-    for (label faceI = 0; faceI < fluxFace.nFaces(); ++faceI)
-    {
-        if (!fluxFace.isBoundary(faceI))
-        {
-            continue;
-        }
-
-        const label patchID = fluxFace.getOwnerPatchID(faceI);
-        const label conditionI = patchToCondition_[patchID];
-
-        if (conditionI < 0)
-        {
-            continue;
-        }
-
-        const vector n = fluxFace.faces()[faceI]->normal();
-
-        for (label g = 0; g < fluxFace.nGaussPerFace(); ++g)
-        {
-            bConditions_[conditionI]->correctFlux
-            (
-                cellID,
-                faceI,
-                g,
-                n,
-                fluxFace.minusValueOnFace(faceI, g)
-            );
-
-            fluxFace.plusValueOnFace(faceI, g) =
-                fluxFace.minusValueOnFace(faceI, g);
-        }
-    }
+    updatePrimitiveGradientImpl
+    (
+        bConditions_,
+        patchToCondition_,
+        gradRho,
+        gradU,
+        gradT,
+        gradP
+    );
 }
 
 
-void dgCompressibleBoundaryManager::correctGradient
+void dgCompressibleBoundaryManager::updatePrimitiveGradient
 (
-    GaussField<vector>& grad
+    GaussField<vector>& gradRho,
+    GaussField<symmTensor>& gradU,
+    GaussField<vector>& gradT,
+    GaussField<vector>& gradP
 ) const
 {
-    const label cellID = grad.cellID();
-    faceGaussField<vector>& gradFace = grad.faceField();
-
-    for (label faceI = 0; faceI < gradFace.nFaces(); ++faceI)
-    {
-        if (!gradFace.isBoundary(faceI))
-        {
-            continue;
-        }
-
-        const label patchID = gradFace.getOwnerPatchID(faceI);
-        const label conditionI = patchToCondition_[patchID];
-
-        if (conditionI < 0)
-        {
-            continue;
-        }
-
-        const vector n = gradFace.faces()[faceI]->normal();
-
-        for (label g = 0; g < gradFace.nGaussPerFace(); ++g)
-        {
-            bConditions_[conditionI]->correctGradient
-            (
-                cellID,
-                faceI,
-                g,
-                n,
-                gradFace.minusValueOnFace(faceI, g),
-                gradFace.plusValueOnFace(faceI, g)
-            );
-        }
-    }
+    updatePrimitiveGradientImpl
+    (
+        bConditions_,
+        patchToCondition_,
+        gradRho,
+        gradU,
+        gradT,
+        gradP
+    );
 }
 
 
-void dgCompressibleBoundaryManager::correctGradient
+void dgCompressibleBoundaryManager::updatePrimitiveGradient
 (
-    GaussField<tensor>& grad
+    GaussField<vector>& gradRho,
+    GaussField<sphericalTensor>& gradU,
+    GaussField<vector>& gradT,
+    GaussField<vector>& gradP
 ) const
 {
-    const label cellID = grad.cellID();
-    faceGaussField<tensor>& gradFace = grad.faceField();
-
-    for (label faceI = 0; faceI < gradFace.nFaces(); ++faceI)
-    {
-        if (!gradFace.isBoundary(faceI))
-        {
-            continue;
-        }
-
-        const label patchID = gradFace.getOwnerPatchID(faceI);
-        const label conditionI = patchToCondition_[patchID];
-
-        if (conditionI < 0)
-        {
-            continue;
-        }
-
-        const vector n = gradFace.faces()[faceI]->normal();
-
-        for (label g = 0; g < gradFace.nGaussPerFace(); ++g)
-        {
-            bConditions_[conditionI]->correctGradient
-            (
-                cellID,
-                faceI,
-                g,
-                n,
-                gradFace.minusValueOnFace(faceI, g),
-                gradFace.plusValueOnFace(faceI, g)
-            );
-        }
-    }
+    updatePrimitiveGradientImpl
+    (
+        bConditions_,
+        patchToCondition_,
+        gradRho,
+        gradU,
+        gradT,
+        gradP
+    );
 }
 
 } // End namespace Foam

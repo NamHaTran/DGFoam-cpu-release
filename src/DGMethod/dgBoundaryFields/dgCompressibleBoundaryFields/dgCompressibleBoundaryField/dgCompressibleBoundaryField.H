@@ -112,6 +112,37 @@ protected:
         const vector& U
     ) const;
 
+    template<class Type>
+    inline void assignAdditionalFieldGhostState
+    (
+        const Type& minus,
+        Type& plus,
+        Type& mid
+    ) const
+    {
+        plus = minus;
+        mid = minus;
+    }
+
+    template<class GradUType>
+    inline void assignPrimitiveGradient
+    (
+        const vector& gradRhoMinus,
+        const GradUType& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        GradUType& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const
+    {
+        gradRhoPlus = gradRhoMinus;
+        gradUPlus = gradUMinus;
+        gradTPlus = gradTMinus;
+        gradPPlus = gradPMinus;
+    }
+
 public:
 
     TypeName("compressible::boundaryField");
@@ -179,6 +210,228 @@ public:
         const dictionary& dict
     );
 
+    void updateConservativeFieldStates
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const scalar rhoMinus,
+        const vector& rhoUMinus,
+        const scalar EMinus,
+        scalar& rhoPlus,
+        vector& rhoUPlus,
+        scalar& EPlus,
+        scalar& rhoBC,
+        vector& rhoUBC,
+        scalar& EBC
+    ) const;
+
+    template<class Type>
+    void updateAdditionalFieldStates
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const Type& minus,
+        Type& plus,
+        Type& mid
+    ) const;
+
+    template<class Type>
+    void updateAdditionalFieldBCValue
+    (
+        const word& fieldName,
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const Type& minus,
+        Type& mid
+    ) const;
+
+    template<class GradUType>
+    void updatePrimitiveGradFieldStates
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const GradUType& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        GradUType& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus,
+        vector& gradRhoBC,
+        GradUType& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const;
+
+    template<class Type>
+    void updateAdditionalGradFieldGhostState
+    (
+        const vector& n,
+        const Type& minus,
+        Type& plus
+    ) const;
+
+    template<class Type>
+    void updateAdditionalGradFieldBCValue
+    (
+        const vector& n,
+        const Type& minus,
+        Type& BCValue
+    ) const;
+
+    template<class Type>
+    void updateAdditionalGradFieldStates
+    (
+        const vector& n,
+        const Type& minus,
+        Type& plus,
+        Type& BCValue
+    ) const;
+
+    virtual void updateAdditionalGradientGhostState
+    (
+        const vector&,
+        const scalar& minus,
+        scalar& plus
+    ) const
+    {
+        plus = minus;
+    }
+
+    virtual void updateAdditionalGradientGhostState
+    (
+        const vector&,
+        const vector& minus,
+        vector& plus
+    ) const
+    {
+        plus = minus;
+    }
+
+    virtual void updateAdditionalGradientGhostState
+    (
+        const vector&,
+        const tensor& minus,
+        tensor& plus
+    ) const
+    {
+        plus = minus;
+    }
+
+    virtual void updateAdditionalGradientGhostState
+    (
+        const vector&,
+        const symmTensor& minus,
+        symmTensor& plus
+    ) const
+    {
+        plus = minus;
+    }
+
+    virtual void updateAdditionalGradientGhostState
+    (
+        const vector&,
+        const sphericalTensor& minus,
+        sphericalTensor& plus
+    ) const
+    {
+        plus = minus;
+    }
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector&,
+        const scalar& minus,
+        scalar& BCValue
+    ) const
+    {
+        BCValue = minus;
+    }
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector&,
+        const vector& minus,
+        vector& BCValue
+    ) const
+    {
+        BCValue = minus;
+    }
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector&,
+        const tensor& minus,
+        tensor& BCValue
+    ) const
+    {
+        BCValue = minus;
+    }
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector&,
+        const symmTensor& minus,
+        symmTensor& BCValue
+    ) const
+    {
+        BCValue = minus;
+    }
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector&,
+        const sphericalTensor& minus,
+        sphericalTensor& BCValue
+    ) const
+    {
+        BCValue = minus;
+    }
+
+    template<class GradUType>
+    void updatePrimitiveGradFieldGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const GradUType& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        GradUType& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const;
+
+    template<class GradUType>
+    void updatePrimitiveGradFieldBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const GradUType& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        GradUType& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const;
+
     virtual void updateConservativeGhostState
     (
         const label cellID,
@@ -197,18 +450,6 @@ public:
         rhoUPlus = rhoUMinus;
         EPlus    = EMinus;
     }
-
-    virtual void correctOwnerTrace
-    (
-        const label,
-        const label,
-        const label,
-        const vector&,
-        scalar&,
-        vector&,
-        scalar&
-    ) const
-    {}
 
     virtual void updateConservativeBCValue
     (
@@ -242,8 +483,7 @@ public:
         scalar& mid
     ) const
     {
-        plus = minus;
-        mid = minus;
+        assignAdditionalFieldGhostState(minus, plus, mid);
     }
 
     /** Update an additional vector conservative trace. */
@@ -259,8 +499,7 @@ public:
         vector& mid
     ) const
     {
-        plus = minus;
-        mid = minus;
+        assignAdditionalFieldGhostState(minus, plus, mid);
     }
 
     /** Update an additional tensor conservative trace. */
@@ -276,8 +515,7 @@ public:
         tensor& mid
     ) const
     {
-        plus = minus;
-        mid = minus;
+        assignAdditionalFieldGhostState(minus, plus, mid);
     }
 
     /** Update an additional symmetric-tensor conservative trace. */
@@ -293,8 +531,7 @@ public:
         symmTensor& mid
     ) const
     {
-        plus = minus;
-        mid = minus;
+        assignAdditionalFieldGhostState(minus, plus, mid);
     }
 
     /** Update an additional spherical-tensor conservative trace. */
@@ -310,43 +547,164 @@ public:
         sphericalTensor& mid
     ) const
     {
-        plus = minus;
-        mid = minus;
+        assignAdditionalFieldGhostState(minus, plus, mid);
     }
 
-    virtual void correctGradient
+    virtual void updatePrimitiveGradientBCValue
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& gradMinus,
-        vector& gradPlus
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        tensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
     ) const
     {
-        gradPlus = gradMinus;
+        assignPrimitiveGradient
+        (
+            gradRhoMinus,
+            gradUMinus,
+            gradTMinus,
+            gradPMinus,
+            gradRhoBC,
+            gradUBC,
+            gradTBC,
+            gradPBC
+        );
     }
 
-    virtual void correctGradient
+    virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        tensor& gradMinus,
-        tensor& gradPlus
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        tensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
     ) const
-    {}
+    {
+        assignPrimitiveGradient
+        (
+            gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
+            gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
+        );
+    }
 
-    virtual void correctFlux
+    virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& flux
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        symmTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
     ) const
-    {}
+    {
+        assignPrimitiveGradient
+        (
+            gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
+            gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
+        );
+    }
+
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        sphericalTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const
+    {
+        assignPrimitiveGradient
+        (
+            gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
+            gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
+        );
+    }
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        symmTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const
+    {
+        assignPrimitiveGradient
+        (
+            gradRhoMinus,
+            gradUMinus,
+            gradTMinus,
+            gradPMinus,
+            gradRhoBC,
+            gradUBC,
+            gradTBC,
+            gradPBC
+        );
+    }
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        sphericalTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const
+    {
+        assignPrimitiveGradient
+        (
+            gradRhoMinus,
+            gradUMinus,
+            gradTMinus,
+            gradPMinus,
+            gradRhoBC,
+            gradUBC,
+            gradTBC,
+            gradPBC
+        );
+    }
 
     virtual void checkPatchType() const {}
 
@@ -361,6 +719,10 @@ public:
 };
 
 } // End namespace Foam
+
+#include "updateConservativeFieldStatesI.H"
+#include "updateAdditionalFieldStatesI.H"
+#include "updatePrimitiveFieldStatesI.H"
 
 #endif
 

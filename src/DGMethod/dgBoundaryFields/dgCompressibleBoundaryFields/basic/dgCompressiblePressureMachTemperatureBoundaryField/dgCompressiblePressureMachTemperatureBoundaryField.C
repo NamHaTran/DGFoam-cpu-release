@@ -1,9 +1,9 @@
 /*---------------------------------------------------------------------------*\
   =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\\\    /   O peration     |
+    \\\\  /    A nd           | www.openfoam.com
+     \\\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2015-2024 OpenCFD Ltd.
     Copyright (C) 2024-2025 Ha Nam Tran
@@ -69,46 +69,7 @@ dgCompressiblePressureMachTemperatureBoundaryField
     );
 }
 
-
-void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeGhostState
-(
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus
-) const
-{
-    rhoPlus  = rhoValue_;
-    rhoUPlus = rhoUValue_;
-    EPlus    = EValue_;
-}
-
-
-void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeBCValue
-(
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    rhoBC  = rhoValue_;
-    rhoUBC = rhoUValue_;
-    EBC    = EValue_;
-}
-
+#include "compressiblePressureMachTemperatureUpdateConservativeFieldStatesI.H"
 
 void dgCompressiblePressureMachTemperatureBoundaryField::checkPatchType() const
 {

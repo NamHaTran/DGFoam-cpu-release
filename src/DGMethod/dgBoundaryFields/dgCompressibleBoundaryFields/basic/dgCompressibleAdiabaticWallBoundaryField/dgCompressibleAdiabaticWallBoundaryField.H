@@ -29,15 +29,16 @@ License
 #ifndef Foam_dgCompressibleAdiabaticWallBoundaryField_H
 #define Foam_dgCompressibleAdiabaticWallBoundaryField_H
 
-#include "autoPtr.H"
 #include "dgCompressibleBoundaryField.H"
 #include "dgCompressibleBoundaryState.H"
-#include "gpuDgCompressibleVelocitySlipConfig.H"
+// Temporarily disabled while the adiabatic no-slip wall is simplified.
+// #include "autoPtr.H"
+// #include "gpuDgCompressibleVelocitySlipConfig.H"
 
 namespace Foam
 {
 
-class dgCompressibleVelocitySlipModel;
+// class dgCompressibleVelocitySlipModel;
 
 /*---------------------------------------------------------------------------*\
            Class dgCompressibleAdiabaticWallBoundaryField Declaration
@@ -86,23 +87,7 @@ class dgCompressibleAdiabaticWallBoundaryField
 {
 private:
 
-    /**
-     * \brief Select weak or mirrored velocity enforcement for the ghost state.
-     *
-     * \details
-     * When true and the owner velocity is nearly tangential to the boundary,
-     * the ghost velocity is the target boundary velocity.  Otherwise it is
-     * mirrored about the boundary value as
-     * \f$\mathbf{U}^+ = 2\mathbf{U}_b - \mathbf{U}^-\f$.
-     */
-    bool weakEnforcement_;
-
-    /** \brief Angular tolerance in degrees for weak enforcement near tangential flow. */
-    scalar weakEnforcementTangentialAngleTolDeg_;
-
-    /** \brief Minimum speed required before applying the tangential-flow test. */
-    scalar weakEnforcementTangentialMinSpeed_;
-
+#if 0 // Temporarily disabled while USlip support is migrated.
     /** \brief Enable the run-time selectable velocity-slip model. */
     bool enableUSlip_;
 
@@ -130,6 +115,7 @@ private:
         const label cellID,
         const label faceLocalID
     ) const;
+#endif
 
     /**
      * \brief Gather all quantities required by reusable wall models.
@@ -254,26 +240,106 @@ public:
         scalar& EBC
     ) const override;
 
-    /**
-     * \brief Enforce zero normal gradient at an adiabatic wall.
-     *
-     * \details
-     * Removes the normal component from the supplied gradient, leaving only the
-     * tangential part.
-     */
-    virtual void correctGradient
+    virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        vector& gradMinus,
-        vector& gradPlus
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        tensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        symmTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        sphericalTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        tensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        symmTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        sphericalTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
     ) const override;
 
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
 
+#if 0 // Temporarily disabled while USlip support is migrated.
     bool enableUSlip() const
     {
         return enableUSlip_;
@@ -288,6 +354,7 @@ public:
     {
         return USlipFieldName_;
     }
+#endif
 };
 
 } // End namespace Foam

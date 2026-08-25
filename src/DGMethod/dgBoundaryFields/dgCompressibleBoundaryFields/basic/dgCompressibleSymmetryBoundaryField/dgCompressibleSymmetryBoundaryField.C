@@ -1,29 +1,15 @@
-/*---------------------------------------------------------------------------*\
+/*---------------------------------------------------------------------------*\\
   =========                 |
-  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
-   \\    /   O peration     |
-    \\  /    A nd           | www.openfoam.com
-     \\/     M anipulation  |
+  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\\\    /   O peration     |
+    \\\\  /    A nd           |
+     \\\\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2015-2024 OpenCFD Ltd.
     Copyright (C) 2024-2025 Ha Nam Tran
 -------------------------------------------------------------------------------
 License
     This file is part of DGFoam.
-
-    DGFoam is free software: you can redistribute it and/or modify it
-    under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    DGFoam is distributed in the hope that it will be useful, but WITHOUT
-    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
-    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
-    for more details.
-
-    You should have received a copy of the GNU General Public License
-    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
-
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleSymmetryBoundaryField.H"
@@ -32,7 +18,6 @@ License
 
 namespace Foam
 {
-
 defineTypeNameAndDebug(dgCompressibleSymmetryBoundaryField, 0);
 addToRunTimeSelectionTable
 (
@@ -50,129 +35,11 @@ dgCompressibleSymmetryBoundaryField::dgCompressibleSymmetryBoundaryField
 )
 :
     dgCompressibleBoundaryField(patch, dgMesh, thermo, dict)
-{
-}
+{}
 
-
-void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus
-) const
-{
-    rhoPlus  = rhoMinus;
-    rhoUPlus = rhoUMinus - 2.0*(n & rhoUMinus)*n;
-    EPlus    = EMinus;
-}
-
-void dgCompressibleSymmetryBoundaryField::updateConservativeBCValue
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    rhoBC  = rhoMinus;
-    rhoUBC = rhoUMinus - (n & rhoUMinus)*n;
-    EBC    = EMinus;
-}
-
-
-void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
-(
-    const word&,
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar& minus,
-    scalar& plus,
-    scalar& mid
-) const
-{
-    plus = minus;
-    mid = minus;
-}
-
-
-void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
-(
-    const word&,
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const vector& minus,
-    vector& plus,
-    vector& mid
-) const
-{
-    plus = minus - 2.0*(n & minus)*n;
-    mid = 0.5*(minus + plus);
-}
-
-
-void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
-(
-    const word&,
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const tensor& minus,
-    tensor& plus,
-    tensor& mid
-) const
-{
-    const tensor reflection(tensor::I - 2.0*sqr(n));
-    plus = reflection & minus & reflection;
-    mid = 0.5*(minus + plus);
-}
-
-
-void dgCompressibleSymmetryBoundaryField::correctGradient
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    vector& gradMinus,
-    vector& gradPlus
-) const
-{
-    gradPlus = gradMinus - 2.0*(n & gradMinus)*n;
-}
-
-
-void dgCompressibleSymmetryBoundaryField::correctGradient
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    tensor& gradMinus,
-    tensor& gradPlus
-) const
-{
-    const tensor reflection(tensor::I - 2.0*sqr(n));
-    gradPlus = reflection & gradMinus & reflection;
-}
-
+#include "compressibleSymmetryUpdateConservativeFieldStatesI.H"
+#include "compressibleSymmetryUpdateAdditionalFieldStatesI.H"
+#include "compressibleSymmetryUpdatePrimitiveFieldStatesI.H"
 
 void dgCompressibleSymmetryBoundaryField::checkPatchType() const
 {
@@ -187,7 +54,6 @@ void dgCompressibleSymmetryBoundaryField::checkPatchType() const
             << exit(FatalError);
     }
 }
-
 } // End namespace Foam
 
 // ************************************************************************* //

@@ -146,6 +146,16 @@ public:
     {
         return field_.faceField().plusValueOnFace(faceI, gpI);
     }
+
+    /// \brief Read the boundary middle-state on one specific local face.
+    inline const Type& faceMidValueOnFace
+    (
+        const label faceI,
+        const label gpI
+    ) const
+    {
+        return field_.faceField().midValueOnFace(faceI, gpI);
+    }
 };
 
 
@@ -257,6 +267,15 @@ public:
     {
         return field_.plusValueOnFace(faceI, gpI);
     }
+
+    inline const Type& faceMidValueOnFace
+    (
+        const label faceI,
+        const label gpI
+    ) const
+    {
+        return field_.midValueOnFace(faceI, gpI);
+    }
 };
 
 
@@ -323,6 +342,11 @@ public:
     }
 
     inline const Type& facePlusValueOnFace(const label, const label) const
+    {
+        return value_;
+    }
+
+    inline const Type& faceMidValueOnFace(const label, const label) const
     {
         return value_;
     }
@@ -404,6 +428,15 @@ public:
     ) const
     {
         return field_.cref().faceField().plusValueOnFace(faceI, gpI);
+    }
+
+    inline const Type& faceMidValueOnFace
+    (
+        const label faceI,
+        const label gpI
+    ) const
+    {
+        return field_.cref().faceField().midValueOnFace(faceI, gpI);
     }
 };
 
@@ -507,6 +540,15 @@ public:
     ) const
     {
         return field_.cref().plusValueOnFace(faceI, gpI);
+    }
+
+    inline const Type& faceMidValueOnFace
+    (
+        const label faceI,
+        const label gpI
+    ) const
+    {
+        return field_.cref().midValueOnFace(faceI, gpI);
     }
 };
 

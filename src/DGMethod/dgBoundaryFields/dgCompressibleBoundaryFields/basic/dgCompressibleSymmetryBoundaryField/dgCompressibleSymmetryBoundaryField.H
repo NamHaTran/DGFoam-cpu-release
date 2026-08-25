@@ -171,24 +171,112 @@ public:
         tensor& mid
     ) const override;
 
-    virtual void correctGradient
+    virtual void updateAdditionalGradientGhostState
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
         const vector& n,
-        vector& gradMinus,
-        vector& gradPlus
+        const vector& minus,
+        vector& plus
     ) const override;
 
-    virtual void correctGradient
+    virtual void updateAdditionalGradientGhostState
+    (
+        const vector& n,
+        const tensor& minus,
+        tensor& plus
+    ) const override;
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector& n,
+        const vector& minus,
+        vector& BCValue
+    ) const override;
+
+    virtual void updateAdditionalGradientBCValue
+    (
+        const vector& n,
+        const tensor& minus,
+        tensor& BCValue
+    ) const override;
+
+    virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
         const label faceLocalID,
         const label localGauss,
         const vector& n,
-        tensor& gradMinus,
-        tensor& gradPlus
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        tensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        symmTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        sphericalTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        tensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        symmTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
     ) const override;
 
     /** \brief Check that the boundary condition is applied on a symmetry patch. */

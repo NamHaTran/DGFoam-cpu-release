@@ -296,10 +296,21 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
         "incompatible with the expression result type"
     );
 
-    for (label gpI = 0; gpI < dst.nGauss(); ++gpI)
+    for (label faceI = 0; faceI < dst.nFaces(); ++faceI)
     {
-        dst.minusValueAt(gpI) = expression.faceMinusValue(gpI);
-        dst.plusValueAt(gpI) = expression.facePlusValue(gpI);
+        for (label gpI = 0; gpI < dst.nGaussPerFace(); ++gpI)
+        {
+            dst.minusValueOnFace(faceI, gpI) =
+                expression.faceMinusValueOnFace(faceI, gpI);
+            dst.plusValueOnFace(faceI, gpI) =
+                expression.facePlusValueOnFace(faceI, gpI);
+
+            if (dst.isBoundary(faceI) && !dst.isProcessorPatch(faceI))
+            {
+                dst.midValueOnFace(faceI, gpI) =
+                    expression.faceMidValueOnFace(faceI, gpI);
+            }
+        }
     }
 }
 
@@ -329,10 +340,23 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
         dst.cellField()[gpI] = expression.cellValue(gpI);
     }
 
-    for (label gpI = 0; gpI < dst.faceField().nGauss(); ++gpI)
+    faceGaussField<Type>& faceField = dst.faceField();
+
+    for (label faceI = 0; faceI < faceField.nFaces(); ++faceI)
     {
-        dst.faceField().minusValueAt(gpI) = expression.faceMinusValue(gpI);
-        dst.faceField().plusValueAt(gpI) = expression.facePlusValue(gpI);
+        for (label gpI = 0; gpI < faceField.nGaussPerFace(); ++gpI)
+        {
+            faceField.minusValueOnFace(faceI, gpI) =
+                expression.faceMinusValueOnFace(faceI, gpI);
+            faceField.plusValueOnFace(faceI, gpI) =
+                expression.facePlusValueOnFace(faceI, gpI);
+
+            if (faceField.isBoundary(faceI) && !faceField.isProcessorPatch(faceI))
+            {
+                faceField.midValueOnFace(faceI, gpI) =
+                    expression.faceMidValueOnFace(faceI, gpI);
+            }
+        }
     }
 }
 

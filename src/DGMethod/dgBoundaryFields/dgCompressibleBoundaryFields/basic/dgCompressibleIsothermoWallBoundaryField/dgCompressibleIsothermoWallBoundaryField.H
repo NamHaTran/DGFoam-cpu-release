@@ -29,17 +29,18 @@ License
 #ifndef Foam_dgCompressibleIsothermoWallBoundaryField_H
 #define Foam_dgCompressibleIsothermoWallBoundaryField_H
 
-#include "autoPtr.H"
 #include "dgCompressibleBoundaryField.H"
-#include "dgCompressibleBoundaryState.H"
-#include "gpuDgCompressibleTemperatureJumpConfig.H"
-#include "gpuDgCompressibleVelocitySlipConfig.H"
+// Temporarily disabled while the no-slip wall state is simplified.
+// #include "autoPtr.H"
+// #include "dgCompressibleBoundaryState.H"
+// #include "gpuDgCompressibleTemperatureJumpConfig.H"
+// #include "gpuDgCompressibleVelocitySlipConfig.H"
 
 namespace Foam
 {
 
-class dgCompressibleTemperatureJumpModel;
-class dgCompressibleVelocitySlipModel;
+// class dgCompressibleTemperatureJumpModel;
+// class dgCompressibleVelocitySlipModel;
 
 /*---------------------------------------------------------------------------*\
            Class dgCompressibleIsothermoWallBoundaryField Declaration
@@ -110,33 +111,7 @@ private:
     /** \brief Prescribed wall temperature. */
     scalar TValue_;
 
-    /**
-     * \brief Linear ramp duration for fixed wall values.
-     *
-     * \details
-     * Values less than or equal to \c SMALL disable ramping and impose the
-     * target wall state immediately.
-     */
-    scalar rampTime_;
-
-    /**
-     * \brief Select weak or mirrored enforcement for the ghost state.
-     *
-     * \details
-     * When true and the owner velocity is nearly tangential to the boundary,
-     * the ghost velocity and temperature are the target boundary values.
-     * Otherwise, they are mirrored about the boundary values as
-     * \f$\mathbf{U}^+ = 2\mathbf{U}_b - \mathbf{U}^-\f$ and
-     * \f$T^+ = 2T_b - T^-\f$.
-     */
-    bool weakEnforcement_;
-
-    /** \brief Angular tolerance in degrees for weak enforcement near tangential flow. */
-    scalar weakEnforcementTangentialAngleTolDeg_;
-
-    /** \brief Minimum speed required before applying the tangential-flow test. */
-    scalar weakEnforcementTangentialMinSpeed_;
-
+#if 0 // Temporarily disabled while USlip and TJump support is migrated.
     /** \brief Enable run-time selectable velocity-slip model. */
     bool enableUSlip_;
 
@@ -163,13 +138,6 @@ private:
 
     /** \brief Optional OpenFOAM field name used for GPU temperature-jump output. */
     word TJumpFieldName_;
-
-    /**
-     * \brief Return the current linear ramp fraction.
-     *
-     * \return Clamped value in the interval \f$[0,1]\f$.
-     */
-    scalar rampFraction() const;
 
     /**
      * \brief Return the finite-volume normal distance coefficient for a face.
@@ -232,6 +200,7 @@ private:
         const dgCompressibleBoundaryState& state,
         const scalar TMinus
     ) const;
+#endif
 
 public:
 
@@ -322,6 +291,7 @@ public:
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
 
+#if 0 // Temporarily disabled while USlip and TJump support is migrated.
     bool enableUSlip() const
     {
         return enableUSlip_;
@@ -351,6 +321,7 @@ public:
     {
         return TJumpFieldName_;
     }
+#endif
 };
 
 } // End namespace Foam

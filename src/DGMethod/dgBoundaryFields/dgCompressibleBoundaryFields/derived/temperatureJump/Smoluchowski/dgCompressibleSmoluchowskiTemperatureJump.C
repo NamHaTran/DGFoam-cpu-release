@@ -88,9 +88,9 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
      * and is equivalent to T_b = (T_wall + deltaCoeff L_T T_mean)
      *                    /(1 + deltaCoeff L_T).
      */
-    const scalar rhoMinus = max(state.rhoMinus, SMALL);
+    const scalar rhoMean = rho_.dof()[state.cellID].dof()[0];
     const scalar TMean = thermo_.TMean(state.cellID);
-    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMinus, TMean);
+    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
 
     const scalar muMean = thermo_.transport().calcMu(TMean);
     const scalar Pr = thermo_.transport().calcPr(TMean);
@@ -98,8 +98,8 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
     const scalar Cv = thermo_.thermo().calcCv(TMean);
     const scalar gamma =
         useThermoGamma_ ? thermo_.thermo().calcGamma(Cp, Cv) : gamma_;
-    const scalar psiMean = rhoMinus/max(pMean, SMALL);
-    const scalar nuMean = muMean/rhoMinus;
+    const scalar psiMean = rhoMean/pMean;
+    const scalar nuMean = muMean/rhoMean;
 
     const scalar jumpLength =
         nuMean
