@@ -57,8 +57,6 @@ dgCompressibleIsothermoWallBoundaryField
 }
 
 #include "isothermoWallUpdateConservativeFieldStatesI.H"
-#include "isothermoWallUpdatePrimitiveFieldStatesI.H"
-#include "isothermoWallUpdateAdditionalFieldStatesI.H"
 
 void dgCompressibleIsothermoWallBoundaryField::checkPatchType() const
 {

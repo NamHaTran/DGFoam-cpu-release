@@ -76,6 +76,14 @@ template<class Type> class GaussField;
  */
 class dgCompressibleBoundaryField
 {
+public:
+
+    enum approach
+    {
+        riemann,
+        prescribed
+    };
+
 protected:
 
     const fvPatch& patch_;
@@ -84,6 +92,7 @@ protected:
     const dictionary dict_;
     bool coupling_;
     word couplePatchName_;
+    approach approach_;
 
     void primitiveToConservative
     (
@@ -200,6 +209,11 @@ public:
     const dgThermoConservative& thermo() const
     {
         return thermo_;
+    }
+
+    inline approach fluxApproach() const
+    {
+        return approach_;
     }
 
     static autoPtr<dgCompressibleBoundaryField> New

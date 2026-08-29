@@ -12,11 +12,10 @@
  * This routine converts a modal DG representation into a nodal VTK Lagrange
  * representation. The algorithm is:
  * 1. Determine the VTK export order corresponding to the DG polynomial order.
- * 2. Optionally use positivity-preserving theta fields to clamp selected
- *    conservative variables to DoF0 where requested by
- *    \c smoothByClampingTheta.
- * 3. Apply the internal Lagrange-node positivity limiter to the possibly
- *    clamped fields.
+ * 2. Optionally use the limitedCells field to retain only DoF0 in marked
+ *    cells.
+ * 3. Apply the internal Lagrange-node positivity limiter to the smoothed
+ *    fields.
  * 4. Loop over all DG cells and skip null entries.
  * 5. Reject unsupported element types, while counting pyramids that are not
  *    yet exported in native VTK Lagrange form.
@@ -52,10 +51,7 @@ void exportTimeStep
     dgField<scalar>& EField,
     const dgThermoConservative& thermo,
     const scalar limiterEpsilon,
-    const bool smoothByClampingTheta,
-    const scalar clampTheta,
-    const volScalarField* theta1FieldPtr,
-    const volScalarField* theta2FieldPtr
+    const volScalarField* limitedCellsFieldPtr
 )
 {
     dgVtkLagrange::GridBuffers grid;
@@ -75,17 +71,15 @@ void exportTimeStep
             << exit(FatalError);
     }
 
-    if (smoothByClampingTheta && theta1FieldPtr && theta2FieldPtr)
+    if (limitedCellsFieldPtr)
     {
-        clampConservativeFieldsByTheta
+        smoothConservativeFieldsByLimitedCells
         (
             dgMesh,
             rhoField,
             rhoUField,
             EField,
-            clampTheta,
-            *theta1FieldPtr,
-            *theta2FieldPtr
+            *limitedCellsFieldPtr
         );
     }
 

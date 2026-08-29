@@ -11,10 +11,7 @@ void exportPatchOnlyTimeStep
     dgField<scalar>& EField,
     const dgThermoConservative& thermo,
     const scalar limiterEpsilon,
-    const bool smoothByClampingTheta,
-    const scalar clampTheta,
-    const volScalarField* theta1FieldPtr,
-    const volScalarField* theta2FieldPtr,
+    const volScalarField* limitedCellsFieldPtr,
     const wordList& patchNames
 )
 {
@@ -31,17 +28,15 @@ void exportPatchOnlyTimeStep
             << exit(FatalError);
     }
 
-    if (smoothByClampingTheta && theta1FieldPtr && theta2FieldPtr)
+    if (limitedCellsFieldPtr)
     {
-        clampConservativeFieldsByTheta
+        smoothConservativeFieldsByLimitedCells
         (
             dgMesh,
             rhoField,
             rhoUField,
             EField,
-            clampTheta,
-            *theta1FieldPtr,
-            *theta2FieldPtr
+            *limitedCellsFieldPtr
         );
     }
 
