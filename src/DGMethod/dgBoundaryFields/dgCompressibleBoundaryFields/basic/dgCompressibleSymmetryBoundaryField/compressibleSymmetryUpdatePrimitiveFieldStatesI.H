@@ -1,11 +1,55 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2015-2024 OpenCFD Ltd.
+    Copyright (C) 2024-2025 Ha Nam Tran
+-------------------------------------------------------------------------------
+License
+    This file is part of DGFoam.
+
+    DGFoam is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    DGFoam is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+File
+    compressibleSymmetryUpdatePrimitiveFieldStatesI.H
+
+Description
+    Symmetry transformations for primitive-variable gradients.
+    Included inside namespace Foam by dgCompressibleSymmetryBoundaryField.C.
+
+\*---------------------------------------------------------------------------*/
+
+// * * * * * * * * * * * * * * Local Functions * * * * * * * * * * * * * * //
+
 namespace
 {
+
+/**
+ * \brief Reflect both indices of a full velocity-gradient tensor.
+ */
 inline tensor symmetryGradientGhostState(const tensor& value, const vector& n)
 {
     const tensor reflection(tensor::I - 2.0*sqr(n));
     return reflection & value & reflection;
 }
 
+/**
+ * \brief Reflect a symmetric velocity gradient and retain symmetric storage.
+ */
 inline symmTensor symmetryGradientGhostState
 (
     const symmTensor& value,
@@ -16,6 +60,9 @@ inline symmTensor symmetryGradientGhostState
     return symm(reflection & tensor(value) & reflection);
 }
 
+/**
+ * \brief Preserve a spherical velocity gradient under two-sided reflection.
+ */
 inline sphericalTensor symmetryGradientGhostState
 (
     const sphericalTensor& value,
@@ -25,6 +72,9 @@ inline sphericalTensor symmetryGradientGhostState
     return value;
 }
 
+/**
+ * \brief Reflect scalar and velocity gradients using the outward unit normal.
+ */
 template<class GradUType>
 void assignSymmetryPrimitiveGradientGhostState
 (
@@ -45,12 +95,18 @@ void assignSymmetryPrimitiveGradientGhostState
     gradPPlus = gradPMinus - 2.0*(n & gradPMinus)*n;
 }
 
+/**
+ * \brief Project both indices of a full velocity gradient onto the tangent plane.
+ */
 inline tensor symmetryGradientBCValue(const tensor& value, const vector& n)
 {
     const tensor projection(tensor::I - sqr(n));
     return projection & value & projection;
 }
 
+/**
+ * \brief Project a symmetric velocity gradient and retain symmetric storage.
+ */
 inline symmTensor symmetryGradientBCValue
 (
     const symmTensor& value,
@@ -61,6 +117,9 @@ inline symmTensor symmetryGradientBCValue
     return symm(projection & tensor(value) & projection);
 }
 
+/**
+ * \brief Project primitive gradients using the outward unit normal.
+ */
 template<class GradUType>
 void assignSymmetryPrimitiveGradientBCValue
 (
@@ -83,6 +142,11 @@ void assignSymmetryPrimitiveGradientBCValue
 }
 
 
+// * * * * * * * * * * * * * *  Member Functions * * * * * * * * * * * * * * //
+
+/**
+ * \brief Apply symmetry reflection to the primitive gradients.
+ */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 (
     const label, const label, const label, const vector& n,
@@ -100,6 +164,9 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 }
 
 
+/**
+ * \brief Apply symmetry reflection to the primitive gradients.
+ */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 (
     const label, const label, const label, const vector& n,
@@ -117,6 +184,9 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 }
 
 
+/**
+ * \brief Apply symmetry reflection to the primitive gradients.
+ */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 (
     const label, const label, const label, const vector& n,
@@ -134,6 +204,9 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 }
 
 
+/**
+ * \brief Apply tangential projection to the primitive boundary gradients.
+ */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
 (
     const label, const label, const label, const vector& n,
@@ -151,6 +224,9 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
 }
 
 
+/**
+ * \brief Apply tangential projection to the primitive boundary gradients.
+ */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
 (
     const label, const label, const label, const vector& n,
@@ -166,3 +242,5 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
         gradRhoBC, gradUBC, gradTBC, gradPBC
     );
 }
+
+// ************************************************************************* //

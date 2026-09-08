@@ -201,6 +201,9 @@ private:
     /** Ordered list of vertex indices for consistent access */
     List<label> cellPointLabels_;
 
+    /** Physical cell centroid mapped to the cell reference eta coordinates */
+    vector centreEta_;
+
     /** Characteristic cell size derived from volume and total face area */
     scalar cellSize_;
 
@@ -269,6 +272,12 @@ public:
 
         /** Return cell centroid (from fvMesh) */
         point centre() const;
+
+        /** Return the cell centroid in reference eta coordinates */
+        inline const vector& centreEta() const
+        {
+            return centreEta_;
+        }
 
         /** Return cell volume (from fvMesh) */
         scalar volume() const;

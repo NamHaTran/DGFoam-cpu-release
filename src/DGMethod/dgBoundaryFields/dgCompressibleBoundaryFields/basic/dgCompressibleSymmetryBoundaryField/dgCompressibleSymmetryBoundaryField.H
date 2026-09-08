@@ -24,6 +24,18 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
+Class
+    Foam::dgCompressibleSymmetryBoundaryField
+
+Description
+    Symmetry boundary states and gradients for compressible DG fields.
+
+SourceFiles
+    dgCompressibleSymmetryBoundaryField.C
+    compressibleSymmetryUpdateConservativeFieldStatesI.H
+    compressibleSymmetryUpdateAdditionalFieldStatesI.H
+    compressibleSymmetryUpdatePrimitiveFieldStatesI.H
+
 \*---------------------------------------------------------------------------*/
 
 #ifndef Foam_dgCompressibleSymmetryBoundaryField_H
@@ -62,6 +74,23 @@ namespace Foam
  *
  * Equivalently, in primitive variables the tangential velocity is preserved
  * and the normal velocity changes sign across the symmetry plane.
+ * The supplied normal must be a unit vector. Physical conservative boundary
+ * values retain density and total energy and remove normal momentum.
+ *
+ * Additional scalar fields are copied, vectors are reflected, and tensors
+ * use the two-sided reflection \f$R A R\f$, where
+ * \f$R = I - 2\mathbf{n}\mathbf{n}^{T}\f$. Their middle values are
+ * arithmetic averages of the interior and ghost states.
+ *
+ * Scalar gradients are reflected as vectors. Velocity gradients use
+ * two-sided tensor reflection; spherical tensors remain unchanged.
+ * Physical gradient values use the tangential projection
+ * \f$P = I - \mathbf{n}\mathbf{n}^{T}\f$, applied on both sides for
+ * tensor gradients. These projected values are computed separately from
+ * the additional-field middle values.
+ *
+ * The boundary condition requires a patch of type \c symmetry and has no
+ * condition-specific GPU parameters.
  */
 class dgCompressibleSymmetryBoundaryField
 :
@@ -71,8 +100,12 @@ private:
 
 public:
 
+    //- Runtime type information
     TypeName("compressible::symmetry");
 
+    /**
+     * \brief Return the identifier used for boundary-condition dispatch.
+     */
     inline label boundaryConditionId() const override
     {
         return boundaryConditionIds::toLabel
@@ -82,6 +115,16 @@ public:
         );
     }
 
+    // Constructors
+
+    /**
+     * \brief Construct from the patch, DG mesh, thermodynamics, and dictionary.
+     *
+     * \param[in] patch Boundary patch.
+     * \param[in] dgMesh DG geometric mesh.
+     * \param[in] thermo Conservative thermodynamics model.
+     * \param[in] dict Boundary-condition dictionary.
+     */
     dgCompressibleSymmetryBoundaryField
     (
         const fvPatch& patch,
@@ -94,18 +137,20 @@ public:
     virtual ~dgCompressibleSymmetryBoundaryField() = default;
 
     /**
-     * \brief Reflect the interior state across the boundary normal.
+     * \brief Reflect normal momentum to construct the conservative ghost state.
      *
-     * \param cellID Owner cell index.
-     * \param faceLocalID Local face index on the owner cell.
-     * \param localGauss Local Gauss-point index on the face.
-     * \param n Outward unit normal of the owner cell.
-     * \param rhoMinus Interior density.
-     * \param rhoUMinus Interior momentum.
-     * \param EMinus Interior total energy.
-     * \param rhoPlus Ghost density.
-     * \param rhoUPlus Ghost momentum.
-     * \param EPlus Ghost total energy.
+     * Density and total energy per unit volume are copied from the interior.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] rhoMinus Interior density.
+     * \param[in] rhoUMinus Interior momentum per unit volume.
+     * \param[in] EMinus Interior total energy per unit volume.
+     * \param[out] rhoPlus Ghost density.
+     * \param[out] rhoUPlus Reflected ghost momentum.
+     * \param[out] EPlus Ghost total energy per unit volume.
      */
     virtual void updateConservativeGhostState
     (
@@ -121,6 +166,22 @@ public:
         scalar& EPlus
     ) const override;
 
+    /**
+     * \brief Set physical boundary values with tangential momentum.
+     *
+     * Density and total energy per unit volume are copied from the interior.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] rhoMinus Interior density.
+     * \param[in] rhoUMinus Interior momentum per unit volume.
+     * \param[in] EMinus Interior total energy per unit volume.
+     * \param[out] rhoBC Boundary density.
+     * \param[out] rhoUBC Tangential boundary momentum.
+     * \param[out] EBC Boundary total energy per unit volume.
+     */
     virtual void updateConservativeBCValue
     (
         const label cellID,
@@ -135,6 +196,20 @@ public:
         scalar& EBC
     ) const override;
 
+    /**
+     * \brief Set additional scalar ghost and middle states.
+     *
+     * Copies the interior scalar to both output states.
+     *
+     * \param[in] fieldName Additional field name (unused).
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior field value.
+     * \param[out] plus Ghost field value.
+     * \param[out] mid Arithmetic mean of the interior and ghost values.
+     */
     virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
@@ -147,6 +222,20 @@ public:
         scalar& mid
     ) const override;
 
+    /**
+     * \brief Set additional vector ghost and middle states.
+     *
+     * Reflects the normal component; the middle state is tangential.
+     *
+     * \param[in] fieldName Additional field name (unused).
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior field value.
+     * \param[out] plus Ghost field value.
+     * \param[out] mid Arithmetic mean of the interior and ghost values.
+     */
     virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
@@ -159,6 +248,21 @@ public:
         vector& mid
     ) const override;
 
+    /**
+     * \brief Set additional tensor ghost and middle states.
+     *
+     * Applies two-sided reflection; the middle state is the arithmetic
+     * mean of interior and ghost tensors.
+     *
+     * \param[in] fieldName Additional field name (unused).
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior field value.
+     * \param[out] plus Ghost field value.
+     * \param[out] mid Arithmetic mean of the interior and ghost values.
+     */
     virtual void updateAdditionalFieldGhostState
     (
         const word& fieldName,
@@ -171,6 +275,13 @@ public:
         tensor& mid
     ) const override;
 
+    /**
+     * \brief Reflect the additional vector gradient across the boundary.
+     *
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior gradient.
+     * \param[out] plus Ghost gradient.
+     */
     virtual void updateAdditionalGradientGhostState
     (
         const vector& n,
@@ -178,6 +289,15 @@ public:
         vector& plus
     ) const override;
 
+    /**
+     * \brief Reflect the additional tensor gradient across the boundary.
+     *
+     * Applies the reflection on both tensor indices.
+     *
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior gradient.
+     * \param[out] plus Ghost gradient.
+     */
     virtual void updateAdditionalGradientGhostState
     (
         const vector& n,
@@ -185,6 +305,13 @@ public:
         tensor& plus
     ) const override;
 
+    /**
+     * \brief Project the additional vector gradient onto the boundary.
+     *
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior gradient.
+     * \param[out] BCValue Physical boundary gradient.
+     */
     virtual void updateAdditionalGradientBCValue
     (
         const vector& n,
@@ -192,6 +319,15 @@ public:
         vector& BCValue
     ) const override;
 
+    /**
+     * \brief Project the additional tensor gradient onto the boundary.
+     *
+     * Applies the tangential projection on both tensor indices.
+     *
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] minus Interior gradient.
+     * \param[out] BCValue Physical boundary gradient.
+     */
     virtual void updateAdditionalGradientBCValue
     (
         const vector& n,
@@ -199,6 +335,25 @@ public:
         tensor& BCValue
     ) const override;
 
+    /**
+     * \brief Reflect primitive gradients with a full-tensor velocity gradient.
+     *
+     * Scalar gradients are reflected as vectors; the velocity gradient
+     * uses reflection on both tensor indices.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] gradRhoMinus Interior density gradient.
+     * \param[in] gradUMinus Interior velocity gradient.
+     * \param[in] gradTMinus Interior temperature gradient.
+     * \param[in] gradPMinus Interior pressure gradient.
+     * \param[out] gradRhoPlus Ghost density gradient.
+     * \param[out] gradUPlus Ghost velocity gradient.
+     * \param[out] gradTPlus Ghost temperature gradient.
+     * \param[out] gradPPlus Ghost pressure gradient.
+     */
     virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
@@ -215,6 +370,25 @@ public:
         vector& gradPPlus
     ) const override;
 
+    /**
+     * \brief Reflect primitive gradients with a symmetric-tensor velocity gradient.
+     *
+     * Scalar gradients are reflected as vectors; the velocity gradient
+     * uses reflection on both tensor indices.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] gradRhoMinus Interior density gradient.
+     * \param[in] gradUMinus Interior velocity gradient.
+     * \param[in] gradTMinus Interior temperature gradient.
+     * \param[in] gradPMinus Interior pressure gradient.
+     * \param[out] gradRhoPlus Ghost density gradient.
+     * \param[out] gradUPlus Ghost velocity gradient.
+     * \param[out] gradTPlus Ghost temperature gradient.
+     * \param[out] gradPPlus Ghost pressure gradient.
+     */
     virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
@@ -231,6 +405,25 @@ public:
         vector& gradPPlus
     ) const override;
 
+    /**
+     * \brief Reflect primitive gradients with a spherical-tensor velocity gradient.
+     *
+     * Scalar gradients are reflected as vectors. The spherical velocity
+     * gradient is invariant under the two-sided reflection.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] gradRhoMinus Interior density gradient.
+     * \param[in] gradUMinus Interior velocity gradient.
+     * \param[in] gradTMinus Interior temperature gradient.
+     * \param[in] gradPMinus Interior pressure gradient.
+     * \param[out] gradRhoPlus Ghost density gradient.
+     * \param[out] gradUPlus Ghost velocity gradient.
+     * \param[out] gradTPlus Ghost temperature gradient.
+     * \param[out] gradPPlus Ghost pressure gradient.
+     */
     virtual void updatePrimitiveGradientGhostState
     (
         const label cellID,
@@ -247,6 +440,25 @@ public:
         vector& gradPPlus
     ) const override;
 
+    /**
+     * \brief Project primitive gradients with a full-tensor velocity gradient.
+     *
+     * Scalar gradients use tangential projection; the velocity gradient
+     * uses projection on both tensor indices.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] gradRhoMinus Interior density gradient.
+     * \param[in] gradUMinus Interior velocity gradient.
+     * \param[in] gradTMinus Interior temperature gradient.
+     * \param[in] gradPMinus Interior pressure gradient.
+     * \param[out] gradRhoBC Physical boundary density gradient.
+     * \param[out] gradUBC Physical boundary velocity gradient.
+     * \param[out] gradTBC Physical boundary temperature gradient.
+     * \param[out] gradPBC Physical boundary pressure gradient.
+     */
     virtual void updatePrimitiveGradientBCValue
     (
         const label cellID,
@@ -263,6 +475,25 @@ public:
         vector& gradPBC
     ) const override;
 
+    /**
+     * \brief Project primitive gradients with a symmetric-tensor velocity gradient.
+     *
+     * Scalar gradients use tangential projection; the velocity gradient
+     * uses projection on both tensor indices.
+     *
+     * \param[in] cellID Owner cell index (unused).
+     * \param[in] faceLocalID Local face index on the owner cell (unused).
+     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] n Outward unit normal of the owner cell.
+     * \param[in] gradRhoMinus Interior density gradient.
+     * \param[in] gradUMinus Interior velocity gradient.
+     * \param[in] gradTMinus Interior temperature gradient.
+     * \param[in] gradPMinus Interior pressure gradient.
+     * \param[out] gradRhoBC Physical boundary density gradient.
+     * \param[out] gradUBC Physical boundary velocity gradient.
+     * \param[out] gradTBC Physical boundary temperature gradient.
+     * \param[out] gradPBC Physical boundary pressure gradient.
+     */
     virtual void updatePrimitiveGradientBCValue
     (
         const label cellID,
@@ -279,7 +510,11 @@ public:
         vector& gradPBC
     ) const override;
 
-    /** \brief Check that the boundary condition is applied on a symmetry patch. */
+    /**
+     * \brief Require a patch of type symmetry.
+     *
+     * Reports a fatal error if the patch type is incompatible.
+     */
     virtual void checkPatchType() const override;
 };
 

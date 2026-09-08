@@ -138,6 +138,12 @@ private:
         /** Gauss points on the face, respect to neighbour cell */
         List<vector> gaussPointsNeighbor_;
 
+        /** Physical face centroid mapped to the owner cell eta coordinates */
+        vector centreEtaOwner_;
+
+        /** Face centroid in neighbour cell eta coordinates; zero without a local neighbour */
+        vector centreEtaNeighbor_;
+
         /** Basis-function data on the owner side */
         Foam::basisData ownerBasisData_;
 
@@ -201,6 +207,18 @@ public:
 
         /** Return face centroid */
         point centre() const;
+
+        /** Return the face centroid in owner cell reference eta coordinates */
+        inline const vector& centreEtaOwner() const
+        {
+            return centreEtaOwner_;
+        }
+
+        /** Return neighbour-side centroid eta coordinates; zero without a local neighbour */
+        inline const vector& centreEtaNeighbor() const
+        {
+            return centreEtaNeighbor_;
+        }
 
         /** Return face unit normal (planar assumption) */
         vector normal() const;

@@ -32,6 +32,7 @@ License
 #include "cellShape.H"
 #include "HashSet.H"
 #include "Jacobian.H"
+#include "dgAffineMapping.H"
 
 using namespace Foam;
 
@@ -47,6 +48,7 @@ Foam::dgGeomCell::dgGeomCell
     cellID_(cellID),
     mesh_(mesh),
     refCell_(refCell),
+    centreEta_(vector::zero),
     cellSize_(0)
 {
     // Access cell shape
@@ -79,6 +81,8 @@ Foam::dgGeomCell::dgGeomCell
         FatalErrorInFunction
             << "Unsupported cell type with " << nPoints << " points." << abort(FatalError);
     }
+
+    centreEta_ = Foam::mapXToEta(centre(), cellPoints_, type_);
 
     // Get face labels in model order (global face IDs)
     faceLabels_ = shape.meshFaces(mesh_.faces(), mesh_.cells()[cellID_]);
