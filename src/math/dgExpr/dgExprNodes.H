@@ -104,6 +104,11 @@ public:
         return Op::apply(operand_.cellValue(gpI));
     }
 
+    inline value_type cellCentreValue() const
+    {
+        return Op::apply(operand_.cellCentreValue());
+    }
+
     inline value_type faceMinusValue(const label gpI) const
     {
         return Op::apply(operand_.faceMinusValue(gpI));
@@ -127,6 +132,16 @@ public:
     inline value_type faceMidValueOnFace(const label faceI, const label gpI) const
     {
         return Op::apply(operand_.faceMidValueOnFace(faceI, gpI));
+    }
+
+    inline value_type faceCentreMinusValue(const label faceI) const
+    {
+        return Op::apply(operand_.faceCentreMinusValue(faceI));
+    }
+
+    inline value_type faceCentrePlusValue(const label faceI) const
+    {
+        return Op::apply(operand_.faceCentrePlusValue(faceI));
     }
 };
 
@@ -188,6 +203,11 @@ public:
         return func_(operand_.cellValue(gpI));
     }
 
+    inline value_type cellCentreValue() const
+    {
+        return func_(operand_.cellCentreValue());
+    }
+
     inline value_type faceMinusValue(const label gpI) const
     {
         return func_(operand_.faceMinusValue(gpI));
@@ -211,6 +231,16 @@ public:
     inline value_type faceMidValueOnFace(const label faceI, const label gpI) const
     {
         return func_(operand_.faceMidValueOnFace(faceI, gpI));
+    }
+
+    inline value_type faceCentreMinusValue(const label faceI) const
+    {
+        return func_(operand_.faceCentreMinusValue(faceI));
+    }
+
+    inline value_type faceCentrePlusValue(const label faceI) const
+    {
+        return func_(operand_.faceCentrePlusValue(faceI));
     }
 };
 
@@ -300,6 +330,11 @@ public:
         return Op::apply(lhs_.cellValue(gpI), rhs_.cellValue(gpI));
     }
 
+    inline value_type cellCentreValue() const
+    {
+        return Op::apply(lhs_.cellCentreValue(), rhs_.cellCentreValue());
+    }
+
     inline value_type faceMinusValue(const label gpI) const
     {
         return Op::apply(lhs_.faceMinusValue(gpI), rhs_.faceMinusValue(gpI));
@@ -334,6 +369,24 @@ public:
         (
             lhs_.faceMidValueOnFace(faceI, gpI),
             rhs_.faceMidValueOnFace(faceI, gpI)
+        );
+    }
+
+    inline value_type faceCentreMinusValue(const label faceI) const
+    {
+        return Op::apply
+        (
+            lhs_.faceCentreMinusValue(faceI),
+            rhs_.faceCentreMinusValue(faceI)
+        );
+    }
+
+    inline value_type faceCentrePlusValue(const label faceI) const
+    {
+        return Op::apply
+        (
+            lhs_.faceCentrePlusValue(faceI),
+            rhs_.faceCentrePlusValue(faceI)
         );
     }
 };
@@ -401,6 +454,11 @@ public:
         return func_(lhs_.cellValue(gpI), rhs_.cellValue(gpI));
     }
 
+    inline value_type cellCentreValue() const
+    {
+        return func_(lhs_.cellCentreValue(), rhs_.cellCentreValue());
+    }
+
     inline value_type faceMinusValue(const label gpI) const
     {
         return func_(lhs_.faceMinusValue(gpI), rhs_.faceMinusValue(gpI));
@@ -435,6 +493,24 @@ public:
         (
             lhs_.faceMidValueOnFace(faceI, gpI),
             rhs_.faceMidValueOnFace(faceI, gpI)
+        );
+    }
+
+    inline value_type faceCentreMinusValue(const label faceI) const
+    {
+        return func_
+        (
+            lhs_.faceCentreMinusValue(faceI),
+            rhs_.faceCentreMinusValue(faceI)
+        );
+    }
+
+    inline value_type faceCentrePlusValue(const label faceI) const
+    {
+        return func_
+        (
+            lhs_.faceCentrePlusValue(faceI),
+            rhs_.faceCentrePlusValue(faceI)
         );
     }
 };

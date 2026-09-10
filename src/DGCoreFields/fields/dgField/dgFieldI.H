@@ -54,7 +54,8 @@ dgField<Type>::dgField
     const IOobject& io,
     const dgGeomMesh& mesh,
     bool hasDof,
-    bool declareMeanField
+    bool declareMeanField,
+    bool declareFVMField
 )
 :
     regIOobject(io),
@@ -64,6 +65,8 @@ dgField<Type>::dgField
     gaussFields_(),
     declareMeanField_(declareMeanField),
     meanFieldPtr_(nullptr),
+    declareFVMField_(declareFVMField),
+    FVMFieldPtr_(nullptr),
     procSyncPtr_(nullptr)
 {
     const label nCells = mesh_.nCells();
@@ -116,7 +119,7 @@ dgField<Type>::dgField
             (
                 IOobject
                 (
-                    io.name() + "Mean",
+                    io.name() + "_Mean",
                     io.instance(),
                     mesh_.getFvMesh(),
                     IOobject::NO_READ,
@@ -130,6 +133,31 @@ dgField<Type>::dgField
         if (hasDof_)
         {
             updateMeanField();
+        }
+    }
+
+    if (declareFVMField_)
+    {
+        FVMFieldPtr_.reset
+        (
+            new GeometricField<Type, fvPatchField, volMesh>
+            (
+                IOobject
+                (
+                    io.name() + "_FVM",
+                    io.instance(),
+                    mesh_.getFvMesh(),
+                    IOobject::NO_READ,
+                    IOobject::NO_WRITE
+                ),
+                mesh_.getFvMesh(),
+                dimensioned<Type>("zero", dimless, pTraits<Type>::zero)
+            )
+        );
+
+        if (hasDof_)
+        {
+            updateFVMField();
         }
     }
 }
@@ -237,6 +265,65 @@ void dgField<Type>::updateMeanFieldCell
 }
 
 template<class Type>
+void dgField<Type>::updateFVMField() const
+{
+    if (!FVMFieldPtr_.valid())
+    {
+        FatalErrorInFunction
+            << "Field " << this->name()
+            << " was not constructed with a persistent FVM volField"
+            << abort(FatalError);
+    }
+
+    GeometricField<Type, fvPatchField, volMesh>& FVMField = FVMFieldPtr_();
+
+    forAll(gaussFields_, cellI)
+    {
+        const GaussField<Type>& gaussField = gaussFields_[cellI];
+        const faceGaussField<Type>& faceField = gaussField.faceField();
+
+        FVMField[cellI] = gaussField.cellField().centreValue();
+
+        for (label localFaceI = 0; localFaceI < faceField.nFaces(); ++localFaceI)
+        {
+            if (!faceField.isBoundary(localFaceI))
+            {
+                continue;
+            }
+
+            const label patchI = faceField.getOwnerPatchID(localFaceI);
+            const label patchFaceI = mesh_.getLocalFaceID
+            (
+                faceField.globalFaceID(localFaceI),
+                patchI
+            );
+
+            if (faceField.isProcessorPatch(localFaceI))
+            {
+                FVMField.boundaryFieldRef()[patchI][patchFaceI] = scalar(0.5)*
+                (
+                    faceField.centrePlusValue(localFaceI)
+                  + faceField.centreMinusValue(localFaceI)
+                );
+            }
+            else
+            {
+                Type faceValue = pTraits<Type>::zero;
+                const label nFaceGauss = faceField.nGaussPerFace();
+
+                for (label gaussI = 0; gaussI < nFaceGauss; ++gaussI)
+                {
+                    faceValue += faceField.midValueOnFace(localFaceI, gaussI);
+                }
+
+                FVMField.boundaryFieldRef()[patchI][patchFaceI] =
+                    faceValue/scalar(nFaceGauss);
+            }
+        }
+    }
+}
+
+template<class Type>
 void dgField<Type>::updateMeanField() const
 {
     if (!meanFieldPtr_.valid())
@@ -321,6 +408,13 @@ void dgField<Type>::setGaussField
 template<class Type>
 bool dgField<Type>::writeData(Ostream& os) const
 {
+    if (declareFVMField_)
+    {
+        updateFVMField();
+
+        return FVMFieldPtr_().writeData(os);
+    }
+
     if (declareMeanField_)
     {
         updateMeanField();
@@ -341,6 +435,13 @@ bool dgField<Type>::writeObject
     if (dofPtr_)
     {
         dofPtr_->write();
+    }
+
+    if (declareFVMField_)
+    {
+        updateFVMField();
+
+        return FVMFieldPtr_().writeObject(streamOpt, writeOnProc);
     }
 
     if (declareMeanField_)

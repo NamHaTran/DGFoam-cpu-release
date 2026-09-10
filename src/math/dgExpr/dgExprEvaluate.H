@@ -247,7 +247,8 @@ inline auto average(const Expr& expression)
  *
  * This is the fused execution step for cell-only storage. The destination
  * field already owns memory; we simply loop once and ask the expression tree
- * for the value at each quadrature point.
+ * for the value at each quadrature point and at the cell-centre auxiliary
+ * Gauss point.
  *
  * Use \c assign(dst, expr) when:
  *
@@ -273,6 +274,8 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
     {
         dst[gpI] = expression.cellValue(gpI);
     }
+
+    dst.centreValue() = expression.cellCentreValue();
 }
 
 
@@ -280,7 +283,8 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
  * \brief Evaluate an expression directly into a \c faceGaussField.
  *
  * The lazy tree is traversed pointwise and written into the existing face
- * storage, separately for minus and plus traces.
+ * storage, separately for minus and plus traces, including both face-centre
+ * auxiliary traces.
  */
 template<class Type, class Expr>
 inline std::enable_if_t<is_expression_v<Expr>, void> assign
@@ -311,6 +315,11 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
                     expression.faceMidValueOnFace(faceI, gpI);
             }
         }
+
+        dst.centreMinusValue(faceI) =
+            expression.faceCentreMinusValue(faceI);
+        dst.centrePlusValue(faceI) =
+            expression.faceCentrePlusValue(faceI);
     }
 }
 
@@ -319,7 +328,8 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
  * \brief Evaluate an expression directly into a full \c GaussField.
  *
  * This is the most complete materialization path: one fused pass for the cell
- * part and one fused pass for the face part of the destination field.
+ * part and one fused pass for the face part of the destination field. Both
+ * passes also materialize their auxiliary Gauss values.
  */
 template<class Type, class Expr>
 inline std::enable_if_t<is_expression_v<Expr>, void> assign
@@ -335,29 +345,8 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
         "with the expression result type"
     );
 
-    for (label gpI = 0; gpI < dst.cellField().size(); ++gpI)
-    {
-        dst.cellField()[gpI] = expression.cellValue(gpI);
-    }
-
-    faceGaussField<Type>& faceField = dst.faceField();
-
-    for (label faceI = 0; faceI < faceField.nFaces(); ++faceI)
-    {
-        for (label gpI = 0; gpI < faceField.nGaussPerFace(); ++gpI)
-        {
-            faceField.minusValueOnFace(faceI, gpI) =
-                expression.faceMinusValueOnFace(faceI, gpI);
-            faceField.plusValueOnFace(faceI, gpI) =
-                expression.facePlusValueOnFace(faceI, gpI);
-
-            if (faceField.isBoundary(faceI) && !faceField.isProcessorPatch(faceI))
-            {
-                faceField.midValueOnFace(faceI, gpI) =
-                    expression.faceMidValueOnFace(faceI, gpI);
-            }
-        }
-    }
+    assign(dst.cellField(), expression);
+    assign(dst.faceField(), expression);
 }
 
 

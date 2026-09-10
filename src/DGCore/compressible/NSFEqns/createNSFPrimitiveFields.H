@@ -19,7 +19,8 @@ dgField<scalar> p
     ),
     dgMesh,
     false,           // this field doesn't have DOF
-    true             // this field has mean values field declared inside dgField
+    true,            // this field has mean values field declared inside dgField
+    true             // this field has FVM values field declared inside dgField
 );
 
 dgField<scalar> T
@@ -34,7 +35,8 @@ dgField<scalar> T
     ),
     dgMesh,
     false,           // this field doesn't have DOF
-    true             // this field has mean values field declared inside dgField
+    true,            // this field has mean values field declared inside dgField
+    true             // this field has FVM values field declared inside dgField
 );
 
 dgField<vector> U
@@ -49,7 +51,8 @@ dgField<vector> U
     ),
     dgMesh,
     false,           // this field doesn't have DOF
-    true             // this field has mean values field declared inside dgField
+    true,            // this field has mean values field declared inside dgField
+    true             // this field has FVM values field declared inside dgField
 );
 
 // Primitive gradients are derived Gauss-value fields without DoFs.

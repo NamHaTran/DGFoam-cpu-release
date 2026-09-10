@@ -523,6 +523,15 @@ public:
             boundaryGaussField<scalar>& ePlus
         ) const;
 
+        /** Return conservative density field. */
+        inline const dgField<scalar>& rho() const { return rho_; }
+
+        /** Return conservative momentum field. */
+        inline const dgField<vector>& rhoU() const { return rhoU_; }
+
+        /** Return conservative total-energy field. */
+        inline const dgField<scalar>& E() const { return E_; }
+
         /** Return pressure field */
         inline dgField<scalar>& p() { return p_; }
         inline const dgField<scalar>& p() const { return p_; }

@@ -145,6 +145,12 @@ private:
         /** \brief Middle-state values at face Gauss points. */
         List<Type> midValues_;
 
+        /** \brief Exterior-trace values at face-centre auxiliary Gauss points. */
+        List<Type> auxPlusValues_;
+
+        /** \brief Interior-trace values at face-centre auxiliary Gauss points. */
+        List<Type> auxMinusValues_;
+
         /** \brief Flux vectors stored at face Gauss points when requested. */
         List<vector> flux_;
 
@@ -278,6 +284,54 @@ public:
 
         /** \brief Return read-only access to one flat middle-state value. */
         inline const Type& midValue(const label gi) const  { return midValues_[gi]; }
+
+        /** \brief Return writable access to one face-centre auxiliary plus value. */
+        inline Type& auxPlusValueOnFace(const label fI)
+        {
+            return auxPlusValues_[fI];
+        }
+
+        /** \brief Return read-only access to one face-centre auxiliary plus value. */
+        inline const Type& auxPlusValueOnFace(const label fI) const
+        {
+            return auxPlusValues_[fI];
+        }
+
+        /** \brief Return writable access to one face-centre auxiliary minus value. */
+        inline Type& auxMinusValueOnFace(const label fI)
+        {
+            return auxMinusValues_[fI];
+        }
+
+        /** \brief Return read-only access to one face-centre auxiliary minus value. */
+        inline const Type& auxMinusValueOnFace(const label fI) const
+        {
+            return auxMinusValues_[fI];
+        }
+
+        /** \brief Return writable access to one face-centre plus value. */
+        inline Type& centrePlusValue(const label fI)
+        {
+            return auxPlusValues_[fI];
+        }
+
+        /** \brief Return read-only access to one face-centre plus value. */
+        inline const Type& centrePlusValue(const label fI) const
+        {
+            return auxPlusValues_[fI];
+        }
+
+        /** \brief Return writable access to one face-centre minus value. */
+        inline Type& centreMinusValue(const label fI)
+        {
+            return auxMinusValues_[fI];
+        }
+
+        /** \brief Return read-only access to one face-centre minus value. */
+        inline const Type& centreMinusValue(const label fI) const
+        {
+            return auxMinusValues_[fI];
+        }
 
         /** \brief Return writable access to a plus-side value on one face. */
         inline Type& plusValueOnFace(const label fI, const label gI)
@@ -572,6 +626,15 @@ public:
          * \brief Interpolate DoF values to face Gauss points
          */
         void interpolateFromDof();
+
+        /**
+         * \brief Interpolate DoF values to face-centre auxiliary Gauss points.
+         *
+         * Evaluates interior and exterior traces at each face-centre
+         * reference coordinate and stores them separately from integration-
+         * point values.
+         */
+        void interpolateAuxGaussPts();
 
     //====================================================================//
     //                           Operators

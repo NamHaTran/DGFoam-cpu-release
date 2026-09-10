@@ -105,6 +105,12 @@ inline tmp<OutField> dgTmpUnary
     {
         R[i] = eval(A[i]);
     }
+    R.centreValue() = eval(A.centreValue());
+    for (label faceI = 0; faceI < R.faceField().nFaces(); ++faceI)
+    {
+        R.centrePlusValue(faceI) = eval(A.centrePlusValue(faceI));
+        R.centreMinusValue(faceI) = eval(A.centreMinusValue(faceI));
+    }
 
     return tRes;
 }
@@ -126,6 +132,12 @@ dgTmpUnary
         for (label i = 0; i < A.size(); ++i)
         {
             mutate(A[i]);
+        }
+        mutate(A.centreValue());
+        for (label faceI = 0; faceI < A.faceField().nFaces(); ++faceI)
+        {
+            mutate(A.centrePlusValue(faceI));
+            mutate(A.centreMinusValue(faceI));
         }
 
         return tA;
@@ -164,6 +176,18 @@ inline tmp<OutField> dgTmpBinary
     {
         R[i] = eval(A[i], B[i]);
     }
+    R.centreValue() = eval(A.centreValue(), B.centreValue());
+    for (label faceI = 0; faceI < R.faceField().nFaces(); ++faceI)
+    {
+        R.centrePlusValue(faceI) = eval
+        (
+            A.centrePlusValue(faceI), B.centrePlusValue(faceI)
+        );
+        R.centreMinusValue(faceI) = eval
+        (
+            A.centreMinusValue(faceI), B.centreMinusValue(faceI)
+        );
+    }
 
     return tRes;
 }
@@ -186,6 +210,18 @@ dgTmpBinary
         for (label i = 0; i < A.size(); ++i)
         {
             mutateA(A[i], B[i]);
+        }
+        mutateA(A.centreValue(), B.centreValue());
+        for (label faceI = 0; faceI < A.faceField().nFaces(); ++faceI)
+        {
+            mutateA
+            (
+                A.centrePlusValue(faceI), B.centrePlusValue(faceI)
+            );
+            mutateA
+            (
+                A.centreMinusValue(faceI), B.centreMinusValue(faceI)
+            );
         }
 
         return tA;
@@ -226,6 +262,18 @@ dgTmpBinary
         for (label i = 0; i < B.size(); ++i)
         {
             mutateB(A[i], B[i]);
+        }
+        mutateB(A.centreValue(), B.centreValue());
+        for (label faceI = 0; faceI < B.faceField().nFaces(); ++faceI)
+        {
+            mutateB
+            (
+                A.centrePlusValue(faceI), B.centrePlusValue(faceI)
+            );
+            mutateB
+            (
+                A.centreMinusValue(faceI), B.centreMinusValue(faceI)
+            );
         }
 
         return tB;

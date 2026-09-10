@@ -106,6 +106,9 @@ private:
         /** \brief Field values stored at the cell Gauss integration points. */
         List<Type> values_;
 
+        /** \brief Field value stored at the cell-centre auxiliary Gauss point. */
+        Type auxGaussValue_;
+
 
 public:
 
@@ -213,6 +216,30 @@ public:
             return values_[gp];
         }
 
+        /** \brief Return writable access to the cell-centre auxiliary value. */
+        inline Type& auxGaussValue()
+        {
+            return auxGaussValue_;
+        }
+
+        /** \brief Return read-only access to the cell-centre auxiliary value. */
+        inline const Type& auxGaussValue() const
+        {
+            return auxGaussValue_;
+        }
+
+        /** \brief Return writable access to the cell-centre value. */
+        inline Type& centreValue()
+        {
+            return auxGaussValue_;
+        }
+
+        /** \brief Return read-only access to the cell-centre value. */
+        inline const Type& centreValue() const
+        {
+            return auxGaussValue_;
+        }
+
         /** \brief Return the number of Gauss points stored for the cell. */
         inline label size() const
         {
@@ -268,6 +295,15 @@ public:
          * and the associated DoF values.
          */
         void interpolateFromDof();
+
+        /**
+         * \brief Interpolate DoF values to the cell-centre auxiliary Gauss point.
+         *
+         * Evaluates the modal expansion at the cell-centre reference
+         * coordinate and stores the result separately from integration-point
+         * values.
+         */
+        void interpolateAuxGaussPts();
 
     //====================================================================//
     //                           Operators

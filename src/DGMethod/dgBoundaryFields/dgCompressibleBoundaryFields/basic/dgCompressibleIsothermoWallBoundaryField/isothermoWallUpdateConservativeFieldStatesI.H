@@ -20,11 +20,11 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
 
 void dgCompressibleIsothermoWallBoundaryField::updateConservativeBCValue
 (
-    const label,
+    const label cellID,
     const label,
     const label,
     const vector&,
-    const scalar rhoMinus,
+    const scalar,
     const vector&,
     const scalar,
     scalar& rhoBC,
@@ -32,19 +32,27 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeBCValue
     scalar& EBC
 ) const
 {
-    const scalar rhoMinusSafe = max(rhoMinus, scalar(SMALL));
-    const scalar heBC = thermo_.calcHeFromRhoT(rhoMinusSafe, TValue_);
+    const scalar rhoMean =
+        max(thermo_.rho().dof()[cellID].dof()[0], scalar(SMALL));
+    const vector UMean = thermo_.rhoU().dof()[cellID].dof()[0]/rhoMean;
+    const scalar heMean =
+        thermo_.E().dof()[cellID].dof()[0]/rhoMean - 0.5*magSqr(UMean);
+    const scalar pMean =
+        thermo_.calcPressureFromRhoHe(cellID, rhoMean, heMean);
+    const scalar pBC = pMean;
+    const scalar TBC = TValue_;
 
-    rhoBC = rhoMinus;
+    rhoBC = thermo_.eos().calcRhoFromPT(pBC, TBC);
     rhoUBC = vector::zero;
+
+    const scalar heBC = thermo_.calcHeFromRhoT(rhoBC, TBC);
 
     if (thermo_.heIsInternalEnergy())
     {
-        EBC = rhoMinusSafe*heBC;
+        EBC = rhoBC*heBC;
     }
     else
     {
-        const scalar pBC = thermo_.eos().calcPFromRhoT(rhoMinusSafe, TValue_);
-        EBC = rhoMinusSafe*heBC - pBC;
+        EBC = rhoBC*heBC - pBC;
     }
 }

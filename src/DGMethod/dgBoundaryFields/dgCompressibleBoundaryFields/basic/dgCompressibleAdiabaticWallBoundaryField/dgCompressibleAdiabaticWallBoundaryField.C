@@ -54,7 +54,6 @@ dgCompressibleAdiabaticWallBoundaryField
 
 #include "adiabaticWallUpdateConservativeFieldStatesI.H"
 #include "adiabaticWallUpdatePrimitiveFieldStatesI.H"
-#include "adiabaticWallUpdateAdditionalFieldStatesI.H"
 
 void dgCompressibleAdiabaticWallBoundaryField::checkPatchType() const
 {

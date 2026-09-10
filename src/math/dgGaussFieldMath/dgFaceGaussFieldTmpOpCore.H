@@ -118,6 +118,11 @@ inline tmp<OutField> unary
         R.plusValueAt(gp) = eval(A.plusValue(gp));
         R.minusValueAt(gp) = eval(A.minusValue(gp));
     }
+    for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+    {
+        R.centrePlusValue(faceI) = eval(A.centrePlusValue(faceI));
+        R.centreMinusValue(faceI) = eval(A.centreMinusValue(faceI));
+    }
 
     return tRes;
 }
@@ -139,6 +144,10 @@ unary
         for (label gp = 0; gp < A.nGauss(); ++gp)
         {
             mutate(A.plusValueAt(gp), A.minusValueAt(gp));
+        }
+        for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+        {
+            mutate(A.centrePlusValue(faceI), A.centreMinusValue(faceI));
         }
 
         return tA;
@@ -176,6 +185,17 @@ inline tmp<OutField> binary
         R.plusValueAt(gp) = eval(A.plusValue(gp), B.plusValue(gp));
         R.minusValueAt(gp) = eval(A.minusValue(gp), B.minusValue(gp));
     }
+    for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+    {
+        R.centrePlusValue(faceI) = eval
+        (
+            A.centrePlusValue(faceI), B.centrePlusValue(faceI)
+        );
+        R.centreMinusValue(faceI) = eval
+        (
+            A.centreMinusValue(faceI), B.centreMinusValue(faceI)
+        );
+    }
 
     return tRes;
 }
@@ -203,6 +223,16 @@ binary
                 A.minusValueAt(gp),
                 B.plusValue(gp),
                 B.minusValue(gp)
+            );
+        }
+        for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+        {
+            mutateA
+            (
+                A.centrePlusValue(faceI),
+                A.centreMinusValue(faceI),
+                B.centrePlusValue(faceI),
+                B.centreMinusValue(faceI)
             );
         }
 
@@ -248,6 +278,16 @@ binary
                 A.minusValue(gp),
                 B.plusValueAt(gp),
                 B.minusValueAt(gp)
+            );
+        }
+        for (label faceI = 0; faceI < B.nFaces(); ++faceI)
+        {
+            mutateB
+            (
+                A.centrePlusValue(faceI),
+                A.centreMinusValue(faceI),
+                B.centrePlusValue(faceI),
+                B.centreMinusValue(faceI)
             );
         }
 
@@ -305,6 +345,11 @@ inline tmp<OutField> binaryFieldScalar
         R.plusValueAt(gp) = eval(A.plusValue(gp), b);
         R.minusValueAt(gp) = eval(A.minusValue(gp), b);
     }
+    for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+    {
+        R.centrePlusValue(faceI) = eval(A.centrePlusValue(faceI), b);
+        R.centreMinusValue(faceI) = eval(A.centreMinusValue(faceI), b);
+    }
 
     return tRes;
 }
@@ -326,6 +371,10 @@ binaryFieldScalar
         for (label gp = 0; gp < A.nGauss(); ++gp)
         {
             mutateA(A.plusValueAt(gp), A.minusValueAt(gp), b);
+        }
+        for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+        {
+            mutateA(A.centrePlusValue(faceI), A.centreMinusValue(faceI), b);
         }
 
         return tA;
@@ -364,6 +413,11 @@ inline tmp<OutField> binaryScalarField
         R.plusValueAt(gp) = eval(a, B.plusValue(gp));
         R.minusValueAt(gp) = eval(a, B.minusValue(gp));
     }
+    for (label faceI = 0; faceI < B.nFaces(); ++faceI)
+    {
+        R.centrePlusValue(faceI) = eval(a, B.centrePlusValue(faceI));
+        R.centreMinusValue(faceI) = eval(a, B.centreMinusValue(faceI));
+    }
 
     return tRes;
 }
@@ -385,6 +439,10 @@ binaryScalarField
         for (label gp = 0; gp < B.nGauss(); ++gp)
         {
             mutateB(a, B.plusValueAt(gp), B.minusValueAt(gp));
+        }
+        for (label faceI = 0; faceI < B.nFaces(); ++faceI)
+        {
+            mutateB(a, B.centrePlusValue(faceI), B.centreMinusValue(faceI));
         }
 
         return tB;

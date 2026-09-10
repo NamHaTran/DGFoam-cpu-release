@@ -108,6 +108,12 @@ public:
         return field_.cellField()[gpI];
     }
 
+    /// \brief Read the cell-centre auxiliary Gauss value.
+    inline const Type& cellCentreValue() const
+    {
+        return field_.cellField().centreValue();
+    }
+
     /// \brief Read the interior-side trace at face Gauss-point \c gpI.
     inline const Type& faceMinusValue(const label gpI) const
     {
@@ -156,6 +162,18 @@ public:
     {
         return field_.faceField().midValueOnFace(faceI, gpI);
     }
+
+    /// \brief Read the interior trace at one face-centre auxiliary point.
+    inline const Type& faceCentreMinusValue(const label faceI) const
+    {
+        return field_.faceField().centreMinusValue(faceI);
+    }
+
+    /// \brief Read the exterior trace at one face-centre auxiliary point.
+    inline const Type& faceCentrePlusValue(const label faceI) const
+    {
+        return field_.faceField().centrePlusValue(faceI);
+    }
 };
 
 
@@ -200,6 +218,11 @@ public:
     inline const Type& cellValue(const label gpI) const
     {
         return field_[gpI];
+    }
+
+    inline const Type& cellCentreValue() const
+    {
+        return field_.centreValue();
     }
 };
 
@@ -276,6 +299,16 @@ public:
     {
         return field_.midValueOnFace(faceI, gpI);
     }
+
+    inline const Type& faceCentreMinusValue(const label faceI) const
+    {
+        return field_.centreMinusValue(faceI);
+    }
+
+    inline const Type& faceCentrePlusValue(const label faceI) const
+    {
+        return field_.centrePlusValue(faceI);
+    }
 };
 
 
@@ -326,6 +359,11 @@ public:
         return value_;
     }
 
+    inline const Type& cellCentreValue() const
+    {
+        return value_;
+    }
+
     inline const Type& faceMinusValue(const label) const
     {
         return value_;
@@ -347,6 +385,16 @@ public:
     }
 
     inline const Type& faceMidValueOnFace(const label, const label) const
+    {
+        return value_;
+    }
+
+    inline const Type& faceCentreMinusValue(const label) const
+    {
+        return value_;
+    }
+
+    inline const Type& faceCentrePlusValue(const label) const
     {
         return value_;
     }
@@ -402,6 +450,11 @@ public:
         return field_.cref().cellField()[gpI];
     }
 
+    inline const Type& cellCentreValue() const
+    {
+        return field_.cref().cellField().centreValue();
+    }
+
     inline const Type& faceMinusValue(const label gpI) const
     {
         return field_.cref().faceField().minusValue(gpI);
@@ -437,6 +490,16 @@ public:
     ) const
     {
         return field_.cref().faceField().midValueOnFace(faceI, gpI);
+    }
+
+    inline const Type& faceCentreMinusValue(const label faceI) const
+    {
+        return field_.cref().faceField().centreMinusValue(faceI);
+    }
+
+    inline const Type& faceCentrePlusValue(const label faceI) const
+    {
+        return field_.cref().faceField().centrePlusValue(faceI);
     }
 };
 
@@ -477,6 +540,11 @@ public:
     inline const Type& cellValue(const label gpI) const
     {
         return field_.cref()[gpI];
+    }
+
+    inline const Type& cellCentreValue() const
+    {
+        return field_.cref().centreValue();
     }
 };
 
@@ -549,6 +617,16 @@ public:
     ) const
     {
         return field_.cref().midValueOnFace(faceI, gpI);
+    }
+
+    inline const Type& faceCentreMinusValue(const label faceI) const
+    {
+        return field_.cref().centreMinusValue(faceI);
+    }
+
+    inline const Type& faceCentrePlusValue(const label faceI) const
+    {
+        return field_.cref().centrePlusValue(faceI);
     }
 };
 

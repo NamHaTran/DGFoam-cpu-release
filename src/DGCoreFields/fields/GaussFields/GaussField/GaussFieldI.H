@@ -334,6 +334,8 @@ void GaussField<Type>::interpolateFromDof()
 {
     cellField_.interpolateFromDof();
     faceField_.interpolateFromDof();
+    cellField_.interpolateAuxGaussPts();
+    faceField_.interpolateAuxGaussPts();
 }
 
 } // End namespace Foam

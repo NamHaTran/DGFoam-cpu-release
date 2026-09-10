@@ -48,6 +48,11 @@ inline scalar maxValue(const tmp<faceGaussField<scalar>>& tA)
         result = max(result, A.plusValue(gp));
         result = max(result, A.minusValue(gp));
     }
+    for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+    {
+        result = max(result, A.centrePlusValue(faceI));
+        result = max(result, A.centreMinusValue(faceI));
+    }
 
     tA.clear();
     return result;
@@ -62,6 +67,11 @@ inline scalar minValue(const tmp<faceGaussField<scalar>>& tA)
     {
         result = min(result, A.plusValue(gp));
         result = min(result, A.minusValue(gp));
+    }
+    for (label faceI = 0; faceI < A.nFaces(); ++faceI)
+    {
+        result = min(result, A.centrePlusValue(faceI));
+        result = min(result, A.centreMinusValue(faceI));
     }
 
     tA.clear();

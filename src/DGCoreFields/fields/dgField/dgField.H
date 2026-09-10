@@ -109,6 +109,12 @@ class dgField
         /** \brief Optional persistent cell-average volField owned by this field. */
         mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>> meanFieldPtr_;
 
+        /** \brief Whether to keep a persistent cell-centre FVM volField. */
+        bool declareFVMField_;
+
+        /** \brief Optional persistent FVM volField written by this DG field. */
+        mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>> FVMFieldPtr_;
+
         /**
          * Lazy processor-boundary synchronizer for this field.
          *
@@ -142,6 +148,15 @@ class dgField
             const label cellI
         ) const;
 
+        /**
+         * \brief Fill the FVM volField from cell-centre and face DG values.
+         *
+         * Internal values use the cell-centre value. Processor-patch faces
+         * use the mean of the two face-centre traces; other boundary faces
+         * use the arithmetic mean of their middle Gauss-point values.
+         */
+        void updateFVMField() const;
+
 public:
 
     //- Runtime type information
@@ -161,13 +176,17 @@ public:
          * \param mesh DG geometric mesh on which the field lives.
          * \param hasDof Set to \c true to allocate a DoF field, or \c false
          *     for Gauss-value-only fields.
+         * \param declareMeanField Create a persistent cell-average volField.
+         * \param declareFVMField Create a persistent cell-centre FVM volField
+         *     for writing.
          */
         dgField
         (
             const IOobject& io,
             const dgGeomMesh& mesh,
             bool hasDof = true,
-            bool declareMeanField = false
+            bool declareMeanField = false,
+            bool declareFVMField = false
         );
 
         /** \brief Copy construction is disabled. */

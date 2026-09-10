@@ -270,6 +270,36 @@ public:
         /** \brief Return read-only access to the face Gauss field. */
         inline const faceGaussField<Type>& faceField() const { return faceField_; }
 
+        /** \brief Return writable access to the cell-centre value. */
+        inline Type& centreValue() { return cellField_.centreValue(); }
+
+        /** \brief Return read-only access to the cell-centre value. */
+        inline const Type& centreValue() const { return cellField_.centreValue(); }
+
+        /** \brief Return writable access to one face-centre plus value. */
+        inline Type& centrePlusValue(const label faceI)
+        {
+            return faceField_.centrePlusValue(faceI);
+        }
+
+        /** \brief Return read-only access to one face-centre plus value. */
+        inline const Type& centrePlusValue(const label faceI) const
+        {
+            return faceField_.centrePlusValue(faceI);
+        }
+
+        /** \brief Return writable access to one face-centre minus value. */
+        inline Type& centreMinusValue(const label faceI)
+        {
+            return faceField_.centreMinusValue(faceI);
+        }
+
+        /** \brief Return read-only access to one face-centre minus value. */
+        inline const Type& centreMinusValue(const label faceI) const
+        {
+            return faceField_.centreMinusValue(faceI);
+        }
+
         /**
          * \brief Access neighbour DoFs for one local face of this cell.
          *
@@ -295,8 +325,9 @@ public:
         /**
          * \brief Interpolate DOF values to Gauss points
          *
-         * Updates both cell and face Gauss fields using
-         * the associated dofField<Type>.
+         * Updates cell and face integration-point fields, along with their
+         * respective cell-centre and face-centre auxiliary Gauss values,
+         * using the associated dofField<Type>.
          */
         void interpolateFromDof();
 

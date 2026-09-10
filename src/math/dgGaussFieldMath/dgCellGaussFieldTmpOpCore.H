@@ -105,6 +105,7 @@ inline tmp<OutField> unary
     {
         R[i] = eval(A[i]);
     }
+    R.centreValue() = eval(A.centreValue());
 
     return tRes;
 }
@@ -127,6 +128,7 @@ unary
         {
             mutate(A[i]);
         }
+        mutate(A.centreValue());
 
         return tA;
     }
@@ -163,6 +165,7 @@ inline tmp<OutField> binary
     {
         R[i] = eval(A[i], B[i]);
     }
+    R.centreValue() = eval(A.centreValue(), B.centreValue());
 
     return tRes;
 }
@@ -186,6 +189,7 @@ binary
         {
             mutateA(A[i], B[i]);
         }
+        mutateA(A.centreValue(), B.centreValue());
 
         return tA;
     }
@@ -225,6 +229,7 @@ binary
         {
             mutateB(A[i], B[i]);
         }
+        mutateB(A.centreValue(), B.centreValue());
 
         return tB;
     }
@@ -279,6 +284,7 @@ inline tmp<OutField> binaryFieldScalar
     {
         R[i] = eval(A[i], b);
     }
+    R.centreValue() = eval(A.centreValue(), b);
 
     return tRes;
 }
@@ -301,6 +307,7 @@ binaryFieldScalar
         {
             mutateA(A[i], b);
         }
+        mutateA(A.centreValue(), b);
 
         return tA;
     }
@@ -337,6 +344,7 @@ inline tmp<OutField> binaryScalarField
     {
         R[i] = eval(a, B[i]);
     }
+    R.centreValue() = eval(a, B.centreValue());
 
     return tRes;
 }
@@ -359,6 +367,7 @@ binaryScalarField
         {
             mutateB(a, B[i]);
         }
+        mutateB(a, B.centreValue());
 
         return tB;
     }

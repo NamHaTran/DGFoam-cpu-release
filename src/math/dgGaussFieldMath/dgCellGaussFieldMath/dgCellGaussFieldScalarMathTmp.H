@@ -47,6 +47,7 @@ inline scalar maxValue(const tmp<cellGaussField<scalar>>& tA)
     {
         result = max(result, A[i]);
     }
+    result = max(result, A.centreValue());
 
     tA.clear();
     return result;
@@ -61,6 +62,7 @@ inline scalar minValue(const tmp<cellGaussField<scalar>>& tA)
     {
         result = min(result, A[i]);
     }
+    result = min(result, A.centreValue());
 
     tA.clear();
     return result;

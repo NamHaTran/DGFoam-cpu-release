@@ -39,6 +39,7 @@ SourceFiles
 #define Foam_faceGaussFieldI_H
 
 #include "faceGaussField.H"
+#include "basisFunctions.H"
 
 namespace Foam
 {
@@ -66,6 +67,8 @@ faceGaussField<Type>::faceGaussField()
     plusValues_(),
     minusValues_(),
     midValues_(),
+    auxPlusValues_(),
+    auxMinusValues_(),
     flux_()
 {}
 
@@ -127,6 +130,8 @@ faceGaussField<Type>::faceGaussField
     plusValues_.setSize(nGauss_);
     minusValues_.setSize(nGauss_);
     midValues_.setSize(nGauss_);
+    auxPlusValues_.setSize(nFaces_);
+    auxMinusValues_.setSize(nFaces_);
 
     interpolateFromDof();
     midValues_ = plusValues_;
@@ -187,6 +192,8 @@ faceGaussField<Type>::faceGaussField
     plusValues_.setSize(nGauss_, initVal);
     minusValues_.setSize(nGauss_, initVal);
     midValues_.setSize(nGauss_, initVal);
+    auxPlusValues_.setSize(nFaces_, initVal);
+    auxMinusValues_.setSize(nFaces_, initVal);
 }
 
 
@@ -243,6 +250,8 @@ faceGaussField<Type>::faceGaussField
     plusValues_.setSize(nGauss_);
     minusValues_.setSize(nGauss_);
     midValues_.setSize(nGauss_, pTraits<Type>::zero);
+    auxPlusValues_.setSize(nFaces_, pTraits<Type>::zero);
+    auxMinusValues_.setSize(nFaces_, pTraits<Type>::zero);
 }
 
 
@@ -271,6 +280,8 @@ faceGaussField<Type>::faceGaussField
     plusValues_(other.plusValues_),
     minusValues_(other.minusValues_),
     midValues_(other.midValues_),
+    auxPlusValues_(other.auxPlusValues_),
+    auxMinusValues_(other.auxMinusValues_),
     flux_(other.flux_)
 {}
 
@@ -299,6 +310,8 @@ faceGaussField<Type>::faceGaussField
     plusValues_(std::move(other.plusValues_)),
     minusValues_(std::move(other.minusValues_)),
     midValues_(std::move(other.midValues_)),
+    auxPlusValues_(std::move(other.auxPlusValues_)),
+    auxMinusValues_(std::move(other.auxMinusValues_)),
     flux_(std::move(other.flux_))
 {}
 
@@ -461,6 +474,131 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
                     plusValues_[offset + i] += cellNDof[k] * ownerBasis[i][k];
                 }
             }
+        }
+    }
+}
+
+
+template<class Type>
+void Foam::faceGaussField<Type>::interpolateAuxGaussPts()
+{
+    if (cellsDof_.size() == 0 || !cellsDof_[0])
+    {
+        FatalErrorInFunction << "No DOF data to interpolate" << abort(FatalError);
+    }
+
+    const auto interpolateAt =
+        [this]
+        (
+            const cellDof<Type>& dof,
+            const vector& eta,
+            const dgCellType cellType
+        )
+        {
+            List<scalar> basis;
+            List<scalar> dBasis_dEta1;
+            List<scalar> dBasis_dEta2;
+            List<scalar> dBasis_dEta3;
+
+            switch (cellType)
+            {
+                case dgCellType::HEX:
+                    computeHexBasisAndDerivatives
+                    (
+                        eta, mesh_->pOrder(), basis,
+                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+                    );
+                    break;
+
+                case dgCellType::PRISM:
+                    computePrismBasisAndDerivatives
+                    (
+                        eta, mesh_->pOrder(), basis,
+                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+                    );
+                    break;
+
+                case dgCellType::PYRAMID:
+                    computePyramidBasisAndDerivatives
+                    (
+                        eta, mesh_->pOrder(), basis,
+                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+                    );
+                    break;
+
+                case dgCellType::TET:
+                    computeTetBasisAndDerivatives
+                    (
+                        eta, mesh_->pOrder(), basis,
+                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+                    );
+                    break;
+
+                default:
+                    FatalErrorInFunction
+                        << "Unsupported cell type " << cellType
+                        << abort(FatalError);
+            }
+
+            Type value = pTraits<Type>::zero;
+            for (label k = 0; k < dof.nDof(); ++k)
+            {
+                value += dof[k]*basis[k];
+            }
+            return value;
+        };
+
+    const cellDof<Type>& cellPDof = *cellsDof_[0];
+
+    for (label localFaceI = 0; localFaceI < nFaces_; ++localFaceI)
+    {
+        const label faceID = (*facesID_)[localFaceI];
+        const bool isOwner = (mesh_->faceOwner()[faceID] == cellID_);
+        const bool hasNeighbourDof =
+        (
+            cellsDof_.size() > localFaceI + 1
+         && cellsDof_[localFaceI + 1] != nullptr
+        );
+        const dgGeomFace& face = *faces_[localFaceI];
+
+        if (isOwner)
+        {
+            auxMinusValues_[localFaceI] = interpolateAt
+            (
+                cellPDof, face.centreEtaOwner(), face.ownerCellType()
+            );
+
+            auxPlusValues_[localFaceI] = auxMinusValues_[localFaceI];
+            if (!face.isBoundary() && hasNeighbourDof)
+            {
+                auxPlusValues_[localFaceI] = interpolateAt
+                (
+                    neighbourCellDof(localFaceI),
+                    face.centreEtaNeighbor(),
+                    face.neighborCellType()
+                );
+            }
+        }
+        else if (!hasNeighbourDof)
+        {
+            auxMinusValues_[localFaceI] = interpolateAt
+            (
+                cellPDof, face.centreEtaOwner(), face.ownerCellType()
+            );
+            auxPlusValues_[localFaceI] = auxMinusValues_[localFaceI];
+        }
+        else
+        {
+            auxMinusValues_[localFaceI] = interpolateAt
+            (
+                cellPDof, face.centreEtaNeighbor(), face.neighborCellType()
+            );
+            auxPlusValues_[localFaceI] = interpolateAt
+            (
+                neighbourCellDof(localFaceI),
+                face.centreEtaOwner(),
+                face.ownerCellType()
+            );
         }
     }
 }
@@ -724,6 +862,8 @@ inline faceGaussField<Type>& faceGaussField<Type>::operator=
     plusValues_    = other.plusValues_;
     minusValues_   = other.minusValues_;
     midValues_     = other.midValues_;
+    auxPlusValues_ = other.auxPlusValues_;
+    auxMinusValues_ = other.auxMinusValues_;
     flux_          = other.flux_;
 
     return *this;
@@ -757,6 +897,8 @@ inline faceGaussField<Type>& faceGaussField<Type>::operator=
         plusValues_    = std::move(other.plusValues_);
         minusValues_   = std::move(other.minusValues_);
         midValues_     = std::move(other.midValues_);
+        auxPlusValues_ = std::move(other.auxPlusValues_);
+        auxMinusValues_ = std::move(other.auxMinusValues_);
         flux_          = std::move(other.flux_);
     }
 
@@ -795,6 +937,11 @@ inline faceGaussField<Type>& faceGaussField<Type>::operator=
         plusValues_[i] = v; 
         minusValues_[i] = v;
         midValues_[i] = v;
+    }
+    for (label faceI = 0; faceI < nFaces_; ++faceI)
+    {
+        auxPlusValues_[faceI] = v;
+        auxMinusValues_[faceI] = v;
     }
     return *this;
 }

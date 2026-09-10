@@ -39,6 +39,7 @@ SourceFiles
 #define Foam_cellGaussFieldI_H
 
 #include "cellGaussField.H"
+#include "basisFunctions.H"
 #include "IOstreams.H"
 
 namespace Foam
@@ -56,7 +57,8 @@ cellGaussField<Type>::cellGaussField()
     nGauss_(0),
     nDof_(0),
     dof_(nullptr),
-    values_()
+    values_(),
+    auxGaussValue_(pTraits<Type>::zero)
 {}
 
 
@@ -74,7 +76,8 @@ cellGaussField<Type>::cellGaussField
     nGauss_(cell_ ? cell_->gaussPoints().size() : 0),
     nDof_(dof ? dof->nDof() : 0),
     dof_(dof),
-    values_(nGauss_)
+    values_(nGauss_),
+    auxGaussValue_(pTraits<Type>::zero)
 {
     if (!dgMesh_)
     {
@@ -95,7 +98,8 @@ cellGaussField<Type>::cellGaussField
     nGauss_(other.nGauss_),
     nDof_(other.nDof_),
     dof_(other.dof_),
-    values_(other.values_)
+    values_(other.values_),
+    auxGaussValue_(other.auxGaussValue_)
 {}
 
 // Move constructor
@@ -111,7 +115,8 @@ cellGaussField<Type>::cellGaussField
     nGauss_(other.nGauss_),
     nDof_(other.nDof_),
     dof_(other.dof_),
-    values_(std::move(other.values_))
+    values_(std::move(other.values_)),
+    auxGaussValue_(std::move(other.auxGaussValue_))
 {}
 
 // Uniform value constructor
@@ -129,7 +134,8 @@ cellGaussField<Type>::cellGaussField
     nGauss_(cell_->gaussPoints().size()),
     nDof_(0),
     dof_(nullptr),
-    values_(nGauss_, initVal)
+    values_(nGauss_, initVal),
+    auxGaussValue_(initVal)
 {
     if (!dgMesh_)
     {
@@ -151,7 +157,8 @@ cellGaussField<Type>::cellGaussField
     nGauss_(cell_->gaussPoints().size()),
     nDof_(0),
     dof_(nullptr),
-    values_(nGauss_)
+    values_(nGauss_),
+    auxGaussValue_(pTraits<Type>::zero)
 {
     if (!dgMesh_)
     {
@@ -231,6 +238,67 @@ void cellGaussField<Type>::interpolateFromDof()
 }
 
 
+template<class Type>
+void cellGaussField<Type>::interpolateAuxGaussPts()
+{
+    if (!dof_)
+    {
+        FatalErrorInFunction << "No DOF data to interpolate" << abort(FatalError);
+    }
+
+    List<scalar> basis;
+    List<scalar> dBasis_dEta1;
+    List<scalar> dBasis_dEta2;
+    List<scalar> dBasis_dEta3;
+
+    switch (cell_->type())
+    {
+        case dgCellType::HEX:
+            computeHexBasisAndDerivatives
+            (
+                cell_->centreEta(), dgMesh_->pOrder(), basis,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        case dgCellType::PRISM:
+            computePrismBasisAndDerivatives
+            (
+                cell_->centreEta(), dgMesh_->pOrder(), basis,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        case dgCellType::PYRAMID:
+            computePyramidBasisAndDerivatives
+            (
+                cell_->centreEta(), dgMesh_->pOrder(), basis,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        case dgCellType::TET:
+            computeTetBasisAndDerivatives
+            (
+                cell_->centreEta(), dgMesh_->pOrder(), basis,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        default:
+            FatalErrorInFunction
+                << "Unsupported cell type " << cell_->type()
+                << abort(FatalError);
+    }
+
+    auxGaussValue_ = pTraits<Type>::zero;
+    for (label k = 0; k < nDof_; ++k)
+    {
+        auxGaussValue_ += dof_->dof()[k]*basis[k];
+    }
+}
+
+
 // Copy assignment
 template<class Type>
 inline cellGaussField<Type>& cellGaussField<Type>::operator=
@@ -247,6 +315,7 @@ inline cellGaussField<Type>& cellGaussField<Type>::operator=
     nDof_   = other.nDof_;
     dof_    = other.dof_;
     values_ = other.values_;
+    auxGaussValue_ = other.auxGaussValue_;
 
     return *this;
 }
@@ -268,6 +337,7 @@ inline cellGaussField<Type>& cellGaussField<Type>::operator=
         dof_    = other.dof_;
 
         values_ = std::move(other.values_);
+        auxGaussValue_ = std::move(other.auxGaussValue_);
     }
     return *this;
 }
@@ -303,6 +373,7 @@ inline cellGaussField<Type>& cellGaussField<Type>::operator=
     {
         values_[gp] = value;
     }
+    auxGaussValue_ = value;
     return *this;
 }
 

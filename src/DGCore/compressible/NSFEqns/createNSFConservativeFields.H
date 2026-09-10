@@ -15,7 +15,8 @@ dgField<scalar> rho
     ),
     dgMesh,
     true,           // this field has DOF
-    true            // this field has mean values field declared inside dgField
+    true,           // this field has mean values field declared inside dgField
+    true            // this field has fvm field declared inside dgField
 );
 
 // rhoU stores the momentum vector, not the primitive velocity.
@@ -31,7 +32,8 @@ dgField<vector> rhoU
     ),
     dgMesh,
     true,           // this field has DOF
-    true            // this field has mean values field declared inside dgField
+    true,           // this field has mean values field declared inside dgField
+    true            // this field has fvm field declared inside dgField
 );
 
 // E denotes the total energy per unit volume used by the conservative
@@ -48,7 +50,8 @@ dgField<scalar> E
     ),
     dgMesh,
     true,           // this field has DOF
-    true            // this field has mean values field declared inside dgField
+    true,           // this field has mean values field declared inside dgField
+    true            // this field has fvm field declared inside dgField
 );
 
 // Conservative gradients S = grad(C), with C = (rho, rhoU, E).

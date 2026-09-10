@@ -59,6 +59,8 @@ Foam::dgGeomFace::dgGeomFace()
     neighborPos_(dgFacePosition::NONE),
     ownerCellType_(dgCellType::NONE),
     neighborCellType_(dgCellType::NONE),
+    centreEtaOwner_(vector::zero),
+    centreEtaNeighbor_(vector::zero),
     patchID_(-1),
     isBoundary_(false),
     isProcessorPatch_(false)
@@ -83,6 +85,8 @@ Foam::dgGeomFace::dgGeomFace
     neighborPos_(dgFacePosition::NONE),
     ownerCellType_(dgCellType::NONE),
     neighborCellType_(dgCellType::NONE),
+    centreEtaOwner_(vector::zero),
+    centreEtaNeighbor_(vector::zero),
     patchID_(-1),
     isBoundary_(false),
     isProcessorPatch_(false)
@@ -143,6 +147,8 @@ Foam::dgGeomFace::dgGeomFace(const dgGeomFace& other)
     physGaussPoints_(other.physGaussPoints_),
     gaussPointsOwner_(other.gaussPointsOwner_),
     gaussPointsNeighbor_(other.gaussPointsNeighbor_),
+    centreEtaOwner_(other.centreEtaOwner_),
+    centreEtaNeighbor_(other.centreEtaNeighbor_),
     ownerBasisData_(other.ownerBasisData_),
     neighborBasisData_(other.neighborBasisData_),
     J2D_(other.J2D_),
@@ -227,6 +233,8 @@ Foam::dgGeomFace& Foam::dgGeomFace::operator=(const dgGeomFace& other)
         physGaussPoints_  = other.physGaussPoints_;
         gaussPointsOwner_  = other.gaussPointsOwner_;
         gaussPointsNeighbor_ = other.gaussPointsNeighbor_;
+        centreEtaOwner_    = other.centreEtaOwner_;
+        centreEtaNeighbor_ = other.centreEtaNeighbor_;
         type_             = other.type_;
         ownerBasisData_   = other.ownerBasisData_;
         neighborBasisData_ = other.neighborBasisData_;
@@ -552,6 +560,21 @@ void Foam::dgGeomFace::findGaussConnectivity()
     const cellShape& ownerShape = mesh_.cellShapes()[ownerId_];
     pointField ownerCellPoints = ownerShape.points(mesh_.points());
 
+    centreEtaOwner_ = Foam::mapXToEta
+    (
+        centre(), ownerCellPoints, ownerCellType_
+    );
+    centreEtaNeighbor_ = vector::zero;
+    if (neighborPos_ != dgFacePosition::NONE)
+    {
+        const cellShape& neighborShape = mesh_.cellShapes()[neighborId_];
+        const pointField neighborCellPoints = neighborShape.points(mesh_.points());
+        centreEtaNeighbor_ = Foam::mapXToEta
+        (
+            centre(), neighborCellPoints, neighborCellType_
+        );
+    }
+
     for (label i = 0; i < nGauss_; ++i)
     {
         gaussPointsOwner_[i] = Foam::mapXToEta(physGaussPoints_[i], ownerCellPoints, ownerCellType_);
@@ -576,6 +599,11 @@ void Foam::dgGeomFace::calcGaussPointsOnOwnerSide()
     // Access cell shape
     const cellShape& ownerShape = mesh_.cellShapes()[ownerId_];
     pointField ownerCellPoints = ownerShape.points(mesh_.points());
+
+    centreEtaOwner_ = Foam::mapXToEta
+    (
+        centre(), ownerCellPoints, ownerCellType_
+    );
 
     for (label i = 0; i < nGauss_; ++i)
     {
