@@ -101,13 +101,11 @@ int main(int argc, char *argv[])
         "Tolerance used by the internal Lagrange-node positivity limiter "
         "(default: 1e-6)"
     );
-    argList::addOption
+    argList::addBoolOption
     (
-        "smoothByClampingTheta",
-        "scalar",
-        "If theta1/theta2 fields exist, zero all high-order modes of "
-        "rho/rhoU/E in cells where inputTheta <= theta1 < 1 or "
-        "inputTheta <= theta2 < 1, and in their local neighbour cells"
+        "smooth",
+        "Read limitedCells and set all high-order rho/rhoU/E DoFs to zero "
+        "in marked cells, retaining only DoF0"
     );
 
     #include "setRootCase.H"
@@ -122,24 +120,13 @@ int main(int argc, char *argv[])
     const bool hasPatchList = args.found("patchList");
     const wordList patchNames =
         hasPatchList ? args.getList<word>("patchList") : wordList();
-    const bool smoothByClampingTheta = args.found("smoothByClampingTheta");
-    const scalar clampTheta =
-        smoothByClampingTheta
-      ? args.get<scalar>("smoothByClampingTheta")
-      : scalar(1);
+    const bool smooth = args.found("smooth");
 
     if (lagrangeLimiterTolerance <= 0)
     {
         FatalErrorInFunction
             << "Option -lagrangeLimiterTolerance must be positive, but got "
             << lagrangeLimiterTolerance << exit(FatalError);
-    }
-
-    if (smoothByClampingTheta && (clampTheta < 0 || clampTheta > 1))
-    {
-        FatalErrorInFunction
-            << "Option -smoothByClampingTheta must be in [0, 1], but got "
-            << clampTheta << exit(FatalError);
     }
 
     if (hasPatchList && !noInternal)
@@ -212,51 +199,25 @@ int main(int argc, char *argv[])
                 true
             );
 
-            autoPtr<volScalarField> theta1Ptr(nullptr);
-            autoPtr<volScalarField> theta2Ptr(nullptr);
-            bool activeSmoothByClampingTheta = smoothByClampingTheta;
+            autoPtr<volScalarField> limitedCellsPtr(nullptr);
 
-            if (smoothByClampingTheta)
+            if (smooth)
             {
-                IOobject theta1IO
+                limitedCellsPtr.reset
                 (
-                    "theta1",
-                    runTime.timeName(),
-                    mesh,
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
+                    new volScalarField
+                    (
+                        IOobject
+                        (
+                            "limitedCells",
+                            runTime.timeName(),
+                            mesh,
+                            IOobject::MUST_READ,
+                            IOobject::NO_WRITE
+                        ),
+                        mesh
+                    )
                 );
-
-                IOobject theta2IO
-                (
-                    "theta2",
-                    runTime.timeName(),
-                    mesh,
-                    IOobject::MUST_READ,
-                    IOobject::NO_WRITE
-                );
-
-                if
-                (
-                    theta1IO.typeHeaderOk<volScalarField>(false)
-                 && theta2IO.typeHeaderOk<volScalarField>(false)
-                )
-                {
-                    theta1Ptr.reset(new volScalarField(theta1IO, mesh));
-                    theta2Ptr.reset(new volScalarField(theta2IO, mesh));
-                }
-                else
-                {
-                    activeSmoothByClampingTheta = false;
-
-                    WarningInFunction
-                        << "Option -smoothByClampingTheta was requested, but "
-                        << "could not find both positivity-preserving limiter "
-                        << "fields theta1 and theta2 at time "
-                        << runTime.timeName()
-                        << ". Disabling smoothByClampingTheta for this time "
-                        << "and exporting normally." << nl;
-                }
             }
 
             dgField<scalar> p
@@ -415,10 +376,7 @@ int main(int argc, char *argv[])
                     E,
                     thermo(),
                     lagrangeLimiterTolerance,
-                    activeSmoothByClampingTheta,
-                    clampTheta,
-                    theta1Ptr.valid() ? &theta1Ptr() : nullptr,
-                    theta2Ptr.valid() ? &theta2Ptr() : nullptr,
+                    limitedCellsPtr.valid() ? &limitedCellsPtr() : nullptr,
                     patchNames
                 );
             }
@@ -433,10 +391,7 @@ int main(int argc, char *argv[])
                     E,
                     thermo(),
                     lagrangeLimiterTolerance,
-                    activeSmoothByClampingTheta,
-                    clampTheta,
-                    theta1Ptr.valid() ? &theta1Ptr() : nullptr,
-                    theta2Ptr.valid() ? &theta2Ptr() : nullptr
+                    limitedCellsPtr.valid() ? &limitedCellsPtr() : nullptr
                 );
             }
         }

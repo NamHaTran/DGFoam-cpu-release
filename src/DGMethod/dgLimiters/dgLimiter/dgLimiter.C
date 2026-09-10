@@ -303,7 +303,7 @@ dgLimiter::dgLimiter
             (
                 IOobject
                 (
-                    "limitedCell",
+                    "limitedCells",
                     mesh_.getFvMesh().time().timeName(),
                     mesh_.getFvMesh(),
                     IOobject::NO_READ,
@@ -368,7 +368,7 @@ void dgLimiter::read(const dictionary& dict)
             (
                 IOobject
                 (
-                    "limitedCell",
+                    "limitedCells",
                     mesh_.getFvMesh().time().timeName(),
                     mesh_.getFvMesh(),
                     IOobject::NO_READ,

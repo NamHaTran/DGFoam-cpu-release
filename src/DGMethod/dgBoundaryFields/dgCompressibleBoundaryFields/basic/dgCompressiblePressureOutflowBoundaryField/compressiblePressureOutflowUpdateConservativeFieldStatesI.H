@@ -32,9 +32,11 @@ void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
     rhoUPlus = rhoUMinus;
     const scalar pMinus =
         thermo_.calcPressureFromRhoHe(cellID, rhoMinusSafe, heMinus);
+    const scalar pPlus =
+        (2*pValue_ - pMinus <= 0) ? pValue_ : (2*pValue_ - pMinus);
     EPlus = pressureVelocityToConservativeEnergy
     (
-        2*pValue_ - pMinus,
+        pPlus,
         rhoMinusSafe,
         UMinus
     );

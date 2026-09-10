@@ -137,6 +137,30 @@ public:
 
     bool foundBoundaryField(const word& patchName) const;
 
+    inline const dgCompressibleBoundaryField& boundaryField
+    (
+        const label patchID
+    ) const
+    {
+        if (patchID < 0 || patchID >= patchToCondition_.size())
+        {
+            FatalErrorInFunction
+                << "Invalid patch ID " << patchID << " for compressible DG "
+                << "boundary lookup" << exit(FatalError);
+        }
+
+        const label conditionI = patchToCondition_[patchID];
+
+        if (conditionI < 0)
+        {
+            FatalErrorInFunction
+                << "No compressible DG boundary condition found for patch ID "
+                << patchID << exit(FatalError);
+        }
+
+        return bConditions_[conditionI]();
+    }
+
     const dgCompressibleBoundaryField& boundaryField
     (
         const word& patchName

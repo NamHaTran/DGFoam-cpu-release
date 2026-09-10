@@ -21,9 +21,16 @@
 
 namespace Foam
 {
+enum class dgDeviceBoundaryFluxApproach : label
+{
+    riemann = 0,
+    prescribed = 1
+};
+
 struct dgDeviceCompressibleBoundaryFieldConfig
 {
     label modelId;
+    dgDeviceBoundaryFluxApproach approach;
     label additionalFixedValueOffset;
     label nAdditionalFixedValues;
     union

@@ -54,6 +54,37 @@ word normalizedCompressibleBoundaryType(const dictionary& dict)
     return word(prefix + rawType);
 }
 
+dgCompressibleBoundaryField::approach readCompressibleBoundaryApproach
+(
+    const dictionary& dict
+)
+{
+    if (!dict.found("approach"))
+    {
+        return dgCompressibleBoundaryField::riemann;
+    }
+
+    const word raw(dict.get<word>("approach"));
+
+    if (raw == "riemann" || raw == "wRiemann")
+    {
+        return dgCompressibleBoundaryField::riemann;
+    }
+
+    if (raw == "prescribed" || raw == "wPrescribed")
+    {
+        return dgCompressibleBoundaryField::prescribed;
+    }
+
+    FatalIOErrorInFunction(dict)
+        << "Unknown compressible boundary approach: " << raw << nl
+        << "Valid approaches are: riemann, prescribed" << nl
+        << "(legacy aliases accepted: wRiemann, wPrescribed)"
+        << exit(FatalIOError);
+
+    return dgCompressibleBoundaryField::riemann;
+}
+
 } // End anonymous namespace
 
 dgCompressibleBoundaryField::dgCompressibleBoundaryField
@@ -69,7 +100,8 @@ dgCompressibleBoundaryField::dgCompressibleBoundaryField
     thermo_(thermo),
     dict_(dict),
     coupling_(dict.lookupOrDefault<bool>("coupling", false)),
-    couplePatchName_(word::null)
+    couplePatchName_(word::null),
+    approach_(readCompressibleBoundaryApproach(dict))
 {
     if (dict.found("couplePatch"))
     {

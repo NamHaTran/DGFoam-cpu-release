@@ -26,6 +26,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgCompressibleBoundaryManager.H"
+
 // * * * * * * * * * * * * * Private Member Functions  * * * * * * * * * * * //
 
 template<class UType, class FType>
@@ -112,12 +114,105 @@ Foam::dgConvectiveTerm<UType, FType>::dgConvectiveTerm
 template<class UType, class FType>
 void Foam::dgConvectiveTerm<UType, FType>::updateFlux()
 {
-    termFluxSolver_.computeFlux
+    faceGaussField<FType>& fluxFace = F_.ref().faceField();
+    const objectRegistry& obr = fluxFace.dgMesh()->getFvMesh();
+
+    const dgCompressibleBoundaryManager* compressibleBC = nullptr;
+
+    if
     (
-        cellID_,
-        F_.ref().faceField(),
-        U_.faceField()
-    );
+        obr.foundObject<dgCompressibleBoundaryManager>
+        (
+            "dgCompressibleBoundaryManager"
+        )
+    )
+    {
+        compressibleBC =
+            &obr.lookupObject<dgCompressibleBoundaryManager>
+            (
+                "dgCompressibleBoundaryManager"
+            );
+    }
+
+    bool hasSolverFace = false;
+
+    for (label faceI = 0; faceI < fluxFace.nFaces(); ++faceI)
+    {
+        if (!fluxFace.isBoundary(faceI) || fluxFace.isProcessorPatch(faceI))
+        {
+            hasSolverFace = true;
+            break;
+        }
+
+        // Keep the original all-Riemann behavior for non-compressible users.
+        if (!compressibleBC)
+        {
+            hasSolverFace = true;
+            break;
+        }
+
+        const label patchID = fluxFace.getOwnerPatchID(faceI);
+
+        if
+        (
+            compressibleBC->boundaryField(patchID).fluxApproach()
+         == dgCompressibleBoundaryField::riemann
+        )
+        {
+            hasSolverFace = true;
+            break;
+        }
+    }
+
+    if (hasSolverFace)
+    {
+        termFluxSolver_.computeFlux
+        (
+            cellID_,
+            fluxFace,
+            U_.faceField()
+        );
+    }
+
+    if (!compressibleBC)
+    {
+        return;
+    }
+
+    for (label faceI = 0; faceI < fluxFace.nFaces(); ++faceI)
+    {
+        if (!fluxFace.isBoundary(faceI) || fluxFace.isProcessorPatch(faceI))
+        {
+            continue;
+        }
+
+        const label patchID = fluxFace.getOwnerPatchID(faceI);
+
+        if
+        (
+            compressibleBC->boundaryField(patchID).fluxApproach()
+         != dgCompressibleBoundaryField::prescribed
+        )
+        {
+            continue;
+        }
+
+        const vector& n = fluxFace.normals()[faceI];
+
+        for (label gaussI = 0; gaussI < fluxFace.nGaussPerFace(); ++gaussI)
+        {
+            const FType& FBC = fluxFace.midValueOnFace(faceI, gaussI);
+
+            if constexpr (std::is_same<FType, vector>::value)
+            {
+                fluxFace.fluxOnFace(faceI, gaussI) = (FBC & n)*n;
+            }
+            else
+            {
+                fluxFace.fluxOnFace(faceI, gaussI) = FBC & n;
+            }
+        }
+    }
 }
 
 

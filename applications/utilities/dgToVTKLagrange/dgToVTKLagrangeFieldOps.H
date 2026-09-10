@@ -144,23 +144,18 @@ void scaleHighOrderModes
 
 
 /**
- * \brief Clamp conservative fields to DoF0 using stored limiter theta.
- *
- * Cells satisfying the theta condition and their local face-neighbour cells are
- * clamped.
+ * \brief Retain only DoF0 in cells marked by the limiter.
  */
-void clampConservativeFieldsByTheta
+void smoothConservativeFieldsByLimitedCells
 (
     const dgGeomMesh& dgMesh,
     dgField<scalar>& rhoField,
     dgField<vector>& rhoUField,
     dgField<scalar>& EField,
-    const scalar clampTheta,
-    const volScalarField& theta1Field,
-    const volScalarField& theta2Field
+    const volScalarField& limitedCellsField
 )
 {
-    List<bool> clampCells(dgMesh.nCells(), false);
+    label nSmoothedCells = 0;
 
     for (label cellI = 0; cellI < dgMesh.nCells(); ++cellI)
     {
@@ -171,54 +166,19 @@ void clampConservativeFieldsByTheta
             continue;
         }
 
-        const scalar theta1 = theta1Field.primitiveField()[cellI];
-        const scalar theta2 = theta2Field.primitiveField()[cellI];
-        const bool clampCell =
-            (theta1 >= clampTheta && theta1 < scalar(1))
-         || (theta2 >= clampTheta && theta2 < scalar(1));
-
-        if (clampCell)
-        {
-            clampCells[cellI] = true;
-
-            const labelList& neighbourCells = cellPtr->neighborCells();
-
-            forAll(neighbourCells, neighbourI)
-            {
-                const label neighbourCellI = neighbourCells[neighbourI];
-
-                if
-                (
-                    neighbourCellI >= 0
-                 && neighbourCellI < dgMesh.nCells()
-                 && dgMesh.cells()[neighbourCellI]
-                )
-                {
-                    clampCells[neighbourCellI] = true;
-                }
-            }
-        }
-    }
-
-    label nClampedCells = 0;
-
-    forAll(clampCells, cellI)
-    {
-        if (clampCells[cellI])
+        if (limitedCellsField.primitiveField()[cellI] != scalar(0))
         {
             scaleHighOrderModes(rhoField, cellI, scalar(0));
             scaleHighOrderModes(rhoUField, cellI, scalar(0));
             scaleHighOrderModes(EField, cellI, scalar(0));
-            ++nClampedCells;
+            ++nSmoothedCells;
         }
     }
 
-    reduce(nClampedCells, sumOp<label>());
+    reduce(nSmoothedCells, sumOp<label>());
 
-    Info<< "smoothByClampingTheta " << clampTheta
-        << ": clamped rho/rhoU/E high-order modes to zero in marked cells "
-        << "and their local neighbours, total "
-        << nClampedCells << " cell(s)." << nl;
+    Info<< "smooth: set rho/rhoU/E high-order modes to zero in "
+        << nSmoothedCells << " marked cell(s)." << nl;
 }
 
 
