@@ -67,53 +67,52 @@ dgCompressibleSmoluchowskiTemperatureJump
 }
 
 
+scalar dgCompressibleSmoluchowskiTemperatureJump::jumpLength
+(
+    const dgCompressibleBoundaryState& state
+) const
+{
+    // Mean states
+    const scalar rhoMean = rho_.dof()[state.cellID].dof()[0];
+    const scalar TMean = thermo_.TMean(state.cellID);
+    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+
+    // BC states: TMid is reused from the previous time step
+    const scalar TMid = state.TBC;
+    const scalar pBC = pMean;
+    const scalar rhoBC = thermo_.eos().calcRhoFromPT(pBC, TMid);
+
+    const scalar muBC = thermo_.transport().calcMu(TMid);
+    const scalar Pr = thermo_.transport().calcPr(TMid);
+    const scalar Cp = thermo_.thermo().calcCp(TMid);
+    const scalar Cv = thermo_.thermo().calcCv(TMid);
+    const scalar gamma =
+        useThermoGamma_ ? thermo_.thermo().calcGamma(Cp, Cv) : gamma_;
+    const scalar psiBC = rhoBC/pBC;
+    const scalar nuBC = muBC/rhoBC;
+
+    return
+        nuBC
+       *sqrt(psiBC*constant::mathematical::piByTwo)
+       *scalar(2)*gamma/(Pr*(gamma + scalar(1)))
+       *(scalar(2) - accommodationCoeff_)/accommodationCoeff_;
+}
+
+
 scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
 (
     const dgCompressibleBoundaryState& state,
     const scalar Twall
 ) const
 {
-    /*
-     * Smoluchowski temperature jump:
-     *
-     *   L_T = nu sqrt((rho/p) pi/2)
-     *       * 2 gamma/(Pr (gamma + 1))
-     *       * (2 - alphaT)/alphaT
-     *
-     * with alphaT = accommodationCoeff_.  The Robin interpolation below uses
-     * the cell-mean temperature as the interior anchor,
-     *
-     *   grad_n(T) ~= deltaCoeff (T_b - T_mean),
-     *
-     * and is equivalent to T_b = (T_wall + deltaCoeff L_T T_mean)
-     *                    /(1 + deltaCoeff L_T).
-     */
-    const scalar rhoMean = rho_.dof()[state.cellID].dof()[0];
     const scalar TMean = thermo_.TMean(state.cellID);
-    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
-
-    const scalar muMean = thermo_.transport().calcMu(TMean);
-    const scalar Pr = thermo_.transport().calcPr(TMean);
-    const scalar Cp = thermo_.thermo().calcCp(TMean);
-    const scalar Cv = thermo_.thermo().calcCv(TMean);
-    const scalar gamma =
-        useThermoGamma_ ? thermo_.thermo().calcGamma(Cp, Cv) : gamma_;
-    const scalar psiMean = rhoMean/pMean;
-    const scalar nuMean = muMean/rhoMean;
-
-    const scalar jumpLength =
-        nuMean
-       *sqrt(psiMean*constant::mathematical::piByTwo)
-       *scalar(2)*gamma/(Pr*(gamma + scalar(1)))
-       *(scalar(2) - accommodationCoeff_)/accommodationCoeff_;
+    const scalar localJumpLength = jumpLength(state);
 
     const scalar valueFraction =
-        scalar(1)/(scalar(1) + state.normalDeltaCoeff*jumpLength);
+        scalar(1)/(scalar(1) + state.normalDeltaCoeff*localJumpLength);
 
     const scalar TJumpValue =
         valueFraction*Twall + (scalar(1) - valueFraction)*TMean;
-
-    writeBoundaryTemperature(state, TJumpValue);
 
     return TJumpValue;
 }

@@ -446,6 +446,26 @@ public:
         vector& gradPBC
     ) const;
 
+    /**
+     * \brief Prepare cached data for one conservative boundary update.
+     *
+     * \details
+     * The base implementation performs no work. Derived conditions may
+     * override this method to assemble values shared by their ghost-state and
+     * prescribed-boundary updates.
+     */
+    virtual void prepare
+    (
+        const label,
+        const label,
+        const label,
+        const vector&,
+        const scalar,
+        const vector&,
+        const scalar
+    ) const
+    {}
+
     virtual void updateConservativeGhostState
     (
         const label cellID,

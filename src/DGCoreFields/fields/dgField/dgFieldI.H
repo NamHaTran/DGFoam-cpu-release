@@ -55,7 +55,7 @@ dgField<Type>::dgField
     const dgGeomMesh& mesh,
     bool hasDof,
     bool declareMeanField,
-    bool declareFVMField
+    bool /*declareFVMField*/
 )
 :
     regIOobject(io),
@@ -65,8 +65,10 @@ dgField<Type>::dgField
     gaussFields_(),
     declareMeanField_(declareMeanField),
     meanFieldPtr_(nullptr),
+    /*
     declareFVMField_(declareFVMField),
     FVMFieldPtr_(nullptr),
+    */
     procSyncPtr_(nullptr)
 {
     const label nCells = mesh_.nCells();
@@ -136,6 +138,7 @@ dgField<Type>::dgField
         }
     }
 
+    /*
     if (declareFVMField_)
     {
         FVMFieldPtr_.reset
@@ -160,6 +163,7 @@ dgField<Type>::dgField
             updateFVMField();
         }
     }
+    */
 }
 
 // * * * * * * * * * Member Functions  * * * * * * * * //
@@ -203,6 +207,50 @@ dgField<Type>::cellAverageVolField() const
 }
 
 template<class Type>
+Type dgField<Type>::mean(const label cellI) const
+{
+    if (cellI < 0 || cellI >= gaussFields_.size())
+    {
+        FatalErrorInFunction
+            << "Cell index " << cellI << " is out of range [0, "
+            << gaussFields_.size() - 1 << "] for field " << this->name()
+            << abort(FatalError);
+    }
+
+    if (dofPtr_)
+    {
+        return (*dofPtr_)[cellI].dof()[0];
+    }
+
+    const dgGeomCell& cell = *mesh_.cells()[cellI];
+    const cellGaussField<Type>& cellField =
+        gaussFields_[cellI].cellField();
+    const List<scalar>& weights = cell.weights();
+    const List<scalar>& J3D = cell.J3D();
+
+    Type integral = pTraits<Type>::zero;
+    scalar totalWeight = 0.0;
+
+    forAll(weights, gpI)
+    {
+        const scalar quadWeight = weights[gpI]*J3D[gpI];
+        integral += cellField[gpI]*quadWeight;
+        totalWeight += quadWeight;
+    }
+
+    if (mag(totalWeight) <= SMALL)
+    {
+        FatalErrorInFunction
+            << "Non-positive quadrature weight while calculating mean of "
+            << "field " << this->name() << " in cell " << cellI << nl
+            << abort(FatalError);
+    }
+
+    return integral/totalWeight;
+}
+
+
+template<class Type>
 void dgField<Type>::updateMeanField
 (
     GeometricField<Type, fvPatchField, volMesh>& avgField
@@ -211,14 +259,6 @@ void dgField<Type>::updateMeanField
     forAll(gaussFields_, cellI)
     {
         updateMeanFieldCell(avgField, cellI);
-    }
-
-    typename GeometricField<Type, fvPatchField, volMesh>::Boundary&
-        boundaryField = avgField.boundaryFieldRef();
-
-    forAll(boundaryField, patchI)
-    {
-        boundaryField[patchI] = boundaryField[patchI].patchInternalField();
     }
 }
 
@@ -262,8 +302,56 @@ void dgField<Type>::updateMeanFieldCell
     }
 
     avgField[cellI] = integral/totalWeight;
+
+    const faceGaussField<Type>& faceField = gaussFields_[cellI].faceField();
+
+    for (label localFaceI = 0; localFaceI < faceField.nFaces(); ++localFaceI)
+    {
+        if
+        (
+            !faceField.isBoundary(localFaceI)
+         || faceField.isProcessorPatch(localFaceI)
+        )
+        {
+            continue;
+        }
+
+        const dgGeomFace& face = *faceField.faces()[localFaceI];
+        const List<scalar>& faceWeights = face.weights();
+        const List<scalar>& J2D = face.J2D();
+        Type faceIntegral = pTraits<Type>::zero;
+        scalar totalFaceWeight = 0.0;
+
+        forAll(faceWeights, gaussI)
+        {
+            const scalar quadWeight = faceWeights[gaussI]*J2D[gaussI];
+            faceIntegral +=
+                faceField.midValueOnFace(localFaceI, gaussI)*quadWeight;
+            totalFaceWeight += quadWeight;
+        }
+
+        if (mag(totalFaceWeight) <= SMALL)
+        {
+            FatalErrorInFunction
+                << "Non-positive face quadrature weight while writing "
+                << "averaged field " << this->name() << " on face "
+                << faceField.globalFaceID(localFaceI) << nl
+                << abort(FatalError);
+        }
+
+        const label patchI = faceField.getOwnerPatchID(localFaceI);
+        const label patchFaceI = mesh_.getLocalFaceID
+        (
+            faceField.globalFaceID(localFaceI),
+            patchI
+        );
+
+        avgField.boundaryFieldRef()[patchI][patchFaceI] =
+            faceIntegral/totalFaceWeight;
+    }
 }
 
+/*
 template<class Type>
 void dgField<Type>::updateFVMField() const
 {
@@ -322,6 +410,7 @@ void dgField<Type>::updateFVMField() const
         }
     }
 }
+*/
 
 template<class Type>
 void dgField<Type>::updateMeanField() const
@@ -346,14 +435,6 @@ void dgField<Type>::updateMeanFieldCellIfPresent(const label cellI) const
     }
 
     updateMeanFieldCell(meanFieldPtr_(), cellI);
-
-    typename GeometricField<Type, fvPatchField, volMesh>::Boundary&
-        boundaryField = meanFieldPtr_().boundaryFieldRef();
-
-    forAll(boundaryField, patchI)
-    {
-        boundaryField[patchI] = boundaryField[patchI].patchInternalField();
-    }
 }
 
 template<class Type>
@@ -408,12 +489,14 @@ void dgField<Type>::setGaussField
 template<class Type>
 bool dgField<Type>::writeData(Ostream& os) const
 {
+    /*
     if (declareFVMField_)
     {
         updateFVMField();
 
         return FVMFieldPtr_().writeData(os);
     }
+    */
 
     if (declareMeanField_)
     {
@@ -437,12 +520,14 @@ bool dgField<Type>::writeObject
         dofPtr_->write();
     }
 
+    /*
     if (declareFVMField_)
     {
         updateFVMField();
 
         return FVMFieldPtr_().writeObject(streamOpt, writeOnProc);
     }
+    */
 
     if (declareMeanField_)
     {

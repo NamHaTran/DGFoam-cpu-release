@@ -37,7 +37,6 @@ License
 #include "gpuDgCompressibleTemperatureJumpConfig.H"
 #include "runTimeSelectionTables.H"
 #include "scalar.H"
-#include "volFieldsFwd.H"
 #include "word.H"
 
 namespace Foam
@@ -81,19 +80,6 @@ protected:
 
     /// Model dictionary retained for diagnostics and derived classes.
     const dictionary dict_;
-
-    /// Optional OpenFOAM field updated on this patch with the computed jump temperature.
-    volScalarField* TFieldPtr_;
-
-    /// Optional OpenFOAM field name used for patch-value post-processing.
-    word TFieldName_;
-
-    /// Write the computed wall-adjacent temperature onto the configured patch field.
-    void writeBoundaryTemperature
-    (
-        const dgCompressibleBoundaryState& state,
-        const scalar T
-    ) const;
 
 public:
 
@@ -159,23 +145,23 @@ public:
         const scalar Twall
     ) const = 0;
 
+    /**
+     * \brief Return the temperature-jump length at a boundary Gauss point.
+     *
+     * \param state Boundary state used to evaluate local thermophysical
+     *     properties.
+     * \return Coefficient multiplying the wall-normal temperature gradient.
+     */
+    virtual scalar jumpLength
+    (
+        const dgCompressibleBoundaryState& state
+    ) const = 0;
+
     /// Pack the selected model ID and coefficients for GPU-side dispatch.
     virtual void writeGpuConfig
     (
         dgDeviceCompressibleTemperatureJumpConfig& config
     ) const = 0;
-
-    /// Return true when this model mirrors its result into an OpenFOAM field.
-    bool writesBoundaryTemperatureField() const
-    {
-        return TFieldPtr_ != nullptr;
-    }
-
-    /// Return the configured OpenFOAM field name used for T-jump output.
-    const word& boundaryTemperatureFieldName() const
-    {
-        return TFieldName_;
-    }
 };
 
 } // End namespace Foam

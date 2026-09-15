@@ -86,6 +86,9 @@ struct dgCompressibleBoundaryState
     /// Exterior/ghost total energy per volume.
     scalar EPlus;
 
+    /// Boundary temperature at the face Gauss point.
+    scalar TBC;
+
     /// Interior velocity-gradient tensor.
     tensor gradUMinus;
 
@@ -106,6 +109,7 @@ struct dgCompressibleBoundaryState
         rhoPlus(Zero),
         rhoUPlus(Zero),
         EPlus(Zero),
+        TBC(Zero),
         gradUMinus(Zero),
         gradTMinus(Zero)
     {}

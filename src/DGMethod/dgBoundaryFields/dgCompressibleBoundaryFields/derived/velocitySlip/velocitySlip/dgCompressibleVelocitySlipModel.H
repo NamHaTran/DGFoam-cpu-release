@@ -37,7 +37,6 @@ License
 #include "gpuDgCompressibleVelocitySlipConfig.H"
 #include "runTimeSelectionTables.H"
 #include "vector.H"
-#include "volFieldsFwd.H"
 #include "word.H"
 
 namespace Foam
@@ -80,19 +79,6 @@ protected:
 
     /// Model dictionary retained for diagnostics and derived classes.
     const dictionary dict_;
-
-    /// Optional OpenFOAM field updated on this patch with the computed slip velocity.
-    volVectorField* UFieldPtr_;
-
-    /// Optional OpenFOAM field name used for patch-value post-processing.
-    word UFieldName_;
-
-    /// Write the computed wall-adjacent slip velocity onto the configured patch field.
-    void writeBoundaryVelocity
-    (
-        const dgCompressibleBoundaryState& state,
-        const vector& U
-    ) const;
 
 public:
 
@@ -163,18 +149,6 @@ public:
     (
         dgDeviceCompressibleVelocitySlipConfig& config
     ) const = 0;
-
-    /// Return true when this model mirrors its result into an OpenFOAM field.
-    bool writesBoundaryVelocityField() const
-    {
-        return UFieldPtr_ != nullptr;
-    }
-
-    /// Return the configured OpenFOAM field name used for slip output.
-    const word& boundaryVelocityFieldName() const
-    {
-        return UFieldName_;
-    }
 };
 
 } // End namespace Foam

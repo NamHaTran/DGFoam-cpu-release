@@ -31,7 +31,6 @@ License
 #include "dgGeomMesh.H"
 #include "dgThermoConservative.H"
 #include "fvPatch.H"
-#include "volFields.H"
 
 namespace Foam
 {
@@ -52,23 +51,8 @@ dgCompressibleTemperatureJumpModel::dgCompressibleTemperatureJumpModel
     thermo_(thermo),
     rho_(dgMesh_.getFvMesh().lookupObject<dgField<scalar>>("rho")),
     rhoU_(dgMesh_.getFvMesh().lookupObject<dgField<vector>>("rhoU")),
-    dict_(dict),
-    TFieldPtr_(nullptr),
-    TFieldName_(word::null)
-{
-    TFieldName_ = dict.get<word>("TField");
-
-    if (!dgMesh_.getFvMesh().foundObject<volScalarField>(TFieldName_))
-    {
-        FatalIOErrorInFunction(dict)
-            << "Requested TField '" << TFieldName_ << "' was not found "
-            << "in the fvMesh objectRegistry"
-            << exit(FatalIOError);
-    }
-
-    TFieldPtr_ =
-        &dgMesh_.getFvMesh().lookupObjectRef<volScalarField>(TFieldName_);
-}
+    dict_(dict)
+{}
 
 
 autoPtr<dgCompressibleTemperatureJumpModel>
@@ -114,26 +98,6 @@ dgCompressibleTemperatureJumpModel::New
 
     return model;
 }
-
-
-void dgCompressibleTemperatureJumpModel::writeBoundaryTemperature
-(
-    const dgCompressibleBoundaryState& state,
-    const scalar T
-) const
-{
-
-    const label globalFaceID =
-        dgMesh_.cells()[state.cellID]->faces()[state.faceLocalID];
-    const label patchFaceID =
-        dgMesh_.getLocalFaceID(globalFaceID, patch_.index());
-
-    // Boundary volFields only store one value per face.  Since the jump model
-    // is evaluated once per Gauss point, the last Gauss point visited on a
-    // face intentionally overwrites earlier writes for the same face.
-    TFieldPtr_->boundaryFieldRef()[patch_.index()][patchFaceID] = T;
-}
-
 } // End namespace Foam
 
 // ************************************************************************* //

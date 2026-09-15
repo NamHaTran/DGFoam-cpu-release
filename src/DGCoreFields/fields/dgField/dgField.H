@@ -110,10 +110,13 @@ class dgField
         mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>> meanFieldPtr_;
 
         /** \brief Whether to keep a persistent cell-centre FVM volField. */
-        bool declareFVMField_;
+        /* bool declareFVMField_; */
 
         /** \brief Optional persistent FVM volField written by this DG field. */
-        mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>> FVMFieldPtr_;
+        /*
+        mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>>
+            FVMFieldPtr_;
+        */
 
         /**
          * Lazy processor-boundary synchronizer for this field.
@@ -141,7 +144,13 @@ class dgField
             GeometricField<Type, fvPatchField, volMesh>& avgField
         ) const;
 
-        /** \brief Update one cell value in a cell-average volField. */
+        /**
+         * \brief Update one cell and its physical boundary-face values in a
+         * cell-average volField.
+         *
+         * Physical boundary-face values are averaged using the face Gauss
+         * weights and surface Jacobian. Processor faces are not modified.
+         */
         void updateMeanFieldCell
         (
             GeometricField<Type, fvPatchField, volMesh>& avgField,
@@ -155,7 +164,7 @@ class dgField
          * use the mean of the two face-centre traces; other boundary faces
          * use the arithmetic mean of their middle Gauss-point values.
          */
-        void updateFVMField() const;
+        /* void updateFVMField() const; */
 
 public:
 
@@ -177,8 +186,6 @@ public:
          * \param hasDof Set to \c true to allocate a DoF field, or \c false
          *     for Gauss-value-only fields.
          * \param declareMeanField Create a persistent cell-average volField.
-         * \param declareFVMField Create a persistent cell-centre FVM volField
-         *     for writing.
          */
         dgField
         (
@@ -186,7 +193,7 @@ public:
             const dgGeomMesh& mesh,
             bool hasDof = true,
             bool declareMeanField = false,
-            bool declareFVMField = false
+            bool /*declareFVMField*/ = false
         );
 
         /** \brief Copy construction is disabled. */
@@ -258,6 +265,19 @@ public:
         {
             return gaussFields_.size();
         }
+
+        /**
+         * \brief Return the mean value in one cell.
+         *
+         * \details
+         * For fields with DoF storage, the zeroth DoF is returned.  For
+         * Gauss-value-only fields, the mean is evaluated by volume quadrature
+         * using the cell weights and physical-space Jacobian determinants.
+         *
+         * \param cellI Cell index.
+         * \return Cell mean value.
+         */
+        Type mean(const label cellI) const;
 
         /** \brief Return the DG geometric mesh on which the field is defined. */
         inline const dgGeomMesh& dgMesh() const

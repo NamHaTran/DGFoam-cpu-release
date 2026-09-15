@@ -29,18 +29,16 @@ License
 #ifndef Foam_dgCompressibleIsothermoWallBoundaryField_H
 #define Foam_dgCompressibleIsothermoWallBoundaryField_H
 
+#include "autoPtr.H"
 #include "dgCompressibleBoundaryField.H"
-// Temporarily disabled while the no-slip wall state is simplified.
-// #include "autoPtr.H"
-// #include "dgCompressibleBoundaryState.H"
-// #include "gpuDgCompressibleTemperatureJumpConfig.H"
-// #include "gpuDgCompressibleVelocitySlipConfig.H"
+#include "dgCompressibleBoundaryState.H"
+#include "dgField.H"
 
 namespace Foam
 {
 
-// class dgCompressibleTemperatureJumpModel;
-// class dgCompressibleVelocitySlipModel;
+class dgCompressibleTemperatureJumpModel;
+class dgCompressibleVelocitySlipModel;
 
 /*---------------------------------------------------------------------------*\
            Class dgCompressibleIsothermoWallBoundaryField Declaration
@@ -51,22 +49,18 @@ namespace Foam
  * \brief Isothermal no-slip wall condition for compressible DG fields.
  *
  * \details
- * This wall model reconstructs the interior primitive pressure and then
- * imposes a wall state with prescribed temperature and wall velocity.  The
- * optional \c rampTime entry linearly ramps the target wall values from the
- * local owner state:
+ * This wall model reconstructs the owner-cell mean pressure and imposes a
+ * conservative boundary state with prescribed temperature and wall velocity:
  *
  * \f[
  *     \mathbf{U}_b = \mathbf{U}_w, \qquad
  *     T_b = T_w, \qquad
- *     p^+ = p^- .
+ *     p_b = p_{mean} .
  * \f]
  *
- * When \c enableUSlip is true, \f$\mathbf{U}_b\f$ is replaced by the selected
- * velocity-slip model value.  When \c enableTJump is true, \f$T_w\f$ is
- * replaced by the selected temperature-jump model value.  Unlike the
- * adiabatic wall, the owner temperature gradient is passed through the
- * reusable boundary state, so Maxwell thermal creep can use it.
+ * Optional velocity-slip and temperature-jump models are evaluated during
+ * \c prepare() and their results are cached for the current Gauss point.  If a
+ * model is disabled, its cached value is set to the prescribed wall value.
  *
  * The interior pressure is recovered from the conservative interior state via
  *
@@ -83,16 +77,14 @@ namespace Foam
  *     p^- = p(\rho^-, T^-).
  * \f]
  *
- * The ghost conservative state is then obtained from
- * \f$(p^+, T^+, \mathbf{U}^+)\f$ using the active thermodynamic model.
+ * Each ghost conservative component is mirrored about this boundary state:
+ * \f$\mathbf{Q}^+ = 2\mathbf{Q}_b - \mathbf{Q}^-\f$.
  *
  * Required/optional dictionary entries:
  * \verbatim
  * TValue                    300;       // Required fixed wall temperature
- * rampTime                  0;         // Optional linear ramp duration
- * weakEnforcement           false;     // Optional weak ghost values near tangential flow
- * weakEnforcementTangentialAngleTolDeg 5;    // Optional angular tolerance around 90 deg
- * weakEnforcementTangentialMinSpeed 1e-6;    // Optional minimum speed for angle test
+ * UField                    U;         // Optional velocity field name
+ * TField                    T;         // Optional temperature field name
  * enableUSlip               false;     // Optional velocity-slip correction
  * USlipModel                Maxwell;   // Required only when enableUSlip true
  * USlipCoefficients         { ... }    // Optional model coefficients
@@ -108,10 +100,21 @@ class dgCompressibleIsothermoWallBoundaryField
 {
 private:
 
-    /** \brief Prescribed wall temperature. */
-    scalar TValue_;
+    /** \brief Name of the velocity field. */
+    word UField_;
 
-#if 0 // Temporarily disabled while USlip and TJump support is migrated.
+    /** \brief Name of the temperature field. */
+    word TField_;
+
+    /** \brief Velocity field. */
+    const dgField<vector>& U_;
+
+    /** \brief Temperature field. */
+    const dgField<scalar>& T_;
+
+    /** \brief Prescribed wall temperature. */
+    scalar TWall_;
+
     /** \brief Enable run-time selectable velocity-slip model. */
     bool enableUSlip_;
 
@@ -119,7 +122,7 @@ private:
     bool enableTJump_;
 
     /** \brief Prescribed wall velocity used as no-slip/slip reference. */
-    vector Uwall_;
+    vector UWall_;
 
     /** \brief Optional velocity-slip model, allocated only when enabled. */
     autoPtr<dgCompressibleVelocitySlipModel> USlipModel_;
@@ -127,17 +130,20 @@ private:
     /** \brief Optional temperature-jump model, allocated only when enabled. */
     autoPtr<dgCompressibleTemperatureJumpModel> TJumpModel_;
 
-    /** \brief Packed GPU-side velocity-slip configuration for this patch. */
-    dgDeviceCompressibleVelocitySlipConfig gpuUSlipConfig_;
+    /** \brief Velocity-slip value prepared for the current Gauss point. */
+    mutable vector Uslip_;
 
-    /** \brief Packed GPU-side temperature-jump configuration for this patch. */
-    dgDeviceCompressibleTemperatureJumpConfig gpuTJumpConfig_;
+    /** \brief Temperature-jump value prepared for the current Gauss point. */
+    mutable scalar Tjump_;
 
-    /** \brief Optional OpenFOAM field name used for GPU-slip post-processing. */
-    word USlipFieldName_;
+    /** \brief Conservative density prepared for the current Gauss point. */
+    mutable scalar rhoBC_;
 
-    /** \brief Optional OpenFOAM field name used for GPU temperature-jump output. */
-    word TJumpFieldName_;
+    /** \brief Conservative momentum prepared for the current Gauss point. */
+    mutable vector rhoUBC_;
+
+    /** \brief Conservative total energy prepared for the current Gauss point. */
+    mutable scalar EBC_;
 
     /**
      * \brief Return the finite-volume normal distance coefficient for a face.
@@ -153,12 +159,39 @@ private:
     ) const;
 
     /**
+     * \brief Correct the physical temperature-gradient boundary value.
+     *
+     * \details
+     * Retains the owner-side tangential temperature gradient and replaces its
+     * normal component with the gradient obtained from the configured
+     * temperature-jump model.
+     */
+    template<class GradUType>
+    inline void updatePrimitiveGradFieldBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const GradUType& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        GradUType& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const;
+
+    /**
      * \brief Gather all quantities required by reusable slip/jump models.
      *
      * \details
      * The state includes owner conservative variables, optional ghost
      * placeholders, wall normal, patch distance coefficient, and owner-side
      * velocity/temperature gradients at the same Gauss point.
+     *
+     * \param TBC Boundary temperature at the face Gauss point.
      */
     dgCompressibleBoundaryState makeBoundaryState
     (
@@ -169,38 +202,11 @@ private:
         const scalar rhoMinus,
         const vector& rhoUMinus,
         const scalar EMinus,
+        const scalar TBC,
         const scalar rhoPlus = Zero,
         const vector& rhoUPlus = vector::zero,
         const scalar EPlus = Zero
     ) const;
-
-    /**
-     * \brief Compute the target wall velocity.
-     *
-     * \details
-     * Returns \c Uwall_ when slip is disabled, otherwise delegates to the
-     * selected velocity-slip model.
-     */
-    vector wallVelocity
-    (
-        const dgCompressibleBoundaryState& state,
-        const vector& UMinus
-    ) const;
-
-    /**
-     * \brief Compute the target wall temperature.
-     *
-     * \details
-     * Returns \c TValue_ when temperature jump is disabled, otherwise delegates
-     * to the selected temperature-jump model using \c TValue_ as the wall
-     * reference temperature.
-     */
-    scalar wallTemperature
-    (
-        const dgCompressibleBoundaryState& state,
-        const scalar TMinus
-    ) const;
-#endif
 
 public:
 
@@ -219,8 +225,7 @@ public:
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *
      * \details
-     * Reads fixed wall temperature, optional ramp/velocity enforcement
-     * settings, and constructs the optional slip/jump models.
+     * Reads fixed wall values and constructs the optional slip/jump models.
      */
     dgCompressibleIsothermoWallBoundaryField
     (
@@ -234,13 +239,36 @@ public:
     virtual ~dgCompressibleIsothermoWallBoundaryField() = default;
 
     /**
+     * \brief Prepare slip, jump, and conservative boundary values.
+     *
+     * \details
+     * Evaluates the enabled wall models for the current Gauss point and
+     * caches the conservative wall state used by both update methods.
+     *
+     * \param cellID Owner cell index.
+     * \param faceLocalID Local face index on the owner cell.
+     * \param localGauss Local Gauss-point index on the face.
+     * \param n Outward unit normal of the owner cell.
+     * \param rhoMinus Interior density.
+     * \param rhoUMinus Interior momentum.
+     * \param EMinus Interior total energy.
+     */
+    virtual void prepare
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const scalar rhoMinus,
+        const vector& rhoUMinus,
+        const scalar EMinus
+    ) const override;
+
+    /**
      * \brief Build the conservative ghost state for the isothermal wall.
      *
      * \details
-     * Reconstructs \f$T^-\f$ from the owner state, evaluates target
-     * velocity/temperature including optional slip/jump corrections, applies
-     * the ramp fraction, and converts the ghost primitive state to
-     * conservative form.
+     * Mirrors each conservative component about its prepared boundary value.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.
@@ -271,8 +299,7 @@ public:
      * \brief Build the conservative value used as the primitive boundary state.
      *
      * \details
-     * Stores the ramped target wall state directly, without the mirrored ghost
-     * values used for strong enforcement.
+     * Copies the conservative state cached by \c prepare().
      */
     virtual void updateConservativeBCValue
     (
@@ -288,40 +315,59 @@ public:
         scalar& EBC
     ) const override;
 
+    /** \brief Correct primitive gradients at the physical wall boundary. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        tensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    /** \brief Correct primitive gradients at the physical wall boundary. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        symmTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    /** \brief Correct primitive gradients at the physical wall boundary. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        sphericalTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
-
-#if 0 // Temporarily disabled while USlip and TJump support is migrated.
-    bool enableUSlip() const
-    {
-        return enableUSlip_;
-    }
-
-    bool enableTJump() const
-    {
-        return enableTJump_;
-    }
-
-    const dgDeviceCompressibleVelocitySlipConfig& gpuUSlipConfig() const
-    {
-        return gpuUSlipConfig_;
-    }
-
-    const dgDeviceCompressibleTemperatureJumpConfig& gpuTJumpConfig() const
-    {
-        return gpuTJumpConfig_;
-    }
-
-    const word& USlipOutputFieldName() const
-    {
-        return USlipFieldName_;
-    }
-
-    const word& TJumpOutputFieldName() const
-    {
-        return TJumpFieldName_;
-    }
-#endif
 };
 
 } // End namespace Foam

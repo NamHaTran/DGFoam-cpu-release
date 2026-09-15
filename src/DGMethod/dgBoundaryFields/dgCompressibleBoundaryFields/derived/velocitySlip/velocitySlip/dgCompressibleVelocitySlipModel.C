@@ -31,7 +31,6 @@ License
 #include "dgGeomMesh.H"
 #include "dgThermoConservative.H"
 #include "fvPatch.H"
-#include "volFields.H"
 
 namespace Foam
 {
@@ -52,23 +51,8 @@ dgCompressibleVelocitySlipModel::dgCompressibleVelocitySlipModel
     thermo_(thermo),
     rho_(dgMesh_.getFvMesh().lookupObject<dgField<scalar>>("rho")),
     rhoU_(dgMesh_.getFvMesh().lookupObject<dgField<vector>>("rhoU")),
-    dict_(dict),
-    UFieldPtr_(nullptr),
-    UFieldName_(word::null)
-{
-    UFieldName_ = dict.get<word>("UField");
-
-    if (!dgMesh_.getFvMesh().foundObject<volVectorField>(UFieldName_))
-    {
-        FatalIOErrorInFunction(dict)
-            << "Requested UField '" << UFieldName_ << "' was not found "
-            << "in the fvMesh objectRegistry"
-            << exit(FatalIOError);
-    }
-
-    UFieldPtr_ =
-        &dgMesh_.getFvMesh().lookupObjectRef<volVectorField>(UFieldName_);
-}
+    dict_(dict)
+{}
 
 
 autoPtr<dgCompressibleVelocitySlipModel>
@@ -114,25 +98,6 @@ dgCompressibleVelocitySlipModel::New
 
     return model;
 }
-
-
-void dgCompressibleVelocitySlipModel::writeBoundaryVelocity
-(
-    const dgCompressibleBoundaryState& state,
-    const vector& U
-) const
-{
-    const label globalFaceID =
-        dgMesh_.cells()[state.cellID]->faces()[state.faceLocalID];
-    const label patchFaceID =
-        dgMesh_.getLocalFaceID(globalFaceID, patch_.index());
-
-    // Boundary volFields only store one value per face.  Since the slip model
-    // is evaluated once per Gauss point, the last Gauss point visited on a
-    // face intentionally overwrites earlier writes for the same face.
-    UFieldPtr_->boundaryFieldRef()[patch_.index()][patchFaceID] = U;
-}
-
 } // End namespace Foam
 
 // ************************************************************************* //

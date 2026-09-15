@@ -99,6 +99,18 @@ public:
         const scalar Twall
     ) const override;
 
+    /**
+     * \brief Compute the local Smoluchowski temperature-jump length.
+     *
+     * \param state Boundary state containing the cell and boundary
+     *     temperature.
+     * \return Coefficient multiplying the wall-normal temperature gradient.
+     */
+    virtual scalar jumpLength
+    (
+        const dgCompressibleBoundaryState& state
+    ) const override;
+
     virtual void writeGpuConfig
     (
         dgDeviceCompressibleTemperatureJumpConfig& config
