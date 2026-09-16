@@ -25,15 +25,15 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 File
-    isothermoWallUpdatePrimitiveFieldStatesI.H
+    uSlipTJumpUpdatePrimitiveFieldStatesI.H
 
 Description
-    Physical primitive-gradient values for the compressible isothermal wall.
+    Physical primitive-gradient values for the compressible slip/jump wall.
 
 \*---------------------------------------------------------------------------*/
 
 template<class GradUType>
-inline void dgCompressibleIsothermoWallBoundaryField::
+inline void dgCompressibleUSlipTJumpBoundaryField::
 updatePrimitiveGradFieldBCValue
 (
     const label cellID,
@@ -88,8 +88,8 @@ updatePrimitiveGradFieldBCValue
 }
 
 
-#define FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_BC(Type) \
-void dgCompressibleIsothermoWallBoundaryField:: \
+#define FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC(Type) \
+void dgCompressibleUSlipTJumpBoundaryField:: \
 updatePrimitiveGradientBCValue \
 ( \
     const label cellID, \
@@ -114,10 +114,10 @@ updatePrimitiveGradientBCValue \
     ); \
 }
 
-FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_BC(tensor)
-FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_BC(symmTensor)
-FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_BC(sphericalTensor)
+FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC(tensor)
+FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC(symmTensor)
+FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC(sphericalTensor)
 
-#undef FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_BC
+#undef FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC
 
 // ************************************************************************* //

@@ -613,6 +613,7 @@ dgCompressibleZeroGradientBoundaryField
 Derived rarefied-flow-related boundary modules include:
 
 ```text
+dgCompressibleUSlipTJumpBoundaryField
 dgCompressibleMachInletKnudsenOutletCouplingBoundaryField
 velocitySlip/Maxwell/dgCompressibleMaxwellVelocitySlip.C
 temperatureJump/Smoluchowski/dgCompressibleSmoluchowskiTemperatureJump.C

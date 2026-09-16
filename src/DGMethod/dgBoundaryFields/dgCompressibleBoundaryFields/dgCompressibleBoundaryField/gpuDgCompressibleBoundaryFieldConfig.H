@@ -12,6 +12,7 @@
 #include "gpuDgCompressibleSlipWallBoundaryFieldConfig.H"
 #include "gpuDgCompressibleAdiabaticWallBoundaryFieldConfig.H"
 #include "gpuDgCompressibleIsothermoWallBoundaryFieldConfig.H"
+#include "gpuDgCompressibleUSlipTJumpBoundaryFieldConfig.H"
 #include "gpuDgCompressiblePressureOutflowBoundaryFieldConfig.H"
 #include "gpuDgCompressiblePressureMachTemperatureBoundaryFieldConfig.H"
 #include "gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"
@@ -41,6 +42,7 @@ struct dgDeviceCompressibleBoundaryFieldConfig
         dgDeviceCompressibleSlipWallBoundaryFieldParams slipWall;
         dgDeviceCompressibleAdiabaticWallBoundaryFieldParams adiabaticWall;
         dgDeviceCompressibleIsothermoWallBoundaryFieldParams isothermoWall;
+        dgDeviceCompressibleUSlipTJumpBoundaryFieldParams uSlipTJump;
         dgDeviceCompressiblePressureOutflowBoundaryFieldParams pressureOutflow;
         dgDeviceCompressiblePressureMachTemperatureBoundaryFieldParams pressureMachTemperature;
         dgDeviceCompressibleRiemannInvariantBoundaryFieldParams riemannInvariant;

@@ -12,9 +12,9 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeGhostState
     scalar& EPlus
 ) const
 {
-    rhoPlus = rhoMinus;//2*rhoBC_ - rhoMinus;
-    rhoUPlus = -rhoUMinus;//2*rhoUBC_ - rhoUMinus;
-    EPlus = EMinus;//2*EBC_ - EMinus;
+    rhoPlus = rhoMinus;
+    rhoUPlus = -rhoUMinus;
+    EPlus = EMinus;
 }
 
 

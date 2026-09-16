@@ -48,7 +48,7 @@ boundaryField
 
     wall
     {
-        type            compressible::isothermoWall;
+        type            compressible::USlipTJump;
         TValue      	500;
         rampTime	1e-6;
         weakEnforcement false;

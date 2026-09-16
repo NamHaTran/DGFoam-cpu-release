@@ -76,7 +76,8 @@ These are the currently available boundary-condition types for `DGCompressibleFo
 | `compressible::slipWall` | wall | Inviscid slip wall |
 | `compressible::symmetry` | symmetry | Symmetry boundary |
 | `compressible::adiabaticWall` | wall | Viscous wall with adiabatic thermal behavior |
-| `compressible::isothermoWall` | wall | Viscous wall with prescribed wall temperature |
+| `compressible::isothermoWall` | wall | Isothermal wall with prescribed temperature and velocity |
+| `compressible::USlipTJump` | wall | Viscous wall with prescribed wall temperature and optional slip/jump models |
 
 ### 3.1 `compressible::fixedValue`
 
@@ -255,7 +256,7 @@ wall
 
 ### 3.9 `compressible::isothermoWall`
 
-Applies a viscous wall with prescribed wall temperature. Optional velocity slip and temperature jump can be enabled.
+Applies a viscous wall with prescribed wall temperature and velocity.
 
 ```text
 wall
@@ -273,9 +274,27 @@ wall
 | `weakEnforcement` | bool | no | `false` | enable weak wall enforcement |
 | `weakEnforcementTangentialAngleTolDeg` | scalar | no | `5.0` | angle tolerance in degrees |
 | `weakEnforcementTangentialMinSpeed` | scalar | no | `1e-6` | minimum speed for weak-enforcement check |
+| `Uwall` | vector | no | `(0 0 0)` | wall velocity |
+
+### 3.10 `compressible::USlipTJump`
+
+Applies a viscous wall with prescribed wall temperature and optional velocity slip and temperature jump.
+
+```text
+wall
+{
+    type        compressible::USlipTJump;
+    TValue      300;
+    Uwall       (0 0 0);
+}
+```
+
+| Entry | Type | Required | Default | Meaning |
+|---|---|---|---|---|
+| `TValue` | scalar | yes | none | prescribed wall temperature |
+| `Uwall` | vector | no | `(0 0 0)` | wall velocity |
 | `enableUSlip` | bool | no | `false` | enable velocity-slip model |
 | `enableTJump` | bool | no | `false` | enable temperature-jump model |
-| `Uwall` | vector | no | `(0 0 0)` | wall velocity |
 | `USlipModel` | word | when `enableUSlip true` | none | velocity-slip model type |
 | `USlipCoefficients` | dictionary | no | empty | coefficients for `USlipModel` |
 | `TJumpModel` | word | when `enableTJump true` | none | temperature-jump model type |
@@ -294,7 +313,7 @@ Example:
 ```text
 wall
 {
-    type            compressible::isothermoWall;
+    type            compressible::USlipTJump;
     TValue          300;
     enableUSlip     true;
     enableTJump     true;

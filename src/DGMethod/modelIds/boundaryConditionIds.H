@@ -69,7 +69,8 @@ SourceFiles
     Model(dgCompressiblePressureOutflowBoundaryField, 7)             \
     Model(dgCompressiblePressureMachTemperatureBoundaryField, 8)     \
     Model(dgCompressibleRiemannInvariantBoundaryField, 9)            \
-    Model(dgCompressibleMachInletKnudsenOutletCouplingBoundaryField, 10)
+    Model(dgCompressibleMachInletKnudsenOutletCouplingBoundaryField, 10) \
+    Model(dgCompressibleUSlipTJumpBoundaryField, 11)
 
 namespace Foam
 {

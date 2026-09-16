@@ -50,24 +50,9 @@ boundaryField
     {
         type            compressible::isothermoWall;
         TValue      	500;
+        Uwall           (0 0 0);
         rampTime	1e-6;
         weakEnforcement false;
-        
-        enableUSlip     no;
-	    USlipModel      Maxwell;
-	    USlipCoefficients
-	    {
-		accommodationCoeff 1;
-		thermalCreep yes;
-	    }
-
-	    enableTJump     no;
-	    TJumpModel      Smoluchowski;
-	    TJumpCoefficients
-	    {
-		accommodationCoeff 1;
-		useThermoGamma yes;
-	    }
     }
 
     symmetryBottom
