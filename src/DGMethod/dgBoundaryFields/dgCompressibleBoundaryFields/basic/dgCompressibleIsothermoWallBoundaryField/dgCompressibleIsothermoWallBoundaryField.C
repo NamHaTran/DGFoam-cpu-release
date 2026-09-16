@@ -63,12 +63,27 @@ dgCompressibleIsothermoWallBoundaryField
     UWall_(dict.lookupOrDefault<vector>("Uwall", vector::zero)),
     USlipModel_(nullptr),
     TJumpModel_(nullptr),
+    gpuUSlipConfig_(),
+    gpuTJumpConfig_(),
     Uslip_(UWall_),
     Tjump_(TWall_),
     rhoBC_(Zero),
     rhoUBC_(Zero),
     EBC_(Zero)
 {
+    gpuUSlipConfig_.modelId =
+        derivedBoundaryVelocitySlipIds::toLabel
+        (
+            derivedBoundaryVelocitySlipIds::velocitySlipModel::
+                velocitySlipBase
+        );
+    gpuTJumpConfig_.modelId =
+        derivedBoundaryTemperatureJumpIds::toLabel
+        (
+            derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
+                temperatureJumpBase
+        );
+
     if (enableUSlip_)
     {
         const dictionary& coeffDict =
@@ -84,6 +99,7 @@ dgCompressibleIsothermoWallBoundaryField
             thermo,
             coeffDict
         );
+        USlipModel_->writeGpuConfig(gpuUSlipConfig_);
     }
 
     if (enableTJump_)
@@ -101,6 +117,7 @@ dgCompressibleIsothermoWallBoundaryField
             thermo,
             coeffDict
         );
+        TJumpModel_->writeGpuConfig(gpuTJumpConfig_);
     }
 }
 

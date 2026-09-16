@@ -33,6 +33,8 @@ License
 #include "dgCompressibleBoundaryField.H"
 #include "dgCompressibleBoundaryState.H"
 #include "dgField.H"
+#include "gpuDgCompressibleTemperatureJumpConfig.H"
+#include "gpuDgCompressibleVelocitySlipConfig.H"
 
 namespace Foam
 {
@@ -129,6 +131,12 @@ private:
 
     /** \brief Optional temperature-jump model, allocated only when enabled. */
     autoPtr<dgCompressibleTemperatureJumpModel> TJumpModel_;
+
+    /** \brief Packed GPU-side velocity-slip configuration for this patch. */
+    dgDeviceCompressibleVelocitySlipConfig gpuUSlipConfig_;
+
+    /** \brief Packed GPU-side temperature-jump configuration for this patch. */
+    dgDeviceCompressibleTemperatureJumpConfig gpuTJumpConfig_;
 
     /** \brief Velocity-slip value prepared for the current Gauss point. */
     mutable vector Uslip_;
@@ -368,6 +376,30 @@ public:
 
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
+
+    /** \brief Return whether the velocity-slip model is enabled. */
+    bool enableUSlip() const
+    {
+        return enableUSlip_;
+    }
+
+    /** \brief Return whether the temperature-jump model is enabled. */
+    bool enableTJump() const
+    {
+        return enableTJump_;
+    }
+
+    /** \brief Return the packed GPU velocity-slip configuration. */
+    const dgDeviceCompressibleVelocitySlipConfig& gpuUSlipConfig() const
+    {
+        return gpuUSlipConfig_;
+    }
+
+    /** \brief Return the packed GPU temperature-jump configuration. */
+    const dgDeviceCompressibleTemperatureJumpConfig& gpuTJumpConfig() const
+    {
+        return gpuTJumpConfig_;
+    }
 };
 
 } // End namespace Foam

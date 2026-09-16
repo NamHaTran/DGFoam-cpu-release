@@ -51,12 +51,6 @@ inline void writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
 {
     params.TValue = dict.get<scalar>("TValue");
     params.rampTime = dict.lookupOrDefault<scalar>("rampTime", 0);
-    params.weakEnforcement =
-        dict.lookupOrDefault<bool>("weakEnforcement", false);
-    params.tangentialAngleTolDeg =
-        dict.lookupOrDefault<scalar>("weakEnforcementTangentialAngleTolDeg", 5.0);
-    params.tangentialMinSpeed =
-        dict.lookupOrDefault<scalar>("weakEnforcementTangentialMinSpeed", 1e-6);
     detail::setGpuIsothermoWallVector
     (
         params.Uwall,
@@ -78,20 +72,6 @@ inline void writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
                 temperatureJumpBase
         );
 
-    if (params.enableUSlip)
-    {
-        WarningInFunction
-            << "Patch boundary condition " << conditionType
-            << " enables USlip but its packed model config must be supplied by "
-            << "the owning wall boundary object." << nl;
-    }
-    if (params.enableTJump)
-    {
-        WarningInFunction
-            << "Patch boundary condition " << conditionType
-            << " enables TJump but its packed model config must be supplied by "
-            << "the owning wall boundary object." << nl;
-    }
     if (params.rampTime > SMALL)
     {
         WarningInFunction
