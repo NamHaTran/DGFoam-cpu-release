@@ -60,9 +60,8 @@ class dgCompressibleVelocitySlipModel;
  *     p_b = p_{mean} .
  * \f]
  *
- * Optional velocity-slip and temperature-jump models are evaluated during
- * \c prepare() and their results are cached for the current Gauss point.  If a
- * model is disabled, its cached value is set to the prescribed wall value.
+ * Velocity-slip and temperature-jump models are evaluated during
+ * \c prepare() and their results are cached for the current Gauss point.
  * The conservative state is still applied through a mirrored ghost state.
  *
  * The interior pressure is recovered from the conservative interior state via
@@ -88,11 +87,9 @@ class dgCompressibleVelocitySlipModel;
  * TValue                    300;       // Required fixed wall temperature
  * UField                    U;         // Optional velocity field name
  * TField                    T;         // Optional temperature field name
- * enableUSlip               false;     // Optional velocity-slip correction
- * USlipModel                Maxwell;   // Required only when enableUSlip true
+ * USlipModel                Maxwell;   // Required velocity-slip model
  * USlipCoefficients         { ... }    // Optional model coefficients
- * enableTJump               false;     // Optional temperature-jump correction
- * TJumpModel                Smoluchowski;
+ * TJumpModel                Smoluchowski; // Required temperature-jump model
  * TJumpCoefficients         { ... }    // Optional model coefficients
  * Uwall                     (0 0 0);   // Optional prescribed wall velocity
  * \endverbatim
@@ -118,19 +115,13 @@ private:
     /** \brief Prescribed wall temperature. */
     scalar TWall_;
 
-    /** \brief Enable run-time selectable velocity-slip model. */
-    bool enableUSlip_;
-
-    /** \brief Enable run-time selectable temperature-jump model. */
-    bool enableTJump_;
-
     /** \brief Prescribed wall velocity used as no-slip/slip reference. */
     vector UWall_;
 
-    /** \brief Optional velocity-slip model, allocated only when enabled. */
+    /** \brief Selected velocity-slip model. */
     autoPtr<dgCompressibleVelocitySlipModel> USlipModel_;
 
-    /** \brief Optional temperature-jump model, allocated only when enabled. */
+    /** \brief Selected temperature-jump model. */
     autoPtr<dgCompressibleTemperatureJumpModel> TJumpModel_;
 
     /** \brief Packed GPU-side velocity-slip configuration for this patch. */
@@ -234,7 +225,7 @@ public:
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *
      * \details
-     * Reads fixed wall values and constructs the optional slip/jump models.
+     * Reads fixed wall values and constructs the slip/jump models.
      */
     dgCompressibleUSlipTJumpBoundaryField
     (
@@ -251,7 +242,7 @@ public:
      * \brief Prepare slip, jump, and conservative boundary values.
      *
      * \details
-     * Evaluates the enabled wall models for the current Gauss point and
+     * Evaluates the wall models for the current Gauss point and
      * caches the conservative wall state used by both update methods.
      *
      * \param cellID Owner cell index.
@@ -377,18 +368,6 @@ public:
 
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
-
-    /** \brief Return whether the velocity-slip model is enabled. */
-    bool enableUSlip() const
-    {
-        return enableUSlip_;
-    }
-
-    /** \brief Return whether the temperature-jump model is enabled. */
-    bool enableTJump() const
-    {
-        return enableTJump_;
-    }
 
     /** \brief Return the packed GPU velocity-slip configuration. */
     const dgDeviceCompressibleVelocitySlipConfig& gpuUSlipConfig() const

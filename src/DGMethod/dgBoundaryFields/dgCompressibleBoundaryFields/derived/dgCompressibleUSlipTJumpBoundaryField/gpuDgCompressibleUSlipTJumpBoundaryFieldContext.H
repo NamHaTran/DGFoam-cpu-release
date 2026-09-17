@@ -56,8 +56,6 @@ inline void writeGpuDgCompressibleUSlipTJumpBoundaryFieldContext
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)
     );
-    params.enableUSlip = dict.lookupOrDefault<bool>("enableUSlip", false);
-    params.enableTJump = dict.lookupOrDefault<bool>("enableTJump", false);
     params.USlip = {};
     params.TJump = {};
     params.USlip.modelId =

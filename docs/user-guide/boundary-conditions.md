@@ -278,7 +278,7 @@ wall
 
 ### 3.10 `compressible::USlipTJump`
 
-Applies a viscous wall with prescribed wall temperature and optional velocity slip and temperature jump.
+Applies a viscous wall with prescribed wall temperature, velocity slip and temperature jump. Both models must be specified.
 
 ```text
 wall
@@ -286,6 +286,8 @@ wall
     type        compressible::USlipTJump;
     TValue      300;
     Uwall       (0 0 0);
+    USlipModel  Maxwell;
+    TJumpModel  Smoluchowski;
 }
 ```
 
@@ -293,11 +295,9 @@ wall
 |---|---|---|---|---|
 | `TValue` | scalar | yes | none | prescribed wall temperature |
 | `Uwall` | vector | no | `(0 0 0)` | wall velocity |
-| `enableUSlip` | bool | no | `false` | enable velocity-slip model |
-| `enableTJump` | bool | no | `false` | enable temperature-jump model |
-| `USlipModel` | word | when `enableUSlip true` | none | velocity-slip model type |
+| `USlipModel` | word | yes | none | velocity-slip model type |
 | `USlipCoefficients` | dictionary | no | empty | coefficients for `USlipModel` |
-| `TJumpModel` | word | when `enableTJump true` | none | temperature-jump model type |
+| `TJumpModel` | word | yes | none | temperature-jump model type |
 | `TJumpCoefficients` | dictionary | no | empty | coefficients for `TJumpModel` |
 
 Currently available temperature-jump model:
@@ -315,8 +315,6 @@ wall
 {
     type            compressible::USlipTJump;
     TValue          300;
-    enableUSlip     true;
-    enableTJump     true;
     USlipModel      Maxwell;
     TJumpModel      Smoluchowski;
 

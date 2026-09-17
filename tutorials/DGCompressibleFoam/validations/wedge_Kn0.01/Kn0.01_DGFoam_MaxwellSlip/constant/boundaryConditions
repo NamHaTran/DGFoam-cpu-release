@@ -53,7 +53,6 @@ boundaryField
         rampTime	1e-6;
         weakEnforcement false;
         
-        enableUSlip     yes;
 	    USlipModel      Maxwell;
 	    USlipCoefficients
 	    {
@@ -61,7 +60,6 @@ boundaryField
 		thermalCreep yes;
 	    }
 
-	    enableTJump     yes;
 	    TJumpModel      Smoluchowski;
 	    TJumpCoefficients
 	    {

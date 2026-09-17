@@ -55,11 +55,6 @@ updatePrimitiveGradFieldBCValue
     gradTBC = gradTMinus;
     gradPBC = gradPMinus;
 
-    if (!enableTJump_)
-    {
-        return;
-    }
-
     const scalar TBC =
         T_.gaussFields()[cellID]
             .faceField().midValueOnFace(faceLocalID, localGauss);

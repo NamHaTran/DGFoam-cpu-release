@@ -58,8 +58,6 @@ dgCompressibleUSlipTJumpBoundaryField
     U_(dgMesh.getFvMesh().lookupObject<dgField<vector>>(UField_)),
     T_(dgMesh.getFvMesh().lookupObject<dgField<scalar>>(TField_)),
     TWall_(dict.get<scalar>("TValue")),
-    enableUSlip_(dict.lookupOrDefault<bool>("enableUSlip", false)),
-    enableTJump_(dict.lookupOrDefault<bool>("enableTJump", false)),
     UWall_(dict.lookupOrDefault<vector>("Uwall", vector::zero)),
     USlipModel_(nullptr),
     TJumpModel_(nullptr),
@@ -84,7 +82,6 @@ dgCompressibleUSlipTJumpBoundaryField
                 temperatureJumpBase
         );
 
-    if (enableUSlip_)
     {
         const dictionary& coeffDict =
             dict.found("USlipCoefficients")
@@ -102,7 +99,6 @@ dgCompressibleUSlipTJumpBoundaryField
         USlipModel_->writeGpuConfig(gpuUSlipConfig_);
     }
 
-    if (enableTJump_)
     {
         const dictionary& coeffDict =
             dict.found("TJumpCoefficients")
@@ -188,37 +184,24 @@ void dgCompressibleUSlipTJumpBoundaryField::prepare
     const scalar EMinus
 ) const
 {
-    Uslip_ = UWall_;
-    Tjump_ = TWall_;
-
     const scalar TMid =
         T_.gaussFields()[cellID]
             .faceField().midValueOnFace(faceLocalID, localGauss);
 
-    if (enableUSlip_ || enableTJump_)
-    {
-        const dgCompressibleBoundaryState state = makeBoundaryState
-        (
-            cellID,
-            faceLocalID,
-            localGauss,
-            n,
-            rhoMinus,
-            rhoUMinus,
-            EMinus,
-            TMid
-        );
+    const dgCompressibleBoundaryState state = makeBoundaryState
+    (
+        cellID,
+        faceLocalID,
+        localGauss,
+        n,
+        rhoMinus,
+        rhoUMinus,
+        EMinus,
+        TMid
+    );
 
-        if (enableUSlip_)
-        {
-            Uslip_ = USlipModel_->USlip(state, UWall_);
-        }
-
-        if (enableTJump_)
-        {
-            Tjump_ = TJumpModel_->TJump(state, TWall_);
-        }
-    }
+    Uslip_ = USlipModel_->USlip(state, UWall_);
+    Tjump_ = TJumpModel_->TJump(state, TWall_);
 
     const scalar rhoMean =
         max(thermo_.rho().dof()[cellID].dof()[0], scalar(SMALL));
