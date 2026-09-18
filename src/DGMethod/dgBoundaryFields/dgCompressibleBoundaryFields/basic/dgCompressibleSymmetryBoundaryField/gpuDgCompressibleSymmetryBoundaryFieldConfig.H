@@ -28,12 +28,15 @@ Class
     Foam::dgDeviceCompressibleSymmetryBoundaryFieldParams
 
 Description
-    Empty device parameter block for the compressible symmetry condition.
+    Device weak-enforcement parameters for the compressible symmetry condition.
 
 \*---------------------------------------------------------------------------*/
 
 #ifndef Foam_gpuDgCompressibleSymmetryBoundaryFieldConfig_H
 #define Foam_gpuDgCompressibleSymmetryBoundaryFieldConfig_H
+
+#include "label.H"
+#include "scalar.H"
 
 namespace Foam
 {
@@ -47,10 +50,14 @@ namespace Foam
  *
  * \struct Foam::dgDeviceCompressibleSymmetryBoundaryFieldParams
  * \details
- * The condition has no model-specific coefficients, so this block is empty.
+ * The angle tolerance is stored in degrees and is used only when weak
+ * enforcement is enabled.
  */
 struct dgDeviceCompressibleSymmetryBoundaryFieldParams
-{};
+{
+    label weakEnforce;
+    scalar anglTolDeg;
+};
 
 } // End namespace Foam
 

@@ -54,8 +54,8 @@ namespace Foam
  *     E^+ = E^-.
  * \f]
  *
- * In a finite-volume sense this corresponds to a homogeneous normal-gradient
- * condition on the primitive state.
+ * Physical primitive gradients retain their tangential derivatives and have
+ * zero wall-normal derivative, matching the GPU boundary condition.
  */
 class dgCompressibleZeroGradientBoundaryField
 :
@@ -84,6 +84,57 @@ public:
 
     /** \brief Default destructor. */
     virtual ~dgCompressibleZeroGradientBoundaryField() = default;
+
+    /** \brief Remove normal derivatives from the full primitive gradients. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        tensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    /** \brief Remove normal derivatives from symmetric primitive gradients. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        symmTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    /** \brief Remove normal derivatives from spherical primitive gradients. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        sphericalTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
 };
 
 } // End namespace Foam

@@ -43,16 +43,16 @@ namespace Foam
  * \brief Isothermal wall with prescribed temperature and velocity.
  *
  * \details
- * This wall model reconstructs the owner-cell mean pressure and imposes a
+ * This wall model reconstructs the interior face pressure and imposes a
  * conservative boundary state with prescribed temperature and wall velocity:
  *
  * \f[
  *     \mathbf{U}_b = \mathbf{U}_w, \qquad
  *     T_b = T_w, \qquad
- *     p_b = p_{mean} .
+ *     p_b = p^- .
  * \f]
  *
- * The owner-cell mean pressure is recovered from its conservative state via
+ * The face pressure is recovered from its conservative state via
  *
  * \f[
  *     \mathbf{U}^- = \frac{\rho\mathbf{U}^-}{\rho^-}, \qquad
@@ -67,9 +67,9 @@ namespace Foam
  *     p^- = p(\rho^-, T^-).
  * \f]
  *
- * The ghost state copies interior density and total energy and reverses
- * interior momentum. The physical boundary state uses \f$T_w\f$ and
- * \f$\mathbf{U}_w\f$.
+ * The ghost state keeps interior density and temperature and reflects
+ * interior velocity about the prescribed wall velocity. The physical
+ * boundary state uses \f$T_w\f$ and \f$\mathbf{U}_w\f$.
  *
  * Required/optional dictionary entries:
  * \verbatim
@@ -88,15 +88,6 @@ private:
 
     /** \brief Prescribed wall velocity. */
     vector UWall_;
-
-    /** \brief Conservative density prepared for the current Gauss point. */
-    mutable scalar rhoBC_;
-
-    /** \brief Conservative momentum prepared for the current Gauss point. */
-    mutable vector rhoUBC_;
-
-    /** \brief Conservative total energy prepared for the current Gauss point. */
-    mutable scalar EBC_;
 
 public:
 
@@ -129,35 +120,11 @@ public:
     virtual ~dgCompressibleIsothermoWallBoundaryField() = default;
 
     /**
-     * \brief Prepare conservative boundary values from the wall state.
+     * \brief Build the conservative ghost and physical boundary states.
      *
      * \details
-     * Caches the conservative wall state used by both update methods.
-     *
-     * \param cellID Owner cell index.
-     * \param faceLocalID Local face index on the owner cell.
-     * \param localGauss Local Gauss-point index on the face.
-     * \param n Outward unit normal of the owner cell.
-     * \param rhoMinus Interior density.
-     * \param rhoUMinus Interior momentum.
-     * \param EMinus Interior total energy.
-     */
-    virtual void prepare
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus
-    ) const override;
-
-    /**
-     * \brief Build the conservative ghost state for the isothermal wall.
-     *
-     * \details
-     * Copies interior density and energy and reverses interior momentum.
+     * Uses face pressure and prescribed wall temperature for the boundary
+     * state, then reflects velocity about the wall velocity for the ghost.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.
@@ -169,8 +136,11 @@ public:
      * \param rhoPlus Ghost density.
      * \param rhoUPlus Ghost momentum.
      * \param EPlus Ghost total energy.
+     * \param rhoBC Physical boundary density.
+     * \param rhoUBC Physical boundary momentum.
+     * \param EBC Physical boundary total energy.
      */
-    virtual void updateConservativeGhostState
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -181,24 +151,7 @@ public:
         const scalar EMinus,
         scalar& rhoPlus,
         vector& rhoUPlus,
-        scalar& EPlus
-    ) const override;
-
-    /**
-     * \brief Build the conservative value used as the primitive boundary state.
-     *
-     * \details
-     * Copies the conservative state cached by \c prepare().
-     */
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
+        scalar& EPlus,
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC

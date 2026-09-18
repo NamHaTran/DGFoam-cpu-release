@@ -51,36 +51,10 @@ class dgCompressibleVelocitySlipModel;
  * \brief Velocity-slip and temperature-jump wall for compressible DG fields.
  *
  * \details
- * This wall model reconstructs the owner-cell mean pressure and imposes a
- * conservative boundary state using wall temperature and velocity:
- *
- * \f[
- *     \mathbf{U}_b = \mathbf{U}_{slip}, \qquad
- *     T_b = T_{jump}, \qquad
- *     p_b = p_{mean} .
- * \f]
- *
- * Velocity-slip and temperature-jump models are evaluated during
- * \c prepare() and their results are cached for the current Gauss point.
- * The conservative state is still applied through a mirrored ghost state.
- *
- * The interior pressure is recovered from the conservative interior state via
- *
- * \f[
- *     \mathbf{U}^- = \frac{\rho\mathbf{U}^-}{\rho^-}, \qquad
- *     k^- = \frac{1}{2}\left|\mathbf{U}^-\right|^2,
- * \f]
- *
- * \f[
- *     h_e^- = \frac{E^-}{\rho^-} - k^-,
- * \qquad
- *     T^- = T(h_e^-),
- * \qquad
- *     p^- = p(\rho^-, T^-).
- * \f]
- *
- * Each ghost conservative component is mirrored about this boundary state:
- * \f$\mathbf{Q}^+ = 2\mathbf{Q}_b - \mathbf{Q}^-\f$.
+ * The conservative ghost state reflects normal momentum while retaining
+ * interior density and total energy. The physical middle state removes
+ * normal momentum and its kinetic energy. The selected Smoluchowski and
+ * Maxwell models correct the physical temperature and velocity gradients.
  *
  * Required/optional dictionary entries:
  * \verbatim
@@ -130,41 +104,12 @@ private:
     /** \brief Packed GPU-side temperature-jump configuration for this patch. */
     dgDeviceCompressibleTemperatureJumpConfig gpuTJumpConfig_;
 
-    /** \brief Velocity-slip value prepared for the current Gauss point. */
-    mutable vector Uslip_;
-
-    /** \brief Temperature-jump value prepared for the current Gauss point. */
-    mutable scalar Tjump_;
-
-    /** \brief Conservative density prepared for the current Gauss point. */
-    mutable scalar rhoBC_;
-
-    /** \brief Conservative momentum prepared for the current Gauss point. */
-    mutable vector rhoUBC_;
-
-    /** \brief Conservative total energy prepared for the current Gauss point. */
-    mutable scalar EBC_;
-
     /**
-     * \brief Return the finite-volume normal distance coefficient for a face.
-     *
-     * \param cellID Owner cell index.
-     * \param faceLocalID Local face index in the owner DG cell.
-     * \return Patch \c deltaCoeffs value for the corresponding boundary face.
-     */
-    scalar patchDeltaCoeff
-    (
-        const label cellID,
-        const label faceLocalID
-    ) const;
-
-    /**
-     * \brief Correct the physical temperature-gradient boundary value.
+     * \brief Correct the physical velocity and temperature gradients.
      *
      * \details
-     * Retains the owner-side tangential temperature gradient and replaces its
-     * normal component with the gradient obtained from the configured
-     * temperature-jump model.
+     * Uses the selected slip and jump models to replace the constrained
+     * wall-normal derivatives while retaining the unconstrained components.
      */
     template<class GradUType>
     inline void updatePrimitiveGradFieldBCValue
@@ -181,31 +126,6 @@ private:
         GradUType& gradUBC,
         vector& gradTBC,
         vector& gradPBC
-    ) const;
-
-    /**
-     * \brief Gather all quantities required by reusable slip/jump models.
-     *
-     * \details
-     * The state includes owner conservative variables, optional ghost
-     * placeholders, wall normal, patch distance coefficient, and owner-side
-     * velocity/temperature gradients at the same Gauss point.
-     *
-     * \param TBC Boundary temperature at the face Gauss point.
-     */
-    dgCompressibleBoundaryState makeBoundaryState
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
-        const scalar TBC,
-        const scalar rhoPlus = Zero,
-        const vector& rhoUPlus = vector::zero,
-        const scalar EPlus = Zero
     ) const;
 
 public:
@@ -239,36 +159,7 @@ public:
     virtual ~dgCompressibleUSlipTJumpBoundaryField() = default;
 
     /**
-     * \brief Prepare slip, jump, and conservative boundary values.
-     *
-     * \details
-     * Evaluates the wall models for the current Gauss point and
-     * caches the conservative wall state used by both update methods.
-     *
-     * \param cellID Owner cell index.
-     * \param faceLocalID Local face index on the owner cell.
-     * \param localGauss Local Gauss-point index on the face.
-     * \param n Outward unit normal of the owner cell.
-     * \param rhoMinus Interior density.
-     * \param rhoUMinus Interior momentum.
-     * \param EMinus Interior total energy.
-     */
-    virtual void prepare
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus
-    ) const override;
-
-    /**
-     * \brief Build the conservative ghost state for the slip/jump wall.
-     *
-     * \details
-     * Mirrors each conservative component about its prepared boundary value.
+     * \brief Reflect normal momentum and remove its physical middle value.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.
@@ -280,8 +171,11 @@ public:
      * \param rhoPlus Ghost density.
      * \param rhoUPlus Ghost momentum.
      * \param EPlus Ghost total energy.
+     * \param rhoBC Physical middle density.
+     * \param rhoUBC Physical middle momentum.
+     * \param EBC Physical middle total energy.
      */
-    virtual void updateConservativeGhostState
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -292,24 +186,7 @@ public:
         const scalar EMinus,
         scalar& rhoPlus,
         vector& rhoUPlus,
-        scalar& EPlus
-    ) const override;
-
-    /**
-     * \brief Build the conservative value used as the primitive boundary state.
-     *
-     * \details
-     * Copies the conservative state cached by \c prepare().
-     */
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
+        scalar& EPlus,
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC

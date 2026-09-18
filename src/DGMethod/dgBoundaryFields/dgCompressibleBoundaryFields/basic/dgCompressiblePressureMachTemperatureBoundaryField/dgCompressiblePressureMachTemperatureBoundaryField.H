@@ -104,7 +104,7 @@ public:
     virtual ~dgCompressiblePressureMachTemperatureBoundaryField() = default;
 
     /**
-     * \brief Assign the precomputed constant ghost state.
+     * \brief Set both conservative states from the prescribed inlet values.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.
@@ -116,8 +116,11 @@ public:
      * \param rhoPlus Ghost density.
      * \param rhoUPlus Ghost momentum.
      * \param EPlus Ghost total energy.
+     * \param rhoBC Physical boundary density.
+     * \param rhoUBC Physical boundary momentum.
+     * \param EBC Physical boundary total energy.
      */
-    virtual void updateConservativeGhostState
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -128,18 +131,7 @@ public:
         const scalar EMinus,
         scalar& rhoPlus,
         vector& rhoUPlus,
-        scalar& EPlus
-    ) const override;
-
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
+        scalar& EPlus,
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC

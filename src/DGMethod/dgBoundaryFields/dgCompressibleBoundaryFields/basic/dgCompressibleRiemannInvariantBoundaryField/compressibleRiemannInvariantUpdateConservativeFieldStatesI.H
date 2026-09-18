@@ -1,4 +1,4 @@
-void dgCompressibleRiemannInvariantBoundaryField::updateConservativeGhostState
+void dgCompressibleRiemannInvariantBoundaryField::updateConservativeFieldStates
 (
     const label cellID,
     const label,
@@ -9,7 +9,10 @@ void dgCompressibleRiemannInvariantBoundaryField::updateConservativeGhostState
     const scalar EMinus,
     scalar& rhoPlus,
     vector& rhoUPlus,
-    scalar& EPlus
+    scalar& EPlus,
+    scalar& rhoBC,
+    vector& rhoUBC,
+    scalar& EBC
 ) const
 {
     const scalar gammaMinusOne = gammaInf_ - 1.0;
@@ -35,6 +38,9 @@ void dgCompressibleRiemannInvariantBoundaryField::updateConservativeGhostState
             rhoPlus = rhoMinus;
             rhoUPlus = rhoUMinus;
             EPlus = EMinus;
+            rhoBC = rhoMinus;
+            rhoUBC = rhoUMinus;
+            EBC = EMinus;
             return;
         }
     }
@@ -102,29 +108,7 @@ void dgCompressibleRiemannInvariantBoundaryField::updateConservativeGhostState
     {
         EPlus = pBC*gammaMinusOneInv + 0.5*rhoPlus*magSqr(UBC) - pBC;
     }
-}
-
-
-void dgCompressibleRiemannInvariantBoundaryField::updateConservativeBCValue
-(
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    updateConservativeGhostState
-    (
-        cellID, faceLocalID, localGauss, n, rhoMinus, rhoUMinus, EMinus,
-        rhoBC, rhoUBC, EBC
-    );
-    rhoBC = 0.5*(rhoMinus + rhoBC);
-    rhoUBC = 0.5*(rhoUMinus + rhoUBC);
-    EBC = 0.5*(EMinus + EBC);
+    rhoBC = 0.5*(rhoMinus + rhoPlus);
+    rhoUBC = 0.5*(rhoUMinus + rhoUPlus);
+    EBC = 0.5*(EMinus + EPlus);
 }

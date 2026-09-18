@@ -51,6 +51,98 @@ dgCompressibleZeroGradientBoundaryField::dgCompressibleZeroGradientBoundaryField
     dgCompressibleBoundaryField(patch, dgMesh, thermo, dict)
 {}
 
+
+namespace
+{
+inline vector removeNormalGradient
+(
+    const vector& gradient,
+    const vector& n
+)
+{
+    return gradient - (n & gradient)*n;
+}
+}
+
+
+void dgCompressibleZeroGradientBoundaryField::
+updatePrimitiveGradientBCValue
+(
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    const vector& gradRhoMinus,
+    const tensor& gradUMinus,
+    const vector& gradTMinus,
+    const vector& gradPMinus,
+    vector& gradRhoBC,
+    tensor& gradUBC,
+    vector& gradTBC,
+    vector& gradPBC
+) const
+{
+    gradRhoBC = removeNormalGradient(gradRhoMinus, n);
+    gradUBC = gradUMinus - (gradUMinus & n)*n;
+    gradTBC = removeNormalGradient(gradTMinus, n);
+    gradPBC = removeNormalGradient(gradPMinus, n);
+}
+
+
+void dgCompressibleZeroGradientBoundaryField::
+updatePrimitiveGradientBCValue
+(
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    const vector& gradRhoMinus,
+    const symmTensor& gradUMinus,
+    const vector& gradTMinus,
+    const vector& gradPMinus,
+    vector& gradRhoBC,
+    symmTensor& gradUBC,
+    vector& gradTBC,
+    vector& gradPBC
+) const
+{
+    const tensor tangentialProjector = tensor::I - sqr(n);
+
+    gradRhoBC = removeNormalGradient(gradRhoMinus, n);
+    gradUBC = symm
+    (
+        tangentialProjector
+      & tensor(gradUMinus)
+      & tangentialProjector
+    );
+    gradTBC = removeNormalGradient(gradTMinus, n);
+    gradPBC = removeNormalGradient(gradPMinus, n);
+}
+
+
+void dgCompressibleZeroGradientBoundaryField::
+updatePrimitiveGradientBCValue
+(
+    const label,
+    const label,
+    const label,
+    const vector& n,
+    const vector& gradRhoMinus,
+    const sphericalTensor&,
+    const vector& gradTMinus,
+    const vector& gradPMinus,
+    vector& gradRhoBC,
+    sphericalTensor& gradUBC,
+    vector& gradTBC,
+    vector& gradPBC
+) const
+{
+    gradRhoBC = removeNormalGradient(gradRhoMinus, n);
+    gradUBC = sphericalTensor(Zero);
+    gradTBC = removeNormalGradient(gradTMinus, n);
+    gradPBC = removeNormalGradient(gradPMinus, n);
+}
+
 } // End namespace Foam
 
 // ************************************************************************* //

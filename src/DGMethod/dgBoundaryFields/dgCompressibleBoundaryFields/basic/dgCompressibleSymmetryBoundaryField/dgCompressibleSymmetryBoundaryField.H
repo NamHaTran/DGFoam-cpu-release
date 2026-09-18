@@ -55,8 +55,8 @@ namespace Foam
  * \brief Symmetry boundary condition for compressible DG states.
  *
  * \details
- * This boundary condition reflects only the normal component of momentum and
- * leaves density and total energy unchanged:
+ * This boundary condition reflects only the normal component of momentum by
+ * default and leaves density and total energy unchanged:
  *
  * \f[
  *     \rho^+ = \rho^-,
@@ -78,9 +78,9 @@ namespace Foam
  * values retain density and total energy and remove normal momentum.
  *
  * Additional scalar fields are copied, vectors are reflected, and tensors
- * use the two-sided reflection \f$R A R\f$, where
- * \f$R = I - 2\mathbf{n}\mathbf{n}^{T}\f$. Their middle values are
- * arithmetic averages of the interior and ghost states.
+ * use the two-sided reflection \f$R A R\f$ by default, where
+ * \f$R = I - 2\mathbf{n}\mathbf{n}^{T}\f$. Their middle values retain
+ * the values defined by full reflection when weak enforcement is active.
  *
  * Scalar gradients are reflected as vectors. Velocity gradients use
  * two-sided tensor reflection; spherical tensors remain unchanged.
@@ -89,14 +89,34 @@ namespace Foam
  * tensor gradients. These projected values are computed separately from
  * the additional-field middle values.
  *
- * The boundary condition requires a patch of type \c symmetry and has no
- * condition-specific GPU parameters.
+ * The boundary condition requires a patch of type \c symmetry. Optional
+ * \c weakEnforce (default \c false) projects ghost vectors and tensors when
+ * the interior momentum is within \c anglTolDeg degrees of tangential flow.
+ * The angle tolerance is required when \c weakEnforce is true. Physical
+ * boundary values and scalar fields are unaffected.
  */
 class dgCompressibleSymmetryBoundaryField
 :
     public dgCompressibleBoundaryField
 {
 private:
+
+    /** \brief Enable tangential projection of selected ghost states. */
+    bool weakEnforce_;
+
+    /** \brief Angular tolerance about 90 degrees, in degrees. */
+    scalar anglTolDeg_;
+
+    /** \brief Test the interior momentum direction against the face normal. */
+    bool useWeakGhostState(const vector& n, const vector& rhoUMinus) const;
+
+    /** \brief Read interior momentum at a face Gauss point. */
+    const vector& interiorMomentum
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss
+    ) const;
 
 public:
 
@@ -137,22 +157,27 @@ public:
     virtual ~dgCompressibleSymmetryBoundaryField() = default;
 
     /**
-     * \brief Reflect normal momentum to construct the conservative ghost state.
+     * \brief Update the conservative ghost and physical boundary states.
      *
-     * Density and total energy per unit volume are copied from the interior.
+     * \details
+     * Reflects ghost momentum, or projects it when weak enforcement applies.
+     * The physical boundary momentum is always tangential.
      *
-     * \param[in] cellID Owner cell index (unused).
-     * \param[in] faceLocalID Local face index on the owner cell (unused).
-     * \param[in] localGauss Face Gauss-point index (unused).
-     * \param[in] n Outward unit normal of the owner cell.
-     * \param[in] rhoMinus Interior density.
-     * \param[in] rhoUMinus Interior momentum per unit volume.
-     * \param[in] EMinus Interior total energy per unit volume.
-     * \param[out] rhoPlus Ghost density.
-     * \param[out] rhoUPlus Reflected ghost momentum.
-     * \param[out] EPlus Ghost total energy per unit volume.
+     * \param cellID Owner cell index.
+     * \param faceLocalID Local face index on the owner cell.
+     * \param localGauss Local Gauss-point index on the face.
+     * \param n Outward unit normal of the owner cell.
+     * \param rhoMinus Interior density.
+     * \param rhoUMinus Interior momentum.
+     * \param EMinus Interior total energy.
+     * \param rhoPlus Ghost density.
+     * \param rhoUPlus Ghost momentum.
+     * \param EPlus Ghost total energy.
+     * \param rhoBC Physical boundary density.
+     * \param rhoUBC Physical boundary momentum.
+     * \param EBC Physical boundary total energy.
      */
-    virtual void updateConservativeGhostState
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -163,34 +188,7 @@ public:
         const scalar EMinus,
         scalar& rhoPlus,
         vector& rhoUPlus,
-        scalar& EPlus
-    ) const override;
-
-    /**
-     * \brief Set physical boundary values with tangential momentum.
-     *
-     * Density and total energy per unit volume are copied from the interior.
-     *
-     * \param[in] cellID Owner cell index (unused).
-     * \param[in] faceLocalID Local face index on the owner cell (unused).
-     * \param[in] localGauss Face Gauss-point index (unused).
-     * \param[in] n Outward unit normal of the owner cell.
-     * \param[in] rhoMinus Interior density.
-     * \param[in] rhoUMinus Interior momentum per unit volume.
-     * \param[in] EMinus Interior total energy per unit volume.
-     * \param[out] rhoBC Boundary density.
-     * \param[out] rhoUBC Tangential boundary momentum.
-     * \param[out] EBC Boundary total energy per unit volume.
-     */
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
+        scalar& EPlus,
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC
@@ -208,7 +206,7 @@ public:
      * \param[in] n Outward unit normal of the owner cell.
      * \param[in] minus Interior field value.
      * \param[out] plus Ghost field value.
-     * \param[out] mid Arithmetic mean of the interior and ghost values.
+     * \param[out] mid Copied interior value.
      */
     virtual void updateAdditionalFieldGhostState
     (
@@ -225,16 +223,16 @@ public:
     /**
      * \brief Set additional vector ghost and middle states.
      *
-     * Reflects the normal component; the middle state is tangential.
+     * Reflects or removes the normal component; the middle state is tangential.
      *
      * \param[in] fieldName Additional field name (unused).
-     * \param[in] cellID Owner cell index (unused).
-     * \param[in] faceLocalID Local face index on the owner cell (unused).
-     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] cellID Owner cell index for momentum lookup.
+     * \param[in] faceLocalID Local face index on the owner cell.
+     * \param[in] localGauss Local face Gauss-point index.
      * \param[in] n Outward unit normal of the owner cell.
      * \param[in] minus Interior field value.
      * \param[out] plus Ghost field value.
-     * \param[out] mid Arithmetic mean of the interior and ghost values.
+     * \param[out] mid Tangential boundary value.
      */
     virtual void updateAdditionalFieldGhostState
     (
@@ -251,17 +249,17 @@ public:
     /**
      * \brief Set additional tensor ghost and middle states.
      *
-     * Applies two-sided reflection; the middle state is the arithmetic
-     * mean of interior and ghost tensors.
+     * Applies two-sided reflection or tangential projection. The middle
+     * state retains the mean of the interior and fully reflected tensors.
      *
      * \param[in] fieldName Additional field name (unused).
-     * \param[in] cellID Owner cell index (unused).
-     * \param[in] faceLocalID Local face index on the owner cell (unused).
-     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] cellID Owner cell index for momentum lookup.
+     * \param[in] faceLocalID Local face index on the owner cell.
+     * \param[in] localGauss Local face Gauss-point index.
      * \param[in] n Outward unit normal of the owner cell.
      * \param[in] minus Interior field value.
      * \param[out] plus Ghost field value.
-     * \param[out] mid Arithmetic mean of the interior and ghost values.
+     * \param[out] mid Mean of interior and fully reflected values.
      */
     virtual void updateAdditionalFieldGhostState
     (
@@ -336,14 +334,14 @@ public:
     ) const override;
 
     /**
-     * \brief Reflect primitive gradients with a full-tensor velocity gradient.
+     * \brief Set primitive ghost gradients with a full-tensor velocity gradient.
      *
      * Scalar gradients are reflected as vectors; the velocity gradient
-     * uses reflection on both tensor indices.
+     * uses reflection or projection on both tensor indices.
      *
-     * \param[in] cellID Owner cell index (unused).
-     * \param[in] faceLocalID Local face index on the owner cell (unused).
-     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] cellID Owner cell index for momentum lookup.
+     * \param[in] faceLocalID Local face index on the owner cell.
+     * \param[in] localGauss Local face Gauss-point index.
      * \param[in] n Outward unit normal of the owner cell.
      * \param[in] gradRhoMinus Interior density gradient.
      * \param[in] gradUMinus Interior velocity gradient.
@@ -371,14 +369,14 @@ public:
     ) const override;
 
     /**
-     * \brief Reflect primitive gradients with a symmetric-tensor velocity gradient.
+     * \brief Set primitive ghost gradients with a symmetric velocity gradient.
      *
      * Scalar gradients are reflected as vectors; the velocity gradient
-     * uses reflection on both tensor indices.
+     * uses reflection or projection on both tensor indices.
      *
-     * \param[in] cellID Owner cell index (unused).
-     * \param[in] faceLocalID Local face index on the owner cell (unused).
-     * \param[in] localGauss Face Gauss-point index (unused).
+     * \param[in] cellID Owner cell index for momentum lookup.
+     * \param[in] faceLocalID Local face index on the owner cell.
+     * \param[in] localGauss Local face Gauss-point index.
      * \param[in] n Outward unit normal of the owner cell.
      * \param[in] gradRhoMinus Interior density gradient.
      * \param[in] gradUMinus Interior velocity gradient.

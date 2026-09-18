@@ -28,7 +28,7 @@ File
     dgCompressibleBoundaryField/updateConservativeFieldStatesI.H
 
 Description
-    Inline conservative ghost-state and boundary-value update orchestration.
+    Default conservative ghost-state and boundary-value update.
 
 \*---------------------------------------------------------------------------*/
 
@@ -36,10 +36,7 @@ Description
  * \brief Update conservative ghost and physical boundary states.
  *
  * \details
- * Calls \c prepare() first so derived boundary conditions can assemble any
- * per-Gauss-point cached data shared by the ghost-state and prescribed-value
- * updates. The prepared data is then consumed by
- * \c updateConservativeGhostState() and \c updateConservativeBCValue().
+ * Copies the interior state to both the ghost and physical boundary states.
  *
  * \param cellID Owner cell index.
  * \param faceLocalID Local face index on the owner cell.
@@ -57,10 +54,10 @@ Description
  */
 inline void Foam::dgCompressibleBoundaryField::updateConservativeFieldStates
 (
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
+    const label,
+    const label,
+    const label,
+    const vector&,
     const scalar rhoMinus,
     const vector& rhoUMinus,
     const scalar EMinus,
@@ -72,25 +69,12 @@ inline void Foam::dgCompressibleBoundaryField::updateConservativeFieldStates
     scalar& EBC
 ) const
 {
-    prepare
-    (
-        cellID, faceLocalID, localGauss, n,
-        rhoMinus, rhoUMinus, EMinus
-    );
-
-    updateConservativeBCValue
-    (
-        cellID, faceLocalID, localGauss, n,
-        rhoMinus, rhoUMinus, EMinus,
-        rhoBC, rhoUBC, EBC
-    );
-
-    updateConservativeGhostState
-    (
-        cellID, faceLocalID, localGauss, n,
-        rhoMinus, rhoUMinus, EMinus,
-        rhoPlus, rhoUPlus, EPlus
-    );
+    rhoPlus = rhoMinus;
+    rhoUPlus = rhoUMinus;
+    EPlus = EMinus;
+    rhoBC = rhoMinus;
+    rhoUBC = rhoUMinus;
+    EBC = EMinus;
 }
 
 // ************************************************************************* //

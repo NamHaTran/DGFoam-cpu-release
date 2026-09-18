@@ -29,8 +29,8 @@ namespace Foam
  * \brief Inviscid slip-wall boundary condition for compressible DG states.
  *
  * \details
- * Uses the same reflection states as the symmetry boundary condition, but is
- * restricted to physical wall patches.
+ * Uses the symmetry boundary condition's ghost-state rules, including
+ * optional \c weakEnforce and \c anglTolDeg settings, on physical wall patches.
  */
 class dgCompressibleSlipWallBoundaryField
 :

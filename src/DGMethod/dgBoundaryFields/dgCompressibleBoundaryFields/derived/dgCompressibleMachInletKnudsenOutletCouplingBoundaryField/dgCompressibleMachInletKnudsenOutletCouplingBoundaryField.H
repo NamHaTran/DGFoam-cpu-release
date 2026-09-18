@@ -147,8 +147,8 @@ public:
         const dgCompressibleBoundaryManager& manager
     ) override;
 
-    /// Update the conservative ghost state for inlet or outlet operation.
-    virtual void updateConservativeGhostState
+    /// Update both conservative states for the coupled inlet or outlet.
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -159,19 +159,7 @@ public:
         const scalar EMinus,
         scalar& rhoPlus,
         vector& rhoUPlus,
-        scalar& EPlus
-    ) const override;
-
-    /// Update the primitive boundary value used for output/diagnostics.
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
+        scalar& EPlus,
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC

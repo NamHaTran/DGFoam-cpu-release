@@ -44,18 +44,27 @@ namespace Foam
 // * * * * * * * * * * * * * *  Global Functions * * * * * * * * * * * * * * //
 
 /**
- * \brief Accept a dictionary and device parameter block for symmetry.
+ * \brief Pack symmetry weak-enforcement settings for the device.
  *
  * \details
- * Both arguments are intentionally unnamed and unused. The symmetry
- * condition has no model-specific coefficients to read or pack.
+ * The angle tolerance is required only when weak enforcement is enabled.
  */
 inline void writeGpuDgCompressibleSymmetryBoundaryFieldContext
 (
-    const dictionary&,
-    dgDeviceCompressibleSymmetryBoundaryFieldParams&
+    const dictionary& dict,
+    dgDeviceCompressibleSymmetryBoundaryFieldParams& params
 )
 {
+    params.weakEnforce = dict.lookupOrDefault<bool>("weakEnforce", false);
+    params.anglTolDeg = params.weakEnforce
+        ? dict.get<scalar>("anglTolDeg") : scalar(0);
+
+    if (params.anglTolDeg < 0 || params.anglTolDeg > 90)
+    {
+        FatalErrorInFunction
+            << "anglTolDeg must be between 0 and 90 degrees"
+            << exit(FatalError);
+    }
 }
 
 } // End namespace Foam

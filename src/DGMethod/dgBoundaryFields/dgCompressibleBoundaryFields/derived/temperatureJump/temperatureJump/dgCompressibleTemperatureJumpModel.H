@@ -37,6 +37,7 @@ License
 #include "gpuDgCompressibleTemperatureJumpConfig.H"
 #include "runTimeSelectionTables.H"
 #include "scalar.H"
+#include "vector.H"
 #include "word.H"
 
 namespace Foam
@@ -55,9 +56,9 @@ class fvPatch;
  * \brief Run-time selectable base class for wall temperature-jump models.
  *
  * \details
- * Derived models compute the effective boundary temperature at a boundary
- * Gauss point from the interior thermodynamic state and the prescribed wall
- * temperature.
+ * Derived models compute a temperature-jump length and corrected physical
+ * temperature gradient at a boundary Gauss point from the local
+ * thermodynamic state.
  */
 class dgCompressibleTemperatureJumpModel
 {
@@ -133,19 +134,6 @@ public:
     );
 
     /**
-     * \brief Return the effective boundary temperature.
-     *
-     * \param state Interior/exterior state at one boundary Gauss point.
-     * \param Twall Prescribed wall temperature.
-     * \return Temperature used by the boundary condition.
-     */
-    virtual scalar TJump
-    (
-        const dgCompressibleBoundaryState& state,
-        const scalar Twall
-    ) const = 0;
-
-    /**
      * \brief Return the temperature-jump length at a boundary Gauss point.
      *
      * \param state Boundary state used to evaluate local thermophysical
@@ -155,6 +143,36 @@ public:
     virtual scalar jumpLength
     (
         const dgCompressibleBoundaryState& state
+    ) const = 0;
+
+    /**
+     * \brief Solve the wall-normal temperature gradient from the jump law.
+     *
+     * \param state Boundary state at one Gauss point.
+     * \param Twall Prescribed wall temperature.
+     * \param snGradT Wall-normal temperature gradient when valid.
+     * \return True when the jump length permits a gradient correction.
+     */
+    virtual bool calcSnGradT
+    (
+        const dgCompressibleBoundaryState& state,
+        const scalar Twall,
+        scalar& snGradT
+    ) const = 0;
+
+    /**
+     * \brief Calculate the corrected physical temperature gradient.
+     *
+     * \param state Boundary state with the interior temperature gradient.
+     * \param Twall Prescribed wall temperature.
+     * \param gradTBC Corrected temperature gradient when valid.
+     * \return True when the jump length permits a gradient correction.
+     */
+    virtual bool calcGradT
+    (
+        const dgCompressibleBoundaryState& state,
+        const scalar Twall,
+        vector& gradTBC
     ) const = 0;
 
     /// Pack the selected model ID and coefficients for GPU-side dispatch.

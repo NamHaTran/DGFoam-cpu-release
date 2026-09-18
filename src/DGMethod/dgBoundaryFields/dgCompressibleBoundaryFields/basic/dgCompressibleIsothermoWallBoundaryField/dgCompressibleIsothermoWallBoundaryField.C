@@ -52,49 +52,9 @@ dgCompressibleIsothermoWallBoundaryField
 :
     dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
     TWall_(dict.get<scalar>("TValue")),
-    UWall_(dict.lookupOrDefault<vector>("Uwall", vector::zero)),
-    rhoBC_(Zero),
-    rhoUBC_(Zero),
-    EBC_(Zero)
+    UWall_(dict.lookupOrDefault<vector>("Uwall", vector::zero))
 {}
 
-
-void dgCompressibleIsothermoWallBoundaryField::prepare
-(
-    const label cellID,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar
-) const
-{
-    const scalar rhoMean =
-        max(thermo_.rho().dof()[cellID].dof()[0], scalar(SMALL));
-    const vector UMean = thermo_.rhoU().dof()[cellID].dof()[0]/rhoMean;
-    const scalar heMean =
-        thermo_.E().dof()[cellID].dof()[0]/rhoMean - 0.5*magSqr(UMean);
-    const scalar pMean =
-        thermo_.calcPressureFromRhoHe(cellID, rhoMean, heMean);
-    const scalar pBC = pMean;
-    const scalar TBC = TWall_;
-
-    rhoBC_ = thermo_.eos().calcRhoFromPT(pBC, TBC);
-    rhoUBC_ = rhoBC_*UWall_;
-
-    const scalar heBC = thermo_.calcHeFromRhoT(rhoBC_, TBC);
-    const scalar kineticEnergyBC = 0.5*magSqr(rhoUBC_)/rhoBC_;
-
-    if (thermo_.heIsInternalEnergy())
-    {
-        EBC_ = rhoBC_*heBC + kineticEnergyBC;
-    }
-    else
-    {
-        EBC_ = rhoBC_*heBC - pBC + kineticEnergyBC;
-    }
-}
 
 #include "isothermoWallUpdateConservativeFieldStatesI.H"
 

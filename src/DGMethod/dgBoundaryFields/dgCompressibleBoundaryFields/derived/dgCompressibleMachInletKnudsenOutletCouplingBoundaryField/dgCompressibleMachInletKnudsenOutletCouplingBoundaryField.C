@@ -262,7 +262,7 @@ void dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::resolveCoupling
 
 
 void
-dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeGhostState
+dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeFieldStates
 (
     const label,
     const label,
@@ -273,49 +273,27 @@ dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeGho
     const scalar EMinus,
     scalar& rhoPlus,
     vector& rhoUPlus,
-    scalar& EPlus
+    scalar& EPlus,
+    scalar& rhoBC,
+    vector& rhoUBC,
+    scalar& EBC
 ) const
 {
     if (position_ == "inlet")
     {
         updateInletState(n, rhoPlus, rhoUPlus, EPlus);
+        rhoBC = rhoPlus;
+        rhoUBC = rhoUPlus;
+        EBC = EPlus;
         return;
     }
 
     rhoPlus = rhoMinus;
     rhoUPlus = rhoUMinus;
     EPlus = EMinus;
-}
-
-
-void
-dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeBCValue
-(
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    updateConservativeGhostState
-    (
-        cellID,
-        faceLocalID,
-        localGauss,
-        n,
-        rhoMinus,
-        rhoUMinus,
-        EMinus,
-        rhoBC,
-        rhoUBC,
-        EBC
-    );
+    rhoBC = rhoPlus;
+    rhoUBC = rhoUPlus;
+    EBC = EPlus;
 }
 
 

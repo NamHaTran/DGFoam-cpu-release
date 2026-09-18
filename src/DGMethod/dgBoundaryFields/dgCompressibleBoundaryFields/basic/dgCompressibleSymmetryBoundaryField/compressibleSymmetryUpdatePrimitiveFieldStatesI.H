@@ -41,10 +41,15 @@ namespace
 /**
  * \brief Reflect both indices of a full velocity-gradient tensor.
  */
-inline tensor symmetryGradientGhostState(const tensor& value, const vector& n)
+inline tensor symmetryGradientGhostState
+(
+    const tensor& value,
+    const vector& n,
+    const bool weak
+)
 {
-    const tensor reflection(tensor::I - 2.0*sqr(n));
-    return reflection & value & reflection;
+    const tensor transform(tensor::I - (weak ? 1.0 : 2.0)*sqr(n));
+    return transform & value & transform;
 }
 
 /**
@@ -53,11 +58,12 @@ inline tensor symmetryGradientGhostState(const tensor& value, const vector& n)
 inline symmTensor symmetryGradientGhostState
 (
     const symmTensor& value,
-    const vector& n
+    const vector& n,
+    const bool weak
 )
 {
-    const tensor reflection(tensor::I - 2.0*sqr(n));
-    return symm(reflection & tensor(value) & reflection);
+    const tensor transform(tensor::I - (weak ? 1.0 : 2.0)*sqr(n));
+    return symm(transform & tensor(value) & transform);
 }
 
 /**
@@ -66,7 +72,8 @@ inline symmTensor symmetryGradientGhostState
 inline sphericalTensor symmetryGradientGhostState
 (
     const sphericalTensor& value,
-    const vector&
+    const vector&,
+    const bool
 )
 {
     return value;
@@ -79,6 +86,7 @@ template<class GradUType>
 void assignSymmetryPrimitiveGradientGhostState
 (
     const vector& n,
+    const bool weak,
     const vector& gradRhoMinus,
     const GradUType& gradUMinus,
     const vector& gradTMinus,
@@ -90,7 +98,7 @@ void assignSymmetryPrimitiveGradientGhostState
 )
 {
     gradRhoPlus = gradRhoMinus - 2.0*(n & gradRhoMinus)*n;
-    gradUPlus = symmetryGradientGhostState(gradUMinus, n);
+    gradUPlus = symmetryGradientGhostState(gradUMinus, n, weak);
     gradTPlus = gradTMinus - 2.0*(n & gradTMinus)*n;
     gradPPlus = gradPMinus - 2.0*(n & gradPMinus)*n;
 }
@@ -149,7 +157,8 @@ void assignSymmetryPrimitiveGradientBCValue
  */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 (
-    const label, const label, const label, const vector& n,
+    const label cellID, const label faceLocalID, const label localGauss,
+    const vector& n,
     const vector& gradRhoMinus, const tensor& gradUMinus,
     const vector& gradTMinus, const vector& gradPMinus,
     vector& gradRhoPlus, tensor& gradUPlus,
@@ -158,7 +167,11 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 {
     assignSymmetryPrimitiveGradientGhostState
     (
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
+        n, weakEnforce_ && useWeakGhostState
+        (
+            n, interiorMomentum(cellID, faceLocalID, localGauss)
+        ),
+        gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
         gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
     );
 }
@@ -169,7 +182,8 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
  */
 void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 (
-    const label, const label, const label, const vector& n,
+    const label cellID, const label faceLocalID, const label localGauss,
+    const vector& n,
     const vector& gradRhoMinus, const symmTensor& gradUMinus,
     const vector& gradTMinus, const vector& gradPMinus,
     vector& gradRhoPlus, symmTensor& gradUPlus,
@@ -178,7 +192,11 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 {
     assignSymmetryPrimitiveGradientGhostState
     (
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
+        n, weakEnforce_ && useWeakGhostState
+        (
+            n, interiorMomentum(cellID, faceLocalID, localGauss)
+        ),
+        gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
         gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
     );
 }
@@ -198,7 +216,7 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 {
     assignSymmetryPrimitiveGradientGhostState
     (
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
+        n, false, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
         gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
     );
 }

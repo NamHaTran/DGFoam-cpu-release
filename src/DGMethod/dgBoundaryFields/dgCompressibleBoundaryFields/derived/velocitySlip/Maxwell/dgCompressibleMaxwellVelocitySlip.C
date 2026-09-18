@@ -71,97 +71,63 @@ dgCompressibleMaxwellVelocitySlip::dgCompressibleMaxwellVelocitySlip
     }
 }
 
-
-vector dgCompressibleMaxwellVelocitySlip::USlip
+bool dgCompressibleMaxwellVelocitySlip::calcGradU
 (
     const dgCompressibleBoundaryState& state,
-    const vector& Uwall
+    const vector& Uwall,
+    const vector& UMinus,
+    tensor& gradUBC
 ) const
 {
-    /*
-     * Maxwell velocity slip:
-     *
-     *   C1 = sqrt((rho/p) pi/2) (2 - alphaU)/alphaU
-     *   L_U = C1 nu
-     *
-     * The normal velocity-gradient contribution is treated implicitly with
-     * the same sign convention as the Smoluchowski temperature jump:
-     *
-     *   grad_n(U_t) ~= deltaCoeff (U_t,b - U_t,mean)
-     *   U_t,b = U_ref,t - L_U deltaCoeff (U_t,b - U_t,mean)
-     *
-     * where
-     *
-     *   U_ref = U_wall - L_U/mu P_t (n . Pi_mc) - 3 nu/(4 T) P_t grad(T)
-     *
-     * and P_t = I - n n is the tangential projector.  Solving the scalar
-     * Robin equation in the tangential plane gives
-     *
-     *   U_t,b = (U_ref,t + deltaCoeff L_U U_mean,t)
-     *           /(1 + deltaCoeff L_U),
-     *
-     * with the normal component fixed to the wall-normal velocity.  Slip
-     * coefficients use the gas state at the boundary; curvature and thermal
-     * creep use the cell-mean velocity and temperature gradients.
-     */
-    const scalar rhoMean = max(rho_.dof()[state.cellID].dof()[0], SMALL);
+    const scalar rhoMean =
+        max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
     const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
-    const scalar TMean = thermo_.TMean(state.cellID);
-    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
-
-    // Reuse the stored boundary temperature, as in the temperature-jump model.
-    const scalar TMid = state.TBC;
-    const scalar pBC = pMean;
-    const scalar rhoBC = thermo_.eos().calcRhoFromPT(pBC, TMid);
-    const scalar muBC = thermo_.transport().calcMu(TMid);
-    const scalar psiBC = rhoBC/pBC;
-    const scalar nuBC = muBC/rhoBC;
-    const scalar C1 =
-        sqrt(psiBC*constant::mathematical::piByTwo)
+    const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
+    const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
+    const scalar TMean =
+        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
+    const scalar pBC = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+    const scalar rhoBC = thermo_.eos().calcRhoFromPT(pBC, state.TBC);
+    const scalar rhoSafe = max(rhoBC, scalar(1e-12));
+    const scalar muBC = thermo_.transport().calcMu(state.TBC);
+    const scalar nuBC = muBC/rhoSafe;
+    const scalar psiBC = rhoSafe/max(pBC, scalar(1e-12));
+    const scalar slipLength =
+        nuBC
+       *sqrt(psiBC*constant::mathematical::piByTwo)
        *(scalar(2) - accommodationCoeff_)/accommodationCoeff_;
 
-    const tensor tangentialProjector = tensor::I - state.n*state.n;
+    if (!(slipLength > scalar(1e-12)))
+    {
+        return false;
+    }
 
-    const scalar slipLength = C1*nuBC;
-    vector refValue = Uwall;
+    vector snGradU = (Uwall - UMinus)/slipLength;
 
     if (curvature_)
     {
-        const tensor gradUMean = thermo_.gradU().mean(state.cellID);
-        const tensor PImc =
-            muBC
+        const tensor PImc = muBC
            *
             (
-                gradUMean.T()
-              - (scalar(2)/scalar(3))*tr(gradUMean)*tensor::I
+                state.gradUMinus.T()
+              - (scalar(2)/scalar(3))*tr(state.gradUMinus)*tensor::I
             );
-
-        refValue -=
-            (slipLength/muBC)
-           *transform(tangentialProjector, state.n & PImc);
+        snGradU -= (state.n & PImc)/muBC;
     }
 
     if (thermalCreep_)
     {
-        const vector gradTMean = thermo_.gradT().mean(state.cellID);
-        refValue -=
-            scalar(3)*nuBC/(scalar(4)*max(TMid, SMALL))
-           *transform(tangentialProjector, gradTMean);
+        const scalar creepFactor =
+            scalar(3)*nuBC
+           /(scalar(4)*max(state.TBC, scalar(1e-12))*slipLength);
+        snGradU -= creepFactor*state.gradTMinus;
     }
 
-    const scalar valueFraction =
-        scalar(1)/(scalar(1) + state.normalDeltaCoeff*slipLength);
+    vector correction = snGradU - (state.gradUMinus & state.n);
+    correction -= (correction & state.n)*state.n;
+    gradUBC = state.gradUMinus + correction*state.n;
 
-    const vector UwallNormal = (Uwall & state.n)*state.n;
-    const vector refTangential = transform(tangentialProjector, refValue);
-    const vector UMeanTangential = transform(tangentialProjector, UMean);
-
-    const vector USlipValue =
-        UwallNormal
-      + valueFraction*refTangential
-      + (scalar(1) - valueFraction)*UMeanTangential;
-
-    return USlipValue;
+    return true;
 }
 
 

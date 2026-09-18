@@ -22,10 +22,20 @@ namespace Foam
 
 inline void writeGpuDgCompressibleSlipWallBoundaryFieldContext
 (
-    const dictionary&,
-    dgDeviceCompressibleSlipWallBoundaryFieldParams&
+    const dictionary& dict,
+    dgDeviceCompressibleSlipWallBoundaryFieldParams& params
 )
 {
+    params.weakEnforce = dict.lookupOrDefault<bool>("weakEnforce", false);
+    params.anglTolDeg = params.weakEnforce
+        ? dict.get<scalar>("anglTolDeg") : scalar(0);
+
+    if (params.anglTolDeg < 0 || params.anglTolDeg > 90)
+    {
+        FatalErrorInFunction
+            << "anglTolDeg must be between 0 and 90 degrees"
+            << exit(FatalError);
+    }
 }
 
 } // End namespace Foam

@@ -64,22 +64,37 @@ updatePrimitiveGradFieldBCValue
     state.faceLocalID = faceLocalID;
     state.localGauss = localGauss;
     state.n = n;
-    state.normalDeltaCoeff = patchDeltaCoeff(cellID, faceLocalID);
     state.TBC = TBC;
+    state.gradTMinus = gradTMinus;
 
-    const scalar localJumpLength = TJumpModel_->jumpLength(state);
-
-    if (localJumpLength <= SMALL)
+    vector correctedGradT;
+    if (TJumpModel_->calcGradT(state, TWall_, correctedGradT))
     {
-        return;
+        gradTBC = correctedGradT;
     }
 
-    const scalar snGradT = (TWall_ - TBC)/localJumpLength;
+    state.gradUMinus = tensor(gradUMinus);
+    state.gradTMinus = gradTBC;
+    const vector UMinus =
+        U_.gaussFields()[cellID]
+            .faceField().minusValueOnFace(faceLocalID, localGauss);
 
-    gradTBC =
-        gradTMinus
-      - (n & gradTMinus)*n
-      + snGradT*n;
+    tensor gradUFull;
+    if (USlipModel_->calcGradU(state, UWall_, UMinus, gradUFull))
+    {
+        if constexpr (std::is_same_v<GradUType, tensor>)
+        {
+            gradUBC = gradUFull;
+        }
+        else if constexpr (std::is_same_v<GradUType, symmTensor>)
+        {
+            gradUBC = symm(gradUFull);
+        }
+        else
+        {
+            gradUBC = sph(gradUFull);
+        }
+    }
 }
 
 

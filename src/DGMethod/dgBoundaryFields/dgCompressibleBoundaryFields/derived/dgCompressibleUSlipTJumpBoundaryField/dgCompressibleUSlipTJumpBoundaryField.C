@@ -32,6 +32,8 @@ License
 #include "dgThermoConservative.H"
 #include "addToRunTimeSelectionTable.H"
 
+#include <type_traits>
+
 namespace Foam
 {
 
@@ -62,12 +64,7 @@ dgCompressibleUSlipTJumpBoundaryField
     USlipModel_(nullptr),
     TJumpModel_(nullptr),
     gpuUSlipConfig_(),
-    gpuTJumpConfig_(),
-    Uslip_(UWall_),
-    Tjump_(TWall_),
-    rhoBC_(Zero),
-    rhoUBC_(Zero),
-    EBC_(Zero)
+    gpuTJumpConfig_()
 {
     gpuUSlipConfig_.modelId =
         derivedBoundaryVelocitySlipIds::toLabel
@@ -117,117 +114,6 @@ dgCompressibleUSlipTJumpBoundaryField
     }
 }
 
-
-scalar dgCompressibleUSlipTJumpBoundaryField::patchDeltaCoeff
-(
-    const label cellID,
-    const label faceLocalID
-) const
-{
-    const label globalFaceID = dgMesh_.cells()[cellID]->faces()[faceLocalID];
-    const label patchFaceID =
-        dgMesh_.getLocalFaceID(globalFaceID, patch_.index());
-
-    return patch_.deltaCoeffs()[patchFaceID];
-}
-
-
-dgCompressibleBoundaryState
-dgCompressibleUSlipTJumpBoundaryField::makeBoundaryState
-(
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    const scalar TBC,
-    const scalar rhoPlus,
-    const vector& rhoUPlus,
-    const scalar EPlus
-) const
-{
-    dgCompressibleBoundaryState state;
-
-    state.cellID = cellID;
-    state.faceLocalID = faceLocalID;
-    state.localGauss = localGauss;
-    state.n = n;
-    state.normalDeltaCoeff = patchDeltaCoeff(cellID, faceLocalID);
-    state.rhoMinus = rhoMinus;
-    state.rhoUMinus = rhoUMinus;
-    state.EMinus = EMinus;
-    state.rhoPlus = rhoPlus;
-    state.rhoUPlus = rhoUPlus;
-    state.EPlus = EPlus;
-    state.TBC = TBC;
-    state.gradUMinus =
-        thermo_.gradU().gaussFields()[cellID]
-            .faceField().minusValueOnFace(faceLocalID, localGauss);
-    state.gradTMinus =
-        thermo_.gradT().gaussFields()[cellID]
-            .faceField().minusValueOnFace(faceLocalID, localGauss);
-
-    return state;
-}
-
-
-void dgCompressibleUSlipTJumpBoundaryField::prepare
-(
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus
-) const
-{
-    const scalar TMid =
-        T_.gaussFields()[cellID]
-            .faceField().midValueOnFace(faceLocalID, localGauss);
-
-    const dgCompressibleBoundaryState state = makeBoundaryState
-    (
-        cellID,
-        faceLocalID,
-        localGauss,
-        n,
-        rhoMinus,
-        rhoUMinus,
-        EMinus,
-        TMid
-    );
-
-    Uslip_ = USlipModel_->USlip(state, UWall_);
-    Tjump_ = TJumpModel_->TJump(state, TWall_);
-
-    const scalar rhoMean =
-        max(thermo_.rho().dof()[cellID].dof()[0], scalar(SMALL));
-    const vector UMean = thermo_.rhoU().dof()[cellID].dof()[0]/rhoMean;
-    const scalar heMean =
-        thermo_.E().dof()[cellID].dof()[0]/rhoMean - 0.5*magSqr(UMean);
-    const scalar pMean =
-        thermo_.calcPressureFromRhoHe(cellID, rhoMean, heMean);
-    const scalar pBC = pMean;
-    const scalar TBC = Tjump_;
-
-    rhoBC_ = thermo_.eos().calcRhoFromPT(pBC, TBC);
-    rhoUBC_ = rhoBC_*Uslip_;
-
-    const scalar heBC = thermo_.calcHeFromRhoT(rhoBC_, TBC);
-    const scalar kineticEnergyBC = 0.5*magSqr(rhoUBC_)/rhoBC_;
-
-    if (thermo_.heIsInternalEnergy())
-    {
-        EBC_ = rhoBC_*heBC + kineticEnergyBC;
-    }
-    else
-    {
-        EBC_ = rhoBC_*heBC - pBC + kineticEnergyBC;
-    }
-}
 
 #include "uSlipTJumpUpdateConservativeFieldStatesI.H"
 #include "uSlipTJumpUpdatePrimitiveFieldStatesI.H"

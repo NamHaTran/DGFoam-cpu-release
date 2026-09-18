@@ -186,13 +186,7 @@ public:
     virtual ~dgCompressibleAdiabaticWallBoundaryField() = default;
 
     /**
-     * \brief Build the conservative ghost state for the adiabatic wall.
-     *
-     * \details
-     * Reconstructs \f$T^-\f$ and \f$p^-\f$ from the owner conservative state,
-     * evaluates the wall/slip velocity, keeps \f$T^+=T^-\f$, applies the
-     * selected velocity enforcement, and converts the resulting primitive
-     * ghost state to conservative variables.
+     * \brief Build the conservative ghost and wall boundary states.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.
@@ -204,8 +198,11 @@ public:
      * \param rhoPlus Ghost density.
      * \param rhoUPlus Ghost momentum.
      * \param EPlus Ghost total energy.
+     * \param rhoBC Physical boundary density.
+     * \param rhoUBC Physical boundary momentum.
+     * \param EBC Physical boundary total energy.
      */
-    virtual void updateConservativeGhostState
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -216,25 +213,7 @@ public:
         const scalar EMinus,
         scalar& rhoPlus,
         vector& rhoUPlus,
-        scalar& EPlus
-    ) const override;
-
-    /**
-     * \brief Build the conservative value used as the primitive boundary state.
-     *
-     * \details
-     * Stores the target boundary state directly, without the mirrored ghost
-     * velocity used for strong enforcement.
-     */
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
+        scalar& EPlus,
         scalar& rhoBC,
         vector& rhoUBC,
         scalar& EBC

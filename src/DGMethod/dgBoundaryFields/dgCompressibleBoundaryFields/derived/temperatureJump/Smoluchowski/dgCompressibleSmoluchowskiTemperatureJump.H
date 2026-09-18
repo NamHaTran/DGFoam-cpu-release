@@ -43,10 +43,9 @@ namespace Foam
  * \brief Smoluchowski temperature-jump model for rarefied wall boundaries.
  *
  * \details
- * The model blends the prescribed wall temperature and the interior
- * temperature using a Smoluchowski jump length based on viscosity,
- * pressure, Prandtl number, heat-capacity ratio and accommodation
- * coefficient.
+ * The model uses the Smoluchowski jump length to correct the wall-normal
+ * temperature gradient. The length depends on viscosity, pressure, Prandtl
+ * number, heat-capacity ratio and accommodation coefficient.
  */
 class dgCompressibleSmoluchowskiTemperatureJump
 :
@@ -87,19 +86,6 @@ public:
     );
 
     /**
-     * \brief Compute the Smoluchowski wall temperature jump.
-     *
-     * \param state Interior/exterior state at one boundary Gauss point.
-     * \param Twall Prescribed wall temperature.
-     * \return Effective boundary temperature after the jump correction.
-     */
-    virtual scalar TJump
-    (
-        const dgCompressibleBoundaryState& state,
-        const scalar Twall
-    ) const override;
-
-    /**
      * \brief Compute the local Smoluchowski temperature-jump length.
      *
      * \param state Boundary state containing the cell and boundary
@@ -109,6 +95,37 @@ public:
     virtual scalar jumpLength
     (
         const dgCompressibleBoundaryState& state
+    ) const override;
+
+    /**
+     * \brief Solve the Smoluchowski wall-normal temperature gradient.
+     *
+     * \param state Boundary state containing the cell and boundary
+     *     temperature.
+     * \param Twall Prescribed wall temperature.
+     * \param snGradT Wall-normal temperature gradient when valid.
+     * \return True when the jump length permits a gradient correction.
+     */
+    virtual bool calcSnGradT
+    (
+        const dgCompressibleBoundaryState& state,
+        const scalar Twall,
+        scalar& snGradT
+    ) const override;
+
+    /**
+     * \brief Calculate the Smoluchowski-corrected temperature gradient.
+     *
+     * \param state Boundary state with the interior temperature gradient.
+     * \param Twall Prescribed wall temperature.
+     * \param gradTBC Corrected temperature gradient when valid.
+     * \return True when the jump length permits a gradient correction.
+     */
+    virtual bool calcGradT
+    (
+        const dgCompressibleBoundaryState& state,
+        const scalar Twall,
+        vector& gradTBC
     ) const override;
 
     virtual void writeGpuConfig

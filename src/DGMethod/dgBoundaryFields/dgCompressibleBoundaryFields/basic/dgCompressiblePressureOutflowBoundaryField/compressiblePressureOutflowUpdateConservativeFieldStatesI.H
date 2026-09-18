@@ -1,4 +1,4 @@
-void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
+void dgCompressiblePressureOutflowBoundaryField::updateConservativeFieldStates
 (
     const label cellID,
     const label,
@@ -9,7 +9,10 @@ void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
     const scalar EMinus,
     scalar& rhoPlus,
     vector& rhoUPlus,
-    scalar& EPlus
+    scalar& EPlus,
+    scalar& rhoBC,
+    vector& rhoUBC,
+    scalar& EBC
 ) const
 {
     const scalar rhoMinusSafe = max(rhoMinus, scalar(SMALL));
@@ -25,6 +28,9 @@ void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
         rhoPlus = rhoMinus;
         rhoUPlus = rhoUMinus;
         EPlus = EMinus;
+        rhoBC = rhoMinus;
+        rhoUBC = rhoUMinus;
+        EBC = EMinus;
         return;
     }
 
@@ -40,37 +46,7 @@ void dgCompressiblePressureOutflowBoundaryField::updateConservativeGhostState
         rhoMinusSafe,
         UMinus
     );
-}
-
-
-void dgCompressiblePressureOutflowBoundaryField::updateConservativeBCValue
-(
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
-) const
-{
-    updateConservativeGhostState
-    (
-        cellID,
-        faceLocalID,
-        localGauss,
-        n,
-        rhoMinus,
-        rhoUMinus,
-        EMinus,
-        rhoBC,
-        rhoUBC,
-        EBC
-    );
-
-    // Correct EBC
-    EBC = 0.5*(EBC + EMinus);
+    rhoBC = rhoPlus;
+    rhoUBC = rhoUPlus;
+    EBC = 0.5*(EPlus + EMinus);
 }

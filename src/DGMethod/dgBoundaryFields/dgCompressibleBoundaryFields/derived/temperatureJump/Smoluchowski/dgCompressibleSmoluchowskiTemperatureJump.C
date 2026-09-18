@@ -72,15 +72,19 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::jumpLength
     const dgCompressibleBoundaryState& state
 ) const
 {
-    // Mean states
-    const scalar rhoMean = rho_.dof()[state.cellID].dof()[0];
-    const scalar TMean = thermo_.TMean(state.cellID);
+    const scalar rhoMean =
+        max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
+    const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
+    const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
+    const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
+    const scalar TMean =
+        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
     const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
 
-    // BC states: TMid is reused from the previous time step
-    const scalar TMid = state.TBC;
+    const scalar TMid = max(state.TBC, scalar(1e-12));
     const scalar pBC = pMean;
-    const scalar rhoBC = thermo_.eos().calcRhoFromPT(pBC, TMid);
+    const scalar rhoBC =
+        max(thermo_.eos().calcRhoFromPT(pBC, TMid), scalar(1e-12));
 
     const scalar muBC = thermo_.transport().calcMu(TMid);
     const scalar Pr = thermo_.transport().calcPr(TMid);
@@ -88,7 +92,7 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::jumpLength
     const scalar Cv = thermo_.thermo().calcCv(TMid);
     const scalar gamma =
         useThermoGamma_ ? thermo_.thermo().calcGamma(Cp, Cv) : gamma_;
-    const scalar psiBC = rhoBC/pBC;
+    const scalar psiBC = rhoBC/max(pBC, scalar(1e-12));
     const scalar nuBC = muBC/rhoBC;
 
     return
@@ -99,22 +103,43 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::jumpLength
 }
 
 
-scalar dgCompressibleSmoluchowskiTemperatureJump::TJump
+bool dgCompressibleSmoluchowskiTemperatureJump::calcSnGradT
 (
     const dgCompressibleBoundaryState& state,
-    const scalar Twall
+    const scalar Twall,
+    scalar& snGradT
 ) const
 {
-    const scalar TMean = thermo_.TMean(state.cellID);
     const scalar localJumpLength = jumpLength(state);
 
-    const scalar valueFraction =
-        scalar(1)/(scalar(1) + state.normalDeltaCoeff*localJumpLength);
+    if (!(localJumpLength > scalar(1e-12)))
+    {
+        return false;
+    }
 
-    const scalar TJumpValue =
-        valueFraction*Twall + (scalar(1) - valueFraction)*TMean;
+    snGradT = (Twall - state.TBC)/localJumpLength;
+    return true;
+}
 
-    return TJumpValue;
+
+bool dgCompressibleSmoluchowskiTemperatureJump::calcGradT
+(
+    const dgCompressibleBoundaryState& state,
+    const scalar Twall,
+    vector& gradTBC
+) const
+{
+    scalar snGradT;
+    if (!calcSnGradT(state, Twall, snGradT))
+    {
+        return false;
+    }
+
+    gradTBC =
+        state.gradTMinus
+      - (state.n & state.gradTMinus)*state.n
+      + snGradT*state.n;
+    return true;
 }
 
 

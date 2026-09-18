@@ -44,9 +44,10 @@ namespace Foam
  * \brief Maxwell velocity-slip model for rarefied wall boundaries.
  *
  * \details
- * The model corrects the tangential wall velocity with optional thermal creep,
- * then solves the Maxwell normal-gradient slip relation implicitly with a
- * forward-difference approximation for the tangential velocity gradient.
+ * The model applies the Maxwell slip relation to the tangential normal
+ * derivative of velocity, including optional curvature and thermal-creep
+ * corrections. It preserves unconstrained components of the interior
+ * velocity gradient.
  */
 class dgCompressibleMaxwellVelocitySlip
 :
@@ -86,16 +87,20 @@ public:
     );
 
     /**
-     * \brief Compute the Maxwell wall velocity slip.
+     * \brief Solve the Maxwell-corrected physical velocity gradient.
      *
-     * \param state Interior/exterior state at one boundary Gauss point.
+     * \param state Boundary state with interior gradients and wall normal.
      * \param Uwall Prescribed wall velocity.
-     * \return Effective boundary velocity after the slip correction.
+     * \param UMinus Interior velocity at the boundary Gauss point.
+     * \param gradUBC Corrected full velocity gradient when valid.
+     * \return True when the slip length permits a gradient correction.
      */
-    virtual vector USlip
+    virtual bool calcGradU
     (
         const dgCompressibleBoundaryState& state,
-        const vector& Uwall
+        const vector& Uwall,
+        const vector& UMinus,
+        tensor& gradUBC
     ) const override;
 
     virtual void writeGpuConfig

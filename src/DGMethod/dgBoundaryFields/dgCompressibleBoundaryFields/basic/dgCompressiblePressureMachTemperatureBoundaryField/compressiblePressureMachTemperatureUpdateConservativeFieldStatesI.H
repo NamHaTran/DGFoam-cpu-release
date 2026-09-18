@@ -1,4 +1,4 @@
-void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeGhostState
+void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeFieldStates
 (
     const label,
     const label,
@@ -9,30 +9,16 @@ void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeGhost
     const scalar,
     scalar& rhoPlus,
     vector& rhoUPlus,
-    scalar& EPlus
-) const
-{
-    rhoPlus  = rhoValue_;
-    rhoUPlus = rhoUValue_;
-    EPlus    = EValue_;
-}
-
-
-void dgCompressiblePressureMachTemperatureBoundaryField::updateConservativeBCValue
-(
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar,
+    scalar& EPlus,
     scalar& rhoBC,
     vector& rhoUBC,
     scalar& EBC
 ) const
 {
-    rhoBC  = rhoValue_;
-    rhoUBC = rhoUValue_;
-    EBC    = EValue_;
+    rhoPlus = rhoValue_;
+    rhoUPlus = rhoUValue_;
+    EPlus = EValue_;
+    rhoBC = rhoPlus;
+    rhoUBC = rhoUPlus;
+    EBC = EPlus;
 }

@@ -224,7 +224,7 @@ public:
         const dictionary& dict
     );
 
-    void updateConservativeFieldStates
+    virtual void updateConservativeFieldStates
     (
         const label cellID,
         const label faceLocalID,
@@ -445,64 +445,6 @@ public:
         vector& gradTBC,
         vector& gradPBC
     ) const;
-
-    /**
-     * \brief Prepare cached data for one conservative boundary update.
-     *
-     * \details
-     * The base implementation performs no work. Derived conditions may
-     * override this method to assemble values shared by their ghost-state and
-     * prescribed-boundary updates.
-     */
-    virtual void prepare
-    (
-        const label,
-        const label,
-        const label,
-        const vector&,
-        const scalar,
-        const vector&,
-        const scalar
-    ) const
-    {}
-
-    virtual void updateConservativeGhostState
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
-        scalar& rhoPlus,
-        vector& rhoUPlus,
-        scalar& EPlus
-    ) const
-    {
-        rhoPlus  = rhoMinus;
-        rhoUPlus = rhoUMinus;
-        EPlus    = EMinus;
-    }
-
-    virtual void updateConservativeBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
-        scalar& rhoBC,
-        vector& rhoUBC,
-        scalar& EBC
-    ) const
-    {
-        rhoBC  = rhoMinus;
-        rhoUBC = rhoUMinus;
-        EBC    = EMinus;
-    }
 
     /** Update an additional scalar conservative trace. */
     virtual void updateAdditionalFieldGhostState

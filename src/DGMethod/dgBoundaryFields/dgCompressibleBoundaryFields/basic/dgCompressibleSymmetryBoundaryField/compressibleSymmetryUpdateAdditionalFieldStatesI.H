@@ -178,9 +178,9 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalGradientBCValue
 void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 (
     const word&,
-    const label,
-    const label,
-    const label,
+    const label cellID,
+    const label faceLocalID,
+    const label localGauss,
     const vector& n,
     const vector& minus,
     vector& plus,
@@ -188,6 +188,15 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 ) const
 {
     assignSymmetryAdditionalField(n, minus, plus, mid);
+
+    if
+    (
+        weakEnforce_
+     && useWeakGhostState(n, interiorMomentum(cellID, faceLocalID, localGauss))
+    )
+    {
+        plus = minus - (n & minus)*n;
+    }
 }
 
 
@@ -197,9 +206,9 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 (
     const word&,
-    const label,
-    const label,
-    const label,
+    const label cellID,
+    const label faceLocalID,
+    const label localGauss,
     const vector& n,
     const tensor& minus,
     tensor& plus,
@@ -207,6 +216,16 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 ) const
 {
     assignSymmetryAdditionalField(n, minus, plus, mid);
+
+    if
+    (
+        weakEnforce_
+     && useWeakGhostState(n, interiorMomentum(cellID, faceLocalID, localGauss))
+    )
+    {
+        const tensor projection(tensor::I - sqr(n));
+        plus = projection & minus & projection;
+    }
 }
 
 // ************************************************************************* //

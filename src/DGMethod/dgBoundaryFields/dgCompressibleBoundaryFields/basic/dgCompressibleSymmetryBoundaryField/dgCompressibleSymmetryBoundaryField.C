@@ -28,7 +28,10 @@ License
 
 #include "dgCompressibleSymmetryBoundaryField.H"
 #include "dgThermoConservative.H"
+#include "dgField.H"
+#include "GaussField.H"
 #include "addToRunTimeSelectionTable.H"
+#include "unitConversion.H"
 
 namespace Foam
 {
@@ -54,10 +57,49 @@ dgCompressibleSymmetryBoundaryField::dgCompressibleSymmetryBoundaryField
     const dictionary& dict
 )
 :
-    dgCompressibleBoundaryField(patch, dgMesh, thermo, dict)
-{}
+    dgCompressibleBoundaryField(patch, dgMesh, thermo, dict),
+    weakEnforce_(dict.lookupOrDefault<bool>("weakEnforce", false)),
+    anglTolDeg_(weakEnforce_ ? dict.get<scalar>("anglTolDeg") : scalar(0))
+{
+    if (anglTolDeg_ < 0 || anglTolDeg_ > 90)
+    {
+        FatalErrorInFunction
+            << "anglTolDeg must be between 0 and 90 degrees for patch "
+            << patch.name() << exit(FatalError);
+    }
+}
 
 // * * * * * * * * * * * * * *  Member Functions * * * * * * * * * * * * * * //
+
+bool dgCompressibleSymmetryBoundaryField::useWeakGhostState
+(
+    const vector& n,
+    const vector& rhoUMinus
+) const
+{
+    const scalar momentum = mag(rhoUMinus);
+
+    return weakEnforce_
+        && momentum > scalar(0)
+        && mag(n & rhoUMinus)/momentum
+            <= Foam::sin(degToRad(anglTolDeg_));
+}
+
+
+const vector& dgCompressibleSymmetryBoundaryField::interiorMomentum
+(
+    const label cellID,
+    const label faceLocalID,
+    const label localGauss
+) const
+{
+    return thermo_.rhoU().gaussFields()[cellID].faceField().minusValueOnFace
+    (
+        faceLocalID,
+        localGauss
+    );
+}
+
 
 // Assemble the state and gradient implementations inside namespace Foam.
 #include "compressibleSymmetryUpdateConservativeFieldStatesI.H"

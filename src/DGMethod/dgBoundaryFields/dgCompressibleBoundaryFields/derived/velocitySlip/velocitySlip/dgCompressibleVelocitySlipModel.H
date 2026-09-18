@@ -36,6 +36,7 @@ License
 #include "dgField.H"
 #include "gpuDgCompressibleVelocitySlipConfig.H"
 #include "runTimeSelectionTables.H"
+#include "tensor.H"
 #include "vector.H"
 #include "word.H"
 
@@ -55,8 +56,8 @@ class fvPatch;
  * \brief Run-time selectable base class for wall velocity-slip models.
  *
  * \details
- * Derived models compute the effective boundary velocity at a boundary Gauss
- * point from the interior state and prescribed wall velocity.
+ * Derived models compute the corrected velocity gradient at a boundary
+ * Gauss point from the interior state and prescribed wall velocity.
  */
 class dgCompressibleVelocitySlipModel
 {
@@ -132,16 +133,20 @@ public:
     );
 
     /**
-     * \brief Return the effective boundary velocity.
+     * \brief Solve the physical velocity gradient from the slip law.
      *
-     * \param state Interior/exterior state at one boundary Gauss point.
+     * \param state Boundary state with interior gradients and wall normal.
      * \param Uwall Prescribed wall velocity.
-     * \return Velocity used by the boundary condition.
+     * \param UMinus Interior velocity at the boundary Gauss point.
+     * \param gradUBC Corrected full velocity gradient when valid.
+     * \return True when the slip length permits a gradient correction.
      */
-    virtual vector USlip
+    virtual bool calcGradU
     (
         const dgCompressibleBoundaryState& state,
-        const vector& Uwall
+        const vector& Uwall,
+        const vector& UMinus,
+        tensor& gradUBC
     ) const = 0;
 
     /// Pack the selected model ID and coefficients for GPU-side dispatch.

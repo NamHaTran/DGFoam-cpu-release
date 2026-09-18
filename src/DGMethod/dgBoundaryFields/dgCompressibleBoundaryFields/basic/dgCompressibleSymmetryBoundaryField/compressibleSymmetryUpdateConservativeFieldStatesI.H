@@ -36,9 +36,9 @@ Description
 // * * * * * * * * * * * * * *  Member Functions * * * * * * * * * * * * * * //
 
 /**
- * \brief Copy density and energy and reverse the normal momentum component.
+ * \brief Update conservative ghost and physical boundary states.
  */
-void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
+void dgCompressibleSymmetryBoundaryField::updateConservativeFieldStates
 (
     const label,
     const label,
@@ -49,32 +49,17 @@ void dgCompressibleSymmetryBoundaryField::updateConservativeGhostState
     const scalar EMinus,
     scalar& rhoPlus,
     vector& rhoUPlus,
-    scalar& EPlus
-) const
-{
-    rhoPlus  = rhoMinus;
-    rhoUPlus = rhoUMinus - 2.0*(n & rhoUMinus)*n;
-    EPlus    = EMinus;
-}
-
-
-/**
- * \brief Copy density and energy and remove the normal momentum component.
- */
-void dgCompressibleSymmetryBoundaryField::updateConservativeBCValue
-(
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
+    scalar& EPlus,
     scalar& rhoBC,
     vector& rhoUBC,
     scalar& EBC
 ) const
 {
+    rhoPlus  = rhoMinus;
+    rhoUPlus = rhoUMinus
+        - (useWeakGhostState(n, rhoUMinus) ? 1.0 : 2.0)
+            *(n & rhoUMinus)*n;
+    EPlus    = EMinus;
     rhoBC  = rhoMinus;
     rhoUBC = rhoUMinus - (n & rhoUMinus)*n;
     EBC    = EMinus;
