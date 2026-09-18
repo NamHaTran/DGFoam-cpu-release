@@ -137,6 +137,7 @@ void dgCompressibleMaxwellVelocitySlip::writeGpuConfig
 ) const
 {
     config = {};
+    config.modelGroupId = modelGroupId();
     config.modelId = modelId();
     config.params.maxwell.accommodationCoeff_ = accommodationCoeff_;
     config.params.maxwell.thermalCreep_ = thermalCreep_;

@@ -149,6 +149,7 @@ void dgCompressibleSmoluchowskiTemperatureJump::writeGpuConfig
 ) const
 {
     config = {};
+    config.modelGroupId = modelGroupId();
     config.modelId = modelId();
     config.params.smoluchowski.accommodationCoeff_ = accommodationCoeff_;
     config.params.smoluchowski.gamma_ = gamma_;

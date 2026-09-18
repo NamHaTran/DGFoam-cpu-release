@@ -30,6 +30,7 @@ License
 #define Foam_dgCompressibleVelocitySlipModel_H
 
 #include "autoPtr.H"
+#include "derivedBoundaryModelIds.H"
 #include "derivedBoundaryVelocitySlipIds.H"
 #include "dictionary.H"
 #include "dgCompressibleBoundaryState.H"
@@ -111,6 +112,15 @@ public:
 
     /// Destructor.
     virtual ~dgCompressibleVelocitySlipModel() = default;
+
+    /// Return the velocity-slip model-family ID.
+    virtual label modelGroupId() const
+    {
+        return derivedBoundaryModelIds::toLabel
+        (
+            derivedBoundaryModelIds::modelGroup::velocitySlip
+        );
+    }
 
     /// Return the reserved base-model ID unless overridden by a concrete model.
     virtual label modelId() const

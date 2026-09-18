@@ -15,10 +15,7 @@ License
 #define Foam_gpuDgCompressibleAdiabaticWallBoundaryFieldContext_H
 
 #include "dictionary.H"
-#include "messageStream.H"
 #include "vector.H"
-#include "word.H"
-#include "derivedBoundaryVelocitySlipIds.H"
 #include "gpuDgCompressibleAdiabaticWallBoundaryFieldConfig.H"
 
 namespace Foam
@@ -44,7 +41,6 @@ inline void setGpuAdiabaticWallVector
 inline void writeGpuDgCompressibleAdiabaticWallBoundaryFieldContext
 (
     const dictionary& dict,
-    const word& conditionType,
     dgDeviceCompressibleAdiabaticWallBoundaryFieldParams& params
 )
 {
@@ -59,21 +55,6 @@ inline void writeGpuDgCompressibleAdiabaticWallBoundaryFieldContext
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)
     );
-    params.enableUSlip = dict.lookupOrDefault<bool>("enableUSlip", false);
-    params.USlip = {};
-    params.USlip.modelId =
-        derivedBoundaryVelocitySlipIds::toLabel
-        (
-            derivedBoundaryVelocitySlipIds::velocitySlipModel::velocitySlipBase
-        );
-
-    if (params.enableUSlip)
-    {
-        WarningInFunction
-            << "Patch boundary condition " << conditionType
-            << " enables USlip but its packed model config must be supplied by "
-            << "the owning wall boundary object." << nl;
-    }
 }
 
 } // End namespace Foam

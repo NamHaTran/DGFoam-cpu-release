@@ -30,6 +30,7 @@ License
 #define Foam_dgCompressibleTemperatureJumpModel_H
 
 #include "autoPtr.H"
+#include "derivedBoundaryModelIds.H"
 #include "derivedBoundaryTemperatureJumpIds.H"
 #include "dictionary.H"
 #include "dgCompressibleBoundaryState.H"
@@ -112,6 +113,15 @@ public:
 
     /// Destructor.
     virtual ~dgCompressibleTemperatureJumpModel() = default;
+
+    /// Return the temperature-jump model-family ID.
+    virtual label modelGroupId() const
+    {
+        return derivedBoundaryModelIds::toLabel
+        (
+            derivedBoundaryModelIds::modelGroup::temperatureJump
+        );
+    }
 
     /// Return the reserved base-model ID unless overridden by a concrete model.
     virtual label modelId() const

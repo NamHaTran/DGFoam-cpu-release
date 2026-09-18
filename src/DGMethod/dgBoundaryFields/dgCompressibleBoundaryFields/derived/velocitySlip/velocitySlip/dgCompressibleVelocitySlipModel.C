@@ -81,6 +81,25 @@ dgCompressibleVelocitySlipModel::New
 
     if
     (
+        !derivedBoundaryModelIds::isConcreteModelGroupId
+        (
+            model->modelGroupId()
+        )
+     || model->modelGroupId()
+        != derivedBoundaryModelIds::toLabel
+        (
+            derivedBoundaryModelIds::modelGroup::velocitySlip
+        )
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "Velocity-slip model " << model->type()
+            << " returned incorrect model-group ID "
+            << model->modelGroupId() << exit(FatalIOError);
+    }
+
+    if
+    (
         !derivedBoundaryVelocitySlipIds::isConcreteVelocitySlipModelId
         (
             model->modelId()

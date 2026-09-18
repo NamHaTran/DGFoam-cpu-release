@@ -30,15 +30,9 @@ License
 #define Foam_dgCompressibleAdiabaticWallBoundaryField_H
 
 #include "dgCompressibleBoundaryField.H"
-#include "dgCompressibleBoundaryState.H"
-// Temporarily disabled while the adiabatic no-slip wall is simplified.
-// #include "autoPtr.H"
-// #include "gpuDgCompressibleVelocitySlipConfig.H"
 
 namespace Foam
 {
-
-// class dgCompressibleVelocitySlipModel;
 
 /*---------------------------------------------------------------------------*\
            Class dgCompressibleAdiabaticWallBoundaryField Declaration
@@ -51,8 +45,7 @@ namespace Foam
  * \details
  * Reconstructs the owner-side primitive state at each boundary Gauss point and
  * imposes an adiabatic wall.  The thermal condition is strictly zero heat
- * flux: the boundary temperature is the reconstructed owner temperature and no
- * temperature-jump model is applied by this boundary condition.
+ * flux: the boundary temperature is the reconstructed owner temperature.
  *
  * \f[
  *     \mathbf{U}_b = \mathbf{U}_w, \qquad
@@ -60,99 +53,24 @@ namespace Foam
  *     p^+ = p^- .
  * \f]
  *
- * The wall velocity defaults to zero.  When \c enableUSlip is true, the
- * selected \c USlipModel computes the tangential wall state.  Since the wall
- * remains adiabatic, the reusable boundary state passes \c gradTMinus as zero
- * to velocity-slip models, disabling thermal-creep contributions that depend
- * on the temperature gradient.
+ * The wall velocity defaults to zero.
  *
  * Required/optional dictionary entries:
  * \verbatim
  * weakEnforcement                    false;  // Optional weak ghost velocity near tangential flow
  * weakEnforcementTangentialAngleTolDeg 5;    // Optional angular tolerance around 90 deg
  * weakEnforcementTangentialMinSpeed  1e-6;   // Optional minimum speed for angle test
- * enableUSlip                        false;  // Optional Maxwell-type slip correction
- * USlipModel                         Maxwell;// Required only when enableUSlip is true
- * USlipCoefficients                  { ... } // Optional model-specific coefficients
  * Uwall                              (0 0 0);// Optional prescribed wall velocity
  * \endverbatim
  *
  * The ghost conservative state is recovered from
  * \f$(p^-, T^-, \mathbf{U}_b)\f$ via the active thermodynamic model, where
- * \f$\mathbf{U}_b\f$ is either \c Uwall or the slip-model velocity.
+ * \f$\mathbf{U}_b\f$ is the prescribed wall velocity.
  */
 class dgCompressibleAdiabaticWallBoundaryField
 :
     public dgCompressibleBoundaryField
 {
-private:
-
-#if 0 // Temporarily disabled while USlip support is migrated.
-    /** \brief Enable the run-time selectable velocity-slip model. */
-    bool enableUSlip_;
-
-    /** \brief Prescribed wall velocity used as no-slip value or slip reference. */
-    vector Uwall_;
-
-    /** \brief Optional velocity-slip model, allocated only when enabled. */
-    autoPtr<dgCompressibleVelocitySlipModel> USlipModel_;
-
-    /** \brief Packed GPU-side velocity-slip configuration for this patch. */
-    dgDeviceCompressibleVelocitySlipConfig gpuUSlipConfig_;
-
-    /** \brief Optional OpenFOAM field name used for GPU-slip post-processing. */
-    word USlipFieldName_;
-
-    /**
-     * \brief Return the finite-volume normal distance coefficient for a face.
-     *
-     * \param cellID Owner cell index.
-     * \param faceLocalID Local face index in the owner DG cell.
-     * \return Patch \c deltaCoeffs value for the corresponding boundary face.
-     */
-    scalar patchDeltaCoeff
-    (
-        const label cellID,
-        const label faceLocalID
-    ) const;
-#endif
-
-    /**
-     * \brief Gather all quantities required by reusable wall models.
-     *
-     * \details
-     * The state stores conservative owner/ghost values, geometry, and the
-     * owner-side velocity gradient.  For this adiabatic condition
-     * \c gradTMinus is deliberately set to zero before passing the state to a
-     * velocity-slip model.
-     */
-    dgCompressibleBoundaryState makeBoundaryState
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
-        const scalar rhoPlus = Zero,
-        const vector& rhoUPlus = vector::zero,
-        const scalar EPlus = Zero
-    ) const;
-
-    /**
-     * \brief Compute the boundary velocity for the current Gauss point.
-     *
-     * \details
-     * Returns \c Uwall_ when slip is disabled, otherwise delegates to
-     * \c USlipModel_ using the preassembled boundary state.
-     */
-    vector wallVelocity
-    (
-        const dgCompressibleBoundaryState& state,
-        const vector& UMinus
-    ) const;
-
 public:
 
     TypeName("compressible::adiabaticWall");
@@ -170,9 +88,7 @@ public:
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *
      * \details
-     * Reads \c weakEnforcement, \c enableUSlip, optional \c Uwall, and
-     * constructs the selected velocity-slip model when requested.
-     * Temperature-jump entries are ignored by design for an adiabatic wall.
+     * Creates the adiabatic boundary condition for the selected wall patch.
      */
     dgCompressibleAdiabaticWallBoundaryField
     (
@@ -317,23 +233,6 @@ public:
 
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
-
-#if 0 // Temporarily disabled while USlip support is migrated.
-    bool enableUSlip() const
-    {
-        return enableUSlip_;
-    }
-
-    const dgDeviceCompressibleVelocitySlipConfig& gpuUSlipConfig() const
-    {
-        return gpuUSlipConfig_;
-    }
-
-    const word& USlipOutputFieldName() const
-    {
-        return USlipFieldName_;
-    }
-#endif
 };
 
 } // End namespace Foam

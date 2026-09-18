@@ -81,6 +81,25 @@ dgCompressibleTemperatureJumpModel::New
 
     if
     (
+        !derivedBoundaryModelIds::isConcreteModelGroupId
+        (
+            model->modelGroupId()
+        )
+     || model->modelGroupId()
+        != derivedBoundaryModelIds::toLabel
+        (
+            derivedBoundaryModelIds::modelGroup::temperatureJump
+        )
+    )
+    {
+        FatalIOErrorInFunction(dict)
+            << "Temperature-jump model " << model->type()
+            << " returned incorrect model-group ID "
+            << model->modelGroupId() << exit(FatalIOError);
+    }
+
+    if
+    (
         !derivedBoundaryTemperatureJumpIds::isConcreteTemperatureJumpModelId
         (
             model->modelId()
