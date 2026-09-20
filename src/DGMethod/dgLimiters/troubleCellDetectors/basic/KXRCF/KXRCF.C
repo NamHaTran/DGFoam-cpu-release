@@ -28,7 +28,6 @@ License
 
 #include "KXRCF.H"
 #include <cmath>
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
@@ -175,7 +174,13 @@ inline const vector& directionValueForBeta
 } // End anonymous namespace
 
 defineTypeNameAndDebug(KXRCF, 0);
-addToRunTimeSelectionTable(troubleCellDetector, KXRCF, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    troubleCellDetector,
+    KXRCF,
+    dictionary,
+    dgTroubleCellDetectorFamily
+);
 
 
 KXRCF::KXRCF

@@ -15,11 +15,10 @@ License
 #define Foam_gpuDgCompressibleUSlipTJumpBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryModelManifest.H"
 #include "messageStream.H"
 #include "vector.H"
 #include "word.H"
-#include "derivedBoundaryTemperatureJumpIds.H"
-#include "derivedBoundaryVelocitySlipIds.H"
 #include "gpuDgCompressibleUSlipTJumpBoundaryFieldConfig.H"
 
 namespace Foam
@@ -58,17 +57,13 @@ inline void writeGpuDgCompressibleUSlipTJumpBoundaryFieldContext
     );
     params.USlip = {};
     params.TJump = {};
-    params.USlip.modelId =
-        derivedBoundaryVelocitySlipIds::toLabel
-        (
-            derivedBoundaryVelocitySlipIds::velocitySlipModel::velocitySlipBase
-        );
-    params.TJump.modelId =
-        derivedBoundaryTemperatureJumpIds::toLabel
-        (
-            derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
-                temperatureJumpBase
-        );
+    params.USlip.modelFamilyId =
+        idRegistry::familyTraits<dgCompressibleVelocitySlipFamily>::familyId;
+    params.TJump.modelFamilyId =
+        idRegistry::familyTraits
+        <
+            dgCompressibleTemperatureJumpFamily
+        >::familyId;
 
     if (params.rampTime > SMALL)
     {

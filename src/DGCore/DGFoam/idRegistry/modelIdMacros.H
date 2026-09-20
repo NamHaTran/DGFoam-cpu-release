@@ -32,8 +32,8 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_idHandling_modelIdMacros_H
-#define Foam_idHandling_modelIdMacros_H
+#ifndef Foam_idRegistry_modelIdMacros_H
+#define Foam_idRegistry_modelIdMacros_H
 
 #include "modelIdRegistry.H"
 #include "addToRunTimeSelectionTable.H"
@@ -53,7 +53,7 @@ Description
  */
 #define DGF_DECLARE_MODEL_FAMILY(Family, FamilyId)                            \
     struct Family {};                                                        \
-    namespace idHandling                                                     \
+    namespace idRegistry                                                     \
     {                                                                        \
         template<>                                                           \
         struct familyTraits<Family>                                          \
@@ -70,7 +70,7 @@ Description
  * Invoke this macro in namespace Foam after declaring the policy type.
  */
 #define DGF_ENABLE_MODEL_FAMILY_FOR_GPU(Family, Policy)                       \
-    namespace idHandling                                                     \
+    namespace idRegistry                                                     \
     {                                                                        \
         template<>                                                           \
         struct gpuFamilyTraits<Family>                                       \
@@ -85,7 +85,7 @@ Description
 #define DGF_DEFINE_MODEL_FAMILY(Family)                                       \
     namespace                                                                \
     {                                                                        \
-        ::Foam::idHandling::modelFamilyRegistrar<Family>                     \
+        ::Foam::idRegistry::modelFamilyRegistrar<Family>                     \
             DGF_ID_DETAIL_CAT(addModelFamily_, Family);                      \
     }
 
@@ -98,7 +98,7 @@ Description
 #define DGF_MODEL_ID_INTERFACE(Family)                                        \
     static constexpr ::Foam::label staticModelFamilyId()                     \
     {                                                                        \
-        return ::Foam::idHandling::familyTraits<Family>::familyId;           \
+        return ::Foam::idRegistry::familyTraits<Family>::familyId;           \
     }                                                                        \
                                                                              \
     virtual ::Foam::label modelFamilyId() const                              \
@@ -113,7 +113,7 @@ Description
         {                                                                    \
             return 0;                                                        \
         }                                                                    \
-        return ::Foam::idHandling::modelIdRegistry<Family>::                 \
+        return ::Foam::idRegistry::modelIdRegistry<Family>::                 \
             modelIdForType(selectedType);                                    \
     }
 
@@ -123,14 +123,14 @@ Description
 \*---------------------------------------------------------------------------*/
 
 #define DGF_ID_DETAIL_CAPABILITY_CPU_ONLY                                     \
-    ::Foam::idHandling::modelCapability::cpuOnly
+    ::Foam::idRegistry::modelCapability::cpuOnly
 #define DGF_ID_DETAIL_CAPABILITY_GPU_REQUIRED                                 \
-    ::Foam::idHandling::modelCapability::gpuRequired
+    ::Foam::idRegistry::modelCapability::gpuRequired
 
 #define DGF_ID_DETAIL_DECLARE_GPU_TRAITS_CPU_ONLY(Family, CpuModel, GpuModel, ModelId)
 
 #define DGF_ID_DETAIL_DECLARE_GPU_TRAITS_GPU_REQUIRED(Family, CpuModel, GpuModel, ModelId) \
-    namespace idHandling                                                     \
+    namespace idRegistry                                                     \
     {                                                                        \
         static_assert                                                        \
         (                                                                    \
@@ -154,7 +154,7 @@ Description
     )(Family, CpuModel, GpuModel, ModelId)
 
 #define DGF_ID_DETAIL_DECLARE_MODEL_TRAITS(Family, CpuModel, GpuModel, ModelId, Capability) \
-    namespace idHandling                                                     \
+    namespace idRegistry                                                     \
     {                                                                        \
         template<>                                                           \
         struct modelTraits<Family, CpuModel>                                 \
@@ -183,7 +183,7 @@ Description
  */
 #define DGF_DECLARE_MODEL_MANIFEST(Manifest)                                  \
     Manifest(DGF_ID_DETAIL_DECLARE_MODEL_TRAITS)                             \
-    namespace idHandling                                                     \
+    namespace idRegistry                                                     \
     {                                                                        \
         namespace detail                                                     \
         {                                                                    \
@@ -209,7 +209,7 @@ Description
 
 /** Register one concrete CPU model against an explicit manifest model key. */
 #define DGF_ADD_TO_MODEL_ID_TABLE_AS(Family, ThisType, ManifestModel)         \
-    ::Foam::idHandling::modelIdRegistrar                                    \
+    ::Foam::idRegistry::modelIdRegistrar                                    \
     <                                                                        \
         Family,                                                              \
         ThisType,                                                            \
@@ -236,7 +236,7 @@ Description
 /** Template-type variant matching addTemplateToRunTimeSelectionTable. */
 #define DGF_ADD_TEMPLATE_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE(BaseType, ThisType, Targ, ArgNames, Family) \
     addTemplateToRunTimeSelectionTable(BaseType, ThisType, Targ, ArgNames);  \
-    ::Foam::idHandling::modelIdRegistrar                                    \
+    ::Foam::idRegistry::modelIdRegistrar                                    \
     <                                                                        \
         Family,                                                              \
         ThisType<Targ>                                                       \
@@ -251,7 +251,7 @@ Description
 /** Templated-base variant matching addTemplatedToRunTimeSelectionTable. */
 #define DGF_ADD_TEMPLATED_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE(BaseType, ThisType, Targ, ArgNames, Family) \
     addTemplatedToRunTimeSelectionTable(BaseType, ThisType, Targ, ArgNames); \
-    ::Foam::idHandling::modelIdRegistrar                                    \
+    ::Foam::idRegistry::modelIdRegistrar                                    \
     <                                                                        \
         Family,                                                              \
         ThisType<Targ>                                                       \
@@ -269,7 +269,7 @@ Description
  */
 #define DGF_ADD_TEMPLATE_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE_AS(BaseType, ThisType, Targ, ArgNames, Family, ManifestModel) \
     addTemplateToRunTimeSelectionTable(BaseType, ThisType, Targ, ArgNames);  \
-    ::Foam::idHandling::modelIdRegistrar                                    \
+    ::Foam::idRegistry::modelIdRegistrar                                    \
     <                                                                        \
         Family,                                                              \
         ThisType<Targ>,                                                      \
@@ -285,7 +285,7 @@ Description
 /** Templated-base variant using one non-templated manifest model key. */
 #define DGF_ADD_TEMPLATED_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE_AS(BaseType, ThisType, Targ, ArgNames, Family, ManifestModel) \
     addTemplatedToRunTimeSelectionTable(BaseType, ThisType, Targ, ArgNames); \
-    ::Foam::idHandling::modelIdRegistrar                                    \
+    ::Foam::idRegistry::modelIdRegistrar                                    \
     <                                                                        \
         Family,                                                              \
         ThisType<Targ>,                                                      \
@@ -312,14 +312,14 @@ Description
     );                                                                   \
     static_assert                                                        \
     (                                                                    \
-        ::Foam::idHandling::gpuModelTraits                               \
+        ::Foam::idRegistry::gpuModelTraits                               \
         <                                                                \
             Family,                                                      \
             GpuModel                                                     \
         >::modelId == (ModelId),                                         \
         "GPU model trait and manifest IDs differ"                       \
     );                                                                   \
-    ::Foam::idHandling::modelIdRegistry<Family>::addGpuModel                 \
+    ::Foam::idRegistry::modelIdRegistry<Family>::addGpuModel                 \
     (                                                                        \
         DGF_ID_DETAIL_STRING(GpuModel),                                      \
         (ModelId)                                                            \
@@ -347,7 +347,7 @@ Description
             {                                                               \
                 static_assert                                               \
                 (                                                           \
-                    ::Foam::idHandling::gpuFamilyTraits<Family>::enabled,   \
+                    ::Foam::idRegistry::gpuFamilyTraits<Family>::enabled,   \
                     "Cannot define a GPU table for a CPU-only family"       \
                 );                                                          \
                 Manifest(DGF_ID_DETAIL_REGISTER_GPU_MODEL)                   \

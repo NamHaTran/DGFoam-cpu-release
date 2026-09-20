@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgExactToroFluxSolver.H"
-#include "addToRunTimeSelectionTable.H"
 #include "dgThermoConservative.H"
 #include "error.H"
 #include <cmath>
@@ -343,7 +342,13 @@ inline ToroPrimitiveState sampleToroState
 } // End anonymous namespace
 
 defineTypeNameAndDebug(dgExactToroFluxSolver, 0);
-addToRunTimeSelectionTable(dgFluxSolver, dgExactToroFluxSolver, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgFluxSolver,
+    dgExactToroFluxSolver,
+    dictionary,
+    dgConvectiveFluxSolverFamily
+);
 
 dgExactToroFluxSolver::dgExactToroFluxSolver
 (

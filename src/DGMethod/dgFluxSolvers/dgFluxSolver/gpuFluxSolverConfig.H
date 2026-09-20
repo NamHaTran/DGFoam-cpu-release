@@ -47,11 +47,19 @@ SourceFiles
 #include "gpuRoeConfig.H"
 #include "gpuExactToroConfig.H"
 #include "gpuCentralPenaltyConfig.H"
+#include "modelIdTypes.H"
 
 #include <type_traits>
 
 namespace Foam
 {
+
+/** Device views of supported IDs for both DG flux-solver families. */
+struct dgDeviceFluxSolverModelIdTables
+{
+    idRegistry::deviceModelIdTableView convective;
+    idRegistry::deviceModelIdTableView diffusive;
+};
 
 /**
  * \struct Foam::dgDeviceConvectiveFluxSolverConfig
@@ -119,6 +127,9 @@ struct dgDeviceDiffusiveFluxSolverConfig
  */
 struct dgDeviceFluxSolverConfig
 {
+    /** Device-visible supported IDs used to guard runtime dispatch. */
+    dgDeviceFluxSolverModelIdTables modelIds;
+
     /** Selected flux-solver family ID */
     label familyId;
 

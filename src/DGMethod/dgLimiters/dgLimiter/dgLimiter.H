@@ -43,7 +43,7 @@ SourceFiles
 #include "runTimeSelectionTables.H"
 #include "dgField.H"
 #include "dgGeomMesh.H"
-#include "limiterIds.H"
+#include "dgLimiterModelManifest.H"
 #include "troubleCellDetector.H"
 #include "DynamicList.H"
 #include "volFieldsFwd.H"
@@ -281,10 +281,7 @@ public:
         return report_;
     }
 
-    virtual label limiterId() const
-    {
-        return limiterIds::toLabel(limiterIds::limiter::dgLimiterBase);
-    }
+    DGF_MODEL_ID_INTERFACE(dgLimiterFamily);
 };
 
 } // End namespace Foam

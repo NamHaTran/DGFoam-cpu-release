@@ -14,16 +14,16 @@ License
 
 #include "dgCompressibleSlipWallBoundaryField.H"
 #include "dgThermoConservative.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 defineTypeNameAndDebug(dgCompressibleSlipWallBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleSlipWallBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 dgCompressibleSlipWallBoundaryField::dgCompressibleSlipWallBoundaryField

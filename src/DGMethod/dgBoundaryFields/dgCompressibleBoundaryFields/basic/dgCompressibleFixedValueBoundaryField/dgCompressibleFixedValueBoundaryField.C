@@ -27,17 +27,17 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleFixedValueBoundaryField.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleFixedValueBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleFixedValueBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 dgCompressibleFixedValueBoundaryField::dgCompressibleFixedValueBoundaryField

@@ -132,15 +132,6 @@ public:
 
     TypeName("compressible::USlipTJump");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleUSlipTJumpBoundaryField
-        );
-    }
-
     /**
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *

@@ -27,17 +27,17 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleAdiabaticWallBoundaryField.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleAdiabaticWallBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleAdiabaticWallBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 dgCompressibleAdiabaticWallBoundaryField::

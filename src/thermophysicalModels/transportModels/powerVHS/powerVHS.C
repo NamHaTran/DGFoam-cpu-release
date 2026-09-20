@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "powerVHS.H"
-#include "addToRunTimeSelectionTable.H"
 #include "mathematicalConstants.H"
 #include "IOstreams.H"
 #include "gpuThermoConfig.H"
@@ -75,7 +74,13 @@ scalar readRequiredScalar
 defineTypeNameAndDebug(powerVHS, 0);
 
 // Register this model into transportLaw dictionary table
-addToRunTimeSelectionTable(transportLaw, powerVHS, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    transportLaw,
+    powerVHS,
+    dictionary,
+    thermoTransportFamily
+);
 
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //

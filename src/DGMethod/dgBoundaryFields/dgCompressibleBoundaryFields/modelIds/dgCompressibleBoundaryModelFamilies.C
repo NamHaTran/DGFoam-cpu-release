@@ -24,24 +24,17 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
-File
-    idHandling.H
-
-Description
-    Umbrella include for DGFoam model-family ID registration and GPU dispatch.
-
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_idHandling_H
-#define Foam_idHandling_H
+#include "dgCompressibleBoundaryModelManifest.H"
 
-#include "modelIdTypes.H"
-#include "modelIdRegistry.H"
-#include "modelIdMacros.H"
-// CPU model IDs from the runtime-selection manifest.
-#define DGF_CPU_MODEL_ID(Family, CpuModel) \
-    (::Foam::idRegistry::modelTraits<Family, CpuModel>::modelId)
+namespace Foam
+{
 
-#endif
+DGF_DEFINE_MODEL_FAMILY(dgCompressibleBoundaryFamily);
+DGF_DEFINE_MODEL_FAMILY(dgCompressibleVelocitySlipFamily);
+DGF_DEFINE_MODEL_FAMILY(dgCompressibleTemperatureJumpFamily);
+
+} // End namespace Foam
 
 // ************************************************************************* //

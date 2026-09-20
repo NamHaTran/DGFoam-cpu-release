@@ -79,7 +79,86 @@ autoPtr<dgFluxSolver> Foam::dgFluxSolver::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(name, dict, mesh);
+    autoPtr<dgFluxSolver> model = cstrIter()(name, dict, mesh);
+
+    if
+    (
+        model->modelFamilyId()
+     == idRegistry::familyTraits<dgConvectiveFluxSolverFamily>::familyId
+    )
+    {
+        idRegistry::validateModelObject<dgConvectiveFluxSolverFamily>(*model);
+    }
+    else if
+    (
+        model->modelFamilyId()
+     == idRegistry::familyTraits<dgDiffusiveFluxSolverFamily>::familyId
+    )
+    {
+        idRegistry::validateModelObject<dgDiffusiveFluxSolverFamily>(*model);
+    }
+    else
+    {
+        FatalIOErrorInFunction(dict)
+            << "Runtime flux solver " << model->type()
+            << " reports unknown model family ID "
+            << model->modelFamilyId() << exit(FatalIOError);
+    }
+
+    return model;
+}
+
+
+Foam::label Foam::dgFluxSolver::modelFamilyId() const
+{
+    switch (fType_)
+    {
+        case fluxType::convective:
+        case fluxType::both:
+            return idRegistry::familyTraits
+            <
+                dgConvectiveFluxSolverFamily
+            >::familyId;
+
+        case fluxType::diffusive:
+            return idRegistry::familyTraits
+            <
+                dgDiffusiveFluxSolverFamily
+            >::familyId;
+
+        default:
+            return 0;
+    }
+}
+
+
+Foam::label Foam::dgFluxSolver::modelId() const
+{
+    const word selectedType(type());
+
+    if (selectedType == typeName)
+    {
+        return 0;
+    }
+
+    switch (fType_)
+    {
+        case fluxType::convective:
+        case fluxType::both:
+            return idRegistry::modelIdRegistry
+            <
+                dgConvectiveFluxSolverFamily
+            >::modelIdForType(selectedType);
+
+        case fluxType::diffusive:
+            return idRegistry::modelIdRegistry
+            <
+                dgDiffusiveFluxSolverFamily
+            >::modelIdForType(selectedType);
+
+        default:
+            return 0;
+    }
 }
 
 void Foam::dgFluxSolver::makeONB

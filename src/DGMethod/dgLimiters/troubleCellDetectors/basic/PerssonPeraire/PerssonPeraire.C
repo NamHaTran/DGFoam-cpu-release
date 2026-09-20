@@ -28,7 +28,6 @@ License
 
 #include "PerssonPeraire.H"
 #include <cmath>
-#include "addToRunTimeSelectionTable.H"
 #include "basisFunctions.H"
 #include "dgCellType.H"
 #include "error.H"
@@ -63,7 +62,13 @@ scalar vectorComponentValue(const vector& v, const direction cmpt)
 } // End anonymous namespace
 
 defineTypeNameAndDebug(PerssonPeraire, 0);
-addToRunTimeSelectionTable(troubleCellDetector, PerssonPeraire, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    troubleCellDetector,
+    PerssonPeraire,
+    dictionary,
+    dgTroubleCellDetectorFamily
+);
 
 
 PerssonPeraire::PerssonPeraire

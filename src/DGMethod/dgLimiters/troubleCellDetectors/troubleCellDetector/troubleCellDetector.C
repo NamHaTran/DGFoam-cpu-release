@@ -224,7 +224,9 @@ autoPtr<troubleCellDetector> troubleCellDetector::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(dict, mesh);
+    autoPtr<troubleCellDetector> model = cstrIter()(dict, mesh);
+    idRegistry::validateModelObject<dgTroubleCellDetectorFamily>(*model);
+    return model;
 }
 
 } // End namespace Foam

@@ -146,14 +146,6 @@ public:
     /** \brief Runtime type information. */
     TypeName("KXRCF");
 
-    label detectorId() const override
-    {
-        return troubleCellDetectorIds::toLabel
-        (
-            troubleCellDetectorIds::detector::KXRCF
-        );
-    }
-
     /**
      * \brief Construct the KXRCF detector.
      *

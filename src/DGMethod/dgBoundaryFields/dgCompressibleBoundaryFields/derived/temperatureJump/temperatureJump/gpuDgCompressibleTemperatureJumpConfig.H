@@ -2,8 +2,6 @@
 #define Foam_gpuDgCompressibleTemperatureJumpConfig_H
 
 #include "label.H"
-#include "derivedBoundaryModelIds.H"
-#include "derivedBoundaryTemperatureJumpIds.H"
 #include "gpuDgCompressibleSmoluchowskiTemperatureJumpConfig.H"
 
 namespace Foam
@@ -11,7 +9,7 @@ namespace Foam
 
 struct dgDeviceCompressibleTemperatureJumpConfig
 {
-    label modelGroupId;
+    label modelFamilyId;
     label modelId;
 
     union

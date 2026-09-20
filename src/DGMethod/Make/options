@@ -5,8 +5,11 @@ EXE_INC = \
     -I$(DG_SRC)/mesh/lnInclude \
     -I$(DG_SRC)/DGCoreFields/lnInclude \
     -I$(DG_SRC)/thermophysicalModels/lnInclude \
+    -I$(DG_SRC)/DGCore/DGFoam/idRegistry/lnInclude \
     -I$(DG_SRC)/DGMethod/modelIds \
-    -I$(DG_SRC)/DGMethod/dgFluxSolvers/fluxSolverIds \
+    -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/modelIds \
+    -I$(DG_SRC)/DGMethod/dgFluxSolvers/modelIds \
+    -I$(DG_SRC)/DGMethod/dgLimiters/modelIds \
     -I$(DG_SRC)/DGMethod/dgFluxSolvers/dgFluxSolver \
     -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/dgCompressibleBoundaryState \
     -I$(DG_SRC)/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/temperatureJump/Smoluchowski \
@@ -19,5 +22,6 @@ LIB_LIBS = \
     -L$(DG_LIBBIN) \
     -lOpenFOAM \
     -lfiniteVolume \
+    -lDGFoamIdRegistry \
     -lDGMesh \
     -lDGCoreFields

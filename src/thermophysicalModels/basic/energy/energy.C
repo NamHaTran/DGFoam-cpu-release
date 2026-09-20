@@ -92,15 +92,7 @@ autoPtr<energy> energy::New(const word& name, const dictionary& dict, const dgGe
 
     autoPtr<energy> model = cstrIter()(name, dict, mesh, thermo);
 
-    if (!thermoModelIds::isConcreteEnergyModelId(model->modelId()))
-    {
-        FatalIOErrorInFunction(dict)
-            << "Energy model " << model->type() << " returned unregistered "
-            << "model ID " << model->modelId() << ". ID 0 is reserved for "
-            << "the energy base class. Add a unique positive ID to "
-            << "thermoModelIds.H and override modelId()."
-            << exit(FatalIOError);
-    }
+    idRegistry::validateModelObject<thermoEnergyFamily>(*model);
 
     return model;
 }

@@ -10,6 +10,7 @@ EXE_INC = \
     -I$(DG_SRC)/DGCoreFields/lnInclude \
     -I$(DG_SRC)/DGCoreFields/fields/GaussFields/boundaryGaussField \
     -I$(DG_SRC)/DGMethod/lnInclude \
+    -I$(DG_SRC)/DGCore/DGFoam/idRegistry/lnInclude \
     -I$(DG_THIRD_PARTY)/boost_1_88_0
 
 LIB_LIBS = \
@@ -17,6 +18,7 @@ LIB_LIBS = \
     -lOpenFOAM \
     -lmeshTools \
     -lfiniteVolume \
+    -lDGFoamIdRegistry \
     -lDGCoreFields \
     -lDGMesh
     

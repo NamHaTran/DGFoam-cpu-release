@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgHLLEFluxSolver.H"
-#include "addToRunTimeSelectionTable.H"
 #include "dgThermoConservative.H"
 #include "error.H"
 #include <cmath>
@@ -36,7 +35,13 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgHLLEFluxSolver, 0);
-addToRunTimeSelectionTable(dgFluxSolver, dgHLLEFluxSolver, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgFluxSolver,
+    dgHLLEFluxSolver,
+    dictionary,
+    dgConvectiveFluxSolverFamily
+);
 
 
 // * * * * * * * * Constructors * * * * * * * * //

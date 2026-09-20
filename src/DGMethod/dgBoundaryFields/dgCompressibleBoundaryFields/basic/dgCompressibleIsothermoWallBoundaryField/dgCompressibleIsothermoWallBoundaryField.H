@@ -93,15 +93,6 @@ public:
 
     TypeName("compressible::isothermoWall");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleIsothermoWallBoundaryField
-        );
-    }
-
     /**
      * \brief Construct from patch, DG mesh, thermodynamics, and dictionary.
      *

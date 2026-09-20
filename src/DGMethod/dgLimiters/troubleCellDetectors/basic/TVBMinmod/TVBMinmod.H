@@ -110,14 +110,6 @@ public:
     /** \brief Runtime type information. */
     TypeName("TVBMinmod");
 
-    label detectorId() const override
-    {
-        return troubleCellDetectorIds::toLabel
-        (
-            troubleCellDetectorIds::detector::TVBMinmod
-        );
-    }
-
     /**
      * \brief Construct the TVB-minmod detector.
      *

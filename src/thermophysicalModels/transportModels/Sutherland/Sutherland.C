@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "Sutherland.H"
-#include "addToRunTimeSelectionTable.H"
 #include "IOstreams.H"
 #include "gpuThermoConfig.H"
 
@@ -55,7 +54,13 @@ const dictionary& transportCoeffDict(const dictionary& coeff)
 // * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 defineTypeNameAndDebug(Sutherland, 0);
-addToRunTimeSelectionTable(transportLaw, Sutherland, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    transportLaw,
+    Sutherland,
+    dictionary,
+    thermoTransportFamily
+);
 
 
 // * * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * //

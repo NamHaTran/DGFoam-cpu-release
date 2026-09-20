@@ -55,7 +55,7 @@ SourceFiles
 #include "thermoLaw.H"
 #include "transportLaw.H"
 #include "energy.H"
-#include "thermoModelIds.H"
+#include "thermoModelManifest.H"
 
 namespace Foam
 {
@@ -289,15 +289,8 @@ public:
     //                         Model initialization
     //====================================================================//
 
-        /** Return the reserved base ID unless overridden by a concrete model */
-        virtual label modelId() const
-        {
-            return thermoModelIds::toLabel
-            (
-                thermoModelIds::thermoConservativeType::
-                    dgThermoConservativeBase
-            );
-        }
+        /** Return the family ID and registered runtime-model ID. */
+        DGF_MODEL_ID_INTERFACE(thermoConservativeFamily);
 
         /** Pack the selected wrapper ID and coefficients for device execution. */
         virtual void packGpuConfig

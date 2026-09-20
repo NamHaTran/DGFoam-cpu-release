@@ -44,7 +44,7 @@ SourceFiles
 #include "autoPtr.H"
 #include "dgGeomMesh.H"
 #include "faceGaussField.H"
-#include "fluxSolverIds.H"
+#include "dgFluxSolverModelManifest.H"
 #include "gpuFluxSolverConfig.H"
 
 namespace Foam
@@ -268,39 +268,35 @@ public:
         /** Return flux type */
         inline fluxType getFluxType() const { return fType_; }
 
-        /** Stable flux-solver family ID. Base classes reserve ID 0. */
-        virtual label fluxSolverFamilyId() const
-        {
-            return fluxSolverIds::toLabel
-            (
-                fluxSolverIds::fluxSolverFamily::fluxSolverBase
-            );
-        }
+        /** Return the stable family ID selected by the solver flux type. */
+        virtual label modelFamilyId() const;
 
-        /** Stable concrete solver ID within its flux-solver family. */
-        virtual label modelId() const { return 0; }
+        /** Return the registered concrete model ID within the selected family. */
+        virtual label modelId() const;
 
         /** Pack the selected solver ID and its GPU parameters. */
         virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const
         {
             config = {};
-            config.familyId = fluxSolverFamilyId();
+            config.familyId = modelFamilyId();
             if
             (
-                config.familyId == fluxSolverIds::toLabel
-                (
-                    fluxSolverIds::fluxSolverFamily::convectiveFluxSolver
-                )
+                config.familyId
+             == idRegistry::familyTraits
+                <
+                    dgConvectiveFluxSolverFamily
+                >::familyId
             )
             {
                 config.solver.convective.modelId = modelId();
             }
             else if
             (
-                config.familyId == fluxSolverIds::toLabel
-                (
-                    fluxSolverIds::fluxSolverFamily::diffusiveFluxSolver
-                )
+                config.familyId
+             == idRegistry::familyTraits
+                <
+                    dgDiffusiveFluxSolverFamily
+                >::familyId
             )
             {
                 config.solver.diffusive.modelId = modelId();

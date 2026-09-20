@@ -51,7 +51,7 @@ SourceFiles
 #include "dgMath.H"
 #include "thermoLaw.H"
 #include "vector.H"
-#include "thermoModelIds.H"
+#include "thermoModelManifest.H"
 
 namespace Foam
 {
@@ -181,14 +181,8 @@ public:
 
     // * * * * * * * * * * * * Member Functions * * * * * * * * * * * * //
 
-    /** Return the reserved base ID unless overridden by a concrete model */
-    virtual label modelId() const
-    {
-        return thermoModelIds::toLabel
-        (
-            thermoModelIds::energyModel::energyBase
-        );
-    }
+    /** Return the family ID and registered runtime-model ID. */
+    DGF_MODEL_ID_INTERFACE(thermoEnergyFamily);
 
     /** Pack the selected model ID and coefficients for device execution. */
     virtual void packGpuConfig(dgDeviceEnergyConfig& config) const = 0;

@@ -40,15 +40,6 @@ public:
 
     TypeName("compressible::slipWall");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleSlipWallBoundaryField
-        );
-    }
-
     dgCompressibleSlipWallBoundaryField
     (
         const fvPatch& patch,

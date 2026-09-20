@@ -43,7 +43,7 @@ SourceFiles
 #include "runTimeSelectionTables.H"
 #include "dgField.H"
 #include "dgGeomMesh.H"
-#include "troubleCellDetectorIds.H"
+#include "dgLimiterModelManifest.H"
 #include "volFieldsFwd.H"
 
 namespace Foam
@@ -230,13 +230,7 @@ protected:
      */
     virtual bool detect(const label cellID) const = 0;
 
-    virtual label detectorId() const
-    {
-        return troubleCellDetectorIds::toLabel
-        (
-            troubleCellDetectorIds::detector::none
-        );
-    }
+    DGF_MODEL_ID_INTERFACE(dgTroubleCellDetectorFamily);
 };
 
 } // End namespace Foam

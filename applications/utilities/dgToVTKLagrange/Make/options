@@ -6,12 +6,14 @@ EXE_INC = \
     -I$(DG_SRC)/math/lnInclude \
     -I$(DG_SRC)/DGCoreFields/lnInclude \
     -I$(DG_SRC)/DGMethod/lnInclude \
-    -I$(DG_SRC)/thermophysicalModels/lnInclude
+    -I$(DG_SRC)/thermophysicalModels/lnInclude \
+    -I$(DG_SRC)/DGCore/DGFoam/idRegistry/lnInclude
 
 EXE_LIBS = \
     -L$(DG_LIBBIN) \
     -lfiniteVolume \
     -lmeshTools \
+    -lDGFoamIdRegistry \
     -lDGMesh \
     -lDGCoreFields \
     -lDGMethod \

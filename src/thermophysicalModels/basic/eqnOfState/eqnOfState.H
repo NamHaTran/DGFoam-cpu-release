@@ -47,7 +47,7 @@ SourceFiles
 #include "boundaryGaussField.H"
 #include "dgGeomMesh.H"
 #include "dgMath.H"
-#include "thermoModelIds.H"
+#include "thermoModelManifest.H"
 
 namespace Foam
 {
@@ -176,14 +176,8 @@ public:
     //                    General EOS interface
     //====================================================================//
 
-    /** Return the reserved base ID unless overridden by a concrete model */
-    virtual label modelId() const
-    {
-        return thermoModelIds::toLabel
-        (
-            thermoModelIds::eqnOfStateModel::eqnOfStateBase
-        );
-    }
+    /** Return the family ID and registered runtime-model ID. */
+    DGF_MODEL_ID_INTERFACE(thermoEquationOfStateFamily);
 
     /** Pack the selected model ID and coefficients for device execution. */
     virtual void packGpuConfig(dgDeviceEqnOfStateConfig& config) const = 0;

@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleSmoluchowskiTemperatureJump.H"
-#include "addToRunTimeSelectionTable.H"
 #include "constants.H"
 #include "dgThermoConservative.H"
 #include "mathematicalConstants.H"
@@ -36,11 +35,12 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleSmoluchowskiTemperatureJump, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleTemperatureJumpModel,
     dgCompressibleSmoluchowskiTemperatureJump,
-    dictionary
+    dictionary,
+    dgCompressibleTemperatureJumpFamily
 );
 
 dgCompressibleSmoluchowskiTemperatureJump::
@@ -149,7 +149,7 @@ void dgCompressibleSmoluchowskiTemperatureJump::writeGpuConfig
 ) const
 {
     config = {};
-    config.modelGroupId = modelGroupId();
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
     config.params.smoluchowski.accommodationCoeff_ = accommodationCoeff_;
     config.params.smoluchowski.gamma_ = gamma_;

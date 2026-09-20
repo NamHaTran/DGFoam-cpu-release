@@ -344,7 +344,9 @@ autoPtr<dgLimiter> dgLimiter::New
             << exit(FatalIOError);
     }
 
-    return cstrIter()(dict, mesh);
+    autoPtr<dgLimiter> model = cstrIter()(dict, mesh);
+    idRegistry::validateModelObject<dgLimiterFamily>(*model);
+    return model;
 }
 
 
@@ -427,10 +429,11 @@ void dgLimiter::correct()
 
     if
     (
-        detector_->detectorId()
-        == troubleCellDetectorIds::toLabel
+        detector_->modelId()
+        == DGF_CPU_MODEL_ID
         (
-            troubleCellDetectorIds::detector::TVBMinmod
+            dgTroubleCellDetectorFamily,
+            TVBMinmod
         )
     )
     {

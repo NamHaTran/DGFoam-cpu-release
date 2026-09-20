@@ -30,7 +30,6 @@ License
 #include "dgCompressibleTemperatureJumpModel.H"
 #include "dgCompressibleVelocitySlipModel.H"
 #include "dgThermoConservative.H"
-#include "addToRunTimeSelectionTable.H"
 
 #include <type_traits>
 
@@ -38,11 +37,12 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleUSlipTJumpBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleUSlipTJumpBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 dgCompressibleUSlipTJumpBoundaryField::
@@ -66,18 +66,13 @@ dgCompressibleUSlipTJumpBoundaryField
     gpuUSlipConfig_(),
     gpuTJumpConfig_()
 {
-    gpuUSlipConfig_.modelId =
-        derivedBoundaryVelocitySlipIds::toLabel
-        (
-            derivedBoundaryVelocitySlipIds::velocitySlipModel::
-                velocitySlipBase
-        );
-    gpuTJumpConfig_.modelId =
-        derivedBoundaryTemperatureJumpIds::toLabel
-        (
-            derivedBoundaryTemperatureJumpIds::temperatureJumpModel::
-                temperatureJumpBase
-        );
+    gpuUSlipConfig_.modelFamilyId =
+        idRegistry::familyTraits<dgCompressibleVelocitySlipFamily>::familyId;
+    gpuTJumpConfig_.modelFamilyId =
+        idRegistry::familyTraits
+        <
+            dgCompressibleTemperatureJumpFamily
+        >::familyId;
 
     {
         const dictionary& coeffDict =

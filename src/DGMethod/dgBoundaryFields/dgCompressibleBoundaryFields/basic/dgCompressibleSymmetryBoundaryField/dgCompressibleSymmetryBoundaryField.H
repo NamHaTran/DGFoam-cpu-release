@@ -123,18 +123,6 @@ public:
     //- Runtime type information
     TypeName("compressible::symmetry");
 
-    /**
-     * \brief Return the identifier used for boundary-condition dispatch.
-     */
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleSymmetryBoundaryField
-        );
-    }
-
     // Constructors
 
     /**

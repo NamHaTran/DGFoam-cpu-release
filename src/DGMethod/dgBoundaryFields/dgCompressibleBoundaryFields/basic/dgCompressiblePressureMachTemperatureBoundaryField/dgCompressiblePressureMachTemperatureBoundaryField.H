@@ -83,15 +83,6 @@ public:
 
     TypeName("compressible::pressureMachTemperature");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressiblePressureMachTemperatureBoundaryField
-        );
-    }
-
     dgCompressiblePressureMachTemperatureBoundaryField
     (
         const fvPatch& patch,

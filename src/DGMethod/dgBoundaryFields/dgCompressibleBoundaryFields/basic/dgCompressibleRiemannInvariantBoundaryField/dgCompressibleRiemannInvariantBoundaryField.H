@@ -181,15 +181,6 @@ public:
 
     TypeName("compressible::RiemannInvariantBC");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleRiemannInvariantBoundaryField
-        );
-    }
-
     dgCompressibleRiemannInvariantBoundaryField
     (
         const fvPatch& patch,

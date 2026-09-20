@@ -32,8 +32,8 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_idHandling_modelIdTypes_H
-#define Foam_idHandling_modelIdTypes_H
+#ifndef Foam_idRegistry_modelIdTypes_H
+#define Foam_idRegistry_modelIdTypes_H
 
 #include "label.H"
 #include "word.H"
@@ -48,7 +48,7 @@ Description
 
 namespace Foam
 {
-namespace idHandling
+namespace idRegistry
 {
 
 /*---------------------------------------------------------------------------*\
@@ -217,7 +217,7 @@ DGF_ID_HOST_DEVICE deviceModelIdTableView makeDeviceModelIdTableView
     return view;
 }
 
-} // End namespace idHandling
+} // End namespace idRegistry
 } // End namespace Foam
 
 #endif

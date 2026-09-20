@@ -25,7 +25,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::idHandling::modelIdRegistry
+    Foam::idRegistry::modelIdRegistry
 
 Description
     Registries for runtime CPU models and compiled GPU models.
@@ -35,8 +35,8 @@ SourceFiles
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef Foam_idHandling_modelIdRegistry_H
-#define Foam_idHandling_modelIdRegistry_H
+#ifndef Foam_idRegistry_modelIdRegistry_H
+#define Foam_idRegistry_modelIdRegistry_H
 
 #include "modelIdTypes.H"
 #include "DynamicList.H"
@@ -45,7 +45,7 @@ SourceFiles
 
 namespace Foam
 {
-namespace idHandling
+namespace idRegistry
 {
 
 /*---------------------------------------------------------------------------*\
@@ -53,7 +53,7 @@ namespace idHandling
 \*---------------------------------------------------------------------------*/
 
 /**
- * \class Foam::idHandling::modelFamilyRegistry
+ * \class Foam::idRegistry::modelFamilyRegistry
  * \brief Process-wide registry of model-family identifiers.
  *
  * \details
@@ -83,11 +83,11 @@ public:
 \*---------------------------------------------------------------------------*/
 
 /**
- * \class Foam::idHandling::modelIdDatabase
+ * \class Foam::idRegistry::modelIdDatabase
  * \brief Process-wide storage shared safely across runtime-loaded libraries.
  *
  * \details
- * The non-template implementation resides in libDGFoamIdHandling. Template
+ * The non-template implementation resides in libDGFoamIdRegistry. Template
  * family facades delegate to this database so CPU and GPU registrations made
  * by different shared libraries always meet in the same storage.
  */
@@ -168,7 +168,7 @@ public:
 \*---------------------------------------------------------------------------*/
 
 /**
- * \class Foam::idHandling::modelIdRegistry
+ * \class Foam::idRegistry::modelIdRegistry
  * \brief Runtime registrations for one independently numbered model family.
  *
  * \tparam Family Compile-time tag whose familyTraits specialization supplies
@@ -440,7 +440,7 @@ void finalizeAndUploadModelFamily(Uploader&& uploader)
     uploader(familyTraits<Family>::familyId, table);
 }
 
-} // End namespace idHandling
+} // End namespace idRegistry
 } // End namespace Foam
 
 #endif

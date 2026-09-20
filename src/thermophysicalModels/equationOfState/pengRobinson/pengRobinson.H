@@ -262,14 +262,6 @@ public:
 
     virtual ~pengRobinson() = default;
 
-    inline label modelId() const override
-    {
-        return thermoModelIds::toLabel
-        (
-            thermoModelIds::eqnOfStateModel::pengRobinson
-        );
-    }
-
     virtual void packGpuConfig(dgDeviceEqnOfStateConfig& config) const override;
 
     inline scalar R() const override

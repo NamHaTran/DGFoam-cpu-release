@@ -30,7 +30,6 @@ License
 #include "IOobject.H"
 #include "IOstreams.H"
 #include "PstreamReduceOps.H"
-#include "addToRunTimeSelectionTable.H"
 #include "dimensionedType.H"
 #include "DynamicList.H"
 #include "error.H"
@@ -41,7 +40,13 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(positivityPreservingLimiter, 0);
-addToRunTimeSelectionTable(dgLimiter, positivityPreservingLimiter, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgLimiter,
+    positivityPreservingLimiter,
+    dictionary,
+    dgLimiterFamily
+);
 
 namespace
 {

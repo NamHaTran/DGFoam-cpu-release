@@ -79,41 +79,10 @@ dgCompressibleTemperatureJumpModel::New
     autoPtr<dgCompressibleTemperatureJumpModel> model =
         cstrIter()(patch, dgMesh, thermo, dict);
 
-    if
-    (
-        !derivedBoundaryModelIds::isConcreteModelGroupId
-        (
-            model->modelGroupId()
-        )
-     || model->modelGroupId()
-        != derivedBoundaryModelIds::toLabel
-        (
-            derivedBoundaryModelIds::modelGroup::temperatureJump
-        )
-    )
-    {
-        FatalIOErrorInFunction(dict)
-            << "Temperature-jump model " << model->type()
-            << " returned incorrect model-group ID "
-            << model->modelGroupId() << exit(FatalIOError);
-    }
-
-    if
-    (
-        !derivedBoundaryTemperatureJumpIds::isConcreteTemperatureJumpModelId
-        (
-            model->modelId()
-        )
-    )
-    {
-        FatalIOErrorInFunction(dict)
-            << "Temperature-jump model " << model->type()
-            << " returned unregistered model ID " << model->modelId() << ". "
-            << "ID 0 is reserved for the temperatureJump base class. "
-            << "Add a unique positive ID to derivedBoundaryTemperatureJumpIds.H "
-            << "and override modelId()."
-            << exit(FatalIOError);
-    }
+    idRegistry::validateModelObject
+    <
+        dgCompressibleTemperatureJumpFamily
+    >(*model);
 
     return model;
 }

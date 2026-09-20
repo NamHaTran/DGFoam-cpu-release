@@ -127,11 +127,6 @@ public:
     /** Virtual destructor */
     virtual ~idealGas() = default;
 
-    inline label modelId() const override
-    {
-        return thermoModelIds::toLabel(thermoModelIds::eqnOfStateModel::idealGas);
-    }
-
     virtual void packGpuConfig(dgDeviceEqnOfStateConfig& config) const override;
 
     /**

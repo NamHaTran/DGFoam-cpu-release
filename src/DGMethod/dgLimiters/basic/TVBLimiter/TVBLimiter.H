@@ -128,11 +128,6 @@ public:
     /** \brief Runtime type information. */
     TypeName("TVBLimiter");
 
-    inline label limiterId() const override
-    {
-        return limiterIds::toLabel(limiterIds::limiter::TVBLimiter);
-    }
-
     /**
      * \brief Construct the TVB limiter.
      *

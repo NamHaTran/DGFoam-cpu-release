@@ -30,7 +30,6 @@ License
 #include "dgCompressibleBoundaryManager.H"
 #include "dgThermoConservative.H"
 #include "transportLaw.H"
-#include "addToRunTimeSelectionTable.H"
 #include "mathematicalConstants.H"
 
 namespace Foam
@@ -41,11 +40,12 @@ defineTypeNameAndDebug
     dgCompressibleMachInletKnudsenOutletCouplingBoundaryField,
     0
 );
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleMachInletKnudsenOutletCouplingBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 

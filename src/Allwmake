@@ -11,8 +11,8 @@ wmake_parallel()
 
 # Create symbolic includes
 #--------------------------------------------#
-echo "==> Linking includes in $SRC_ROOT/DGCore/DGFoam/idHandling"
-cd "$SRC_ROOT/DGCore/DGFoam/idHandling"
+echo "==> Linking includes in $SRC_ROOT/DGCore/DGFoam/idRegistry"
+cd "$SRC_ROOT/DGCore/DGFoam/idRegistry"
 wmakeLnInclude -f .
 
 echo "==> Linking includes in $SRC_ROOT/mesh"
@@ -37,8 +37,8 @@ wmakeLnInclude -f .
 #--------------------------------------------#
 
 # Build shared model-ID storage before libraries that register model families
-echo "==> Building libDGFoamIdHandling from $SRC_ROOT/DGCore/DGFoam/idHandling"
-cd "$SRC_ROOT/DGCore/DGFoam/idHandling"
+echo "==> Building libDGFoamIdRegistry from $SRC_ROOT/DGCore/DGFoam/idRegistry"
+cd "$SRC_ROOT/DGCore/DGFoam/idRegistry"
 wmake_parallel libso
 
 # Build DGCoreFields library first; it exposes field symbols needed by DGMesh

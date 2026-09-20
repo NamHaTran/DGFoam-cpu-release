@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "pengRobinson.H"
-#include "addToRunTimeSelectionTable.H"
 #include "constants.H"
 #include "error.H"
 #include "gpuThermoConfig.H"
@@ -38,7 +37,13 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(pengRobinson, 0);
-addToRunTimeSelectionTable(eqnOfState, pengRobinson, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    eqnOfState,
+    pengRobinson,
+    dictionary,
+    thermoEquationOfStateFamily
+);
 
 namespace
 {

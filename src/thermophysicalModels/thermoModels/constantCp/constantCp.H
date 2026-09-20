@@ -140,11 +140,6 @@ public:
     /** Virtual destructor */
     virtual ~constantCp() = default;
 
-    inline label modelId() const override
-    {
-        return thermoModelIds::toLabel(thermoModelIds::thermoModel::constantCp);
-    }
-
     virtual void packGpuConfig(dgDeviceThermoLawConfig& config) const override;
 
     //====================================================================//

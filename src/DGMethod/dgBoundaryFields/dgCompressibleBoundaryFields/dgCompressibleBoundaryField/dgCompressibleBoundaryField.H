@@ -46,7 +46,7 @@ Description
 #include "tensor.H"
 #include "symmTensor.H"
 #include "sphericalTensor.H"
-#include "boundaryConditionIds.H"
+#include "dgCompressibleBoundaryModelManifest.H"
 
 namespace Foam
 {
@@ -180,24 +180,8 @@ public:
 
     virtual ~dgCompressibleBoundaryField() = default;
 
-    /** Return the GPU boundary-field group ID */
-    virtual label boundaryFieldId() const
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::boundaryField::dgCompressibleBoundaryField
-        );
-    }
-
-    /** Return the reserved base-condition ID unless overridden */
-    virtual label boundaryConditionId() const
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleBoundaryFieldBase
-        );
-    }
+    /** Return the family ID and registered runtime-model ID. */
+    DGF_MODEL_ID_INTERFACE(dgCompressibleBoundaryFamily);
 
     /** Return the immutable source settings used by the GPU bridge. */
     const dictionary& configDictionary() const

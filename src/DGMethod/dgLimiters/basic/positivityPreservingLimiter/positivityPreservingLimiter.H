@@ -268,14 +268,6 @@ public:
     /** \brief Runtime type information. */
     TypeName("positivityPreserving");
 
-    inline label limiterId() const override
-    {
-        return limiterIds::toLabel
-        (
-            limiterIds::limiter::positivityPreservingLimiter
-        );
-    }
-
     /**
      * \brief Construct the positivity-preserving limiter.
      *

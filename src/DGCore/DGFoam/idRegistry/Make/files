@@ -1,0 +1,3 @@
+modelIdRegistry.C
+
+LIB = $(DG_LIBBIN)/libDGFoamIdRegistry

@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "idealGas.H"
-#include "addToRunTimeSelectionTable.H" 
 #include "constants.H"
 #include "gpuThermoConfig.H"
 
@@ -35,7 +34,13 @@ namespace Foam
 {
     // Register type name and add to runtime selection table
     defineTypeNameAndDebug(idealGas, 0);
-    addToRunTimeSelectionTable(eqnOfState, idealGas, dictionary);
+    DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+    (
+        eqnOfState,
+        idealGas,
+        dictionary,
+        thermoEquationOfStateFamily
+    );
 }
 
 

@@ -2,8 +2,6 @@
 #define Foam_gpuDgCompressibleVelocitySlipConfig_H
 
 #include "label.H"
-#include "derivedBoundaryModelIds.H"
-#include "derivedBoundaryVelocitySlipIds.H"
 #include "gpuDgCompressibleMaxwellVelocitySlipConfig.H"
 
 namespace Foam
@@ -11,7 +9,7 @@ namespace Foam
 
 struct dgDeviceCompressibleVelocitySlipConfig
 {
-    label modelGroupId;
+    label modelFamilyId;
     label modelId;
 
     union

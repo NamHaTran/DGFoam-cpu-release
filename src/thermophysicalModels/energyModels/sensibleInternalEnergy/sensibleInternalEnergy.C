@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "sensibleInternalEnergy.H"
-#include "addToRunTimeSelectionTable.H"
 #include "gpuThermoConfig.H"
 
 namespace Foam
@@ -36,7 +35,13 @@ namespace Foam
 // * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 defineTypeNameAndDebug(sensibleInternalEnergy, 0);
-addToRunTimeSelectionTable(energy, sensibleInternalEnergy, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    energy,
+    sensibleInternalEnergy,
+    dictionary,
+    thermoEnergyFamily
+);
 
 
 // * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * * //

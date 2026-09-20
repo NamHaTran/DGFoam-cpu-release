@@ -65,15 +65,6 @@ public:
 
     TypeName("compressible::zeroGradient");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleZeroGradientBoundaryField
-        );
-    }
-
     dgCompressibleZeroGradientBoundaryField
     (
         const fvPatch& patch,

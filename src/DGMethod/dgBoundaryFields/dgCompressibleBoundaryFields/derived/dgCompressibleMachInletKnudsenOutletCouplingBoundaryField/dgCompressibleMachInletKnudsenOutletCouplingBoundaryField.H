@@ -113,15 +113,6 @@ public:
     /// Run-time type name.
     TypeName("compressible::machInletKnudsenOutletCoupling");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleMachInletKnudsenOutletCouplingBoundaryField
-        );
-    }
-
     /// Construct from the patch, DG mesh, thermo model and dictionary.
     dgCompressibleMachInletKnudsenOutletCouplingBoundaryField
     (

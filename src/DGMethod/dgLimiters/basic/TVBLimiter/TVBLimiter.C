@@ -29,14 +29,19 @@ License
 #include "TVBLimiter.H"
 #include "IOstreams.H"
 #include "PstreamReduceOps.H"
-#include "addToRunTimeSelectionTable.H"
 #include "error.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(TVBLimiter, 0);
-addToRunTimeSelectionTable(dgLimiter, TVBLimiter, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgLimiter,
+    TVBLimiter,
+    dictionary,
+    dgLimiterFamily
+);
 
 namespace
 {

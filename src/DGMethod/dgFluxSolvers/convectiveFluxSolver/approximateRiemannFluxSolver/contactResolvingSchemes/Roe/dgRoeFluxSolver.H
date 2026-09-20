@@ -163,11 +163,6 @@ public:
 
     virtual void read(const dictionary& dict) override;
 
-    virtual label fluxSolverFamilyId() const override
-    { return fluxSolverIds::toLabel(fluxSolverIds::fluxSolverFamily::convectiveFluxSolver); }
-
-    virtual label modelId() const override
-    { return fluxSolverIds::toLabel(fluxSolverIds::convectiveFluxSolver::Roe); }
 };
 
 } // End namespace Foam

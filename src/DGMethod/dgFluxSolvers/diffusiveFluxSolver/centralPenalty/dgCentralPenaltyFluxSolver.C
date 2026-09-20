@@ -13,14 +13,19 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCentralPenaltyFluxSolver.H"
-#include "addToRunTimeSelectionTable.H"
 #include "error.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(dgCentralPenaltyFluxSolver, 0);
-addToRunTimeSelectionTable(dgFluxSolver, dgCentralPenaltyFluxSolver, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgFluxSolver,
+    dgCentralPenaltyFluxSolver,
+    dictionary,
+    dgDiffusiveFluxSolverFamily
+);
 
 
 const dictionary& dgCentralPenaltyFluxSolver::coeffDict

@@ -28,17 +28,17 @@ License
 
 #include "dgCompressibleIsothermoWallBoundaryField.H"
 #include "dgThermoConservative.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleIsothermoWallBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleIsothermoWallBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 dgCompressibleIsothermoWallBoundaryField::

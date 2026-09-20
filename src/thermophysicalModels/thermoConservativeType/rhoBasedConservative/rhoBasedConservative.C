@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "rhoBasedConservative.H"
-#include "addToRunTimeSelectionTable.H"
 #include "eqnOfState.H"
 #include "thermoLaw.H"
 #include "transportLaw.H"
@@ -94,7 +93,13 @@ vector gradKineticEnergy
 
 defineTypeNameAndDebug(rhoBasedConservative, 0);
 
-addToRunTimeSelectionTable(dgThermoConservative, rhoBasedConservative, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgThermoConservative,
+    rhoBasedConservative,
+    dictionary,
+    thermoConservativeFamily
+);
 
 
 // * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * * //

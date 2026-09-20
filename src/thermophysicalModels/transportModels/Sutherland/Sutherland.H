@@ -118,14 +118,6 @@ public:
     /** Virtual destructor */
     virtual ~Sutherland() = default;
 
-    inline label modelId() const override
-    {
-        return thermoModelIds::toLabel
-        (
-            thermoModelIds::transportModel::Sutherland
-        );
-    }
-
     virtual void packGpuConfig(dgDeviceTransportConfig& config) const override;
 
 

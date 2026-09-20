@@ -29,7 +29,6 @@ License
 #include "meanValueLimiter.H"
 #include "IOstreams.H"
 #include "PstreamReduceOps.H"
-#include "addToRunTimeSelectionTable.H"
 #include "DynamicList.H"
 #include "error.H"
 
@@ -37,7 +36,13 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(meanValueLimiter, 0);
-addToRunTimeSelectionTable(dgLimiter, meanValueLimiter, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgLimiter,
+    meanValueLimiter,
+    dictionary,
+    dgLimiterFamily
+);
 
 namespace
 {

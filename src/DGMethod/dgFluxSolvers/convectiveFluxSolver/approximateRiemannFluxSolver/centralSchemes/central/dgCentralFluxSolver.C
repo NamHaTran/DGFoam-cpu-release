@@ -27,13 +27,18 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCentralFluxSolver.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(dgCentralFluxSolver, 0);
-addToRunTimeSelectionTable(dgFluxSolver, dgCentralFluxSolver, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    dgFluxSolver,
+    dgCentralFluxSolver,
+    dictionary,
+    dgConvectiveFluxSolverFamily
+);
 
 
 // * * * * * * * * * Scalar U, vector F  * * * * * * * * * //
@@ -110,4 +115,3 @@ void dgCentralFluxSolver::computeFlux
 } // End namespace Foam
 
 // ************************************************************************* //
-

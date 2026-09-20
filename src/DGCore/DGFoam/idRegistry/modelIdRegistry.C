@@ -30,7 +30,7 @@ License
 
 namespace Foam
 {
-namespace idHandling
+namespace idRegistry
 {
 namespace
 {
@@ -524,7 +524,7 @@ List<modelFamilyEntry> modelIdDatabase::familyEntries()
     return result;
 }
 
-} // End namespace idHandling
+} // End namespace idRegistry
 } // End namespace Foam
 
 // ************************************************************************* //

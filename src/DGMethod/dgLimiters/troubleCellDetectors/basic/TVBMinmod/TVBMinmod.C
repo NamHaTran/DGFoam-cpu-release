@@ -27,13 +27,18 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "TVBMinmod.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(TVBMinmod, 0);
-addToRunTimeSelectionTable(troubleCellDetector, TVBMinmod, dictionary);
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+(
+    troubleCellDetector,
+    TVBMinmod,
+    dictionary,
+    dgTroubleCellDetectorFamily
+);
 
 static scalar scalarMinmod(const List<scalar>& args);
 static scalar tvbMinmodValue(const List<scalar>& args, const scalar condition);

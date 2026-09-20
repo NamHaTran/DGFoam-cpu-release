@@ -30,7 +30,6 @@ License
 #include "dgThermoConservative.H"
 #include "dgField.H"
 #include "GaussField.H"
-#include "addToRunTimeSelectionTable.H"
 #include "unitConversion.H"
 
 namespace Foam
@@ -39,11 +38,12 @@ namespace Foam
 // * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * * //
 
 defineTypeNameAndDebug(dgCompressibleSymmetryBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressibleSymmetryBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 

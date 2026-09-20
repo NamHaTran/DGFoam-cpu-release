@@ -43,11 +43,22 @@ SourceFiles
 #include "gpuThermoLawConfig.H"
 #include "gpuTransportConfig.H"
 #include "gpuThermoConservativeConfig.H"
+#include "modelIdTypes.H"
 
 #include <type_traits>
 
 namespace Foam
 {
+
+/** Device views of the supported IDs for every thermo model family. */
+struct dgDeviceThermoModelIdTables
+{
+    idRegistry::deviceModelIdTableView conservative;
+    idRegistry::deviceModelIdTableView eqnOfState;
+    idRegistry::deviceModelIdTableView thermo;
+    idRegistry::deviceModelIdTableView transport;
+    idRegistry::deviceModelIdTableView energy;
+};
 
 /*---------------------------------------------------------------------------*\
                 Struct dgDeviceThermoConfig Declaration
@@ -72,6 +83,8 @@ namespace Foam
  */
 struct dgDeviceThermoConfig
 {
+    /** Device-visible supported IDs used to guard runtime dispatch. */
+    dgDeviceThermoModelIdTables modelIds;
     /** Conservative thermodynamics wrapper configuration */
     dgDeviceThermoConservativeConfig conservative;
     /** Equation-of-state configuration */

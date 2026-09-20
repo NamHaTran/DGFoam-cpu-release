@@ -2,8 +2,8 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     |
-    \\/     A nd           | www.openfoam.com
-     \/                   |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
 -------------------------------------------------------------------------------
     Copyright (C) 2015-2024 OpenCFD Ltd.
     Copyright (C) 2024-2026 Ha Nam Tran
@@ -22,17 +22,18 @@ License
     for more details.
 
     You should have received a copy of the GNU General Public License
-    along with DGFoam.  If not, see <http://www.gnu.org/licenses/>.
-
-Description
-    Translation unit for the header-only thermophysical model-ID registry.
-
-    Including thermoModelIds.H here exposes the registry through
-    wmakeLnInclude and ensures thermophysical library builds compile its
-    duplicate-ID checks.
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 \*---------------------------------------------------------------------------*/
 
-#include "thermoModelIds.H"
+#include "dgFluxSolverModelManifest.H"
+
+namespace Foam
+{
+
+DGF_DEFINE_MODEL_FAMILY(dgConvectiveFluxSolverFamily);
+DGF_DEFINE_MODEL_FAMILY(dgDiffusiveFluxSolverFamily);
+
+} // End namespace Foam
 
 // ************************************************************************* //

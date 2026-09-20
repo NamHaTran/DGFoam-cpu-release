@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleMaxwellVelocitySlip.H"
-#include "addToRunTimeSelectionTable.H"
 #include "dgField.H"
 #include "dgGeomMesh.H"
 #include "dgThermoConservative.H"
@@ -37,11 +36,12 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleMaxwellVelocitySlip, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleVelocitySlipModel,
     dgCompressibleMaxwellVelocitySlip,
-    dictionary
+    dictionary,
+    dgCompressibleVelocitySlipFamily
 );
 
 dgCompressibleMaxwellVelocitySlip::dgCompressibleMaxwellVelocitySlip
@@ -137,7 +137,7 @@ void dgCompressibleMaxwellVelocitySlip::writeGpuConfig
 ) const
 {
     config = {};
-    config.modelGroupId = modelGroupId();
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
     config.params.maxwell.accommodationCoeff_ = accommodationCoeff_;
     config.params.maxwell.thermalCreep_ = thermalCreep_;

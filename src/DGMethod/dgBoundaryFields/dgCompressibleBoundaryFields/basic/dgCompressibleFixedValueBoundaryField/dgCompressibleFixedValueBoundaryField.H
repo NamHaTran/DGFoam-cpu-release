@@ -86,15 +86,6 @@ public:
 
     TypeName("compressible::fixedValue");
 
-    inline label boundaryConditionId() const override
-    {
-        return boundaryConditionIds::toLabel
-        (
-            boundaryConditionIds::compressibleBoundaryCondition::
-                dgCompressibleFixedValueBoundaryField
-        );
-    }
-
     dgCompressibleFixedValueBoundaryField
     (
         const fvPatch& patch,

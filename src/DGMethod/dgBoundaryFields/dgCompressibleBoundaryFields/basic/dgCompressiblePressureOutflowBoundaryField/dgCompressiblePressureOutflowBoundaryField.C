@@ -28,17 +28,17 @@ License
 
 #include "dgCompressiblePressureOutflowBoundaryField.H"
 #include "dgThermoConservative.H"
-#include "addToRunTimeSelectionTable.H"
 
 namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressiblePressureOutflowBoundaryField, 0);
-addToRunTimeSelectionTable
+DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
 (
     dgCompressibleBoundaryField,
     dgCompressiblePressureOutflowBoundaryField,
-    dictionary
+    dictionary,
+    dgCompressibleBoundaryFamily
 );
 
 dgCompressiblePressureOutflowBoundaryField::

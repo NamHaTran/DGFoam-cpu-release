@@ -27,7 +27,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "constantCp.H"
-#include "addToRunTimeSelectionTable.H"
 #include "IOdictionary.H"
 #include "IOobject.H"
 #include "mathematicalConstants.H"
@@ -40,7 +39,13 @@ namespace Foam
 {
     // Register into thermoLaw (dictionary-based construction)
     defineTypeNameAndDebug(constantCp, 0);
-    addToRunTimeSelectionTable(thermoLaw, constantCp, dictionary);
+    DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+    (
+        thermoLaw,
+        constantCp,
+        dictionary,
+        thermoLawFamily
+    );
 }
 
 
