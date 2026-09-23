@@ -15,7 +15,9 @@ void assignAdiabaticWallPrimitiveGradient
     const bool ghost
 )
 {
-    gradRho = gradRhoMinus;
+    gradRho =
+        gradRhoMinus
+      - (ghost ? scalar(2) : scalar(1))*(n & gradRhoMinus)*n;
     gradU = gradUMinus;
     gradP = gradPMinus;
     gradT = gradTMinus - (ghost ? scalar(2) : scalar(1))*(n & gradTMinus)*n;

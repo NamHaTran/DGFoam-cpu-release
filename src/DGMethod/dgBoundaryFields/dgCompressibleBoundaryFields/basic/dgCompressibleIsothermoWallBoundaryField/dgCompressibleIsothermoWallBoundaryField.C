@@ -57,6 +57,68 @@ dgCompressibleIsothermoWallBoundaryField
 
 #include "isothermoWallUpdateConservativeFieldStatesI.H"
 
+namespace
+{
+template<class GradUType>
+void assignIsothermoWallPrimitiveGradient
+(
+    const vector& n,
+    const vector& gradRhoMinus,
+    const GradUType& gradUMinus,
+    const vector& gradTMinus,
+    const vector& gradPMinus,
+    vector& gradRho,
+    GradUType& gradU,
+    vector& gradT,
+    vector& gradP,
+    const bool ghost
+)
+{
+    gradRho =
+        gradRhoMinus
+      - (ghost ? scalar(2) : scalar(1))*(n & gradRhoMinus)*n;
+    gradU = gradUMinus;
+    gradT = gradTMinus;
+    gradP = gradPMinus;
+}
+}
+
+#define FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_STATE(Type) \
+void dgCompressibleIsothermoWallBoundaryField::updatePrimitiveGradientGhostState \
+( \
+    const label, const label, const label, const vector& n, \
+    const vector& gradRhoMinus, const Type& gradUMinus, \
+    const vector& gradTMinus, const vector& gradPMinus, \
+    vector& gradRhoPlus, Type& gradUPlus, vector& gradTPlus, vector& gradPPlus \
+) const \
+{ \
+    assignIsothermoWallPrimitiveGradient \
+    ( \
+        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
+        gradRhoPlus, gradUPlus, gradTPlus, gradPPlus, true \
+    ); \
+} \
+void dgCompressibleIsothermoWallBoundaryField::updatePrimitiveGradientBCValue \
+( \
+    const label, const label, const label, const vector& n, \
+    const vector& gradRhoMinus, const Type& gradUMinus, \
+    const vector& gradTMinus, const vector& gradPMinus, \
+    vector& gradRhoBC, Type& gradUBC, vector& gradTBC, vector& gradPBC \
+) const \
+{ \
+    assignIsothermoWallPrimitiveGradient \
+    ( \
+        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
+        gradRhoBC, gradUBC, gradTBC, gradPBC, false \
+    ); \
+}
+
+FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_STATE(tensor)
+FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_STATE(symmTensor)
+FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_STATE(sphericalTensor)
+
+#undef FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_STATE
+
 void dgCompressibleIsothermoWallBoundaryField::checkPatchType() const
 {
     if (this->patch_.type() != "wall")

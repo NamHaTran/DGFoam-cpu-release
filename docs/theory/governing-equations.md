@@ -362,7 +362,7 @@ Here:
 | \(E_c\) | Total energy per unit mass |
 | \(E\) | Total energy per unit volume |
 
-The total-energy equation is:
+Without self-diffusion, the total-energy equation is:
 
 \[
 \frac{\partial E}{\partial t}
@@ -414,12 +414,21 @@ The code uses the total momentum diffusive flux
 (e - E_k)\mathbf{m}_{D}
 \]
 
-The kinetic self-diffusion correction is added as a volume source:
+The original self-diffusion energy equation has
+\(+E_k\nabla\cdot\mathbf{m}_{D}\) on the right-hand side. The product rule
 
 \[
-\mathbf{S}_{E,mD}
+E_k\nabla\cdot\mathbf{m}_{D}
+=\nabla\cdot(E_k\mathbf{m}_{D})-\mathbf{m}_{D}\cdot\nabla E_k
+\]
+
+places \(-E_k\mathbf{m}_{D}\) in the left-hand-side flux above and leaves
+the following right-hand-side volume source:
+
+\[
+S_{E,mD}
 =
-\mathbf{m}_{D}\cdot \nabla E_k
+-\mathbf{m}_{D}\cdot \nabla E_k
 \]
 
 The energy residual is assembled from:
@@ -456,7 +465,7 @@ The self-diffusive mass flux is:
 \[
 \mathbf{m}_{D}
 =
--\mu
+-D_0\mu
 \left(
 \frac{\nabla p}{p}
 -
@@ -470,9 +479,14 @@ where:
 | Symbol | Meaning |
 |---|---|
 | \(\mathbf{m}_{D}\) | Self-diffusive mass flux |
+| \(D_0\) | Dimensionless coefficient from `mixture.selfDiffusion.D0` |
 | \(\mu\) | Dynamic viscosity |
 | \(p\) | Pressure |
 | \(T\) | Temperature |
+
+Setting \(D_0=1\) recovers the coefficient \(\mu\); in general,
+\(D\rho=D_0\mu\). Conversion to the density-gradient form assumes
+\(p=\rho RT\) with constant \(R\).
 
 The self-diffusion model affects the three conservation equations.
 
@@ -482,7 +496,7 @@ The self-diffusion model affects the three conservation equations.
 \nabla \cdot \mathbf{m}_{D}
 \]
 
-is added to the mass equation.
+is added to the left-hand side of the mass equation.
 
 ### Momentum equation
 
@@ -502,7 +516,9 @@ The self-diffusion momentum correction is:
 
 ### Energy equation
 
-The energy equation receives the self-diffusion flux:
+In addition to the work of the self-diffusion stress
+\(\boldsymbol{\tau}_{mD}\cdot\mathbf{u}\), the energy equation receives
+the self-diffusion flux:
 
 \[
 (e - E_k)\mathbf{m}_{D}
@@ -511,10 +527,11 @@ The energy equation receives the self-diffusion flux:
 and the volume correction:
 
 \[
-\mathbf{m}_{D}\cdot \nabla E_k
+-\mathbf{m}_{D}\cdot \nabla E_k
 \]
 
-with the positive sign shown above in the assembled source term.
+with the negative sign shown above in the assembled right-hand-side source.
+Source integration adds this signed expression to the residual.
 
 The self-diffusion option is controlled by the thermophysical model.
 
@@ -845,7 +862,7 @@ p \mathbf{I}
 \right]
 =
 \rho \mathbf{u} \cdot \mathbf{g}
-+
+-
 \mathbf{m}_{D}\cdot\nabla E_k
 \]
 

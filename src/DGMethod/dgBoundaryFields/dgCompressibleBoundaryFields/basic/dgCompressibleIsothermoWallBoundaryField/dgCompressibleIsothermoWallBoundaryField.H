@@ -148,6 +148,108 @@ public:
         scalar& EBC
     ) const override;
 
+    /** \brief Reflect the normal density derivative at the ghost trace. */
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        tensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    /** \brief Reflect the normal density derivative at the ghost trace. */
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        symmTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    /** \brief Reflect the normal density derivative at the ghost trace. */
+    virtual void updatePrimitiveGradientGhostState
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoPlus,
+        sphericalTensor& gradUPlus,
+        vector& gradTPlus,
+        vector& gradPPlus
+    ) const override;
+
+    /** \brief Remove the normal density derivative at the wall trace. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const tensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        tensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    /** \brief Remove the normal density derivative at the wall trace. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const symmTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        symmTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
+    /** \brief Remove the normal density derivative at the wall trace. */
+    virtual void updatePrimitiveGradientBCValue
+    (
+        const label cellID,
+        const label faceLocalID,
+        const label localGauss,
+        const vector& n,
+        const vector& gradRhoMinus,
+        const sphericalTensor& gradUMinus,
+        const vector& gradTMinus,
+        const vector& gradPMinus,
+        vector& gradRhoBC,
+        sphericalTensor& gradUBC,
+        vector& gradTBC,
+        vector& gradPBC
+    ) const override;
+
     /** \brief Check that the boundary condition is applied on a wall patch. */
     virtual void checkPatchType() const override;
 };

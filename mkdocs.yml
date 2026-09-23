@@ -61,6 +61,7 @@ nav:
 
   - Developer Guide (GPU):
       - gDGCompressibleFoam Solver: developer-guide-gpu/gDGCompressibleFoam-explanation.md
+      - Adding Self-Diffusion Terms: developer-guide-gpu/adding-self-diffusion.md
       - Adding a Scalar Transport Equation: developer-guide-gpu/gDGCompressibleScalarTransportFoam-explanation.md
       - GPU Data Layout Optimization: developer-guide/gpu-data-layout-optimization.md
 

@@ -3,7 +3,7 @@
 //======================================================================//
 //
 //     d(rho Ec)/dt + div(rho U Ec)
-//       = div(qT) + Ek div(mD) - div(P U) - div(tauT.U)
+//       = -div(qT) + Ek div(mD) - div(P U) - div(tauT.U)
 //         + rho U.g
 //
 // with E storing rho*Ec in the code and
@@ -14,38 +14,31 @@
 //     Ec   = e + Ek,
 //     Ek   = 0.5*(U.U).
 //
-// In conservative left-hand-side form the divergence terms are assembled as
+// In conservative form, including gravity,
 //
-//     d(E)/dt + div(E U + P U + tauT.U + qT) = Ek div(mD).
+//     d(E)/dt + div(E U + P U + tauT.U + qT)
+//       = Ek div(mD) + rho U.g.
 //
-// The kinetic mass-diffusion source is first moved to the left-hand side:
+// Apply the product rule to the right-hand-side self-diffusion term:
 //
-//     d(E)/dt + ... - Ek div(mD) = 0.
+//     Ek div(mD) = div(Ek mD) - mD.grad(Ek).
 //
-// Then use the product rule
+// Moving its divergence to the left-hand side gives
 //
-//     Ek div(mD) = div(Ek mD) - mD.grad(Ek),
+//     d(E)/dt + div(E U + P U + tauT.U + qT - Ek mD)
+//       = -mD.grad(Ek) + rho U.g.
 //
-// giving the left-hand-side contribution
+// The DG residual uses volume minus surface plus source:
 //
-//     -Ek div(mD) = -div(Ek mD) + mD.grad(Ek).
+//     R(F,S) = int_K F.grad(phi) dV - int_dK phi F^*.n dS
+//            + int_K phi S dV.
 //
-// so for each test function phi on a cell K,
+// Thus the kinetic flux F = -Ek*mD contributes +div(Ek*mD) to
+// the right-hand side. The remaining volume source must be -mD.grad(Ek):
 //
-//     int_K phi [-Ek div(mD)] dV
-//       = -int_K phi div(Ek mD) dV
-//        +int_K phi mD.grad(Ek) dV
-//
-//       = -int_dK phi (Ek mD)^*.n dS
-//        +int_K Ek mD.grad(phi) dV
-//        +int_K phi mD.grad(Ek) dV.
-//
-// The dgDiffusiveTerm convention returns
-//
-//     R(F) = int_K F.grad(phi) dV - int_dK phi F^*.n dS,
-//
-// so choosing F = -Ek*mD assembles the -div(Ek*mD) part.  The remaining
-// volume correction is added separately as +mD.grad(Ek).
+//     R_kinetic = -int_K Ek*mD.grad(phi) dV
+//                 + int_dK phi (Ek*mD)^*.n dS
+//                 - int_K phi mD.grad(Ek) dV.
 //
 // Gravity contributes the total-energy source
 //
@@ -71,7 +64,7 @@ dgConvectiveTerm<scalar, vector> energyConvTerm
     fluxSolverManager
 );
 
-// Assemble the pressure/NSF molecular/thermal energy flux.  Since
+// Assemble the NSF molecular/thermal energy flux. Since
 // tMomentumDiffFlux already contains the total momentum diffusive flux,
 // including Franz-Durst self-diffusion when enabled, this term contains
 // tauT.U directly:
@@ -157,8 +150,9 @@ if (selfDiffusion)
     const auto gradKineticEnergyExpr =
         dg::expr(UG) & dg::expr(gradUG);
 
+    // Retain the correction expression with its contribution disabled.
     const auto kineticMassDiffCorrectionExpr =
-       (dg::expr(tMassDiffFlux()) & gradKineticEnergyExpr);
+        scalar(0)*(-(dg::expr(tMassDiffFlux()) & gradKineticEnergyExpr));
 
     tmp<GaussField<scalar>> tKineticMassDiffCorrection =
         dg::evaluate<scalar>
