@@ -32,12 +32,11 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleFixedValueBoundaryField, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgCompressibleBoundaryField,
     dgCompressibleFixedValueBoundaryField,
-    dictionary,
-    dgCompressibleBoundaryFamily
+    dictionary
 );
 
 dgCompressibleFixedValueBoundaryField::dgCompressibleFixedValueBoundaryField

@@ -74,12 +74,11 @@ scalar readRequiredScalar
 defineTypeNameAndDebug(powerVHS, 0);
 
 // Register this model into transportLaw dictionary table
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     transportLaw,
     powerVHS,
-    dictionary,
-    thermoTransportFamily
+    dictionary
 );
 
 
@@ -112,9 +111,10 @@ Foam::powerVHS::powerVHS
 void Foam::powerVHS::packGpuConfig(dgDeviceTransportConfig& config) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
 
-    dgDevicePowerVHSParams& params = config.params.powerVHS;
+    dgDevicePowerVHSParams params{};
     params.molMass = molMass_;
     params.dRef = dRef_;
     params.TRef = TRef_;
@@ -123,6 +123,7 @@ void Foam::powerVHS::packGpuConfig(dgDeviceTransportConfig& config) const
     params.kB = kB_;
     params.NA = NA_;
     params.muRef = muRef_;
+    config.setParams(params);
 }
 
 

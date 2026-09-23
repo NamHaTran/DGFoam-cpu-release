@@ -34,13 +34,12 @@ namespace Foam
 {
     // Register type name and add to runtime selection table
     defineTypeNameAndDebug(idealGas, 0);
-    DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+    DGF_REGISTER_MODEL
     (
         eqnOfState,
         idealGas,
-        dictionary,
-        thermoEquationOfStateFamily
-    );
+        dictionary
+);
 }
 
 
@@ -67,8 +66,11 @@ Foam::idealGas::idealGas
 void Foam::idealGas::packGpuConfig(dgDeviceEqnOfStateConfig& config) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
-    config.params.idealGas.R = R_;
+    dgDeviceIdealGasParams params{};
+    params.R = R_;
+    config.setParams(params);
 }
 
 

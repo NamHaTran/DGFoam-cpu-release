@@ -37,12 +37,11 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(pengRobinson, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     eqnOfState,
     pengRobinson,
-    dictionary,
-    thermoEquationOfStateFamily
+    dictionary
 );
 
 namespace
@@ -171,9 +170,10 @@ pengRobinson::pengRobinson
 void pengRobinson::packGpuConfig(dgDeviceEqnOfStateConfig& config) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
 
-    dgDevicePengRobinsonParams& params = config.params.pengRobinson;
+    dgDevicePengRobinsonParams params{};
     params.R = R_;
     params.Tc = Tc_;
     params.Pc = Pc_;
@@ -184,6 +184,7 @@ void pengRobinson::packGpuConfig(dgDeviceEqnOfStateConfig& config) const
     params.cpIdeal = cpIdeal_;
     params.cvIdeal = cvIdeal_;
     params.gammaIdeal = gammaIdeal_;
+    config.setParams(params);
 }
 
 

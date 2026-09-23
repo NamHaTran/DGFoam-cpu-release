@@ -52,6 +52,11 @@ class dgRoeFluxSolver;
 class dgExactToroFluxSolver;
 class dgCentralPenaltyFluxSolver;
 
+struct dgDeviceCentralFluxSolverParams;
+struct dgDeviceLaxFriedrichsFluxSolverParams;
+struct dgDeviceHLLCFluxSolverParams;
+struct dgDeviceHLLEFluxSolverParams;
+
 namespace gpuFlux
 {
 struct gpuCentralFluxSolver;
@@ -85,37 +90,41 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgCentralFluxSolver,                  \
-        gpuFlux::gpuCentralFluxSolver, 1, GPU_REQUIRED                      \
+        gpuFlux::gpuCentralFluxSolver, 1, GPU_REQUIRED,                     \
+        dgDeviceCentralFluxSolverParams                                     \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgLaxFriedrichsFluxSolver,            \
-        gpuFlux::gpuLaxFriedrichsFluxSolver, 2, GPU_REQUIRED                \
+        gpuFlux::gpuLaxFriedrichsFluxSolver, 2, GPU_REQUIRED,               \
+        dgDeviceLaxFriedrichsFluxSolverParams                               \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgAUSMFluxSolver,                     \
-        void, 3, CPU_ONLY                                                   \
+        void, 3, CPU_ONLY, void                                             \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgHLLCFluxSolver,                     \
-        gpuFlux::gpuHLLCFluxSolver, 4, GPU_REQUIRED                         \
+        gpuFlux::gpuHLLCFluxSolver, 4, GPU_REQUIRED,                        \
+        dgDeviceHLLCFluxSolverParams                                        \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgHLLEFluxSolver,                     \
-        gpuFlux::gpuHLLEFluxSolver, 5, GPU_REQUIRED                         \
+        gpuFlux::gpuHLLEFluxSolver, 5, GPU_REQUIRED,                        \
+        dgDeviceHLLEFluxSolverParams                                        \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgRoeFluxSolver,                      \
-        void, 6, CPU_ONLY                                                   \
+        void, 6, CPU_ONLY, void                                             \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgConvectiveFluxSolverFamily, dgExactToroFluxSolver,                \
-        void, 7, CPU_ONLY                                                   \
+        void, 7, CPU_ONLY, void                                             \
     )
 
 /** Concrete diffusive DG flux solvers. */
@@ -123,8 +132,13 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         dgDiffusiveFluxSolverFamily, dgCentralPenaltyFluxSolver,            \
-        void, 1, CPU_ONLY                                                   \
+        void, 1, CPU_ONLY, void                                             \
     )
+
+/** All DG flux-solver models, used by shared configuration infrastructure. */
+#define DGF_FLUX_SOLVER_MODELS(Model)                                        \
+    DGF_CONVECTIVE_FLUX_SOLVER_MODELS(Model)                                \
+    DGF_DIFFUSIVE_FLUX_SOLVER_MODELS(Model)
 
 DGF_DECLARE_MODEL_MANIFEST(DGF_CONVECTIVE_FLUX_SOLVER_MODELS);
 DGF_DECLARE_MODEL_MANIFEST(DGF_DIFFUSIVE_FLUX_SOLVER_MODELS);

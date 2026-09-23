@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressibleIsothermoWallBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "messageStream.H"
 #include "vector.H"
 #include "word.H"
@@ -62,6 +64,26 @@ inline void writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
             << "receive the simulation time. Using TValue directly."
             << nl;
     }
+}
+
+/** Serialize isothermal-wall parameters through the manifest hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressibleIsothermoWallBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleIsothermoWallBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        condition.type(),
+        params
+    );
 }
 
 } // End namespace Foam

@@ -39,13 +39,12 @@ namespace Foam
 {
     // Register into thermoLaw (dictionary-based construction)
     defineTypeNameAndDebug(constantCp, 0);
-    DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+    DGF_REGISTER_MODEL
     (
         thermoLaw,
         constantCp,
-        dictionary,
-        thermoLawFamily
-    );
+        dictionary
+);
 }
 
 
@@ -155,13 +154,15 @@ Foam::constantCp::constantCp
 void Foam::constantCp::packGpuConfig(dgDeviceThermoLawConfig& config) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
 
-    dgDeviceConstantCpParams& params = config.params.constantCp;
+    dgDeviceConstantCpParams params{};
     params.Cp = Cp_;
     params.R = R_;
     params.Cv = Cv_;
     params.gamma = gamma_;
+    config.setParams(params);
 }
 
 

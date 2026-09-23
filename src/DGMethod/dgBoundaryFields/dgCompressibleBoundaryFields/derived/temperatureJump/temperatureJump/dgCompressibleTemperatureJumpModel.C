@@ -86,6 +86,18 @@ dgCompressibleTemperatureJumpModel::New
 
     return model;
 }
+
+
+void dgCompressibleTemperatureJumpModel::writeGpuConfig
+(
+    dgDeviceCompressibleTemperatureJumpConfig&
+) const
+{
+    FatalErrorInFunction
+        << "Temperature-jump model " << type()
+        << " has no GPU configuration and cannot be used by the GPU solver"
+        << exit(FatalError);
+}
 } // End namespace Foam
 
 // ************************************************************************* //

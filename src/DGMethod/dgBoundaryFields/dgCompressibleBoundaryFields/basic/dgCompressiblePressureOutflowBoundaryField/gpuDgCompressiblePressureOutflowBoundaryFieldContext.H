@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressiblePressureOutflowBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "gpuDgCompressiblePressureOutflowBoundaryFieldConfig.H"
 
 namespace Foam
@@ -29,6 +31,25 @@ inline void writeGpuDgCompressiblePressureOutflowBoundaryFieldContext
     params.pValue = dict.get<scalar>("pValue");
     params.subsonicMachThreshold =
         dict.lookupOrDefault<scalar>("subsonicMachThreshold", 0.99);
+}
+
+/** Serialize pressure-outflow parameters through the manifest hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressiblePressureOutflowBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressiblePressureOutflowBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressiblePressureOutflowBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        params
+    );
 }
 
 } // End namespace Foam

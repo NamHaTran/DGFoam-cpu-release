@@ -14,6 +14,6 @@ echo "==> Building shared derivedFunctionObjects from $BASE_SOLVER_ROOT/derivedF
 cd "$BASE_SOLVER_ROOT/derivedFunctionObjects"
 wmake_parallel libso
 
-echo "==> Building DGCompressibleFoam from $APP_ROOT"
+echo "==> Building DGCompressibleScalarTransportFoam from $APP_ROOT"
 cd "$APP_ROOT"
 wmake_parallel

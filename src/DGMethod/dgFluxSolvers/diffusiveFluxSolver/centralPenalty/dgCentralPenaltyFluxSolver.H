@@ -102,11 +102,6 @@ public:
 
     virtual void read(const dictionary& dict) override;
 
-    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override
-    {
-        dgFluxSolver::packGpuConfig(config);
-        config.solver.diffusive.params.dgCentralPenalty.CIP = CIP_;
-    }
 };
 
 } // End namespace Foam

@@ -36,12 +36,11 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleMaxwellVelocitySlip, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgCompressibleVelocitySlipModel,
     dgCompressibleMaxwellVelocitySlip,
-    dictionary,
-    dgCompressibleVelocitySlipFamily
+    dictionary
 );
 
 dgCompressibleMaxwellVelocitySlip::dgCompressibleMaxwellVelocitySlip
@@ -139,9 +138,11 @@ void dgCompressibleMaxwellVelocitySlip::writeGpuConfig
     config = {};
     config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
-    config.params.maxwell.accommodationCoeff_ = accommodationCoeff_;
-    config.params.maxwell.thermalCreep_ = thermalCreep_;
-    config.params.maxwell.curvature_ = curvature_;
+    dgDeviceCompressibleMaxwellVelocitySlipParams params{};
+    params.accommodationCoeff_ = accommodationCoeff_;
+    params.thermalCreep_ = thermalCreep_;
+    params.curvature_ = curvature_;
+    config.setParams(params);
 }
 
 } // End namespace Foam

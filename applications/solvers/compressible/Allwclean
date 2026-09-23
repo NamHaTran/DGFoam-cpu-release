@@ -7,4 +7,13 @@ COMPRESSIBLE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 echo "==> Cleaning DGCompressibleFoam"
 "$COMPRESSIBLE_ROOT/DGCompressibleFoam/Allwclean"
 
+echo "==> Cleaning DGCompressibleScalarTransportFoam"
+"$COMPRESSIBLE_ROOT/DGCompressibleScalarTransportFoam/Allwclean"
+
+echo "==> Cleaning gDGCompressibleFoam"
+"$COMPRESSIBLE_ROOT/gDGCompressibleFoam/Allwclean"
+
+echo "==> Cleaning gDGCompressibleScalarTransportFoam"
+"$COMPRESSIBLE_ROOT/gDGCompressibleScalarTransportFoam/Allwclean"
+
 #------------------------------------------------------------------------------

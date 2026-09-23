@@ -217,7 +217,9 @@ public:
     virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override
     {
         dgFluxSolver::packGpuConfig(config);
-        config.solver.convective.params.HLLE.speedEstimate = speedEst_;
+        dgDeviceHLLEFluxSolverParams params{};
+        params.speedEstimate = speedEst_;
+        config.setParams(params);
     }
 };
 

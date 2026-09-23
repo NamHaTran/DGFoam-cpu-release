@@ -16,6 +16,9 @@ License
 
 #include "dictionary.H"
 #include "dgCompressibleBoundaryModelManifest.H"
+#include "dgCompressibleBoundaryField.H"
+#include "dgCompressibleUSlipTJumpBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "messageStream.H"
 #include "vector.H"
 #include "word.H"
@@ -72,6 +75,73 @@ inline void writeGpuDgCompressibleUSlipTJumpBoundaryFieldContext
             << " sets rampTime, but GPU boundary updates do not yet "
             << "receive the simulation time. Using TValue directly."
             << nl;
+    }
+}
+
+/** Serialize the parent wall and its selected slip/jump child models. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressibleUSlipTJumpBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleUSlipTJumpBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleUSlipTJumpBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        condition.type(),
+        params
+    );
+
+    const auto* wall =
+        dynamic_cast<const dgCompressibleUSlipTJumpBoundaryField*>(&condition);
+
+    if (!wall)
+    {
+        FatalErrorInFunction
+            << "Failed to cast patch boundary condition " << condition.type()
+            << " to dgCompressibleUSlipTJumpBoundaryField"
+            << exit(FatalError);
+    }
+
+    params.USlip = wall->gpuUSlipConfig();
+    params.TJump = wall->gpuTJumpConfig();
+
+    if
+    (
+        params.USlip.modelFamilyId
+        != idRegistry::familyTraits<dgCompressibleVelocitySlipFamily>::familyId
+     || !idRegistry::modelIdRegistry
+        <
+            dgCompressibleVelocitySlipFamily
+        >::isConcreteModelId(params.USlip.modelId)
+    )
+    {
+        FatalErrorInFunction
+            << "Invalid velocity-slip model IDs for boundary "
+            << condition.type() << exit(FatalError);
+    }
+
+    if
+    (
+        params.TJump.modelFamilyId
+        != idRegistry::familyTraits
+        <
+            dgCompressibleTemperatureJumpFamily
+        >::familyId
+     || !idRegistry::modelIdRegistry
+        <
+            dgCompressibleTemperatureJumpFamily
+        >::isConcreteModelId(params.TJump.modelId)
+    )
+    {
+        FatalErrorInFunction
+            << "Invalid temperature-jump model IDs for boundary "
+            << condition.type() << exit(FatalError);
     }
 }
 

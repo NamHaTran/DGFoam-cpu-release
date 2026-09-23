@@ -62,12 +62,11 @@ scalar vectorComponentValue(const vector& v, const direction cmpt)
 } // End anonymous namespace
 
 defineTypeNameAndDebug(PerssonPeraire, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     troubleCellDetector,
     PerssonPeraire,
-    dictionary,
-    dgTroubleCellDetectorFamily
+    dictionary
 );
 
 

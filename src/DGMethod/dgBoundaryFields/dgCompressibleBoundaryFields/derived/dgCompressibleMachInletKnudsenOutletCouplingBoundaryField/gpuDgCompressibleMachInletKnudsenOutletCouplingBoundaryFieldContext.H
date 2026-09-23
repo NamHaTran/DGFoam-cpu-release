@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
 #include "word.H"
 #include "gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldConfig.H"
@@ -71,6 +73,26 @@ inline void writeGpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldCon
             coeff.get<vector>("direction")
         );
     }
+}
+
+/** Serialize coupled inlet/outlet parameters through the manifest hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::
+            gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleMachInletKnudsenOutletCouplingBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        params
+    );
 }
 
 } // End namespace Foam

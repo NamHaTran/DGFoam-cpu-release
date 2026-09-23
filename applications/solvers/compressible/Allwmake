@@ -7,4 +7,15 @@ COMPRESSIBLE_ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 echo "==> Building DGCompressibleFoam"
 "$COMPRESSIBLE_ROOT/DGCompressibleFoam/Allwmake"
 
+echo "==> Building DGCompressibleScalarTransportFoam"
+"$COMPRESSIBLE_ROOT/DGCompressibleScalarTransportFoam/Allwmake"
+
+if [ "${DG_BUILD_GPU_SOLVERS:-1}" != "0" ]; then
+    echo "==> Building gDGCompressibleFoam"
+    "$COMPRESSIBLE_ROOT/gDGCompressibleFoam/Allwmake"
+
+    echo "==> Building gDGCompressibleScalarTransportFoam"
+    "$COMPRESSIBLE_ROOT/gDGCompressibleScalarTransportFoam/Allwmake"
+fi
+
 #------------------------------------------------------------------------------

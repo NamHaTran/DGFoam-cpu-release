@@ -36,6 +36,7 @@ Description
 #define Foam_idRegistry_H
 
 #include "modelIdTypes.H"
+#include "deviceParameterStorage.H"
 #include "modelIdRegistry.H"
 #include "modelIdMacros.H"
 // CPU model IDs from the runtime-selection manifest.

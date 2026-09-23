@@ -83,6 +83,18 @@ dgCompressibleVelocitySlipModel::New
 
     return model;
 }
+
+
+void dgCompressibleVelocitySlipModel::writeGpuConfig
+(
+    dgDeviceCompressibleVelocitySlipConfig&
+) const
+{
+    FatalErrorInFunction
+        << "Velocity-slip model " << type()
+        << " has no GPU configuration and cannot be used by the GPU solver"
+        << exit(FatalError);
+}
 } // End namespace Foam
 
 // ************************************************************************* //

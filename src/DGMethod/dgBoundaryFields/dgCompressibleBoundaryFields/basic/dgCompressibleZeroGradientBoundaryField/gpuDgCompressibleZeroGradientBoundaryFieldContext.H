@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressibleZeroGradientBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "gpuDgCompressibleZeroGradientBoundaryFieldConfig.H"
 
 namespace Foam
@@ -26,6 +28,25 @@ inline void writeGpuDgCompressibleZeroGradientBoundaryFieldContext
     dgDeviceCompressibleZeroGradientBoundaryFieldParams&
 )
 {}
+
+/** Serialize zero-gradient parameters through the manifest-associated hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressibleZeroGradientBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleZeroGradientBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleZeroGradientBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        params
+    );
+}
 
 } // End namespace Foam
 

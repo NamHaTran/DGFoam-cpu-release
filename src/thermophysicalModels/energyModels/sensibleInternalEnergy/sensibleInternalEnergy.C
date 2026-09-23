@@ -35,12 +35,11 @@ namespace Foam
 // * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 defineTypeNameAndDebug(sensibleInternalEnergy, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     energy,
     sensibleInternalEnergy,
-    dictionary,
-    thermoEnergyFamily
+    dictionary
 );
 
 
@@ -67,9 +66,11 @@ void Foam::sensibleInternalEnergy::packGpuConfig
 ) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
-    config.params.sensibleInternalEnergy.heType =
-        static_cast<label>(heTypeValue());
+    dgDeviceSensibleInternalEnergyParams params{};
+    params.heType = static_cast<label>(heTypeValue());
+    config.setParams(params);
 }
 
 

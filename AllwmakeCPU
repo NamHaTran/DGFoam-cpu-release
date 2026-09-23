@@ -32,6 +32,6 @@ echo "==> Building CPU/wmake gSrc stack using $BUILD_JOBS job(s)"
 "$DG_ROOT/gSrc/Allwmake"
 
 echo "==> Building CPU/wmake applications stack using $BUILD_JOBS job(s)"
-"$DG_ROOT/applications/Allwmake"
+DG_BUILD_GPU_SOLVERS=0 "$DG_ROOT/applications/Allwmake"
 
 #------------------------------------------------------------------------------

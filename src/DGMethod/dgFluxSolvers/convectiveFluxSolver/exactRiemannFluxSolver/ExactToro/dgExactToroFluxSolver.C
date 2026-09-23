@@ -342,12 +342,11 @@ inline ToroPrimitiveState sampleToroState
 } // End anonymous namespace
 
 defineTypeNameAndDebug(dgExactToroFluxSolver, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgFluxSolver,
     dgExactToroFluxSolver,
-    dictionary,
-    dgConvectiveFluxSolverFamily
+    dictionary
 );
 
 dgExactToroFluxSolver::dgExactToroFluxSolver

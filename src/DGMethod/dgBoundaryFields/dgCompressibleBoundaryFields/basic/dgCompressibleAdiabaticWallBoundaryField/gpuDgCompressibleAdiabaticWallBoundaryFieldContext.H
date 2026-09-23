@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressibleAdiabaticWallBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
 #include "gpuDgCompressibleAdiabaticWallBoundaryFieldConfig.H"
 
@@ -54,6 +56,25 @@ inline void writeGpuDgCompressibleAdiabaticWallBoundaryFieldContext
     (
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)
+    );
+}
+
+/** Serialize adiabatic-wall parameters through the manifest hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressibleAdiabaticWallBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleAdiabaticWallBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleAdiabaticWallBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        params
     );
 }
 

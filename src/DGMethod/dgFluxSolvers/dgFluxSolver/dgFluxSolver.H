@@ -278,29 +278,8 @@ public:
         virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const
         {
             config = {};
-            config.familyId = modelFamilyId();
-            if
-            (
-                config.familyId
-             == idRegistry::familyTraits
-                <
-                    dgConvectiveFluxSolverFamily
-                >::familyId
-            )
-            {
-                config.solver.convective.modelId = modelId();
-            }
-            else if
-            (
-                config.familyId
-             == idRegistry::familyTraits
-                <
-                    dgDiffusiveFluxSolverFamily
-                >::familyId
-            )
-            {
-                config.solver.diffusive.modelId = modelId();
-            }
+            config.modelFamilyId = modelFamilyId();
+            config.modelId = modelId();
         }
 
 };

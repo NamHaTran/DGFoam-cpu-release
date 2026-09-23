@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressibleRiemannInvariantBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
 #include "dgThermoConservative.H"
 #include "gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"
@@ -70,6 +72,26 @@ inline void writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
         dict.lookupOrDefault<scalar>("tangentialAngleTolDeg", 5.0);
     params.tangentialMinSpeed =
         dict.lookupOrDefault<scalar>("tangentialMinSpeed", 1e-6);
+}
+
+/** Serialize Riemann-invariant parameters through the manifest hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressibleRiemannInvariantBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleRiemannInvariantBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        condition.thermo(),
+        params
+    );
 }
 
 } // End namespace Foam

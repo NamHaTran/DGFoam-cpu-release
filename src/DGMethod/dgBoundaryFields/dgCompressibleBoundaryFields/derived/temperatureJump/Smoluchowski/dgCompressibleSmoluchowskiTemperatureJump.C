@@ -35,12 +35,11 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgCompressibleSmoluchowskiTemperatureJump, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgCompressibleTemperatureJumpModel,
     dgCompressibleSmoluchowskiTemperatureJump,
-    dictionary,
-    dgCompressibleTemperatureJumpFamily
+    dictionary
 );
 
 dgCompressibleSmoluchowskiTemperatureJump::
@@ -151,9 +150,11 @@ void dgCompressibleSmoluchowskiTemperatureJump::writeGpuConfig
     config = {};
     config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
-    config.params.smoluchowski.accommodationCoeff_ = accommodationCoeff_;
-    config.params.smoluchowski.gamma_ = gamma_;
-    config.params.smoluchowski.useThermoGamma_ = useThermoGamma_;
+    dgDeviceCompressibleSmoluchowskiTemperatureJumpParams params{};
+    params.accommodationCoeff_ = accommodationCoeff_;
+    params.gamma_ = gamma_;
+    params.useThermoGamma_ = useThermoGamma_;
+    config.setParams(params);
 }
 
 } // End namespace Foam

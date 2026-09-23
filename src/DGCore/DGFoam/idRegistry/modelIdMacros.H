@@ -127,9 +127,9 @@ Description
 #define DGF_ID_DETAIL_CAPABILITY_GPU_REQUIRED                                 \
     ::Foam::idRegistry::modelCapability::gpuRequired
 
-#define DGF_ID_DETAIL_DECLARE_GPU_TRAITS_CPU_ONLY(Family, CpuModel, GpuModel, ModelId)
+#define DGF_ID_DETAIL_DECLARE_GPU_TRAITS_CPU_ONLY(Family, CpuModel, GpuModel, ModelId, Params, ...)
 
-#define DGF_ID_DETAIL_DECLARE_GPU_TRAITS_GPU_REQUIRED(Family, CpuModel, GpuModel, ModelId) \
+#define DGF_ID_DETAIL_DECLARE_GPU_TRAITS_GPU_REQUIRED(Family, CpuModel, GpuModel, ModelId, Params, ...) \
     namespace idRegistry                                                     \
     {                                                                        \
         static_assert                                                        \
@@ -144,16 +144,25 @@ Description
             static constexpr ::Foam::label modelId = (ModelId);              \
             using cpuModel = CpuModel;                                       \
         };                                                                   \
+                                                                             \
+        template<>                                                           \
+        struct gpuRegistrationTraits<GpuModel>                               \
+        {                                                                    \
+            using family = Family;                                           \
+            using cpuModel = CpuModel;                                       \
+            using params = Params;                                           \
+            static constexpr ::Foam::label modelId = (ModelId);              \
+        };                                                                   \
     }
 
-#define DGF_ID_DETAIL_EXPAND_GPU_TRAITS(Capability, Family, CpuModel, GpuModel, ModelId) \
+#define DGF_ID_DETAIL_EXPAND_GPU_TRAITS(Capability, Family, CpuModel, GpuModel, ModelId, Params, ...) \
     DGF_ID_DETAIL_CAT                                                        \
     (                                                                        \
         DGF_ID_DETAIL_DECLARE_GPU_TRAITS_,                                   \
         Capability                                                           \
-    )(Family, CpuModel, GpuModel, ModelId)
+    )(Family, CpuModel, GpuModel, ModelId, Params, __VA_ARGS__)
 
-#define DGF_ID_DETAIL_DECLARE_MODEL_TRAITS(Family, CpuModel, GpuModel, ModelId, Capability) \
+#define DGF_ID_DETAIL_DECLARE_MODEL_TRAITS(Family, CpuModel, GpuModel, ModelId, Capability, Params, ...) \
     namespace idRegistry                                                     \
     {                                                                        \
         template<>                                                           \
@@ -165,13 +174,24 @@ Description
                 DGF_ID_DETAIL_CAT(DGF_ID_DETAIL_CAPABILITY_, Capability);     \
             using gpuModel = GpuModel;                                       \
         };                                                                   \
+                                                                             \
+        template<>                                                           \
+        struct cpuRegistrationTraits<CpuModel>                               \
+        {                                                                    \
+            using family = Family;                                           \
+            using gpuModel = GpuModel;                                       \
+            using params = Params;                                           \
+            static constexpr ::Foam::label modelId = (ModelId);              \
+            static constexpr modelCapability capability =                    \
+                DGF_ID_DETAIL_CAT(DGF_ID_DETAIL_CAPABILITY_, Capability);     \
+        };                                                                   \
     }                                                                        \
     DGF_ID_DETAIL_EXPAND_GPU_TRAITS                                          \
     (                                                                        \
-        Capability, Family, CpuModel, GpuModel, ModelId                      \
+        Capability, Family, CpuModel, GpuModel, ModelId, Params, __VA_ARGS__ \
     )
 
-#define DGF_ID_DETAIL_MODEL_ID_CASE(Family, CpuModel, GpuModel, ModelId, Capability) \
+#define DGF_ID_DETAIL_MODEL_ID_CASE(Family, CpuModel, GpuModel, ModelId, Capability, Params, ...) \
     case (ModelId):                                                          \
         break;
 
@@ -179,7 +199,7 @@ Description
 /**
  * Generate CPU and GPU traits from an X-macro manifest.
  * Each manifest row must have the signature
- * Model(Family, CpuModel, GpuModel, positiveId, Capability).
+ * Model(Family, CpuModel, GpuModel, positiveId, Capability, Params, ...).
  */
 #define DGF_DECLARE_MODEL_MANIFEST(Manifest)                                  \
     Manifest(DGF_ID_DETAIL_DECLARE_MODEL_TRAITS)                             \
@@ -228,9 +248,14 @@ Description
 
 
 /** Register both an OpenFOAM constructor and the model ID in one statement. */
-#define DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE(BaseType, ThisType, ArgNames, Family) \
+#define DGF_REGISTER_MODEL(BaseType, ThisType, ArgNames)                     \
     addToRunTimeSelectionTable(BaseType, ThisType, ArgNames);                \
-    DGF_ADD_TO_MODEL_ID_TABLE(Family, ThisType)
+    ::Foam::idRegistry::modelIdRegistrar                                    \
+    <                                                                        \
+        typename ::Foam::idRegistry::cpuRegistrationTraits<ThisType>::family, \
+        ThisType                                                            \
+    >                                                                        \
+        DGF_ID_DETAIL_CAT(addRegisteredModelId_, ThisType)
 
 
 /** Template-type variant matching addTemplateToRunTimeSelectionTable. */
@@ -302,9 +327,9 @@ Description
                          Compiled GPU model table
 \*---------------------------------------------------------------------------*/
 
-#define DGF_ID_DETAIL_REGISTER_GPU_CPU_ONLY(Family, CpuModel, GpuModel, ModelId)
+#define DGF_ID_DETAIL_REGISTER_GPU_CPU_ONLY(Family, CpuModel, GpuModel, ModelId, ...)
 
-#define DGF_ID_DETAIL_REGISTER_GPU_GPU_REQUIRED(Family, CpuModel, GpuModel, ModelId) \
+#define DGF_ID_DETAIL_REGISTER_GPU_GPU_REQUIRED(Family, CpuModel, GpuModel, ModelId, ...) \
     static_assert                                                        \
     (                                                                    \
         sizeof(GpuModel) > 0,                                            \
@@ -325,12 +350,12 @@ Description
         (ModelId)                                                            \
     );
 
-#define DGF_ID_DETAIL_REGISTER_GPU_MODEL(Family, CpuModel, GpuModel, ModelId, Capability) \
+#define DGF_ID_DETAIL_REGISTER_GPU_MODEL(Family, CpuModel, GpuModel, ModelId, Capability, ...) \
     DGF_ID_DETAIL_CAT                                                        \
     (                                                                        \
         DGF_ID_DETAIL_REGISTER_GPU_,                                         \
         Capability                                                           \
-    )(Family, CpuModel, GpuModel, ModelId)
+    )(Family, CpuModel, GpuModel, ModelId, __VA_ARGS__)
 
 
 /**

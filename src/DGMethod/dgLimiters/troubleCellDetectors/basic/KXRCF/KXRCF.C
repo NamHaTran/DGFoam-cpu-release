@@ -174,12 +174,11 @@ inline const vector& directionValueForBeta
 } // End anonymous namespace
 
 defineTypeNameAndDebug(KXRCF, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     troubleCellDetector,
     KXRCF,
-    dictionary,
-    dgTroubleCellDetectorFamily
+    dictionary
 );
 
 

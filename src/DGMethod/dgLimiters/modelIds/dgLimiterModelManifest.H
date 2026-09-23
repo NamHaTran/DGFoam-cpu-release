@@ -50,6 +50,12 @@ class TVBMinmod;
 class PerssonPeraire;
 class KXRCF;
 
+struct dgDeviceTVBLimiterParams;
+struct dgDevicePositivityPreservingLimiterParams;
+struct dgDeviceTVBMinmodDetectorParams;
+struct dgDevicePerssonPeraireDetectorParams;
+struct dgDeviceKXRCFDetectorParams;
+
 namespace gpuLimiter
 {
 struct TVBLimiter;
@@ -84,16 +90,17 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         dgLimiterFamily, TVBLimiter, gpuLimiter::TVBLimiter,                \
-        1, GPU_REQUIRED                                                     \
+        1, GPU_REQUIRED, dgDeviceTVBLimiterParams                           \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgLimiterFamily, positivityPreservingLimiter,                       \
-        gpuLimiter::PositivityPreservingLimiter, 2, GPU_REQUIRED            \
+        gpuLimiter::PositivityPreservingLimiter, 2, GPU_REQUIRED,           \
+        dgDevicePositivityPreservingLimiterParams                           \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
-        dgLimiterFamily, meanValueLimiter, void, 3, CPU_ONLY                \
+        dgLimiterFamily, meanValueLimiter, void, 3, CPU_ONLY, void          \
     )
 
 /** Concrete DG trouble-cell detector models. */
@@ -101,17 +108,20 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         dgTroubleCellDetectorFamily, TVBMinmod,                             \
-        gpuTroubleCellDetector::TVBMinmod, 1, GPU_REQUIRED                  \
+        gpuTroubleCellDetector::TVBMinmod, 1, GPU_REQUIRED,                 \
+        dgDeviceTVBMinmodDetectorParams                                     \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgTroubleCellDetectorFamily, PerssonPeraire,                        \
-        gpuTroubleCellDetector::PerssonPeraire, 2, GPU_REQUIRED             \
+        gpuTroubleCellDetector::PerssonPeraire, 2, GPU_REQUIRED,            \
+        dgDevicePerssonPeraireDetectorParams                                \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         dgTroubleCellDetectorFamily, KXRCF,                                 \
-        gpuTroubleCellDetector::KXRCF, 3, GPU_REQUIRED                      \
+        gpuTroubleCellDetector::KXRCF, 3, GPU_REQUIRED,                     \
+        dgDeviceKXRCFDetectorParams                                         \
     )
 
 DGF_DECLARE_MODEL_MANIFEST(DGF_LIMITER_MODELS);

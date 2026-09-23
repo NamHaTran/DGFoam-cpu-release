@@ -430,11 +430,7 @@ void dgLimiter::correct()
     if
     (
         detector_->modelId()
-        == DGF_CPU_MODEL_ID
-        (
-            dgTroubleCellDetectorFamily,
-            TVBMinmod
-        )
+        == idRegistry::cpuRegistrationTraits<TVBMinmod>::modelId
     )
     {
         label nTroubledCells = detector_->nTroubledCells();

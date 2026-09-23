@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressibleSlipWallBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "gpuDgCompressibleSlipWallBoundaryFieldConfig.H"
 
 namespace Foam
@@ -36,6 +38,22 @@ inline void writeGpuDgCompressibleSlipWallBoundaryFieldContext
             << "anglTolDeg must be between 0 and 90 degrees"
             << exit(FatalError);
     }
+}
+
+/** Serialize slip-wall parameters through the manifest-associated hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag<gpuBoundary::gpuDgCompressibleSlipWallBoundaryField>,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressibleSlipWallBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressibleSlipWallBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        params
+    );
 }
 
 } // End namespace Foam

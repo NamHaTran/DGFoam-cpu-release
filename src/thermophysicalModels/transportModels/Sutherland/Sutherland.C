@@ -54,12 +54,11 @@ const dictionary& transportCoeffDict(const dictionary& coeff)
 // * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
 defineTypeNameAndDebug(Sutherland, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     transportLaw,
     Sutherland,
-    dictionary,
-    thermoTransportFamily
+    dictionary
 );
 
 
@@ -87,12 +86,14 @@ Sutherland::Sutherland
 void Sutherland::packGpuConfig(dgDeviceTransportConfig& config) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
 
-    dgDeviceSutherlandParams& params = config.params.Sutherland;
+    dgDeviceSutherlandParams params{};
     params.As = As_;
     params.S = S_;
     params.Pr = Pr0_;
+    config.setParams(params);
 }
 
 

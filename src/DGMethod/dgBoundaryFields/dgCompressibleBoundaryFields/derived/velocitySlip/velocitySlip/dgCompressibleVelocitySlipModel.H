@@ -146,7 +146,7 @@ public:
     virtual void writeGpuConfig
     (
         dgDeviceCompressibleVelocitySlipConfig& config
-    ) const = 0;
+    ) const;
 };
 
 } // End namespace Foam

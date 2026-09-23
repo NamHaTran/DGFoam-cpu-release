@@ -40,12 +40,11 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(positivityPreservingLimiter, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgLimiter,
     positivityPreservingLimiter,
-    dictionary,
-    dgLimiterFamily
+    dictionary
 );
 
 namespace

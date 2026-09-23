@@ -35,12 +35,11 @@ namespace Foam
 {
 
 defineTypeNameAndDebug(dgHLLCFluxSolver, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgFluxSolver,
     dgHLLCFluxSolver,
-    dictionary,
-    dgConvectiveFluxSolverFamily
+    dictionary
 );
 
 // * * * * * * * * * * * * * Constructors * * * * * * * * * * * * * * //

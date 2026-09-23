@@ -58,6 +58,20 @@ class dgCompressibleUSlipTJumpBoundaryField;
 class dgCompressibleMaxwellVelocitySlip;
 class dgCompressibleSmoluchowskiTemperatureJump;
 
+struct dgDeviceCompressibleFixedValueBoundaryFieldParams;
+struct dgDeviceCompressibleZeroGradientBoundaryFieldParams;
+struct dgDeviceCompressibleSymmetryBoundaryFieldParams;
+struct dgDeviceCompressibleSlipWallBoundaryFieldParams;
+struct dgDeviceCompressibleAdiabaticWallBoundaryFieldParams;
+struct dgDeviceCompressibleIsothermoWallBoundaryFieldParams;
+struct dgDeviceCompressiblePressureOutflowBoundaryFieldParams;
+struct dgDeviceCompressiblePressureMachTemperatureBoundaryFieldParams;
+struct dgDeviceCompressibleRiemannInvariantBoundaryFieldParams;
+struct dgDeviceCompressibleMachInletKnudsenOutletCouplingBoundaryFieldParams;
+struct dgDeviceCompressibleUSlipTJumpBoundaryFieldParams;
+struct dgDeviceCompressibleMaxwellVelocitySlipParams;
+struct dgDeviceCompressibleSmoluchowskiTemperatureJumpParams;
+
 namespace gpuBoundary
 {
 struct gpuDgCompressibleFixedValueBoundaryField;
@@ -110,63 +124,73 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleFixedValueBoundaryField,                               \
         gpuBoundary::gpuDgCompressibleFixedValueBoundaryField,               \
-        1, GPU_REQUIRED                                                      \
+        1, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleFixedValueBoundaryFieldParams, SPLIT_STATE      \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleZeroGradientBoundaryField,                             \
         gpuBoundary::gpuDgCompressibleZeroGradientBoundaryField,             \
-        2, GPU_REQUIRED                                                      \
+        2, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleZeroGradientBoundaryFieldParams, SPLIT_STATE    \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleSymmetryBoundaryField,                                 \
         gpuBoundary::gpuDgCompressibleSymmetryBoundaryField,                 \
-        3, GPU_REQUIRED                                                      \
+        3, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleSymmetryBoundaryFieldParams, SPLIT_STATE        \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleSlipWallBoundaryField,                                 \
         gpuBoundary::gpuDgCompressibleSlipWallBoundaryField,                 \
-        4, GPU_REQUIRED                                                      \
+        4, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleSlipWallBoundaryFieldParams, SPLIT_STATE        \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleAdiabaticWallBoundaryField,                            \
         gpuBoundary::gpuDgCompressibleAdiabaticWallBoundaryField,            \
-        5, GPU_REQUIRED                                                      \
+        5, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleAdiabaticWallBoundaryFieldParams, SPLIT_STATE   \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleIsothermoWallBoundaryField,                            \
         gpuBoundary::gpuDgCompressibleIsothermoWallBoundaryField,            \
-        6, GPU_REQUIRED                                                      \
+        6, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleIsothermoWallBoundaryFieldParams, SPLIT_STATE   \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressiblePressureOutflowBoundaryField,                          \
         gpuBoundary::gpuDgCompressiblePressureOutflowBoundaryField,          \
-        7, GPU_REQUIRED                                                      \
+        7, GPU_REQUIRED,                                                     \
+        dgDeviceCompressiblePressureOutflowBoundaryFieldParams, SPLIT_STATE \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressiblePressureMachTemperatureBoundaryField,                  \
         gpuBoundary::gpuDgCompressiblePressureMachTemperatureBoundaryField,  \
-        8, GPU_REQUIRED                                                      \
+        8, GPU_REQUIRED,                                                     \
+        dgDeviceCompressiblePressureMachTemperatureBoundaryFieldParams,     \
+        SPLIT_STATE                                                         \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleRiemannInvariantBoundaryField,                         \
         gpuBoundary::gpuDgCompressibleRiemannInvariantBoundaryField,         \
-        9, GPU_REQUIRED                                                      \
+        9, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleRiemannInvariantBoundaryFieldParams, SPLIT_STATE \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
@@ -174,14 +198,17 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
         dgCompressibleMachInletKnudsenOutletCouplingBoundaryField,           \
         gpuBoundary::                                                        \
             gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryField,    \
-        10, GPU_REQUIRED                                                     \
+        10, GPU_REQUIRED,                                                    \
+        dgDeviceCompressibleMachInletKnudsenOutletCouplingBoundaryFieldParams, \
+        CONFIG_ONLY                                                         \
     )                                                                        \
     Model                                                                    \
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleUSlipTJumpBoundaryField,                               \
         gpuBoundary::gpuDgCompressibleUSlipTJumpBoundaryField,               \
-        11, GPU_REQUIRED                                                     \
+        11, GPU_REQUIRED,                                                    \
+        dgDeviceCompressibleUSlipTJumpBoundaryFieldParams, SPLIT_STATE      \
     )
 
 /** Concrete velocity-slip wall models. */
@@ -191,7 +218,8 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
         dgCompressibleVelocitySlipFamily,                                    \
         dgCompressibleMaxwellVelocitySlip,                                   \
         gpuBoundary::gpuDgCompressibleMaxwellVelocitySlip,                   \
-        1, GPU_REQUIRED                                                      \
+        1, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleMaxwellVelocitySlipParams, WALL_MODEL           \
     )
 
 /** Concrete temperature-jump wall models. */
@@ -201,7 +229,8 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
         dgCompressibleTemperatureJumpFamily,                                \
         dgCompressibleSmoluchowskiTemperatureJump,                          \
         gpuBoundary::gpuDgCompressibleSmoluchowskiTemperatureJump,          \
-        1, GPU_REQUIRED                                                      \
+        1, GPU_REQUIRED,                                                     \
+        dgDeviceCompressibleSmoluchowskiTemperatureJumpParams, WALL_MODEL   \
     )
 
 DGF_DECLARE_MODEL_MANIFEST(DGF_COMPRESSIBLE_BOUNDARY_MODELS);

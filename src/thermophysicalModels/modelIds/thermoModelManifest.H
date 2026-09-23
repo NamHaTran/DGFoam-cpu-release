@@ -52,6 +52,14 @@ class Sutherland;
 class powerVHS;
 class rhoBasedConservative;
 
+struct dgDeviceSensibleInternalEnergyParams;
+struct dgDeviceIdealGasParams;
+struct dgDevicePengRobinsonParams;
+struct dgDeviceConstantCpParams;
+struct dgDeviceSutherlandParams;
+struct dgDevicePowerVHSParams;
+struct dgDeviceRhoBasedConservativeParams;
+
 namespace gpuThermo
 {
 struct SensibleInternalEnergy;
@@ -82,25 +90,18 @@ DGF_DECLARE_MODEL_FAMILY(thermoConservativeFamily, 104);
 struct thermoModelIdGpuPolicy {};
 
 DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoEnergyFamily, thermoModelIdGpuPolicy);
-DGF_ENABLE_MODEL_FAMILY_FOR_GPU
-(
-    thermoEquationOfStateFamily,
-    thermoModelIdGpuPolicy
-);
+DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoEquationOfStateFamily, thermoModelIdGpuPolicy);
 DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoLawFamily, thermoModelIdGpuPolicy);
 DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoTransportFamily, thermoModelIdGpuPolicy);
-DGF_ENABLE_MODEL_FAMILY_FOR_GPU
-(
-    thermoConservativeFamily,
-    thermoModelIdGpuPolicy
-);
+DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoConservativeFamily, thermoModelIdGpuPolicy);
 
 /** Models in the energy family. */
 #define DGF_THERMO_ENERGY_MODELS(Model)                                     \
     Model                                                                   \
     (                                                                       \
         thermoEnergyFamily, sensibleInternalEnergy,                         \
-        gpuThermo::SensibleInternalEnergy, 1, GPU_REQUIRED                  \
+        gpuThermo::SensibleInternalEnergy, 1, GPU_REQUIRED,                 \
+        dgDeviceSensibleInternalEnergyParams                                \
     )
 
 /** Models in the equation-of-state family. */
@@ -108,12 +109,13 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         thermoEquationOfStateFamily, idealGas,                              \
-        gpuThermo::IdealGas, 1, GPU_REQUIRED                                \
+        gpuThermo::IdealGas, 1, GPU_REQUIRED, dgDeviceIdealGasParams        \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         thermoEquationOfStateFamily, pengRobinson,                          \
-        gpuThermo::PengRobinson, 2, GPU_REQUIRED                            \
+        gpuThermo::PengRobinson, 2, GPU_REQUIRED,                           \
+        dgDevicePengRobinsonParams                                          \
     )
 
 /** Models in the thermodynamic-law family. */
@@ -121,7 +123,7 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         thermoLawFamily, constantCp,                                        \
-        gpuThermo::ConstantCp, 1, GPU_REQUIRED                              \
+        gpuThermo::ConstantCp, 1, GPU_REQUIRED, dgDeviceConstantCpParams    \
     )
 
 /** Models in the transport-law family. */
@@ -129,12 +131,12 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         thermoTransportFamily, Sutherland,                                  \
-        gpuThermo::Sutherland, 1, GPU_REQUIRED                              \
+        gpuThermo::Sutherland, 1, GPU_REQUIRED, dgDeviceSutherlandParams    \
     )                                                                       \
     Model                                                                   \
     (                                                                       \
         thermoTransportFamily, powerVHS,                                    \
-        gpuThermo::PowerVHS, 2, GPU_REQUIRED                                \
+        gpuThermo::PowerVHS, 2, GPU_REQUIRED, dgDevicePowerVHSParams        \
     )
 
 /** Models in the conservative-thermo family. */
@@ -142,7 +144,8 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         thermoConservativeFamily, rhoBasedConservative,                     \
-        gpuThermo::gpuRhoBasedConservative, 1, GPU_REQUIRED                 \
+        gpuThermo::gpuRhoBasedConservative, 1, GPU_REQUIRED,                \
+        dgDeviceRhoBasedConservativeParams                                  \
     )
 
 DGF_DECLARE_MODEL_MANIFEST(DGF_THERMO_ENERGY_MODELS);

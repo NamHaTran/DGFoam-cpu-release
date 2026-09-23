@@ -172,7 +172,7 @@ public:
     virtual void writeGpuConfig
     (
         dgDeviceCompressibleTemperatureJumpConfig& config
-    ) const = 0;
+    ) const;
 };
 
 } // End namespace Foam

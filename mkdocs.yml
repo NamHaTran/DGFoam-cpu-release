@@ -51,17 +51,21 @@ nav:
       - Environment Variables: developer-guide/environment-variables.md
       - Mesh Classes: developer-guide/mesh-classes.md
       - Field Classes: developer-guide/field-classes.md
-#      - DG Method Modules: developer-guide/dg-method-modules.md
-#      - Solver Structure: developer-guide/solver-structure.md
-#      - Add New Solver: developer-guide/add-new-solver.md
+      - DG Method Modules: developer-guide/dg-method-modules.md
+      - Solver Structure: developer-guide/solver-structure.md
+      - Add New Solver: developer-guide/add-new-solver.md
 #      - Add New Equation: developer-guide/add-new-equation.md
 #      - Add New Flux Solver: developer-guide/add-new-flux.md
 #      - Add New Boundary Condition: developer-guide/add-new-boundary-condition.md
 #      - Coding Style: developer-guide/coding-style.md
 
   - Developer Guide (GPU):
-      - CPU-GPU Interfaces: developer-guide-gpu/gpu-cpu-interface.md
-      - GPU Thermophysical Models: developer-guide-gpu/gpu-thermophysical-models.md
+      - gDGCompressibleFoam Solver: developer-guide-gpu/gDGCompressibleFoam-explanation.md
+      - Adding a Scalar Transport Equation: developer-guide-gpu/gDGCompressibleScalarTransportFoam-explanation.md
+      - GPU Data Layout Optimization: developer-guide/gpu-data-layout-optimization.md
+
+  - CPU-GPU Communication:
+      - Add Thermophysical Model Family or Model: cpu-gpu-communication/add-thermophysical-model-family-and-model.md
 
 #  - API Notes:
 #      - DGCoreFields: api-notes/dgcorefields.md

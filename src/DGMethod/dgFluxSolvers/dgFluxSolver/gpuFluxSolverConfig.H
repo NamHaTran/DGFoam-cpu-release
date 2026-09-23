@@ -22,33 +22,27 @@ License
     for more details.
 
     You should have received a copy of the GNU General Public License
-    along with DGFoam.  If not, see <http://www.gnu.org/licenses/>.
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
     Foam::dgDeviceFluxSolverConfig
 
 Description
-    Trivially-copyable packed DG flux-solver configurations for GPU execution.
-
-SourceFiles
-    gpuFluxSolversInterface.C
+    Manifest-sized DG flux-solver configuration for GPU execution.
 
 \*---------------------------------------------------------------------------*/
 
 #ifndef Foam_gpuFluxSolverConfig_H
 #define Foam_gpuFluxSolverConfig_H
 
-#include "label.H"
+#include "deviceParameterStorage.H"
+#include "dgFluxSolverModelManifest.H"
 #include "gpuCentralConfig.H"
-#include "gpuLaxFriedrichsConfig.H"
-#include "gpuAUSMConfig.H"
 #include "gpuHLLCConfig.H"
 #include "gpuHLLEConfig.H"
-#include "gpuRoeConfig.H"
-#include "gpuExactToroConfig.H"
-#include "gpuCentralPenaltyConfig.H"
-#include "modelIdTypes.H"
+#include "gpuLaxFriedrichsConfig.H"
 
+#include <cstddef>
 #include <type_traits>
 
 namespace Foam
@@ -61,94 +55,41 @@ struct dgDeviceFluxSolverModelIdTables
     idRegistry::deviceModelIdTableView diffusive;
 };
 
-/**
- * \struct Foam::dgDeviceConvectiveFluxSolverConfig
- * \brief Packed GPU configuration for one convective DG flux solver
- *
- * \details
- * Stores the selected convective solver model ID together with a union of the
- * parameter blocks required by the supported GPU convective flux solvers.
- */
-struct dgDeviceConvectiveFluxSolverConfig
+namespace fluxRegistry
 {
-    /** Selected convective flux-solver model ID */
-    label modelId;
-
-    /** Parameter block for the selected convective solver */
-    union
-    {
-        /** Central flux parameters */
-        dgDeviceCentralFluxSolverParams central;
-
-        /** Lax-Friedrichs flux parameters */
-        dgDeviceLaxFriedrichsFluxSolverParams LaxFriedrichs;
-
-        /** AUSM flux parameters */
-        dgDeviceAUSMFluxSolverParams AUSM;
-
-        /** HLLC flux parameters */
-        dgDeviceHLLCFluxSolverParams HLLC;
-
-        /** HLLE flux parameters */
-        dgDeviceHLLEFluxSolverParams HLLE;
-
-        /** Roe flux parameters */
-        dgDeviceRoeFluxSolverParams Roe;
-
-        /** Exact Toro flux parameters */
-        dgDeviceExactToroFluxSolverParams ExactToro;
-    } params;
-};
-
-/**
- * \struct Foam::dgDeviceDiffusiveFluxSolverConfig
- * \brief Packed GPU configuration for one diffusive DG flux solver
- */
-struct dgDeviceDiffusiveFluxSolverConfig
+namespace detail
 {
-    /** Selected diffusive flux-solver model ID */
-    label modelId;
 
-    /** Parameter block for the selected diffusive solver */
-    union
-    { 
-        dgDeviceCentralPenaltyFluxSolverParams dgCentralPenalty;
-    } params;
-};
+DGF_DECLARE_DEVICE_PARAMETER_LAYOUT
+(
+    flux,
+    DGF_FLUX_SOLVER_MODELS
+);
 
-/**
- * \struct Foam::dgDeviceFluxSolverConfig
- * \brief Tagged packed GPU configuration for one DG flux solver
- *
- * \details
- * Stores the selected flux-solver family ID and the corresponding packed
- * convective or diffusive solver configuration in a trivially-copyable form
- * suitable for transfer to device memory.
- */
+} // End namespace detail
+} // End namespace fluxRegistry
+
+/** Tagged device configuration for one selected flux-solver model. */
 struct dgDeviceFluxSolverConfig
+:
+    idRegistry::deviceModelConfig
+    <
+        fluxRegistry::detail::fluxParameterBytes,
+        fluxRegistry::detail::fluxParameterAlignment
+    >
 {
     /** Device-visible supported IDs used to guard runtime dispatch. */
     dgDeviceFluxSolverModelIdTables modelIds;
-
-    /** Selected flux-solver family ID */
-    label familyId;
-
-    /** Packed solver config for the selected family */
-    union
-    {
-        /** Convective flux-solver configuration */
-        dgDeviceConvectiveFluxSolverConfig convective;
-
-        /** Diffusive flux-solver configuration */
-        dgDeviceDiffusiveFluxSolverConfig diffusive;
-    } solver;
 };
 
 static_assert
 (
     std::is_trivially_copyable<dgDeviceFluxSolverConfig>::value,
-    "dgDeviceFluxSolverConfig must remain directly copyable to device memory"
+    "DG flux-solver configuration must remain directly copyable to CUDA"
 );
-}
+
+} // End namespace Foam
 
 #endif
+
+// ************************************************************************* //

@@ -93,12 +93,11 @@ vector gradKineticEnergy
 
 defineTypeNameAndDebug(rhoBasedConservative, 0);
 
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgThermoConservative,
     rhoBasedConservative,
-    dictionary,
-    thermoConservativeFamily
+    dictionary
 );
 
 
@@ -283,11 +282,12 @@ void Foam::rhoBasedConservative::packGpuConfig
 ) const
 {
     config = {};
+    config.modelFamilyId = modelFamilyId();
     config.modelId = modelId();
-    config.params.rhoBasedConservative.selfDiffusion =
-        selfDiffusion_ ? label(1) : label(0);
-    config.params.rhoBasedConservative.selfDiffCoeffScale =
-        selfDiffCoeffScale_;
+    dgDeviceRhoBasedConservativeParams params{};
+    params.selfDiffusion = selfDiffusion_ ? label(1) : label(0);
+    params.selfDiffCoeffScale = selfDiffCoeffScale_;
+    config.setParams(params);
 }
 
 

@@ -15,6 +15,8 @@ License
 #define Foam_gpuDgCompressiblePressureMachTemperatureBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgCompressibleBoundaryField.H"
+#include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
 #include "gpuDgCompressiblePressureMachTemperatureBoundaryFieldConfig.H"
 
@@ -50,6 +52,25 @@ inline void writeGpuDgCompressiblePressureMachTemperatureBoundaryFieldContext
     (
         params.MachValue,
         dict.get<vector>("MachValue")
+    );
+}
+
+/** Serialize pressure/Mach/temperature parameters through the manifest hook. */
+inline void writeGpuBoundaryConfig
+(
+    idRegistry::modelTag
+    <
+        gpuBoundary::gpuDgCompressiblePressureMachTemperatureBoundaryField
+    >,
+    const dgCompressibleBoundaryField& condition,
+    const gpuBoundaryConfigWriteContext&,
+    dgDeviceCompressiblePressureMachTemperatureBoundaryFieldParams& params
+)
+{
+    writeGpuDgCompressiblePressureMachTemperatureBoundaryFieldContext
+    (
+        condition.configDictionary(),
+        params
     );
 }
 

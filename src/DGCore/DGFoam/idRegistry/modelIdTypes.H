@@ -178,6 +178,21 @@ template<class Family, class GpuModel>
 struct gpuModelTraits;
 
 
+/** Manifest metadata associated with one concrete CPU model type. */
+template<class CpuModel>
+struct cpuRegistrationTraits;
+
+
+/** Manifest metadata associated with one concrete GPU model type. */
+template<class GpuModel>
+struct gpuRegistrationTraits;
+
+
+/** Type tag used to associate host serializers with GPU model types. */
+template<class GpuModel>
+struct modelTag {};
+
+
 /** Return the stable numeric identifier assigned to a model family. */
 template<class Family>
 constexpr label familyId()

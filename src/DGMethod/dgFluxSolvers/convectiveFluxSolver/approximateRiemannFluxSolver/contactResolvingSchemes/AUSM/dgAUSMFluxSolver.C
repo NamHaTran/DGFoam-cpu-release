@@ -85,12 +85,11 @@ inline void calcRusanovFlux
 }
 
 defineTypeNameAndDebug(dgAUSMFluxSolver, 0);
-DGF_ADD_TO_RUNTIME_SELECTION_AND_MODEL_ID_TABLE
+DGF_REGISTER_MODEL
 (
     dgFluxSolver,
     dgAUSMFluxSolver,
-    dictionary,
-    dgConvectiveFluxSolverFamily
+    dictionary
 );
 
 
