@@ -20,42 +20,42 @@ dgConvectiveTerm<scalar, vector> massConvTerm
     basisField,
     rhoG,
     rhoUG,
-    fluxSolverManager
+    fluxSolverMgr
 );
 
 massConvTerm.updateFlux();
 
-dgResidual<scalar, vector> massResidual(basisField);
-massResidual.addTerm(massConvTerm);
+dgResidual<scalar, vector> massRes(basisField);
+massRes.addTerm(massConvTerm);
 
-std::optional<dgDiffusiveTerm<scalar, vector>> selfDiffusionMassTerm;
+std::optional<dgDiffusiveTerm<scalar, vector>> selfDiffMassTerm;
 
-if (selfDiffusion)
+if (selfDiff)
 {
     // Franz-Durst self-diffusive mass flux mD is preassembled once per cell
     // in assembleStageResiduals.H and reused across mass/momentum/energy.
-    selfDiffusionMassTerm.emplace
+    selfDiffMassTerm.emplace
     (
         "selfDiffusionMassTerm",
         dgFluxSolver::equationType::massTransport,
         dgFluxSolver::fluxType::diffusive,
         basisField,
         rhoG,
-        tMassDiffFlux,
-        fluxSolverManager
+        tMDotD,
+        fluxSolverMgr
     );
 
-    selfDiffusionMassTerm->updateFlux();
-    massResidual.addTerm(*selfDiffusionMassTerm);
+    selfDiffMassTerm->updateFlux();
+    massRes.addTerm(*selfDiffMassTerm);
 }
 
 #include "addArtificialDiffusionMassTerm.H"
 
-massResidual.calcResidual();
+massRes.calcResidual();
 
-timeDiscretization.addResidual
+timeDisc.addResidual
 (
     stateFields.conservative.rho().name(),
     cellI,
-    massResidual.R()
+    massRes.R()
 );

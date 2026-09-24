@@ -47,25 +47,25 @@
 // Assemble the convective energy flux
 //
 //     Fc_E = E U + P U.
-const auto energyFluxExpr =
+const auto EFluxExpr =
     (dg::expr(EG) + dg::expr(pG))*dg::expr(UG);
 
-tmp<GaussField<vector>> tEnergyFlux =
-    dg::evaluate<vector>(energyFluxExpr, cellI, &dgMesh);
+tmp<GaussField<vector>> tEFlux =
+    dg::evaluate<vector>(EFluxExpr, cellI, &dgMesh);
 
-dgConvectiveTerm<scalar, vector> energyConvTerm
+dgConvectiveTerm<scalar, vector> EConvTerm
 (
     "energyConvTerm",
     dgFluxSolver::equationType::energyTransport,
     dgFluxSolver::fluxType::convective,
     basisField,
     EG,
-    tEnergyFlux,
-    fluxSolverManager
+    tEFlux,
+    fluxSolverMgr
 );
 
 // Assemble the NSF molecular/thermal energy flux. Since
-// tMomentumDiffFlux already contains the total momentum diffusive flux,
+// tMDiffFlux already contains the total momentum diffusive flux,
 // including Franz-Durst self-diffusion when enabled, this term contains
 // tauT.U directly:
 //
@@ -75,126 +75,126 @@ dgConvectiveTerm<scalar, vector> energyConvTerm
 // mass-diffusion fluxes before constructing the single energy diffusive term:
 //
 //     F_E,self = (e - Ek)*mD.
-tmp<GaussField<vector>> tEnergyDiffFlux;
+tmp<GaussField<vector>> tEDiffFlux;
 
-if (selfDiffusion)
+if (selfDiff)
 {
     // Use the thermo model for e(T) instead of reconstructing it from
     // Ec - Ek.  This keeps the heat flux consistent with the active
     // caloric relation.
-    tmp<GaussField<scalar>> tInternalEnergy =
+    tmp<GaussField<scalar>> tInternalE =
         GaussField<scalar>::New(cellI, &dgMesh);
 
-    thermo->energyModel().calcHe(cellI, TG, tInternalEnergy.ref());
+    thermo->energyModel().calcHe(cellI, TG, tInternalE.ref());
 
-    const auto kineticEnergyExpr =
+    const auto EkExpr =
         scalar(0.5)*(dg::expr(UG) & dg::expr(UG));
 
-    const auto totalEnergyDiffFluxExpr =
-        (dg::expr(tMomentumDiffFlux()) & dg::expr(UG))
+    const auto totalEDiffFluxExpr =
+        (dg::expr(tMDiffFlux()) & dg::expr(UG))
       - dg::expr(kappaG)*dg::expr(gradTG)
-      + (dg::expr(tInternalEnergy()) - kineticEnergyExpr)
-       *dg::expr(tMassDiffFlux());
+      + (dg::expr(tInternalE()) - EkExpr)
+       *dg::expr(tMDotD());
 
-    tEnergyDiffFlux =
+    tEDiffFlux =
         dg::evaluate<vector>
         (
-            totalEnergyDiffFluxExpr,
+            totalEDiffFluxExpr,
             cellI,
             &dgMesh
         );
 }
 else
 {
-    const auto energyDiffFluxExpr =
-        (dg::expr(tMomentumDiffFlux()) & dg::expr(UG))
+    const auto EDiffFluxExpr =
+        (dg::expr(tMDiffFlux()) & dg::expr(UG))
       - dg::expr(kappaG)*dg::expr(gradTG);
 
-    tEnergyDiffFlux =
-        dg::evaluate<vector>(energyDiffFluxExpr, cellI, &dgMesh);
+    tEDiffFlux =
+        dg::evaluate<vector>(EDiffFluxExpr, cellI, &dgMesh);
 }
 
-dgDiffusiveTerm<scalar, vector> energyDiffTerm
+dgDiffusiveTerm<scalar, vector> EDiffTerm
 (
     "energyDiffTerm",
     dgFluxSolver::equationType::energyTransport,
     dgFluxSolver::fluxType::diffusive,
     basisField,
     EG,
-    tEnergyDiffFlux,
-    fluxSolverManager
+    tEDiffFlux,
+    fluxSolverMgr
 );
 
-energyConvTerm.updateFlux();
-energyDiffTerm.updateFlux();
+EConvTerm.updateFlux();
+EDiffTerm.updateFlux();
 
 /*
 Foam::debugTools::writeDiffusiveFluxes
 (
-    timeDiscretization.stage(),
+    timeDisc.stage(),
     cellI,
     dgMesh,
-    momentumDiffTerm,
-    energyDiffTerm
+    MDiffTerm,
+    EDiffTerm
 );
 */
 
-dgResidual<scalar, vector> energyResidual(basisField);
-energyResidual.addTerm(energyConvTerm);
-energyResidual.addTerm(energyDiffTerm);
+dgResidual<scalar, vector> ERes(basisField);
+ERes.addTerm(EConvTerm);
+ERes.addTerm(EDiffTerm);
 
-std::optional<dgSourceTerm<scalar>> kineticMassDiffCorrectionTerm;
+std::optional<dgSourceTerm<scalar>> kineticMassDiffCorrTerm;
 
-if (selfDiffusion)
+if (selfDiff)
 {
-    const auto gradKineticEnergyExpr =
+    const auto gradEkExpr =
         dg::expr(UG) & dg::expr(gradUG);
 
     // Retain the correction expression with its contribution disabled.
-    const auto kineticMassDiffCorrectionExpr =
-        scalar(0)*(-(dg::expr(tMassDiffFlux()) & gradKineticEnergyExpr));
+    const auto kineticMassDiffCorrExpr =
+        scalar(0)*(-(dg::expr(tMDotD()) & gradEkExpr));
 
-    tmp<GaussField<scalar>> tKineticMassDiffCorrection =
+    tmp<GaussField<scalar>> tKineticMassDiffCorr =
         dg::evaluate<scalar>
         (
-            kineticMassDiffCorrectionExpr,
+            kineticMassDiffCorrExpr,
             cellI,
             &dgMesh
         );
 
-    kineticMassDiffCorrectionTerm.emplace
+    kineticMassDiffCorrTerm.emplace
     (
         "kineticMassDiffCorrectionTerm",
         basisField,
-        tKineticMassDiffCorrection()
+        tKineticMassDiffCorr()
     );
 
-    energyResidual.addTerm(*kineticMassDiffCorrectionTerm);
+    ERes.addTerm(*kineticMassDiffCorrTerm);
 }
 
 #include "addArtificialDiffusionEnergyTerm.H"
 
 //     S_E = rhoU.g.
-const auto energyGravitySourceExpr =
+const auto EGravitySrcExpr =
     dg::expr(rhoUG) & dg::uniform(g.value());
 
-tmp<GaussField<scalar>> tEnergyGravitySource =
-    dg::evaluate<scalar>(energyGravitySourceExpr, cellI, &dgMesh);
+tmp<GaussField<scalar>> tEGravitySrc =
+    dg::evaluate<scalar>(EGravitySrcExpr, cellI, &dgMesh);
 
-dgSourceTerm<scalar> energyGravitySourceTerm
+dgSourceTerm<scalar> EGravitySrcTerm
 (
     "energyGravitySourceTerm",
     basisField,
-    tEnergyGravitySource()
+    tEGravitySrc()
 );
 
-energyResidual.addTerm(energyGravitySourceTerm);
+ERes.addTerm(EGravitySrcTerm);
 
-energyResidual.calcResidual();
+ERes.calcResidual();
 
-timeDiscretization.addResidual
+timeDisc.addResidual
 (
     stateFields.conservative.E().name(),
     cellI,
-    energyResidual.R()
+    ERes.R()
 );

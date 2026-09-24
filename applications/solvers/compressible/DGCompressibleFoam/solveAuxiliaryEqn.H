@@ -32,7 +32,7 @@
 /*
 Foam::debugTools::writeAuxiliaryBoundaryMidState
 (
-    timeDiscretization.stage(),
+    timeDisc.stage(),
     dgMesh,
     stateFields.conservative
 );

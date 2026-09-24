@@ -1,30 +1,30 @@
 std::optional<dgDiffusiveTerm<vector, tensor>>
-    artificialDiffusionMomentumTerm;
+    artificialDiffMTerm;
 
-if (artificialDiffusion)
+if (artificialDiff)
 {
-    const auto artificialDiffusionMomentumFluxExpr =
+    const auto artificialDiffMFluxExpr =
        -dg::expr(muAVG)*dg::expr(SRhoUG);
 
-    tmp<GaussField<tensor>> tArtificialDiffusionMomentumFlux =
+    tmp<GaussField<tensor>> tArtificialDiffMFlux =
         dg::evaluate<tensor>
         (
-            artificialDiffusionMomentumFluxExpr,
+            artificialDiffMFluxExpr,
             cellI,
             &dgMesh
         );
 
-    artificialDiffusionMomentumTerm.emplace
+    artificialDiffMTerm.emplace
     (
         "artificialDiffusionMomentumTerm",
         dgFluxSolver::equationType::momentumTransport,
         dgFluxSolver::fluxType::diffusive,
         basisField,
         rhoUG,
-        tArtificialDiffusionMomentumFlux,
-        fluxSolverManager
+        tArtificialDiffMFlux,
+        fluxSolverMgr
     );
 
-    artificialDiffusionMomentumTerm->updateFlux();
-    momentumResidual.addTerm(*artificialDiffusionMomentumTerm);
+    artificialDiffMTerm->updateFlux();
+    MRes.addTerm(*artificialDiffMTerm);
 }

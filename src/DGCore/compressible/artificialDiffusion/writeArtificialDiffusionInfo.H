@@ -1,1 +1,1 @@
-artificialDiffusionNonSmooth.writeInfo(Info);
+artificialDiffNonSmooth.writeInfo(Info);

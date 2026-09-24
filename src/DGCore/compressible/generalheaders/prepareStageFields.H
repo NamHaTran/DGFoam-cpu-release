@@ -12,7 +12,7 @@
 forAll(mesh.cells(), cellI)
 {
     // Residuals are recomputed from scratch at every stage.
-    timeDiscretization.clearResiduals(cellI);
+    timeDisc.clearResiduals(cellI);
 
     // Apply conservative physical BCs and then rebuild the corresponding
     // primitive boundary traces so each cell face has a complete left/right

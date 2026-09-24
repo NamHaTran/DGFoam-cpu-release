@@ -5,13 +5,13 @@ forAll(mesh.cells(), cellI)
     // updateStage() pulls the residual buffer for this cell and applies the
     // active explicit scheme (Euler, RK, SSPRK, ...) to rho/rhoU/E. The time
     // discretization driver selects either global deltaT or local pseudo-deltaT.
-    timeDiscretization.updateStage(cellI);
+    timeDisc.updateStage(cellI);
 }
 
 // Limit the updated conservative stage state before it is reused by the next
 // stage. Limiters act on the conservative DG fields directly, so refresh the
 // primitive and thermo fields afterwards.
-limiterManager.correct();
+limiterMgr.correct();
 
 // The limiter modifies the authoritative conservative stage state, so
 // synchronize rho/rhoU/E before rebuilding any primitive variables from it.

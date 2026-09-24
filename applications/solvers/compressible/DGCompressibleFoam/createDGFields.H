@@ -17,15 +17,15 @@ Tutorial note:
 // Create the primitive fields of the Navier-Stokes-Fourier system.
 #include "createNSFPrimitiveFields.H"
 
-dgConsFieldCtxt conservativeFields(rho, rhoU, E);
-dgConsGradFieldCtext conservativeGradientFields
+dgConsFieldCtxt consFields(rho, rhoU, E);
+dgConsGradFieldCtext consGradFields
 (
     SRho,
     SRhoU,
     SE
 );
-dgPrimFieldCtext primitiveFields(rho, U, T, p);
-dgPrimGradFieldCtext primitiveGradientFields
+dgPrimFieldCtext primFields(rho, U, T, p);
+dgPrimGradFieldCtext primGradFields
 (
     gradU,
     gradT,
@@ -62,15 +62,15 @@ autoPtr<dgThermoConservative> thermo =
 const dgThermoFieldCtext& thermophysicalFields = thermo->fields();
 [[maybe_unused]] dgCompressibleStateContext stateFields
 {
-    conservativeFields,
-    conservativeGradientFields,
-    primitiveFields,
-    primitiveGradientFields,
+    consFields,
+    consGradFields,
+    primFields,
+    primGradFields,
     thermophysicalFields
 };
 
 // Physical BCs now act directly on ghost conservative states.
-IOdictionary boundaryConditionsDict
+IOdictionary BCsDict
 (
     IOobject
     (
@@ -86,7 +86,7 @@ autoPtr<dgCompressibleBoundaryManager> compressibleBC
 (
     new dgCompressibleBoundaryManager
     (
-        static_cast<const dictionary&>(boundaryConditionsDict),
+        static_cast<const dictionary&>(BCsDict),
         thermo(),
         dgMesh
     )

@@ -8,7 +8,7 @@
 // gradient at the same position in the gradient context.
 massProjection.clearResiduals();
 
-const dgAdditionalFieldRegistry& additionalConservative =
+const dgAdditionalFieldRegistry& additionalCons =
     stateFields.conservative.additionalFields();
 const dgAdditionalFieldRegistry& additionalGradients =
     stateFields.conservativeGrad.additionalFields();
@@ -17,34 +17,34 @@ forAll(mesh.cells(), cellI)
 {
     const dgBasisField& basisField = dgMesh.basisField(cellI);
 
-    auxEqnResidual<scalar> scalarResidual(basisField);
-    const label rhoTermI = scalarResidual.addTerm
+    auxEqnResidual<scalar> sRes(basisField);
+    const label rhoTermI = sRes.addTerm
     (
         stateFields.conservative.rho().gaussFields()[cellI]
     );
-    const label energyTermI = scalarResidual.addTerm
+    const label ETermI = sRes.addTerm
     (
         stateFields.conservative.E().gaussFields()[cellI]
     );
 
-    auxEqnResidual<vector> vectorResidual(basisField);
-    const label momentumTermI = vectorResidual.addTerm
+    auxEqnResidual<vector> vectorRes(basisField);
+    const label MTermI = vectorRes.addTerm
     (
         stateFields.conservative.rhoU().gaussFields()[cellI]
     );
 
-    List<label> additionalTermIds(additionalConservative.size(), -1);
+    List<label> additionalTermIds(additionalCons.size(), -1);
 
-    for (label fieldI = 0; fieldI < additionalConservative.size(); ++fieldI)
+    for (label fieldI = 0; fieldI < additionalCons.size(); ++fieldI)
     {
         const dgFieldContextEntry& fieldEntry =
-            additionalConservative[fieldI];
+            additionalCons[fieldI];
         const dgFieldContextEntry& gradientEntry =
             additionalGradients[fieldI];
 
         if (fieldEntry.isType<scalar>() && gradientEntry.isType<vector>())
         {
-            additionalTermIds[fieldI] = scalarResidual.addTerm
+            additionalTermIds[fieldI] = sRes.addTerm
             (
                 fieldEntry.field<scalar>().gaussFields()[cellI]
             );
@@ -55,7 +55,7 @@ forAll(mesh.cells(), cellI)
          && gradientEntry.isType<tensor>()
         )
         {
-            additionalTermIds[fieldI] = vectorResidual.addTerm
+            additionalTermIds[fieldI] = vectorRes.addTerm
             (
                 fieldEntry.field<vector>().gaussFields()[cellI]
             );
@@ -70,32 +70,32 @@ forAll(mesh.cells(), cellI)
         }
     }
 
-    scalarResidual.calcResidual();
-    vectorResidual.calcResidual();
+    sRes.calcResidual();
+    vectorRes.calcResidual();
 
     massProjection.addResidual
     (
         stateFields.conservativeGrad.rho().name(),
         cellI,
-        scalarResidual.R(rhoTermI)
+        sRes.R(rhoTermI)
     );
     massProjection.addResidual
     (
         stateFields.conservativeGrad.rhoU().name(),
         cellI,
-        vectorResidual.R(momentumTermI)
+        vectorRes.R(MTermI)
     );
     massProjection.addResidual
     (
         stateFields.conservativeGrad.E().name(),
         cellI,
-        scalarResidual.R(energyTermI)
+        sRes.R(ETermI)
     );
 
-    for (label fieldI = 0; fieldI < additionalConservative.size(); ++fieldI)
+    for (label fieldI = 0; fieldI < additionalCons.size(); ++fieldI)
     {
         const dgFieldContextEntry& fieldEntry =
-            additionalConservative[fieldI];
+            additionalCons[fieldI];
         const dgFieldContextEntry& gradientEntry =
             additionalGradients[fieldI];
 
@@ -105,7 +105,7 @@ forAll(mesh.cells(), cellI)
             (
                 gradientEntry.name(),
                 cellI,
-                scalarResidual.R(additionalTermIds[fieldI])
+                sRes.R(additionalTermIds[fieldI])
             );
         }
         else
@@ -114,7 +114,7 @@ forAll(mesh.cells(), cellI)
             (
                 gradientEntry.name(),
                 cellI,
-                vectorResidual.R(additionalTermIds[fieldI])
+                vectorRes.R(additionalTermIds[fieldI])
             );
         }
     }
@@ -128,7 +128,7 @@ forAll(mesh.cells(), cellI)
 /*
 Foam::debugTools::writeAuxiliaryResiduals
 (
-    timeDiscretization.stage(),
+    timeDisc.stage(),
     dgMesh,
     massProjection,
     stateFields.conservativeGrad

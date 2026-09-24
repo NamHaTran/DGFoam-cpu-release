@@ -1,29 +1,29 @@
-std::optional<dgDiffusiveTerm<scalar, vector>> artificialDiffusionMassTerm;
+std::optional<dgDiffusiveTerm<scalar, vector>> artificialDiffMassTerm;
 
-if (artificialDiffusion)
+if (artificialDiff)
 {
-    const auto artificialDiffusionMassFluxExpr =
+    const auto artificialDiffMassFluxExpr =
        -dg::expr(muAVG)*dg::expr(SRhoG);
 
-    tmp<GaussField<vector>> tArtificialDiffusionMassFlux =
+    tmp<GaussField<vector>> tArtificialDiffMassFlux =
         dg::evaluate<vector>
         (
-            artificialDiffusionMassFluxExpr,
+            artificialDiffMassFluxExpr,
             cellI,
             &dgMesh
         );
 
-    artificialDiffusionMassTerm.emplace
+    artificialDiffMassTerm.emplace
     (
         "artificialDiffusionMassTerm",
         dgFluxSolver::equationType::massTransport,
         dgFluxSolver::fluxType::diffusive,
         basisField,
         rhoG,
-        tArtificialDiffusionMassFlux,
-        fluxSolverManager
+        tArtificialDiffMassFlux,
+        fluxSolverMgr
     );
 
-    artificialDiffusionMassTerm->updateFlux();
-    massResidual.addTerm(*artificialDiffusionMassTerm);
+    artificialDiffMassTerm->updateFlux();
+    massRes.addTerm(*artificialDiffMassTerm);
 }

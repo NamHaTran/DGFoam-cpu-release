@@ -1,8 +1,8 @@
 // Refresh artificial viscosity before evaluating its diffusive time-step
 // restriction.
-const bool artificialDiffusion = artificialDiffusionNonSmooth.enabled();
+const bool artificialDiff = artificialDiffNonSmooth.enabled();
 
-if (artificialDiffusion)
+if (artificialDiff)
 {
-    artificialDiffusionNonSmooth.updateMuAV();
+    artificialDiffNonSmooth.updateMuAV();
 }

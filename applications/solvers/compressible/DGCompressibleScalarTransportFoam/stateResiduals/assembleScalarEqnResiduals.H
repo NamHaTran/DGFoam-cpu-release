@@ -4,7 +4,7 @@ GaussField<scalar>& rhosG =
     stateFields.conservative.additionalFields().lookup<scalar>("rhos")
         .gaussFields()[cellI];
 
-tmp<GaussField<vector>> tScalarFlux =
+tmp<GaussField<vector>> tSFlux =
     dg::evaluate<vector>
     (
         dg::expr(rhosG)*dg::expr(UG),
@@ -12,52 +12,52 @@ tmp<GaussField<vector>> tScalarFlux =
         &dgMesh
     );
 
-dgConvectiveTerm<scalar, vector> scalarConvTerm
+dgConvectiveTerm<scalar, vector> sConvTerm
 (
     "scalarConvTerm",
     dgFluxSolver::equationType::scalarTransport,
     dgFluxSolver::fluxType::convective,
     basisField,
     rhosG,
-    tScalarFlux,
-    fluxSolverManager
+    tSFlux,
+    fluxSolverMgr
 );
-scalarConvTerm.updateFlux();
+sConvTerm.updateFlux();
 
 const GaussField<vector>& gradSG =
     stateFields.primitiveGrad.additionalFields().lookup<vector>("gradS")
         .gaussFields()[cellI];
 
-tmp<GaussField<vector>> tScalarDiffusiveFlux =
+tmp<GaussField<vector>> tSDiffFlux =
     dg::evaluate<vector>
     (
-       -scalarDiffusivity
+       -sD
        *dg::expr(rhoG)*dg::expr(gradSG),
         cellI,
         &dgMesh
     );
 
-dgDiffusiveTerm<scalar, vector> scalarDiffTerm
+dgDiffusiveTerm<scalar, vector> sDiffTerm
 (
     "scalarDiffTerm",
     dgFluxSolver::equationType::scalarTransport,
     dgFluxSolver::fluxType::diffusive,
     basisField,
     rhosG,
-    tScalarDiffusiveFlux,
-    fluxSolverManager
+    tSDiffFlux,
+    fluxSolverMgr
 );
-scalarDiffTerm.updateFlux();
+sDiffTerm.updateFlux();
 
-dgResidual<scalar, vector> scalarResidual(basisField);
-scalarResidual.addTerm(scalarConvTerm);
-scalarResidual.addTerm(scalarDiffTerm);
-scalarResidual.calcResidual();
+dgResidual<scalar, vector> sRes(basisField);
+sRes.addTerm(sConvTerm);
+sRes.addTerm(sDiffTerm);
+sRes.calcResidual();
 
-timeDiscretization.addResidual
+timeDisc.addResidual
 (
     stateFields.conservative.additionalFields()
         .lookup<scalar>("rhos").name(),
     cellI,
-    scalarResidual.R()
+    sRes.R()
 );

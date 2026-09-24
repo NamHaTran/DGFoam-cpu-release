@@ -1,30 +1,30 @@
 std::optional<dgDiffusiveTerm<scalar, vector>>
-    artificialDiffusionEnergyTerm;
+    artificialDiffETerm;
 
-if (artificialDiffusion)
+if (artificialDiff)
 {
-    const auto artificialDiffusionEnergyFluxExpr =
+    const auto artificialDiffEFluxExpr =
        -dg::expr(muAVG)*dg::expr(SEG);
 
-    tmp<GaussField<vector>> tArtificialDiffusionEnergyFlux =
+    tmp<GaussField<vector>> tArtificialDiffEFlux =
         dg::evaluate<vector>
         (
-            artificialDiffusionEnergyFluxExpr,
+            artificialDiffEFluxExpr,
             cellI,
             &dgMesh
         );
 
-    artificialDiffusionEnergyTerm.emplace
+    artificialDiffETerm.emplace
     (
         "artificialDiffusionEnergyTerm",
         dgFluxSolver::equationType::energyTransport,
         dgFluxSolver::fluxType::diffusive,
         basisField,
         EG,
-        tArtificialDiffusionEnergyFlux,
-        fluxSolverManager
+        tArtificialDiffEFlux,
+        fluxSolverMgr
     );
 
-    artificialDiffusionEnergyTerm->updateFlux();
-    energyResidual.addTerm(*artificialDiffusionEnergyTerm);
+    artificialDiffETerm->updateFlux();
+    ERes.addTerm(*artificialDiffETerm);
 }

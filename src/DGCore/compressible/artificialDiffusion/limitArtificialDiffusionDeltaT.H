@@ -1,8 +1,8 @@
-if (artificialDiffusion)
+if (artificialDiff)
 {
     dtCell = min
     (
         dtCell,
-        artificialDiffusionNonSmooth.diffusiveDeltaT(cellI)
+        artificialDiffNonSmooth.diffusiveDeltaT(cellI)
     );
 }

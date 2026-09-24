@@ -1,4 +1,4 @@
-if (runTime.isAdjustTimeStep() || timeDiscretization.localTimeStepping())
+if (runTime.isAdjustTimeStep() || timeDisc.localTimeStepping())
 {
     // Compute explicit time-step estimates from the current DG state.
     // dgTimeDiscretization decides whether the selected scheme receives the
@@ -68,5 +68,5 @@ if (runTime.isAdjustTimeStep() || timeDiscretization.localTimeStepping())
         candidateDeltaT[cellI] = dtCell;
     }
 
-    timeDiscretization.setDeltaT(candidateDeltaT);
+    timeDisc.setDeltaT(candidateDeltaT);
 }

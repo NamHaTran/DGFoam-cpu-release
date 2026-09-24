@@ -1,9 +1,9 @@
 // Passive-scalar conservative-gradient-to-primitive-gradient closure:
 //
 //     grad(s) = (SRhos - s*SRho)/rho
-const GaussField<scalar>& passiveGradientRhoG =
+const GaussField<scalar>& passiveGradRhoG =
     stateFields.conservative.rho().gaussFields()[cellI];
-const GaussField<scalar>& passiveGradientSG =
+const GaussField<scalar>& passiveSG =
     stateFields.primitive.additionalFields().lookup<scalar>("s")
         .gaussFields()[cellI];
 const GaussField<vector>& passiveSRhoG =
@@ -20,8 +20,8 @@ dg::assign
     passiveGradSG,
     (
         dg::expr(passiveSRhosG)
-      - dg::expr(passiveGradientSG)*dg::expr(passiveSRhoG)
-    )/dg::expr(passiveGradientRhoG)
+      - dg::expr(passiveSG)*dg::expr(passiveSRhoG)
+    )/dg::expr(passiveGradRhoG)
 );
 
 // The current boundary infrastructure stores both ghost and physical-middle
@@ -48,7 +48,7 @@ for (label faceI = 0; faceI < passiveGradSFace.nFaces(); ++faceI)
         continue;
     }
 
-    const dgCompressibleBoundaryField& boundaryCondition =
+    const dgCompressibleBoundaryField& BC =
         compressibleBC->boundaryField(patchID);
     const vector& normal = passiveGradSFace.normals()[faceI];
 
@@ -59,7 +59,7 @@ for (label faceI = 0; faceI < passiveGradSFace.nFaces(); ++faceI)
         ++gaussI
     )
     {
-        boundaryCondition.updateAdditionalGradFieldStates
+        BC.updateAdditionalGradFieldStates
         (
             normal,
             passiveGradSFace.minusValueOnFace(faceI, gaussI),

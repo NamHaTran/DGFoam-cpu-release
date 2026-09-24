@@ -14,22 +14,22 @@
 // Assemble the convective/pressure momentum flux
 //
 //     Fc_m = rhoU (x) U + pI.
-const auto momentumFluxExpr =
+const auto MFluxExpr =
     dg::expr(rhoUG)*dg::expr(UG)
   + dg::expr(pG)*dg::uniform(symmTensor::I);
 
-tmp<GaussField<tensor>> tMomentumFlux =
-    dg::evaluate<tensor>(momentumFluxExpr, cellI, &dgMesh);
+tmp<GaussField<tensor>> tMFlux =
+    dg::evaluate<tensor>(MFluxExpr, cellI, &dgMesh);
 
-dgConvectiveTerm<vector, tensor> momentumConvTerm
+dgConvectiveTerm<vector, tensor> MConvTerm
 (
     "momentumConvTerm",
     dgFluxSolver::equationType::momentumTransport,
     dgFluxSolver::fluxType::convective,
     basisField,
     rhoUG,
-    tMomentumFlux,
-    fluxSolverManager
+    tMFlux,
+    fluxSolverMgr
 );
 
 // Assemble the Newtonian viscous stress
@@ -55,31 +55,31 @@ const auto tauExpr =
        *dg::uniform(symmTensor::I)
     );
 
-tmp<GaussField<tensor>> tMomentumDiffFlux;
+tmp<GaussField<tensor>> tMDiffFlux;
 
-if (selfDiffusion)
+if (selfDiff)
 {
-    const auto massMomentumDiffFluxExpr =
-        dg::expr(tMassDiffFlux())*dg::expr(UG)
-      + dg::expr(UG)*dg::expr(tMassDiffFlux())
+    const auto massMDiffFluxExpr =
+        dg::expr(tMDotD())*dg::expr(UG)
+      + dg::expr(UG)*dg::expr(tMDotD())
       - scalar(2.0/3.0)
-       *(dg::expr(tMassDiffFlux()) & dg::expr(UG))
+       *(dg::expr(tMDotD()) & dg::expr(UG))
        *dg::uniform(symmTensor::I);
 
-    const auto totalMomentumDiffFluxExpr =
-        -tauExpr + massMomentumDiffFluxExpr;
+    const auto totalMDiffFluxExpr =
+        -tauExpr + massMDiffFluxExpr;
 
-    tMomentumDiffFlux =
+    tMDiffFlux =
         dg::evaluate<tensor>
         (
-            totalMomentumDiffFluxExpr,
+            totalMDiffFluxExpr,
             cellI,
             &dgMesh
         );
 }
 else
 {
-    tMomentumDiffFlux =
+    tMDiffFlux =
         dg::evaluate<tensor>
         (
             -tauExpr,
@@ -88,23 +88,23 @@ else
         );
 }
 
-dgDiffusiveTerm<vector, tensor> momentumDiffTerm
+dgDiffusiveTerm<vector, tensor> MDiffTerm
 (
     "momentumDiffTerm",
     dgFluxSolver::equationType::momentumTransport,
     dgFluxSolver::fluxType::diffusive,
     basisField,
     rhoUG,
-    tMomentumDiffFlux,
-    fluxSolverManager
+    tMDiffFlux,
+    fluxSolverMgr
 );
 
-momentumConvTerm.updateFlux();
+MConvTerm.updateFlux();
 
 /*
 Foam::debugTools::writeDiffusiveInputs
 (
-    timeDiscretization.stage(),
+    timeDisc.stage(),
     cellI,
     dgMesh,
     gradPG,
@@ -114,35 +114,35 @@ Foam::debugTools::writeDiffusiveInputs
 );
 */
 
-momentumDiffTerm.updateFlux();
+MDiffTerm.updateFlux();
 
-dgResidual<vector, tensor> momentumResidual(basisField);
-momentumResidual.addTerm(momentumConvTerm);
-momentumResidual.addTerm(momentumDiffTerm);
+dgResidual<vector, tensor> MRes(basisField);
+MRes.addTerm(MConvTerm);
+MRes.addTerm(MDiffTerm);
 
 //     S_m = rho*g.
-const auto momentumSourceExpr =
+const auto MSrcExpr =
     dg::expr(rhoG)*dg::uniform(g.value());
 
-tmp<GaussField<vector>> tMomentumSource =
-    dg::evaluate<vector>(momentumSourceExpr, cellI, &dgMesh);
+tmp<GaussField<vector>> tMSrc =
+    dg::evaluate<vector>(MSrcExpr, cellI, &dgMesh);
 
-dgSourceTerm<vector> momentumSourceTerm
+dgSourceTerm<vector> MSrcTerm
 (
     "momentumSourceTerm",
     basisField,
-    tMomentumSource()
+    tMSrc()
 );
 
-momentumResidual.addTerm(momentumSourceTerm);
+MRes.addTerm(MSrcTerm);
 
 #include "addArtificialDiffusionMomentumTerm.H"
 
-momentumResidual.calcResidual();
+MRes.calcResidual();
 
-timeDiscretization.addResidual
+timeDisc.addResidual
 (
     stateFields.conservative.rhoU().name(),
     cellI,
-    momentumResidual.R()
+    MRes.R()
 );

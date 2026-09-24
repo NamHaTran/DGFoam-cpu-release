@@ -122,7 +122,7 @@ int main(int argc, char *argv[])
         // The inner loop walks through explicit RK/Euler stages.
         // dgTimeDiscretization::loop() updates its internal stage index and
         // tells the solver when the current physical step is complete.
-        while (timeDiscretization.loop())
+        while (timeDisc.loop())
         {
             // 1) Synchronize stage input fields and impose BCs.
             #include "prepareStageFields.H"
@@ -139,12 +139,12 @@ int main(int argc, char *argv[])
             // 4) Apply the explicit stage update to the registered fields.
             #include "advanceStage.H"
 
-            timeDiscretization.writeResiduals(Info);
+            timeDisc.writeResiduals(Info);
         }
 
         // Clear stage bookkeeping so the next physical step starts from
         // stage 0 with fresh residual storage.
-        timeDiscretization.reset();
+        timeDisc.reset();
 
         // Estimate the stable explicit time step from the current state
         // before incrementing the OpenFOAM time database.

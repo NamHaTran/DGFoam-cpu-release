@@ -19,17 +19,17 @@ Tutorial note:
 #include "createAdditionalConservativeFields.H"
 #include "createAdditionalPrimitiveFields.H"
 
-dgConsFieldCtxt conservativeFields(rho, rhoU, E);
+dgConsFieldCtxt consFields(rho, rhoU, E);
 
-dgConsGradFieldCtext conservativeGradientFields
+dgConsGradFieldCtext consGradFields
 (
     SRho,
     SRhoU,
     SE
 );
 
-dgPrimFieldCtext primitiveFields(rho, U, T, p);
-dgPrimGradFieldCtext primitiveGradientFields
+dgPrimFieldCtext primFields(rho, U, T, p);
+dgPrimGradFieldCtext primGradFields
 (
     gradU,
     gradT,
@@ -39,11 +39,11 @@ dgPrimGradFieldCtext primitiveGradientFields
 // Extend the NSF contexts through their public registration API. Matching
 // conservative/gradient and primitive/gradient fields retain the same stable
 // context index.
-const label rhosFieldId = conservativeFields.registerField(rhos);
-conservativeGradientFields.registerField(rhosFieldId, SRhos);
+const label rhosFieldId = consFields.registerField(rhos);
+consGradFields.registerField(rhosFieldId, SRhos);
 
-const label sFieldId = primitiveFields.registerField(s);
-primitiveGradientFields.registerField(sFieldId, gradS);
+const label sFieldId = primFields.registerField(s);
+primGradFields.registerField(sFieldId, gradS);
 
 // Thermo reconstruction is separated from the solver loop so that the solver
 // can ask for p, T, he-derived properties, a, gamma, etc. without duplicating thermodynamic
@@ -75,15 +75,15 @@ autoPtr<dgThermoConservative> thermo =
 const dgThermoFieldCtext& thermophysicalFields = thermo->fields();
 [[maybe_unused]] dgCompressibleStateContext stateFields
 {
-    conservativeFields,
-    conservativeGradientFields,
-    primitiveFields,
-    primitiveGradientFields,
+    consFields,
+    consGradFields,
+    primFields,
+    primGradFields,
     thermophysicalFields
 };
 
 // Physical BCs now act directly on ghost conservative states.
-IOdictionary boundaryConditionsDict
+IOdictionary BCsDict
 (
     IOobject
     (
@@ -99,7 +99,7 @@ autoPtr<dgCompressibleBoundaryManager> compressibleBC
 (
     new dgCompressibleBoundaryManager
     (
-        static_cast<const dictionary&>(boundaryConditionsDict),
+        static_cast<const dictionary&>(BCsDict),
         thermo(),
         dgMesh
     )
@@ -115,7 +115,7 @@ forAll(mesh.cells(), cellI)
 stateFields.conservative.synch();
 stateFields.primitive.additionalFields().lookup<scalar>("s").synch();
 
-IOdictionary scalarTransportProperties
+IOdictionary sTransportProps
 (
     IOobject
     (
@@ -127,5 +127,5 @@ IOdictionary scalarTransportProperties
     )
 );
 
-[[maybe_unused]] const scalar scalarDiffusivity =
-    scalarTransportProperties.get<scalar>("diffusivity");
+[[maybe_unused]] const scalar sD =
+    sTransportProps.get<scalar>("diffusivity");

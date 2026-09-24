@@ -12,7 +12,7 @@
 //     mass     : convective + Franz-Durst mass diffusion
 //     momentum : convective + viscous/mass-diffusive stress + gravity
 //     energy   : convective + mechanical/thermal fluxes + volume sources
-const bool selfDiffusion = thermo->selfDiffusion();
+const bool selfDiff = thermo->selfDiffusion();
 const scalar selfDiffCoeffScale = thermo->selfDiffCoeffScale();
 #include "prepareArtificialDiffusion.H"
 
@@ -25,20 +25,20 @@ forAll(mesh.cells(), cellI)
     #include "accessGaussFields.H"
     #include "accessArtificialDiffusionGaussField.H"
 
-    tmp<GaussField<vector>> tMassDiffFlux;
+    tmp<GaussField<vector>> tMDotD;
 
-    if (selfDiffusion)
+    if (selfDiff)
     {
         // Franz-Durst mass diffusion is preassembled once per cell and reused across all three PDEs
-        const auto massDiffFluxExpr =
+        const auto mDotDExpr =
            -selfDiffCoeffScale*dg::expr(muG)
            *(
                 dg::expr(gradPG)/dg::expr(pG)
               - scalar(0.5)*dg::expr(gradTG)/dg::expr(TG)
             );
 
-        tMassDiffFlux =
-            dg::evaluate<vector>(massDiffFluxExpr, cellI, &dgMesh);
+        tMDotD =
+            dg::evaluate<vector>(mDotDExpr, cellI, &dgMesh);
     }
 
     #include "stateResiduals/assembleMassEqnResiduals.H"

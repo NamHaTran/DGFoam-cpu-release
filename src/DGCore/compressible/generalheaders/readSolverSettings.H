@@ -18,27 +18,27 @@ IOdictionary dgSchemesDict
 
 #include "createArtificialDiffusion.H"
 
-// fluxSolverManager is the indirection layer that picks the right numerical
+// fluxSolverMgr is the indirection layer that picks the right numerical
 // flux for each equation term when dgConvectiveTerm asks for a surface flux.
 // This lets the PDE assembly code say "mass term", "momentum term", etc.
 // without hard-wiring Roe/HLLC/Rusanov logic inside the solver.
-dgFluxSolverManager fluxSolverManager
+dgFluxSolverManager fluxSolverMgr
 (
     dgSchemesDict,
     dgMesh
 );
 
-// limiterManager reads constant/dgOptions and constructs the ordered list of
+// limiterMgr reads constant/dgOptions and constructs the ordered list of
 // DG limiters to be applied after every explicit time stage.
-dgLimiterManager limiterManager
+dgLimiterManager limiterMgr
 (
     dgMesh
 );
 
-// timeDiscretization stores residual buffers and applies the chosen explicit
+// timeDisc stores residual buffers and applies the chosen explicit
 // scheme (Euler, SSPRK, RK4, ...) to all registered conservative fields.
 // Conceptually it is the stage driver for the semi-discrete system M dU/dt=R.
-dgTimeDiscretization timeDiscretization
+dgTimeDiscretization timeDisc
 (
     dgSchemesDict,
     runTime,
@@ -48,7 +48,7 @@ dgTimeDiscretization timeDiscretization
 // Only conservative fields are registered because those are the unknowns
 // advanced by the explicit update formula. Primitive fields are derived data
 // and are reconstructed again after each stage update.
-timeDiscretization.registerFields(stateFields.conservative);
+timeDisc.registerFields(stateFields.conservative);
 
 // Auxiliary mass projection for conservative gradients
 //     S = grad(C), C = (rho, rhoU, E).
@@ -58,7 +58,7 @@ dgMassProjection massProjection(dgMesh);
 
 massProjection.registerFields(stateFields.conservativeGrad);
 
-timeDiscretization.writeInfo(Info);
+timeDisc.writeInfo(Info);
 massProjection.writeInfo(Info);
 #include "writeArtificialDiffusionInfo.H"
-limiterManager.listLimiters(Info);
+limiterMgr.listLimiters(Info);
