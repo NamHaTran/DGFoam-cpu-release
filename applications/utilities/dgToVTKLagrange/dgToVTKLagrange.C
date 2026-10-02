@@ -43,6 +43,8 @@ Description
 #include "basisFunctions.H"
 
 #include <array>
+#include <map>
+#include <utility>
 #include <vector>
 
 namespace Foam
@@ -73,7 +75,7 @@ using namespace Foam;
  * In serial mode it writes a single `.vtu` file per time. In parallel mode
  * every rank writes one VTU piece and the master rank additionally writes a
  * `.pvtu` manifest that references all rank-local pieces and declares the
- * exported point-data schema.
+ * exported point-data schema. The -NVisu option selects the sampled VTK order.
  */
 int main(int argc, char *argv[])
 {
@@ -107,6 +109,12 @@ int main(int argc, char *argv[])
         "Read limitedCells and set all high-order rho/rhoU/E DoFs to zero "
         "in marked cells, retaining only DoF0"
     );
+    argList::addOption
+    (
+        "NVisu",
+        "order",
+        "VTK Lagrange sampling order from 1 to 8 (default: DG order)"
+    );
 
     #include "setRootCase.H"
     #include "createTime.H"
@@ -138,8 +146,22 @@ int main(int argc, char *argv[])
 
     dgGeomMesh dgMesh(mesh);
 
+    const label visuOrder = args.getOrDefault<label>
+    (
+        "NVisu",
+        dgVtkLagrange::exportOrder(dgMesh.pOrder())
+    );
+
+    if (visuOrder < 1 || visuOrder > 8)
+    {
+        FatalErrorInFunction
+            << "Option -NVisu must be between 1 and 8, but got "
+            << visuOrder << exit(FatalError);
+    }
+
     Info<< "Create DG geometric mesh with polynomial order "
-        << dgMesh.pOrder() << nl << endl;
+        << dgMesh.pOrder() << ", VTK sampling order "
+        << visuOrder << nl << endl;
 
     forAll(timeDirs, timeI)
     {
@@ -375,6 +397,7 @@ int main(int argc, char *argv[])
                     rhoU,
                     E,
                     thermo(),
+                    visuOrder,
                     lagrangeLimiterTolerance,
                     limitedCellsPtr.valid() ? &limitedCellsPtr() : nullptr,
                     patchNames
@@ -390,6 +413,7 @@ int main(int argc, char *argv[])
                     rhoU,
                     E,
                     thermo(),
+                    visuOrder,
                     lagrangeLimiterTolerance,
                     limitedCellsPtr.valid() ? &limitedCellsPtr() : nullptr
                 );

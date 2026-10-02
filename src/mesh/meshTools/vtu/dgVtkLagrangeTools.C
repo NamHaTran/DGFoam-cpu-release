@@ -254,14 +254,23 @@ inline vector canonicalEtaFromXi
 
         case dgCellType::PRISM:
         {
-            const scalar denom = 1.0 - xi3;
+            // VTK wedges use (xi.x, xi.y) for the triangle and xi.z
+            // for extrusion. DGFoam collapses eta.x toward the E-F edge,
+            // with eta.y as extrusion. VTK corners 0..5 then map to
+            // DGFoam cell vertices (A,E,B,D,F,C) = (1,0,2,4,3,5).
+            const scalar denom = 1.0 - xi.x();
 
             if (mag(denom) <= SMALL)
             {
-                return vector(-1.0, xi2, xi3);
+                return vector(-1.0, xi.z(), xi.x());
             }
 
-            return xiToEtaPrism(xi);
+            return vector
+            (
+                2.0*(1.0 + xi.y())/denom - 1.0,
+                xi.z(),
+                xi.x()
+            );
         }
 
         case dgCellType::TET:

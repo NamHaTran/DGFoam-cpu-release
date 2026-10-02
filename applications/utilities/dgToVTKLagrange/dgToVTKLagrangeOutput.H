@@ -69,6 +69,12 @@ void writePvdManifest(const Time& runTime, const instantList& timeDirs)
     forAll(timeDirs, timeI)
     {
         const instant& timeInst = timeDirs[timeI];
+
+        if (timeInst.name() == runTime.constant())
+        {
+            continue;
+        }
+
         const fileName dataSet =
             fileName(timeInst.name())
            /(Pstream::parRun()

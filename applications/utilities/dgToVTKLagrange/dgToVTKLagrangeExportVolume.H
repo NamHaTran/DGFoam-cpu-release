@@ -7,11 +7,13 @@
  * \param rhoUField Modal momentum field.
  * \param EField Modal total-energy field.
  * \param thermo Thermodynamic model used to recover primitive variables.
+ * \param visuOrder Polynomial order of the sampled VTK Lagrange cell.
  *
  * \details
  * This routine converts a modal DG representation into a nodal VTK Lagrange
  * representation. The algorithm is:
- * 1. Determine the VTK export order corresponding to the DG polynomial order.
+ * 1. Use the requested visualization order and cache interpolation basis
+ *    values for each cell type.
  * 2. Optionally use the limitedCells field to retain only DoF0 in marked
  *    cells.
  * 3. Apply the internal Lagrange-node positivity limiter to the smoothed
@@ -20,8 +22,8 @@
  * 5. Reject unsupported element types, while counting pyramids that are not
  *    yet exported in native VTK Lagrange form.
  * 6. For the current cell, obtain:
- *    - the PyFR standard-element points for the chosen high-order output,
- *    - the VTK node permutation (`nodemap`) expected by native Lagrange cells,
+ *    - reference points in the VTK Lagrange node order,
+ *    - cached modal basis values at those points,
  *    - and the physical cell vertices.
  * 7. Traverse the export nodes in VTK order. For each node:
  *    - map the PyFR reference coordinate \f$\xi\f$ to the internal DG
@@ -50,6 +52,7 @@ void exportTimeStep
     dgField<vector>& rhoUField,
     dgField<scalar>& EField,
     const dgThermoConservative& thermo,
+    const label visuOrder,
     const scalar limiterEpsilon,
     const volScalarField* limitedCellsFieldPtr
 )
@@ -57,19 +60,9 @@ void exportTimeStep
     dgVtkLagrange::GridBuffers grid;
     ExportPointData pointData;
     label skippedPyramids = 0;
+    std::map<dgCellType, ReferenceNodeSet> nodeCache;
 
     const label pOrder = dgMesh.pOrder();
-    const label hoOrder = dgVtkLagrange::exportOrder(pOrder);
-
-    if (hoOrder > 8)
-    {
-        FatalErrorInFunction
-            << "Current dgToVTKLagrange implementation supports "
-            << "high-order export up to order 8. "
-            << "Detected DG pOrder = " << pOrder
-            << ", which maps to VTK order " << hoOrder
-            << exit(FatalError);
-    }
 
     if (limitedCellsFieldPtr)
     {
@@ -89,6 +82,7 @@ void exportTimeStep
         rhoField,
         rhoUField,
         EField,
+        visuOrder,
         limiterEpsilon
     );
 
@@ -118,21 +112,14 @@ void exportTimeStep
         }
 
         const pointField& cellVertices = cellPtr->points();
-        const std::vector<vector> pyfrPts =
-            dgVtkLagrange::pyfrStdElementPoints(type, hoOrder);
-        const std::vector<label> nodemap =
-            dgVtkLagrange::vtkNodemap(type, pyfrPts.size());
+        const ReferenceNodeSet& nodes =
+            referenceNodes(nodeCache, type, pOrder, visuOrder);
         const label pointOffset = grid.points.size();
 
-        for (const label pyfrPointI : nodemap)
+        for (std::size_t nodeI = 0; nodeI < nodes.eta.size(); ++nodeI)
         {
-            const vector xi = pyfrPts[pyfrPointI];
-            const vector eta = dgVtkLagrange::xiToEta(type, xi);
-
-            const point x = mapEtaToX(eta, cellVertices, type);
-
-            List<scalar> basis;
-            dgVtkLagrange::computeBasisAt(type, eta, pOrder, basis);
+            const point x = mapEtaToX(nodes.eta[nodeI], cellVertices, type);
+            const List<scalar>& basis = nodes.basis[nodeI];
 
             const scalar rhoVal = evaluateModalField(rhoField, cellI, basis);
             const vector rhoUVal = evaluateModalField(rhoUField, cellI, basis);
@@ -153,7 +140,7 @@ void exportTimeStep
             pointData.a.push_back(thermo.calcSpeedOfSoundFromRhoHe(cellI, rhoSafe, eVal));
         }
 
-        for (label localPointI = 0; localPointI < label(nodemap.size()); ++localPointI)
+        for (label localPointI = 0; localPointI < label(nodes.eta.size()); ++localPointI)
         {
             grid.connectivity.push_back(pointOffset + localPointI);
         }

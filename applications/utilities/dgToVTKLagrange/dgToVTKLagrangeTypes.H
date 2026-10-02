@@ -33,6 +33,56 @@ struct ConservativeSample
 };
 
 
+/** \brief Reference nodes and modal basis values shared by cells of one type. */
+struct ReferenceNodeSet
+{
+    std::vector<vector> eta;
+    std::vector<List<scalar>> basis;
+};
+
+
+/** \brief Cache the VTK-ordered interpolation basis for each cell type. */
+const ReferenceNodeSet& referenceNodes
+(
+    std::map<dgCellType, ReferenceNodeSet>& cache,
+    const dgCellType type,
+    const label pOrder,
+    const label visuOrder
+)
+{
+    const auto found = cache.find(type);
+
+    if (found != cache.end())
+    {
+        return found->second;
+    }
+
+    ReferenceNodeSet nodes;
+    const std::vector<vector> points =
+        dgVtkLagrange::pyfrStdElementPoints(type, visuOrder);
+    const std::vector<label> nodemap =
+        dgVtkLagrange::vtkNodemap(type, points.size());
+
+    nodes.eta.reserve(nodemap.size());
+    nodes.basis.reserve(nodemap.size());
+
+    for (const label pointI : nodemap)
+    {
+        nodes.eta.push_back(dgVtkLagrange::xiToEta(type, points[pointI]));
+        nodes.basis.emplace_back();
+        dgVtkLagrange::computeBasisAt
+        (
+            type,
+            nodes.eta.back(),
+            pOrder,
+            nodes.basis.back()
+        );
+    }
+
+    return cache.emplace(type, std::move(nodes)).first->second;
+}
+
+
 constexpr unsigned char vtkLagrangeTriangleType = 69u;
 constexpr unsigned char vtkLagrangeQuadType = 70u;
 

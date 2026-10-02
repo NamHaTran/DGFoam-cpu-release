@@ -362,7 +362,7 @@ Here:
 | \(E_c\) | Total energy per unit mass |
 | \(E\) | Total energy per unit volume |
 
-Without self-diffusion, the total-energy equation is:
+The implemented total-energy equation is:
 
 \[
 \frac{\partial E}{\partial t}
@@ -411,25 +411,32 @@ The code uses the total momentum diffusive flux
 -
 \kappa \nabla T
 +
-(e - E_k)\mathbf{m}_{D}
+e\mathbf{m}_{D}
 \]
 
-The original self-diffusion energy equation has
-\(+E_k\nabla\cdot\mathbf{m}_{D}\) on the right-hand side. The product rule
+The full equation in Sambasivam's thesis, Eq. (3.64), contains
+\(+E_k\nabla\cdot\mathbf{m}_{D}\) on the right-hand side. The current CPU
+and GPU solvers omit this **entire term**, following the shock calculations
+in Section 7.4, printed page 151. By the product rule,
 
 \[
 E_k\nabla\cdot\mathbf{m}_{D}
-=\nabla\cdot(E_k\mathbf{m}_{D})-\mathbf{m}_{D}\cdot\nabla E_k
+=\nabla\cdot(E_k\mathbf{m}_{D})-\mathbf{m}_{D}\cdot\nabla E_k.
 \]
 
-places \(-E_k\mathbf{m}_{D}\) in the left-hand-side flux above and leaves
-the following right-hand-side volume source:
+Consequently, the current implementation assembles neither the
+left-hand-side flux \(-E_k\mathbf{m}_{D}\) nor the right-hand-side source
+\(-\mathbf{m}_{D}\cdot\nabla E_k\). It retains the internal-energy flux
+\(e\mathbf{m}_{D}\) and the work of the full molecular stress.
+The definition \(E=\rho(e+E_k)\) is unchanged.
 
-\[
-S_{E,mD}
-=
--\mathbf{m}_{D}\cdot \nabla E_k
-\]
+This is a model modification motivated by the convergence difficulty
+reported in that thesis, not an algebraic rearrangement of its full equation
+or a demonstrated high-Mach asymptotic approximation. It applies whenever
+self-diffusion is enabled; there is no Mach-number switch.
+See [Adding Self-Diffusion](../developer-guide-gpu/adding-self-diffusion.md)
+for the derivation, the distinction from disabling only the source, and the
+consequences for energy conservation.
 
 The energy residual is assembled from:
 
@@ -521,17 +528,12 @@ In addition to the work of the self-diffusion stress
 the self-diffusion flux:
 
 \[
-(e - E_k)\mathbf{m}_{D}
+e\mathbf{m}_{D}
 \]
 
-and the volume correction:
-
-\[
--\mathbf{m}_{D}\cdot \nabla E_k
-\]
-
-with the negative sign shown above in the assembled right-hand-side source.
-Source integration adds this signed expression to the residual.
+There is no additional kinetic mass-diffusion volume source. Both parts
+of the original \(+E_k\nabla\cdot\mathbf{m}_{D}\) contribution are omitted,
+as explained in Section 5.
 
 The self-diffusion option is controlled by the thermophysical model.
 
@@ -862,8 +864,6 @@ p \mathbf{I}
 \right]
 =
 \rho \mathbf{u} \cdot \mathbf{g}
--
-\mathbf{m}_{D}\cdot\nabla E_k
 \]
 
 If self-diffusion is disabled:
@@ -874,10 +874,6 @@ If self-diffusion is disabled:
 
 \[
 \boldsymbol{\tau}_{mD} = \mathbf{0}
-\]
-
-\[
-\mathbf{m}_{D}\cdot\nabla E_k = 0
 \]
 
 and the system reduces to the standard compressible Navier-Stokes-Fourier equations with optional gravity and artificial diffusion.

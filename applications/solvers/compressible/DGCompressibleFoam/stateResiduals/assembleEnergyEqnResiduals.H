@@ -2,46 +2,30 @@
 //                    Total-energy conservation
 //======================================================================//
 //
-//     d(rho Ec)/dt + div(rho U Ec)
-//       = -div(qT) + Ek div(mD) - div(P U) - div(tauT.U)
-//         + rho U.g
+// The full equation in Sambasivam's thesis, Eq. (3.64), contains
+// +Ek*div(mD) on the right-hand side. This solver omits that entire term,
+// following the shock calculations in Sec. 7.4, printed p. 151:
 //
-// with E storing rho*Ec in the code and
+//     d(E)/dt + div((E + P)*U + tauT.U + qT) = rho U.g.
+//
+// Here E stores rho*Ec, Ec = e + Ek, and Ek = 0.5*(U.U). The retained
+// molecular fluxes are
 //
 //     tauT = -mu*(gradU + gradU^T - 2/3 tr(gradU) I)
 //          + mD (x) U + U (x) mD - 2/3 (mD.U) I,
-//     qT   = -kappa grad(T) + mD e,
-//     Ec   = e + Ek,
-//     Ek   = 0.5*(U.U).
+//     qT   = -kappa grad(T) + e*mD.
 //
-// In conservative form, including gravity,
-//
-//     d(E)/dt + div(E U + P U + tauT.U + qT)
-//       = Ek div(mD) + rho U.g.
-//
-// Apply the product rule to the right-hand-side self-diffusion term:
-//
-//     Ek div(mD) = div(Ek mD) - mD.grad(Ek).
-//
-// Moving its divergence to the left-hand side gives
-//
-//     d(E)/dt + div(E U + P U + tauT.U + qT - Ek mD)
-//       = -mD.grad(Ek) + rho U.g.
+// Since Ek*div(mD) = div(Ek*mD) - mD.grad(Ek), omitting the entire term
+// requires removing BOTH the left-hand-side flux -Ek*mD and the
+// right-hand-side source -mD.grad(Ek). Neither is assembled below.
+// This is a model choice motivated by reported convergence behaviour,
+// not an algebraic equivalence to the full energy equation.
+// See docs/developer-guide-gpu/adding-self-diffusion.md for the derivation.
 //
 // The DG residual uses volume minus surface plus source:
 //
 //     R(F,S) = int_K F.grad(phi) dV - int_dK phi F^*.n dS
-//            + int_K phi S dV.
-//
-// Thus the kinetic flux F = -Ek*mD contributes +div(Ek*mD) to
-// the right-hand side. The remaining volume source must be -mD.grad(Ek):
-//
-//     R_kinetic = -int_K Ek*mD.grad(phi) dV
-//                 + int_dK phi (Ek*mD)^*.n dS
-//                 - int_K phi mD.grad(Ek) dV.
-//
-// Gravity contributes the total-energy source
-//
+//            + int_K phi S dV,
 //     S_E = rho U.g = rhoU.g.
 //
 // Assemble the convective energy flux
@@ -71,10 +55,9 @@ dgConvectiveTerm<scalar, vector> EConvTerm
 //
 //     F_E = tauT.U - kappa grad(T)
 //
-// When self-diffusion is active, add the heat/mass and conservative kinetic
-// mass-diffusion fluxes before constructing the single energy diffusive term:
+// When self-diffusion is active, retain the internal-energy mass flux:
 //
-//     F_E,self = (e - Ek)*mD.
+//     F_E,self = e*mD.
 tmp<GaussField<vector>> tEDiffFlux;
 
 if (selfDiff)
@@ -87,14 +70,10 @@ if (selfDiff)
 
     thermo->energyModel().calcHe(cellI, TG, tInternalE.ref());
 
-    const auto EkExpr =
-        scalar(0.5)*(dg::expr(UG) & dg::expr(UG));
-
     const auto totalEDiffFluxExpr =
         (dg::expr(tMDiffFlux()) & dg::expr(UG))
       - dg::expr(kappaG)*dg::expr(gradTG)
-      + (dg::expr(tInternalE()) - EkExpr)
-       *dg::expr(tMDotD());
+      + dg::expr(tInternalE())*dg::expr(tMDotD());
 
     tEDiffFlux =
         dg::evaluate<vector>
@@ -142,35 +121,6 @@ Foam::debugTools::writeDiffusiveFluxes
 dgResidual<scalar, vector> ERes(basisField);
 ERes.addTerm(EConvTerm);
 ERes.addTerm(EDiffTerm);
-
-std::optional<dgSourceTerm<scalar>> kineticMassDiffCorrTerm;
-
-if (selfDiff)
-{
-    const auto gradEkExpr =
-        dg::expr(UG) & dg::expr(gradUG);
-
-    // Retain the correction expression with its contribution disabled.
-    const auto kineticMassDiffCorrExpr =
-        scalar(0)*(-(dg::expr(tMDotD()) & gradEkExpr));
-
-    tmp<GaussField<scalar>> tKineticMassDiffCorr =
-        dg::evaluate<scalar>
-        (
-            kineticMassDiffCorrExpr,
-            cellI,
-            &dgMesh
-        );
-
-    kineticMassDiffCorrTerm.emplace
-    (
-        "kineticMassDiffCorrectionTerm",
-        basisField,
-        tKineticMassDiffCorr()
-    );
-
-    ERes.addTerm(*kineticMassDiffCorrTerm);
-}
 
 #include "addArtificialDiffusionEnergyTerm.H"
 

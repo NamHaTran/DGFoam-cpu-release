@@ -10,23 +10,14 @@ void exportPatchOnlyTimeStep
     dgField<vector>& rhoUField,
     dgField<scalar>& EField,
     const dgThermoConservative& thermo,
+    const label visuOrder,
     const scalar limiterEpsilon,
     const volScalarField* limitedCellsFieldPtr,
     const wordList& patchNames
 )
 {
     const label pOrder = dgMesh.pOrder();
-    const label hoOrder = dgVtkLagrange::exportOrder(pOrder);
-
-    if (hoOrder > 8)
-    {
-        FatalErrorInFunction
-            << "Current dgToVTKLagrange implementation supports "
-            << "high-order export up to order 8. "
-            << "Detected DG pOrder = " << pOrder
-            << ", which maps to VTK order " << hoOrder
-            << exit(FatalError);
-    }
+    const label hoOrder = visuOrder;
 
     if (limitedCellsFieldPtr)
     {
@@ -46,6 +37,7 @@ void exportPatchOnlyTimeStep
         rhoField,
         rhoUField,
         EField,
+        visuOrder,
         limiterEpsilon
     );
 

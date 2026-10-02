@@ -15,30 +15,34 @@ void dgCompressibleIsothermoWallBoundaryField::updateConservativeFieldStates
     scalar& EBC
 ) const
 {
-    const scalar rhoSafe = max(rhoMinus, scalar(SMALL));
-    const vector UMinus = rhoUMinus/rhoSafe;
-    const scalar heMinus = EMinus/rhoSafe - 0.5*magSqr(UMinus);
-    const scalar TMinus =
-        thermo_.calcTemperatureFromRhoHe(cellID, rhoSafe, heMinus);
-    const scalar pMinus =
-        thermo_.calcPressureFromRhoHe(cellID, rhoSafe, heMinus);
+    // Ghost state: retain interior density and reflect wall-relative velocity.
+    rhoPlus = rhoMinus;
+    rhoUPlus = 2*rhoPlus*UWall_ - rhoUMinus;
+    EPlus =
+        EMinus
+      + 2*(rhoPlus*magSqr(UWall_) - (UWall_ & rhoUMinus));
 
-    rhoBC = thermo_.eos().calcRhoFromPT(pMinus, TWall_);
+    // Backup: reconstruct BC density from owner-cell mean pressure.
+    /*
+    const scalar rhoMean =
+        max(thermo_.rho().dof()[cellID].dof()[0], scalar(1e-12));
+    const vector UMean = thermo_.rhoU().dof()[cellID].dof()[0]/rhoMean;
+    const scalar EMean = thermo_.E().dof()[cellID].dof()[0];
+    const scalar heMean = EMean/rhoMean - 0.5*magSqr(UMean);
+    const scalar pMean =
+        thermo_.calcPressureFromRhoHe(cellID, rhoMean, heMean);
+    const scalar pBC = pMean;
+    rhoBC = thermo_.eos().calcRhoFromPT(pBC, TWall_);
+    */
+
+    // BC state: retain interior density at the prescribed wall temperature.
+    rhoBC = rhoMinus;
     rhoUBC = rhoBC*UWall_;
     const scalar heBC = thermo_.calcHeFromRhoT(rhoBC, TWall_);
     EBC = rhoBC*(heBC + 0.5*magSqr(UWall_));
     if (!thermo_.heIsInternalEnergy())
     {
-        EBC -= pMinus;
-    }
-
-    rhoPlus = rhoMinus;
-    const vector UPlus = 2*UWall_ - UMinus;
-    rhoUPlus = rhoPlus*UPlus;
-    const scalar hePlus = thermo_.calcHeFromRhoT(rhoPlus, TMinus);
-    EPlus = rhoPlus*(hePlus + 0.5*magSqr(UPlus));
-    if (!thermo_.heIsInternalEnergy())
-    {
-        EPlus -= pMinus;
+        const scalar pBC = thermo_.eos().calcPFromRhoT(rhoBC, TWall_);
+        EBC -= pBC;
     }
 }

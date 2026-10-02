@@ -184,7 +184,7 @@ void smoothConservativeFieldsByLimitedCells
 
 /**
  * \brief Limit modal conservative fields using the same Lagrange nodes that are
- *        later written to VTK.
+ *        later written to VTK. Basis values are cached per cell type.
  */
 void limitConservativeFieldsAtLagrangeNodes
 (
@@ -192,23 +192,14 @@ void limitConservativeFieldsAtLagrangeNodes
     dgField<scalar>& rhoField,
     dgField<vector>& rhoUField,
     dgField<scalar>& EField,
+    const label visuOrder,
     const scalar epsilon
 )
 {
     label nLimitedCells = 0;
 
     const label pOrder = dgMesh.pOrder();
-    const label hoOrder = dgVtkLagrange::exportOrder(pOrder);
-
-    if (hoOrder > 8)
-    {
-        FatalErrorInFunction
-            << "Current dgToVTKLagrange implementation supports "
-            << "high-order export up to order 8. "
-            << "Detected DG pOrder = " << pOrder
-            << ", which maps to VTK order " << hoOrder
-            << exit(FatalError);
-    }
+    std::map<dgCellType, ReferenceNodeSet> nodeCache;
 
     for (label cellI = 0; cellI < dgMesh.nCells(); ++cellI)
     {
@@ -239,22 +230,14 @@ void limitConservativeFieldsAtLagrangeNodes
                 << " in cell " << cellI << exit(FatalError);
         }
 
-        const std::vector<vector> pyfrPts =
-            dgVtkLagrange::pyfrStdElementPoints(type, hoOrder);
-        const std::vector<label> nodemap =
-            dgVtkLagrange::vtkNodemap(type, pyfrPts.size());
+        const ReferenceNodeSet& nodes =
+            referenceNodes(nodeCache, type, pOrder, visuOrder);
 
-        DynamicList<ConservativeSample> samples(nodemap.size());
+        DynamicList<ConservativeSample> samples(nodes.basis.size());
         scalar minRho = GREAT;
 
-        for (const label pyfrPointI : nodemap)
+        for (const List<scalar>& basis : nodes.basis)
         {
-            const vector eta =
-                dgVtkLagrange::xiToEta(type, pyfrPts[pyfrPointI]);
-
-            List<scalar> basis;
-            dgVtkLagrange::computeBasisAt(type, eta, pOrder, basis);
-
             ConservativeSample sample;
             sample.rho = evaluateModalField(rhoField, cellI, basis);
             sample.rhoU = evaluateModalField(rhoUField, cellI, basis);

@@ -43,29 +43,18 @@ namespace Foam
  * \brief Isothermal wall with prescribed temperature and velocity.
  *
  * \details
- * This wall model reconstructs the interior face pressure and imposes a
+ * This wall model retains the interior density and imposes a
  * conservative boundary state with prescribed temperature and wall velocity:
  *
  * \f[
  *     \mathbf{U}_b = \mathbf{U}_w, \qquad
  *     T_b = T_w, \qquad
- *     p_b = p^- .
+ *     \rho_b = \rho^- .
  * \f]
  *
- * The face pressure is recovered from its conservative state via
- *
- * \f[
- *     \mathbf{U}^- = \frac{\rho\mathbf{U}^-}{\rho^-}, \qquad
- *     k^- = \frac{1}{2}\left|\mathbf{U}^-\right|^2,
- * \f]
- *
- * \f[
- *     h_e^- = \frac{E^-}{\rho^-} - k^-,
- * \qquad
- *     T^- = T(h_e^-),
- * \qquad
- *     p^- = p(\rho^-, T^-).
- * \f]
+ * Boundary momentum and energy are reconstructed from this density and the
+ * prescribed wall values. Density reconstruction from owner-cell mean
+ * pressure is retained as commented backup in the implementation.
  *
  * The ghost state keeps interior density and temperature and reflects
  * interior velocity about the prescribed wall velocity. The physical
@@ -114,7 +103,7 @@ public:
      * \brief Build the conservative ghost and physical boundary states.
      *
      * \details
-     * Uses face pressure and prescribed wall temperature for the boundary
+     * Uses interior density and prescribed wall temperature for the boundary
      * state, then reflects velocity about the wall velocity for the ghost.
      *
      * \param cellID Owner cell index.
