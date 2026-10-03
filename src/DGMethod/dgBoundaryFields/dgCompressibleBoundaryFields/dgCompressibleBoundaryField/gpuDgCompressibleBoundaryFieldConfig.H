@@ -43,6 +43,7 @@ Description
 #include "gpuDgCompressibleAdiabaticWallBoundaryFieldConfig.H"
 #include "gpuDgCompressibleIsothermoWallBoundaryFieldConfig.H"
 #include "gpuDgCompressibleUSlipTJumpBoundaryFieldConfig.H"
+#include "gpuDgCompressibleUSlipTJump_test_BoundaryFieldConfig.H"
 #include "gpuDgCompressiblePressureOutflowBoundaryFieldConfig.H"
 #include "gpuDgCompressiblePressureMachTemperatureBoundaryFieldConfig.H"
 #include "gpuDgCompressibleRiemannInvariantBoundaryFieldConfig.H"

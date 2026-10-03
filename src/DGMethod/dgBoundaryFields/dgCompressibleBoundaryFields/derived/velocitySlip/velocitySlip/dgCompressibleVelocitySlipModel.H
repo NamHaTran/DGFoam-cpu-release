@@ -142,6 +142,26 @@ public:
         tensor& gradUBC
     ) const = 0;
 
+    /**
+     * \brief Solve the gas velocity at the wall using a finite difference.
+     *
+     * \details
+     * Uses snGradU = normalDeltaCoeff*(USlip - UMean), with UMean
+     * reconstructed from the owner-cell conservative means. Slip length,
+     * curvature stress and thermal creep use the surface state. Only the
+     * tangential velocity slips; the normal velocity follows Uwall.
+     *
+     * \param state Boundary state with a positive normalDeltaCoeff,
+     *     unit normal, surface temperature and gradients.
+     * \param Uwall Prescribed wall velocity.
+     * \return Gas velocity at the boundary, not velocity relative to the wall.
+     */
+    virtual vector calcUSlip
+    (
+        const dgCompressibleBoundaryState& state,
+        const vector& Uwall
+    ) const = 0;
+
     /// Pack the selected model ID and coefficients for GPU-side dispatch.
     virtual void writeGpuConfig
     (

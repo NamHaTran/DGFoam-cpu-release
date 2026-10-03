@@ -119,6 +119,24 @@ public:
         vector& gradTBC
     ) const override;
 
+    /**
+     * \brief Solve the gas temperature at the wall using a finite difference.
+     *
+     * \details
+     * Uses snGradT = normalDeltaCoeff*(TJump - TMean), with TMean
+     * reconstructed from the owner-cell conservative means. Surface
+     * properties and the pressure closure are those of jumpLength(state).
+     *
+     * \param state Boundary state with a positive normalDeltaCoeff.
+     * \param Twall Prescribed wall temperature.
+     * \return Gas temperature at the boundary, not the temperature difference.
+     */
+    virtual scalar calcTJump
+    (
+        const dgCompressibleBoundaryState& state,
+        const scalar Twall
+    ) const override;
+
     virtual void writeGpuConfig
     (
         dgDeviceCompressibleTemperatureJumpConfig& config

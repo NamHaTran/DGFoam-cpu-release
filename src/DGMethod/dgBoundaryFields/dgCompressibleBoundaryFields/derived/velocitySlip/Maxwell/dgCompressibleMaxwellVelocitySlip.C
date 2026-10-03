@@ -70,6 +70,47 @@ dgCompressibleMaxwellVelocitySlip::dgCompressibleMaxwellVelocitySlip
     }
 }
 
+scalar dgCompressibleMaxwellVelocitySlip::jumpLength
+(
+    const dgCompressibleBoundaryState& state
+) const
+{
+    const scalar rhoMean =
+        max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
+    const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
+    const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
+    const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
+    const scalar TMean =
+        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
+    const scalar pBC = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+    const scalar rhoBC = thermo_.eos().calcRhoFromPT(pBC, state.TBC);
+    const scalar rhoSafe = max(rhoBC, scalar(1e-12));
+    const scalar muBC = thermo_.transport().calcMu(state.TBC);
+    const scalar nuBC = muBC/rhoSafe;
+    const scalar psiBC = rhoSafe/max(pBC, scalar(1e-12));
+
+    return
+        nuBC
+       *sqrt(psiBC*constant::mathematical::piByTwo)
+       *(scalar(2) - accommodationCoeff_)/accommodationCoeff_;
+}
+
+
+tensor dgCompressibleMaxwellVelocitySlip::calcTauMC
+(
+    const scalar muBC,
+    const tensor& gradU
+)
+{
+    return muBC
+       *
+        (
+            gradU.T()
+          - (scalar(2)/scalar(3))*tr(gradU)*tensor::I
+        );
+}
+
+
 bool dgCompressibleMaxwellVelocitySlip::calcGradU
 (
     const dgCompressibleBoundaryState& state,
@@ -105,13 +146,8 @@ bool dgCompressibleMaxwellVelocitySlip::calcGradU
 
     if (curvature_)
     {
-        const tensor PImc = muBC
-           *
-            (
-                state.gradUMinus.T()
-              - (scalar(2)/scalar(3))*tr(state.gradUMinus)*tensor::I
-            );
-        snGradU -= (state.n & PImc)/muBC;
+        const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
+        snGradU -= (state.n & tauMC)/muBC;
     }
 
     if (thermalCreep_)
@@ -127,6 +163,52 @@ bool dgCompressibleMaxwellVelocitySlip::calcGradU
     gradUBC = state.gradUMinus + correction*state.n;
 
     return true;
+}
+
+
+vector dgCompressibleMaxwellVelocitySlip::calcUSlip
+(
+    const dgCompressibleBoundaryState& state,
+    const vector& Uwall
+) const
+{
+    const scalar rhoMean =
+        max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
+    const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
+    const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
+    const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
+    const scalar TMean =
+        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
+    const scalar pBC = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+    const scalar rhoBC = max
+    (
+        thermo_.eos().calcRhoFromPT(pBC, state.TBC),
+        scalar(1e-12)
+    );
+    const scalar muBC = thermo_.transport().calcMu(state.TBC);
+    const scalar nuBC = muBC/rhoBC;
+    const scalar slipLength = jumpLength(state);
+    const scalar deltaCoeff = max(state.normalDeltaCoeff, scalar(1e-12));
+    const scalar valueFraction =
+        scalar(1)/(scalar(1) + deltaCoeff*slipLength);
+
+    vector correction(Zero);
+    if (curvature_ && slipLength > scalar(0))
+    {
+        const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
+        correction += (slipLength/muBC)*(state.n & tauMC);
+    }
+    if (thermalCreep_)
+    {
+        correction += scalar(3)*nuBC
+           /(scalar(4)*max(state.TBC, scalar(1e-12)))*state.gradTMinus;
+    }
+
+    vector slip =
+        (scalar(1) - valueFraction)*(UMean - Uwall)
+      - valueFraction*correction;
+    slip -= (slip & state.n)*state.n;
+    return Uwall + slip;
 }
 
 

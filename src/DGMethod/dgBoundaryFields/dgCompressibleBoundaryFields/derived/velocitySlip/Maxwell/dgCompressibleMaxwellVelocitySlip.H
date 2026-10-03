@@ -79,6 +79,20 @@ public:
     );
 
     /**
+     * \brief Calculate the Maxwell curvature stress tensor.
+     *
+     * \details
+     * Returns tauMC = muBC*(gradU.T() - (2/3)*tr(gradU)*I).
+     * The wall-normal contraction and tangential projection are applied
+     * by the caller.
+     *
+     * \param muBC Dynamic viscosity at the boundary.
+     * \param gradU Velocity-gradient tensor at the boundary.
+     * \return Maxwell curvature stress tensor (PImc).
+     */
+    static tensor calcTauMC(const scalar muBC, const tensor& gradU);
+
+    /**
      * \brief Solve the Maxwell-corrected physical velocity gradient.
      *
      * \param state Boundary state with interior gradients and wall normal.
@@ -93,6 +107,33 @@ public:
         const vector& Uwall,
         const vector& UMinus,
         tensor& gradUBC
+    ) const override;
+
+    /**
+     * \brief Return the Maxwell slip length using the surface temperature.
+     * \param state Boundary state used by the existing pressure closure.
+     * \return Coefficient multiplying the wall-normal velocity gradient.
+     */
+    scalar jumpLength(const dgCompressibleBoundaryState& state) const;
+
+    /**
+     * \brief Solve the gas velocity at the wall using a finite difference.
+     *
+     * \details
+     * Uses snGradU = normalDeltaCoeff*(USlip - UMean), with UMean
+     * reconstructed from the owner-cell conservative means. Slip length,
+     * curvature stress and thermal creep use the surface state. Only the
+     * tangential velocity slips; the normal velocity follows Uwall.
+     *
+     * \param state Boundary state with a positive normalDeltaCoeff,
+     *     unit normal, surface temperature and gradients.
+     * \param Uwall Prescribed wall velocity.
+     * \return Gas velocity at the boundary, not velocity relative to the wall.
+     */
+    virtual vector calcUSlip
+    (
+        const dgCompressibleBoundaryState& state,
+        const vector& Uwall
     ) const override;
 
     virtual void writeGpuConfig

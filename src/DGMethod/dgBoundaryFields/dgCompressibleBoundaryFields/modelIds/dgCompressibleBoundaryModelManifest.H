@@ -55,6 +55,7 @@ class dgCompressiblePressureMachTemperatureBoundaryField;
 class dgCompressibleRiemannInvariantBoundaryField;
 class dgCompressibleMachInletKnudsenOutletCouplingBoundaryField;
 class dgCompressibleUSlipTJumpBoundaryField;
+class dgCompressibleUSlipTJump_test_BoundaryField;
 class dgCompressibleMaxwellVelocitySlip;
 class dgCompressibleSmoluchowskiTemperatureJump;
 
@@ -69,6 +70,7 @@ struct dgDeviceCompressiblePressureMachTemperatureBoundaryFieldParams;
 struct dgDeviceCompressibleRiemannInvariantBoundaryFieldParams;
 struct dgDeviceCompressibleMachInletKnudsenOutletCouplingBoundaryFieldParams;
 struct dgDeviceCompressibleUSlipTJumpBoundaryFieldParams;
+struct dgDeviceCompressibleUSlipTJump_test_BoundaryFieldParams;
 struct dgDeviceCompressibleMaxwellVelocitySlipParams;
 struct dgDeviceCompressibleSmoluchowskiTemperatureJumpParams;
 
@@ -85,6 +87,7 @@ struct gpuDgCompressiblePressureMachTemperatureBoundaryField;
 struct gpuDgCompressibleRiemannInvariantBoundaryField;
 struct gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryField;
 struct gpuDgCompressibleUSlipTJumpBoundaryField;
+struct gpuDgCompressibleUSlipTJump_test_BoundaryField;
 struct gpuDgCompressibleMaxwellVelocitySlip;
 struct gpuDgCompressibleSmoluchowskiTemperatureJump;
 }
@@ -209,6 +212,14 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
         gpuBoundary::gpuDgCompressibleUSlipTJumpBoundaryField,               \
         11, GPU_REQUIRED,                                                    \
         dgDeviceCompressibleUSlipTJumpBoundaryFieldParams, SPLIT_STATE      \
+    )                                                                        \
+    Model                                                                    \
+    (                                                                        \
+        dgCompressibleBoundaryFamily,                                        \
+        dgCompressibleUSlipTJump_test_BoundaryField,                         \
+        gpuBoundary::gpuDgCompressibleUSlipTJump_test_BoundaryField,         \
+        12, GPU_REQUIRED,                                                    \
+        dgDeviceCompressibleUSlipTJump_test_BoundaryFieldParams, SPLIT_STATE \
     )
 
 /** Concrete velocity-slip wall models. */
