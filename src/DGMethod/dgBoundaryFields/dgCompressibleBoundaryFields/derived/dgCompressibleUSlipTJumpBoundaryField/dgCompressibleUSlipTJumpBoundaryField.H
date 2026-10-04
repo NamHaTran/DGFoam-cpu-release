@@ -51,10 +51,12 @@ class dgCompressibleVelocitySlipModel;
  * \brief Velocity-slip and temperature-jump wall for compressible DG fields.
  *
  * \details
+ * The selected temperature-jump and velocity-slip models compute physical
+ * wall temperature and velocity. The physical middle state retains interior
+ * density and reconstructs momentum and total energy from these wall values.
  * The conservative ghost state reflects normal momentum while retaining
- * interior density and total energy. The physical middle state removes
- * normal momentum and its kinetic energy. The selected Smoluchowski and
- * Maxwell models correct the physical temperature and velocity gradients.
+ * interior density and total energy. The models also correct the physical
+ * temperature and velocity gradients.
  *
  * Required/optional dictionary entries:
  * \verbatim
@@ -150,7 +152,7 @@ public:
     virtual ~dgCompressibleUSlipTJumpBoundaryField() = default;
 
     /**
-     * \brief Reflect normal momentum and remove its physical middle value.
+     * \brief Reflect ghost momentum and rebuild the slip/jump wall state.
      *
      * \param cellID Owner cell index.
      * \param faceLocalID Local face index on the owner cell.

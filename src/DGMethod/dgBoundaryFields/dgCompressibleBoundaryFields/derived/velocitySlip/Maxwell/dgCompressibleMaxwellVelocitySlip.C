@@ -115,7 +115,7 @@ bool dgCompressibleMaxwellVelocitySlip::calcGradU
 (
     const dgCompressibleBoundaryState& state,
     const vector& Uwall,
-    const vector& UMinus,
+    const vector& UMid,
     tensor& gradUBC
 ) const
 {
@@ -142,7 +142,7 @@ bool dgCompressibleMaxwellVelocitySlip::calcGradU
         return false;
     }
 
-    vector snGradU = (Uwall - UMinus)/slipLength;
+    vector snGradU = (Uwall - UMid)/slipLength;
 
     if (curvature_)
     {

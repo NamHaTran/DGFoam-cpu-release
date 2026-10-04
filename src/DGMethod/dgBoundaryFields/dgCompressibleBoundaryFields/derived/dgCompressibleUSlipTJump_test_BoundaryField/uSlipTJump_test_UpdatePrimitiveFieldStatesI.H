@@ -75,12 +75,12 @@ updatePrimitiveGradFieldBCValue
 
     state.gradUMinus = tensor(gradUMinus);
     state.gradTMinus = gradTBC;
-    const vector UMinus =
+    const vector UMid =
         U_.gaussFields()[cellID]
-            .faceField().minusValueOnFace(faceLocalID, localGauss);
+            .faceField().midValueOnFace(faceLocalID, localGauss);
 
     tensor gradUFull;
-    if (USlipModel_->calcGradU(state, UWall_, UMinus, gradUFull))
+    if (USlipModel_->calcGradU(state, UWall_, UMid, gradUFull))
     {
         if constexpr (std::is_same_v<GradUType, tensor>)
         {

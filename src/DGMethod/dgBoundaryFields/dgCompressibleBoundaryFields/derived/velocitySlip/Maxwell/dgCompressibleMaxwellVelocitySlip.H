@@ -97,7 +97,7 @@ public:
      *
      * \param state Boundary state with interior gradients and wall normal.
      * \param Uwall Prescribed wall velocity.
-     * \param UMinus Interior velocity at the boundary Gauss point.
+     * \param UMid Physical boundary velocity at the boundary Gauss point.
      * \param gradUBC Corrected full velocity gradient when valid.
      * \return True when the slip length permits a gradient correction.
      */
@@ -105,7 +105,7 @@ public:
     (
         const dgCompressibleBoundaryState& state,
         const vector& Uwall,
-        const vector& UMinus,
+        const vector& UMid,
         tensor& gradUBC
     ) const override;
 
