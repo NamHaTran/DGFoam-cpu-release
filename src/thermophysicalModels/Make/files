@@ -17,5 +17,6 @@ energyModels/sensibleInternalEnergy/sensibleInternalEnergy.C
 
 transportModels/powerVHS/powerVHS.C
 transportModels/Sutherland/Sutherland.C
+transportModels/constant/constantTransport.C
 
 LIB = $(DG_LIBBIN)/libDGFluidThermophysicalModels

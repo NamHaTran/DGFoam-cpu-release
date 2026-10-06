@@ -50,6 +50,7 @@ class pengRobinson;
 class constantCp;
 class Sutherland;
 class powerVHS;
+class constantTransport;
 class rhoBasedConservative;
 
 struct dgDeviceSensibleInternalEnergyParams;
@@ -137,6 +138,11 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoConservativeFamily, thermoModelIdGpuPolicy
     (                                                                       \
         thermoTransportFamily, powerVHS,                                    \
         gpuThermo::PowerVHS, 2, GPU_REQUIRED, dgDevicePowerVHSParams        \
+    )                                                                       \
+    Model                                                                   \
+    (                                                                       \
+        thermoTransportFamily, constantTransport,                          \
+        void, 3, CPU_ONLY, void                                             \
     )
 
 /** Models in the conservative-thermo family. */

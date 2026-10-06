@@ -45,6 +45,7 @@ namespace Foam
 {
 
 class dgCompressibleFixedValueBoundaryField;
+class dgCompressibleFixedProfileBoundaryField;
 class dgCompressibleZeroGradientBoundaryField;
 class dgCompressibleSymmetryBoundaryField;
 class dgCompressibleSlipWallBoundaryField;
@@ -220,6 +221,12 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
         gpuBoundary::gpuDgCompressibleUSlipTJump_test_BoundaryField,         \
         12, GPU_REQUIRED,                                                    \
         dgDeviceCompressibleUSlipTJump_test_BoundaryFieldParams, SPLIT_STATE \
+    )                                                                        \
+    Model                                                                    \
+    (                                                                        \
+        dgCompressibleBoundaryFamily,                                        \
+        dgCompressibleFixedProfileBoundaryField,                             \
+        void, 13, CPU_ONLY, void, SPLIT_STATE                               \
     )
 
 /** Concrete velocity-slip wall models. */
