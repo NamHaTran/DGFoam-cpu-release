@@ -47,6 +47,7 @@ SourceFiles
 #include "dgTimeScheme.H"
 #include "dgFieldContext.H"
 #include "error.H"
+#include "dgResidualMonitor.H"
 
 #include <type_traits>
 
@@ -154,28 +155,8 @@ private:
         /** Per-cell pseudo-time increments used when local time stepping is enabled. */
         List<scalar> localDeltaT_;
 
-        /**
-         * Reference scalar residual summaries built from the warmup time steps.
-         *
-         * Indexed as [field][stage][dof]. Empty stage entries mean that the
-         * corresponding reference has not been stored yet.
-         */
-        mutable List<List<List<scalar>>> scalarResidualReference_;
-
-        /**
-         * Scalar reference scales for vector residual summaries.
-         *
-         * Indexed as [field][stage][dof]. Each DoF stores the maximum over the
-         * three vector components and the warmup time steps, so later vector
-         * residuals are scaled by one shared scalar reference.
-         */
-        mutable List<List<List<scalar>>> vectorResidualReference_;
-
-        /** Number of physical time steps used to build the residual reference. */
-        label residualReferenceWarmupSteps_;
-
-        /** Number of physical time steps completed since startup. */
-        label completedTimeSteps_;
+        /** Shared CPU/GPU normalized residual and convergence state. */
+        mutable dgResidualMonitor residualMonitor_;
 
 public:
 
@@ -554,7 +535,6 @@ public:
         {
             setStage(0);
             timeStepStarted_ = false;
-            ++completedTimeSteps_;
         }
 
     // Field/residual access
@@ -708,16 +688,24 @@ public:
          */
         void writeParameters(Ostream& os) const;
 
-        /**
-         * \brief Write the normalized maximum absolute residual of every DOF.
-         *
-         * The first \c residualReferenceWarmupSteps_ physical time steps are
-         * used to build a per-field, per-stage, per-DoF maximum reference.
-         * Later outputs are divided by that warmup reference.
-         *
-         * \param os Output stream
-         */
+        /** \brief Sample all stage-zero residuals before updating the fields. */
+        void updateResiduals();
+
+        /** \brief Print the previously sampled stage-zero residuals. */
         void writeResiduals(Ostream& os) const;
+
+        /** \brief Return the host monitor shared with the GPU driver. */
+        dgResidualMonitor& residualMonitor() const
+        {
+            return residualMonitor_;
+        }
+
+        /** \brief Whether the sampled solution meets the stopping criterion. */
+        bool converged() const
+        {
+            return residualMonitor_.converged();
+        }
+
 };
 
 } // End namespace Foam

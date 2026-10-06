@@ -136,10 +136,24 @@ int main(int argc, char *argv[])
             //    support pointwise +, -, *, / just like ordinary values.
             #include "stateResiduals/assembleStageResiduals.H"
 
+            timeDisc.updateResiduals();
+            timeDisc.writeResiduals(Info);
+            if (timeDisc.converged()) break;
+
             // 4) Apply the explicit stage update to the registered fields.
             #include "advanceStage.H"
+        }
 
-            timeDisc.writeResiduals(Info);
+        if (timeDisc.converged())
+        {
+            Info<< "DG solution converged; writing final state and stopping"
+                << nl;
+            if (!runTime.writeAndEnd())
+            {
+                FatalErrorInFunction << "Failed to write converged solution"
+                    << exit(FatalError);
+            }
+            continue;
         }
 
         // Clear stage bookkeeping so the next physical step starts from
