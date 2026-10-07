@@ -221,12 +221,19 @@ public:
          *
          * Initializes geometric connectivity and associates the cell
          * with shared reference-cell and reference-face data.
+         * An optional ordered vertex list preserves the undecomposed
+         * cell's reference frame on a processor mesh. Both vertex and face
+         * ordering are derived from that list before computing geometry.
+         *
+         * \param cellVertexLabels Local point labels in undecomposed model
+         * order, or nullptr to use the mesh cell shape.
          */
         dgGeomCell
         (
             label cellID,
             const fvMesh& mesh,
-            const std::shared_ptr<dgRefCell>& refCell
+            const std::shared_ptr<dgRefCell>& refCell,
+            const labelList* cellVertexLabels = nullptr
         );
 
     /** Destructor */

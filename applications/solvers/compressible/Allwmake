@@ -10,7 +10,7 @@ echo "==> Building DGCompressibleFoam"
 echo "==> Building DGCompressibleScalarTransportFoam"
 "$COMPRESSIBLE_ROOT/DGCompressibleScalarTransportFoam/Allwmake"
 
-if [ "${DG_BUILD_GPU_SOLVERS:-1}" != "0" ]; then
+if [ "${DG_BUILD_GPU_SOLVERS:-0}" != "0" ]; then
     echo "==> Building gDGCompressibleFoam"
     "$COMPRESSIBLE_ROOT/gDGCompressibleFoam/Allwmake"
 

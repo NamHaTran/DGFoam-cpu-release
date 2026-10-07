@@ -27,6 +27,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgGeomFace.H"
+#include "dgGeomMesh.H"
+#include "dgGeomCell.H"
 #include "pointField.H"
 #include "fvMesh.H"
 #include "vector2D.H"
@@ -344,22 +346,17 @@ void Foam::dgGeomFace::printDebugInfo() const
     }
 }
 
-void Foam::dgGeomFace::printCellsInfo() const
+void Foam::dgGeomFace::printCellsInfo(const dgGeomMesh& dgMesh) const
 {
     if (neighborId_ != -1)
     {
-        // Cells information
-        // Access cell shape
-        const cellShape& ownerShape = mesh_.cellShapes()[ownerId_];
+        const dgGeomCell& ownerCell = *dgMesh.cells()[ownerId_];
+        const dgGeomCell& neighborCell = *dgMesh.cells()[neighborId_];
+        const pointField& ownerCellPoints = ownerCell.points();
+        const pointField& neighborCellPoints = neighborCell.points();
 
-        // Get cell vertices in standard order
-        pointField ownerCellPoints = ownerShape.points(mesh_.points());
-
-        const cellShape& neighborShape = mesh_.cellShapes()[neighborId_];
-        pointField neighborCellPoints = neighborShape.points(mesh_.points());
-
-        labelList ownerFaceLabels_ = ownerShape.meshFaces(mesh_.faces(), mesh_.cells()[ownerId_]);
-        labelList neighborFaceLabels_ = neighborShape.meshFaces(mesh_.faces(), mesh_.cells()[neighborId_]);
+        const labelList& ownerFaceLabels_ = ownerCell.faces();
+        const labelList& neighborFaceLabels_ = neighborCell.faces();
 
         Info << "Owner cell ID: " << ownerId_ << ", type: " << ownerCellType_ << nl;
         Info << "Neighbor cell ID: " << neighborId_ << ", type: " << neighborCellType_ << nl;
@@ -519,7 +516,7 @@ void Foam::dgGeomFace::processFlatAndSortedPoints()
 }
 
 // Compute connectivity between Gauss points from owner and neighbor cells
-void Foam::dgGeomFace::findGaussConnectivity()
+void Foam::dgGeomFace::findGaussConnectivity(const dgGeomMesh& dgMesh)
 {
     // Get Gauss points 2D on the reference quad face
     const List<vector2D>& gauss2D = refFace_->gaussPoints();
@@ -556,9 +553,8 @@ void Foam::dgGeomFace::findGaussConnectivity()
     gaussPointsOwner_.setSize(nGauss_);
     gaussPointsNeighbor_.setSize(nGauss_);
 
-    // Access cell shape
-    const cellShape& ownerShape = mesh_.cellShapes()[ownerId_];
-    pointField ownerCellPoints = ownerShape.points(mesh_.points());
+    // Use the same reference frames as cell interpolation and volume terms.
+    const pointField& ownerCellPoints = dgMesh.cells()[ownerId_]->points();
 
     centreEtaOwner_ = Foam::mapXToEta
     (
@@ -567,8 +563,8 @@ void Foam::dgGeomFace::findGaussConnectivity()
     centreEtaNeighbor_ = vector::zero;
     if (neighborPos_ != dgFacePosition::NONE)
     {
-        const cellShape& neighborShape = mesh_.cellShapes()[neighborId_];
-        const pointField neighborCellPoints = neighborShape.points(mesh_.points());
+        const pointField& neighborCellPoints =
+            dgMesh.cells()[neighborId_]->points();
         centreEtaNeighbor_ = Foam::mapXToEta
         (
             centre(), neighborCellPoints, neighborCellType_
@@ -580,8 +576,8 @@ void Foam::dgGeomFace::findGaussConnectivity()
         gaussPointsOwner_[i] = Foam::mapXToEta(physGaussPoints_[i], ownerCellPoints, ownerCellType_);
         if (neighborPos_ != dgFacePosition::NONE)
         {
-            const cellShape& neighborShape = mesh_.cellShapes()[neighborId_];
-            pointField neighborCellPoints = neighborShape.points(mesh_.points());
+            const pointField& neighborCellPoints =
+                dgMesh.cells()[neighborId_]->points();
             gaussPointsNeighbor_[i] = Foam::mapXToEta(physGaussPoints_[i], neighborCellPoints, neighborCellType_);
         }
         else // Boundary face, no neighbor
@@ -591,14 +587,13 @@ void Foam::dgGeomFace::findGaussConnectivity()
     }
 }
 
-void Foam::dgGeomFace::calcGaussPointsOnOwnerSide()
+void Foam::dgGeomFace::calcGaussPointsOnOwnerSide
+(
+    const pointField& ownerCellPoints
+)
 {
     // Map Gauss points to owner and neighbor reference space
     gaussPointsOwner_.setSize(nGauss_);
-
-    // Access cell shape
-    const cellShape& ownerShape = mesh_.cellShapes()[ownerId_];
-    pointField ownerCellPoints = ownerShape.points(mesh_.points());
 
     centreEtaOwner_ = Foam::mapXToEta
     (

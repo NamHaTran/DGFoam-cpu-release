@@ -62,6 +62,8 @@ SourceFiles
 namespace Foam
 {
 
+class dgGeomMesh;
+
 /*---------------------------------------------------------------------------*\
                            Class dgGeomFace Declaration
 \*---------------------------------------------------------------------------*/
@@ -282,8 +284,8 @@ public:
         /** Set neighbour cell type */
         inline void setNeighborCellType(const dgCellType type) { neighborCellType_ = type; }
 
-        /** Compute Gauss-point connectivity between owner and neighbour */
-        void findGaussConnectivity();
+        /** Compute Gauss connectivity using the canonical DG cell frames */
+        void findGaussConnectivity(const dgGeomMesh& dgMesh);
 
         /** Compute basis functions and derivatives on the face */
         void computeBasisAndDerivatives();
@@ -438,8 +440,8 @@ public:
             J2D_ = params;
         }
 
-        /** Calculate Gauss points from owner side, bases on physic Gauss */
-        void calcGaussPointsOnOwnerSide();
+        /** Map physical Gauss points into the canonical owner cell frame */
+        void calcGaussPointsOnOwnerSide(const pointField& ownerCellPoints);
 
     //====================================================================//
     //                          Operators & debug
@@ -451,8 +453,8 @@ public:
         /** Print debug information */
         void printDebugInfo() const;
 
-        /** Print owner and neighbour cell information */
-        void printCellsInfo() const;
+        /** Print owner and neighbour information in the DG cell frames */
+        void printCellsInfo(const dgGeomMesh& dgMesh) const;
 };
 
 } // End namespace Foam

@@ -37,6 +37,7 @@ License
 #include "DynamicList.H"
 #include "polyMesh.H"
 #include "dgField.H"
+#include "dgGeomCell.H"
 #include "dgThermoConservative.H"
 #include "dgAffineMapping.H"
 #include "dgVtkLagrangeTools.H"
@@ -118,32 +119,6 @@ inline label trianglePointIndex
 )
 {
     return triangleRowOffset(n, row) + col;
-}
-
-
-inline dgCellType cellTypeFromVertexCount(const label nVertices)
-{
-    switch (nVertices)
-    {
-        case 4:
-            return dgCellType::TET;
-
-        case 5:
-            return dgCellType::PYRAMID;
-
-        case 6:
-            return dgCellType::PRISM;
-
-        case 8:
-            return dgCellType::HEX;
-
-        default:
-            FatalErrorInFunction
-                << "Unsupported DG cell with " << nVertices
-                << " vertices." << exit(FatalError);
-    }
-
-    return dgCellType::INVALID;
 }
 
 
@@ -657,11 +632,10 @@ void dgFoamSurfaceToVTU::writePiece(const fileName& filePath) const
             }
 
             const label ownerCellI = meshRef.faceOwner()[faceI];
-            const cellShape& ownerShape = meshRef.cellShapes()[ownerCellI];
-            const pointField ownerCellVertices =
-                ownerShape.points(meshRef.points());
-            const dgCellType ownerCellType =
-                cellTypeFromVertexCount(ownerCellVertices.size());
+            const dgGeomCell& ownerCell =
+                *rho.dgMesh().cells()[ownerCellI];
+            const pointField& ownerCellVertices = ownerCell.points();
+            const dgCellType ownerCellType = ownerCell.type();
             const scalar theta1 =
                 theta1FieldPtr
               ? theta1FieldPtr->primitiveField()[ownerCellI]

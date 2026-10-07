@@ -25,7 +25,8 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Description
-    
+    Preserve undecomposed DG cell reference frames and processor-face
+    quadrature on decomposed meshes. Run in serial after decomposePar.
 
 \*---------------------------------------------------------------------------*/
 
@@ -37,6 +38,7 @@ Description
 // DG libs (must have)
 #include "dgGeomMesh.H"
 #include "dgField.H"
+#include "canonicalCellVertices.H"
 
 
 
@@ -44,8 +46,17 @@ Description
 
 int main(int argc, char *argv[])
 {
+    argList::noParallel();
     #include "setRootCase.H"
     #include "createTime.H"
+
+    if (runTime.processorCase())
+    {
+        FatalErrorInFunction
+            << "Run prepareDGDecomposedMesh on the undecomposed case, "
+            << "not inside a processor directory." << exit(FatalError);
+    }
+
     #include "createMesh.H"
 
     // ---------------------------------------------------------------------
@@ -131,17 +142,23 @@ int main(int argc, char *argv[])
             )
         );
 
-        // Read cell owner
-        IOList<label> cellOwner
+        IOList<label> pointProcAddressing
         (
             IOobject
             (
-                "owner",
+                "pointProcAddressing",
                 polyMeshDir,
                 runTime,
                 IOobject::MUST_READ,
                 IOobject::NO_WRITE
             )
+        );
+
+        const labelListList dgCellVertexLabels = canonicalCellVertices
+        (
+            mesh,
+            cellProcAddressing,
+            pointProcAddressing
         );
 
         // --------------------------------------------------------------
@@ -225,11 +242,6 @@ int main(int argc, char *argv[])
                 const label globalFaceID =
                     mag(faceProcAddressing[localProcFaceID]) - 1;
 
-                // Owner cell on processor mesh
-                //const label localProcCellID = cellOwner[localProcFaceID];
-
-                //const label globalCellID = cellProcAddressing[localProcCellID];
-
                 // ------------------------------------------------------
                 // Access DG face on global mesh
                 // ------------------------------------------------------
@@ -252,7 +264,11 @@ int main(int argc, char *argv[])
         #include "writeFiles.H"
     }
 
-    Info<< nl << "prepareDGDecomposedMesh finished." << nl;
+    Info<< nl << "prepareDGDecomposedMesh finished." << nl
+        << "Processor DG fields now use the undecomposed cell basis. "
+        << "Existing results written with processor-local bases are not "
+        << "converted; start from fields expressed in the undecomposed basis."
+        << nl;
 
     return 0;
 }

@@ -1,4 +1,18 @@
 
+IOobject dgCellVertexLabelsIO
+(
+    "dgCellVertexLabels",
+    polyMeshDir,
+    runTime,
+    IOobject::NO_READ,
+    IOobject::NO_WRITE
+);
+
+OFstream vertexStream(dgCellVertexLabelsIO.objectPath());
+dgCellVertexLabelsIO.writeHeader(vertexStream, "labelListList");
+vertexStream << dgCellVertexLabels << nl;
+vertexStream.check("writing dgCellVertexLabels");
+
 IOobject dgFacePhysicGaussIO
 (
     "dgFacePhysicGauss",
@@ -24,4 +38,3 @@ IOobject dgFaceJacobianIO
 OFstream os2(dgFaceJacobianIO.objectPath());
 dgFaceJacobianIO.writeHeader(os2, "scalarListList");
 os2 << dgFaceJ2D << nl;
-

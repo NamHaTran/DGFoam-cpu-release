@@ -33,6 +33,7 @@ License
 #include "HashSet.H"
 #include "Jacobian.H"
 #include "dgAffineMapping.H"
+#include <cmath>
 
 using namespace Foam;
 
@@ -42,7 +43,8 @@ Foam::dgGeomCell::dgGeomCell
 (
     const label cellID,
     const fvMesh& mesh,
-    const std::shared_ptr<dgRefCell>& refCell
+    const std::shared_ptr<dgRefCell>& refCell,
+    const labelList* cellVertexLabels
 )
 :
     cellID_(cellID),
@@ -51,8 +53,49 @@ Foam::dgGeomCell::dgGeomCell
     centreEta_(vector::zero),
     cellSize_(0)
 {
-    // Access cell shape
-    const cellShape& shape = mesh_.cellShapes()[cellID_];
+    // Preserve the original cell model and replace only its vertex ordering.
+    // Processor-local cellShapes() may select a different reference frame.
+    const cellShape& meshShape = mesh_.cellShapes()[cellID_];
+
+    if (cellVertexLabels)
+    {
+        labelHashSet vertices;
+
+        forAll(*cellVertexLabels, pointI)
+        {
+            const label pointID = (*cellVertexLabels)[pointI];
+
+            if
+            (
+                pointID < 0 || pointID >= mesh_.nPoints()
+             || meshShape.find(pointID) < 0
+             || !vertices.insert(pointID)
+            )
+            {
+                FatalErrorInFunction
+                    << "Invalid or repeated vertex " << pointID
+                    << " in dgCellVertexLabels for cell " << cellID_ << nl
+                    << "Run prepareDGDecomposedMesh after decomposePar."
+                    << abort(FatalError);
+            }
+        }
+
+        if (cellVertexLabels->size() != meshShape.size())
+        {
+            FatalErrorInFunction
+                << "Vertex count mismatch in dgCellVertexLabels for cell "
+                << cellID_ << ": expected " << meshShape.size()
+                << ", found " << cellVertexLabels->size() << nl
+                << "Run prepareDGDecomposedMesh after decomposePar."
+                << abort(FatalError);
+        }
+    }
+
+    const cellShape shape
+    (
+        meshShape.model(),
+        cellVertexLabels ? *cellVertexLabels : meshShape
+    );
 
     // Get cell vertices in standard order
     cellPoints_ = shape.points(mesh_.points());
@@ -87,6 +130,49 @@ Foam::dgGeomCell::dgGeomCell
     // Get face labels in model order (global face IDs)
     faceLabels_ = shape.meshFaces(mesh_.faces(), mesh_.cells()[cellID_]);
 
+    if (cellVertexLabels)
+    {
+        const faceList modelFaces(shape.faces());
+        labelHashSet matchedFaces;
+
+        if (faceLabels_.size() != mesh_.cells()[cellID_].size())
+        {
+            FatalErrorInFunction
+                << "Cell model does not match the faces of cell " << cellID_
+                << abort(FatalError);
+        }
+
+        forAll(faceLabels_, faceI)
+        {
+            const label faceID = faceLabels_[faceI];
+
+            if (faceID < 0 || !matchedFaces.insert(faceID))
+            {
+                FatalErrorInFunction
+                    << "Cannot match canonical face " << faceI
+                    << " to a unique mesh face in cell " << cellID_ << nl
+                    << "Run prepareDGDecomposedMesh after decomposePar."
+                    << abort(FatalError);
+            }
+
+            const int orientation =
+                mesh_.faceOwner()[faceID] == cellID_ ? 1 : -1;
+
+            if
+            (
+                face::compare(modelFaces[faceI], mesh_.faces()[faceID])
+             != orientation
+            )
+            {
+                FatalErrorInFunction
+                    << "Canonical face orientation mismatch for cell "
+                    << cellID_ << ", face " << faceID << nl
+                    << "Run prepareDGDecomposedMesh after decomposePar."
+                    << abort(FatalError);
+            }
+        }
+    }
+
     // Build an inradius-like characteristic length from cell volume and
     // the total area of its bounding faces.
     scalar totalFaceArea = 0;
@@ -114,6 +200,13 @@ Foam::dgGeomCell::dgGeomCell
     for (label gp = 0; gp < nGauss; ++gp)
     {
         J3D_[gp] = mag(Foam::geometricJacobian::calcJacobianDetAtInteriorGaussPt(type_, gaussPts[gp], cellPoints_));
+
+        if (cellVertexLabels && (!std::isfinite(J3D_[gp]) || J3D_[gp] <= VSMALL))
+        {
+            FatalErrorInFunction
+                << "Invalid canonical cell Jacobian for cell " << cellID_
+                << " at Gauss point " << gp << abort(FatalError);
+        }
     }
 }
 

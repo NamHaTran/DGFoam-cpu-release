@@ -42,6 +42,7 @@ License
 
 #include "IOobject.H"
 #include "IOdictionary.H"
+#include "IOList.H"
 #include "Pstream.H"
 #include "error.H"
 
@@ -111,6 +112,46 @@ Foam::dgGeomMesh::dgGeomMesh
     refCellPrism_(nullptr),
     refCellPyramid_(nullptr)
 {
+    // Reference frames must be fixed before constructing any cell geometry.
+    // Also honour metadata when a processor case is opened without MPI.
+    const bool decomposedMesh =
+        Pstream::parRun() || mesh_.time().processorCase();
+    labelListList cellVertexLabels;
+
+    if (decomposedMesh)
+    {
+        IOobject vertexIO
+        (
+            "dgCellVertexLabels",
+            mesh_.time().constant()/"polyMesh",
+            mesh_,
+            IOobject::READ_IF_PRESENT,
+            IOobject::NO_WRITE
+        );
+
+        if (!vertexIO.typeHeaderOk<IOList<labelList>>(true))
+        {
+            FatalErrorInFunction
+                << "Missing or invalid " << vertexIO.objectPath() << nl
+                << "Run prepareDGDecomposedMesh on the undecomposed case "
+                << "after decomposePar to preserve DG modal basis ordering."
+                << exit(FatalError);
+        }
+
+        vertexIO.readOpt(IOobject::MUST_READ);
+        const IOList<labelList> storedVertices(vertexIO);
+        cellVertexLabels = storedVertices;
+
+        if (cellVertexLabels.size() != mesh_.nCells())
+        {
+            FatalErrorInFunction
+                << "dgCellVertexLabels contains " << cellVertexLabels.size()
+                << " cells, but the processor mesh contains " << mesh_.nCells()
+                << nl << "Run prepareDGDecomposedMesh after decomposePar."
+                << exit(FatalError);
+        }
+    }
+
     // Create all geometric faces
 
     const label nF = mesh_.nFaces();
@@ -173,7 +214,13 @@ Foam::dgGeomMesh::dgGeomMesh
         }
 
         // Create geomCell
-        cells_[cellI] = new dgGeomCell(cellI, mesh_, refCell);
+        cells_[cellI] = new dgGeomCell
+        (
+            cellI,
+            mesh_,
+            refCell,
+            decomposedMesh ? &cellVertexLabels[cellI] : nullptr
+        );
         // cells_[cellI]->printDebugInfo();
         cells_[cellI]->updateFaceInfo(faces_);
     }
@@ -181,7 +228,7 @@ Foam::dgGeomMesh::dgGeomMesh
     // Update face connectivity and calculate basis functions
     for (label faceI = 0; faceI < nF; ++faceI)
     {
-        faces_[faceI]->findGaussConnectivity();
+        faces_[faceI]->findGaussConnectivity(*this);
 
         // Note, computing basis functions and derivatives must be done after
         // the connectivity is established, as it depends on the Gauss points.
@@ -395,7 +442,10 @@ void Foam::dgGeomMesh::assignFaceConnectivityToProcPatches()
                 faces_[faceID]->setProcessorPatch(true);
                 faces_[faceID]->setPhysicGaussPoints(dgFacePhysicGauss[faceID]);
                 faces_[faceID]->setLameParams(dgFaceJacobian[faceID]);
-                faces_[faceID]->calcGaussPointsOnOwnerSide();
+                faces_[faceID]->calcGaussPointsOnOwnerSide
+                (
+                    cells_[faces_[faceID]->ownerId()]->points()
+                );
 
                 // Processor faces inherit a canonical physical Gauss-point
                 // ordering from prepareDGDecomposedMesh. Rebuild owner-side
