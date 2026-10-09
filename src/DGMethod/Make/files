@@ -42,6 +42,7 @@ dgLimiters/troubleCellDetectors/basic/TVBMinmod/TVBMinmod.C
 dgTimeDiscretization/dgTimeScheme/dgTimeScheme.C
 dgTimeDiscretization/dgTimeDiscretization/dgTimeDiscretization.C
 dgTimeDiscretization/dgResidualMonitor/dgResidualMonitor.C
+dgTimeDiscretization/PIDReport/PIDReport.C
 dgMassProjection/dgMassProjection/dgMassProjection.C
 dgTimeDiscretization/dgTimeSchemes/EulerTimeScheme/dgEulerTimeScheme.C
 dgTimeDiscretization/dgTimeSchemes/RK4TimeScheme/dgRK4TimeScheme.C

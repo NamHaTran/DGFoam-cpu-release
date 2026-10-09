@@ -53,7 +53,7 @@ dgResidualMonitor::dgResidualMonitor
     ),
     names_(), reference_(), absolute_(), normalized_(), controlled_(),
     samples_(0), consecutive_(0), configured_(false), warmup_(true),
-    converged_(false), history_()
+    converged_(false), history_(), historyEnabled_(true)
 {
     IOdictionary solution
     (
@@ -155,27 +155,28 @@ void dgResidualMonitor::update
                 }
             }
         }
-        if (Pstream::master())
-        {
-            const fileName directory
-            (
-                runTime_.globalPath()/"postProcessing"/"dgResiduals"
-               /runTime_.timeName()
-            );
-            mkDir(directory);
-            history_.reset(new OFstream(directory/"residuals.dat"));
-            history_() << "# simulationTime deltaT totalCpuTime_s";
-            forAll(names_, i)
-            {
-                history_() << ' ' << names_[i];
-            }
-            history_() << " warmup consecutive" << endl;
-        }
     }
     else if (names_ != names)
     {
         FatalErrorInFunction << "Residual component list changed during run"
             << exit(FatalError);
+    }
+
+    if (historyEnabled_ && Pstream::master() && !history_.valid())
+    {
+        const fileName directory
+        (
+            runTime_.globalPath()/"postProcessing"/"dgResiduals"
+           /runTime_.timeName()
+        );
+        mkDir(directory);
+        history_.reset(new OFstream(directory/"residuals.dat"));
+        history_() << "# simulationTime deltaT totalCpuTime_s";
+        forAll(names_, i)
+        {
+            history_() << ' ' << names_[i];
+        }
+        history_() << " warmup consecutive" << endl;
     }
 
     absolute_ = absolute;
@@ -218,7 +219,7 @@ void dgResidualMonitor::update
     state_.set("componentTolerances", componentTolerances);
     state_.set("consecutive", consecutive_);
 
-    if (history_.valid())
+    if (history_.valid() && historyEnabled_)
     {
         history_() << runTime_.value() << ' '
             << runTime_.deltaTValue() << ' '

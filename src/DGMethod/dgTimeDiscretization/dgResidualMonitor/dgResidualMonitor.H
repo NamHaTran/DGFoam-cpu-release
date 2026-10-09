@@ -95,6 +95,9 @@ class dgResidualMonitor
     /** Master-only history containing normalized residuals and run times. */
     autoPtr<OFstream> history_;
 
+    /** Whether residual samples are written to disk. */
+    bool historyEnabled_;
+
 public:
     /** \brief Read solution control and optional saved references. */
     dgResidualMonitor(Time& runTime, const objectRegistry& registry);
@@ -114,6 +117,9 @@ public:
 
     /** \brief Print the last sample without modifying references. */
     void write(Ostream& os) const;
+
+    /** \brief Enable or suppress per-step residual history output. */
+    void setHistoryEnabled(const bool enabled) { historyEnabled_ = enabled; }
 
     /** \brief Whether the sampled solution meets the stopping criterion. */
     bool converged() const { return converged_; }

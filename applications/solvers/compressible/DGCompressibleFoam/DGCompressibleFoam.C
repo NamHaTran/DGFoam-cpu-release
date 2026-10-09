@@ -73,6 +73,7 @@ Description
 
 #include "DGGenerals.H"
 #include "DGCompressible.H"
+#include "PIDReport.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
@@ -111,13 +112,24 @@ int main(int argc, char *argv[])
     // derived from the same calculation.
     #include "calculateDeltaT.H"
 
+    PIDReport pidReport
+    (
+        runTime, dgMesh, "DGCompressibleFoam", timeDisc.schemeType(),
+        timeDisc.nStages()
+    );
+
     // Each outer iteration is one physical time step.
     while (runTime.run())
     {
+        pidReport.beginStep();
+        timeDisc.residualMonitor().setHistoryEnabled(!pidReport.quiet());
         ++runTime;
 
-        Info<< "Time = " << runTime.timeName() << nl
-            << "deltaT = " << runTime.deltaTValue() << nl << endl;
+        if (!pidReport.quiet())
+        {
+            Info<< "Time = " << runTime.timeName() << nl
+                << "deltaT = " << runTime.deltaTValue() << nl << endl;
+        }
 
         // The inner loop walks through explicit RK/Euler stages.
         // dgTimeDiscretization::loop() updates its internal stage index and
@@ -137,7 +149,7 @@ int main(int argc, char *argv[])
             #include "stateResiduals/assembleStageResiduals.H"
 
             timeDisc.updateResiduals();
-            timeDisc.writeResiduals(Info);
+            if (!pidReport.quiet()) timeDisc.writeResiduals(Info);
             if (timeDisc.converged()) break;
 
             // 4) Apply the explicit stage update to the registered fields.
@@ -146,6 +158,7 @@ int main(int argc, char *argv[])
 
         if (timeDisc.converged())
         {
+            pidReport.finalize();
             Info<< "DG solution converged; writing final state and stopping"
                 << nl;
             if (!runTime.writeAndEnd())
@@ -164,9 +177,16 @@ int main(int argc, char *argv[])
         // before incrementing the OpenFOAM time database.
         #include "calculateDeltaT.H"
 
-        runTime.write();
-        runTime.printExecutionTime(Info);
+        pidReport.endStep();
+
+        if (!pidReport.quiet())
+        {
+            runTime.write();
+            runTime.printExecutionTime(Info);
+        }
     }
+
+    pidReport.finalize();
 
     Info<< "End\n" << endl;
 
