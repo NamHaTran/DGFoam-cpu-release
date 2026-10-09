@@ -36,7 +36,7 @@ Description
 /**
  * \brief Reconstruct conservative boundary and ghost states.
  *
- * Selected primitive fields use their face-centre profile values. Unselected
+ * Selected primitive fields use their face-Gauss-point profile values. Unselected
  * fields retain their interior values. The primitive ghost state is reflected
  * about the physical boundary state before both states are converted to
  * conservative form.
@@ -45,7 +45,7 @@ void dgCompressibleFixedProfileBoundaryField::updateConservativeFieldStates
 (
     const label cellID,
     const label faceLocalID,
-    const label,
+    const label localGauss,
     const vector&,
     const scalar rhoMinus,
     const vector& rhoUMinus,
@@ -72,9 +72,9 @@ void dgCompressibleFixedProfileBoundaryField::updateConservativeFieldStates
     const scalar pM = thermo_.calcPressureFromRhoHe(cellID, rhoM, heM);
     const scalar TM = thermo_.calcTemperatureFromRhoHe(cellID, rhoM, heM);
 
-    const scalar pBC = hasP_ ? pBC_[patchFaceID] : pM;
-    const scalar TBC = hasT_ ? TBC_[patchFaceID] : TM;
-    const vector UBC = hasU_ ? UBC_[patchFaceID] : UM;
+    const scalar pBC = hasP_ ? pBC_[patchFaceID][localGauss] : pM;
+    const scalar TBC = hasT_ ? TBC_[patchFaceID][localGauss] : TM;
+    const vector UBC = hasU_ ? UBC_[patchFaceID][localGauss] : UM;
 
     scalar pPlus = 2*pBC - pM;
     scalar TPlus = 2*TBC - TM;

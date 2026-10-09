@@ -45,6 +45,62 @@ DGF_REGISTER_MODEL
 namespace
 {
 
+template<class Type>
+label oppositeFaceIndex
+(
+    const faceGaussField<Type>& faceField,
+    const label cellID,
+    const label localFaceI
+)
+{
+    const dgGeomFace& face = *faceField.faces()[localFaceI];
+    const vector normal =
+        face.ownerId() == cellID ? face.normal() : -face.normal();
+    label opposite = -1;
+    // A one-dimensional stencil needs two nearly parallel, opposing faces.
+    scalar smallestDot = -0.99;
+
+    forAll(faceField.faces(), candidateI)
+    {
+        if (candidateI == localFaceI)
+        {
+            continue;
+        }
+
+        const dgGeomFace& candidate = *faceField.faces()[candidateI];
+        const vector candidateNormal =
+            candidate.ownerId() == cellID
+          ? candidate.normal() : -candidate.normal();
+        const scalar dot = normal & candidateNormal;
+
+        if (dot < smallestDot)
+        {
+            smallestDot = dot;
+            opposite = candidateI;
+        }
+    }
+
+    return opposite;
+}
+
+
+template<class Type>
+scalar directionalCellSize
+(
+    const faceGaussField<Type>& faceField,
+    const label localFaceI,
+    const label oppositeFaceI
+)
+{
+    const dgGeomFace& face = *faceField.faces()[localFaceI];
+    const dgGeomFace& opposite = *faceField.faces()[oppositeFaceI];
+    return max
+    (
+        mag((face.centre() - opposite.centre()) & face.normal()),
+        VSMALL
+    );
+}
+
 scalar scalarMinmod(const List<scalar>& args)
 {
     if (args.empty())
@@ -319,13 +375,12 @@ bool TVBLimiter::limitScalarField
 
     const dgGeomCell& cell = *mesh_.cells()[cellID];
     const scalar meanP = cellMean(field, cellID);
-    const scalar condition = M_*sqr(max(cell.cellSize(), VSMALL));
     const labelList& neighbours = cell.neighborCells();
     const faceGaussField<scalar>& faceField =
         field.gaussFields()[cellID].faceField();
 
     scalar theta = scalar(1);
-    List<scalar> args(2, Zero);
+    List<scalar> args(3, Zero);
 
     forAll(neighbours, localFaceI)
     {
@@ -336,6 +391,17 @@ bool TVBLimiter::limitScalarField
             continue;
         }
 
+        const label oppositeFaceI =
+            oppositeFaceIndex(faceField, cellID, localFaceI);
+        const bool hasOpposite =
+            oppositeFaceI >= 0
+         && (neighbours[oppositeFaceI] >= 0 || includeBoundaryFaces_);
+        args.setSize(hasOpposite ? 3 : 2);
+        const scalar h = hasOpposite
+          ? directionalCellSize(faceField, localFaceI, oppositeFaceI)
+          : max(cell.cellSize(), VSMALL);
+        const scalar condition = M_*sqr(h);
+
         args[0] = weightedFaceMean(faceField, localFaceI, false) - meanP;
 
         if (neighID >= 0)
@@ -345,6 +411,17 @@ bool TVBLimiter::limitScalarField
         else
         {
             args[1] = weightedFaceMean(faceField, localFaceI, true) - meanP;
+        }
+
+        if (hasOpposite)
+        {
+            const label oppositeNeighID = neighbours[oppositeFaceI];
+            args[2] = meanP -
+            (
+                oppositeNeighID >= 0
+              ? cellMean(field, oppositeNeighID)
+              : weightedFaceMean(faceField, oppositeFaceI, true)
+            );
         }
 
         theta =
@@ -383,13 +460,12 @@ bool TVBLimiter::limitVectorField
     }
 
     const dgGeomCell& cell = *mesh_.cells()[cellID];
-    const scalar condition = M_*sqr(max(cell.cellSize(), VSMALL));
     const labelList& neighbours = cell.neighborCells();
     const faceGaussField<vector>& faceField =
         field.gaussFields()[cellID].faceField();
 
     scalar theta = scalar(1);
-    List<scalar> args(2, Zero);
+    List<scalar> args(3, Zero);
 
     for (direction cmpt = 0; cmpt < vector::nComponents; ++cmpt)
     {
@@ -404,6 +480,17 @@ bool TVBLimiter::limitVectorField
                 continue;
             }
 
+            const label oppositeFaceI =
+                oppositeFaceIndex(faceField, cellID, localFaceI);
+            const bool hasOpposite =
+                oppositeFaceI >= 0
+             && (neighbours[oppositeFaceI] >= 0 || includeBoundaryFaces_);
+            args.setSize(hasOpposite ? 3 : 2);
+            const scalar h = hasOpposite
+              ? directionalCellSize(faceField, localFaceI, oppositeFaceI)
+              : max(cell.cellSize(), VSMALL);
+            const scalar condition = M_*sqr(h);
+
             args[0] =
                 weightedFaceMean(faceField, localFaceI, cmpt, false) - meanP;
 
@@ -415,6 +502,20 @@ bool TVBLimiter::limitVectorField
             {
                 args[1] =
                     weightedFaceMean(faceField, localFaceI, cmpt, true) - meanP;
+            }
+
+            if (hasOpposite)
+            {
+                const label oppositeNeighID = neighbours[oppositeFaceI];
+                args[2] = meanP -
+                (
+                    oppositeNeighID >= 0
+                  ? cellMean(field, oppositeNeighID, cmpt)
+                  : weightedFaceMean
+                    (
+                        faceField, oppositeFaceI, cmpt, true
+                    )
+                );
             }
 
             theta =

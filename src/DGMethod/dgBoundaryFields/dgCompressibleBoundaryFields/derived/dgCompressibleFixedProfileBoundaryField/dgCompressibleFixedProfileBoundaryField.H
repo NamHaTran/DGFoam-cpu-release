@@ -55,9 +55,9 @@ namespace Foam
  * \brief Prescribe selected primitive boundary fields using spatial profiles.
  *
  * \details
- * Each selected primitive field is evaluated at the patch-face centre using
+ * Each selected primitive field is evaluated at every physical face Gauss point using
  * a \c Function1 and the projected coordinate
- * \f$s=\mathbf{d}\cdot\mathbf{C}_f-s_0\f$. Unselected primitive fields retain
+ * \f$s_g=\mathbf{d}\cdot\mathbf{x}_g-s_0\f$. Unselected primitive fields retain
  * their interior values. The primitive ghost state is reflected about the
  * resulting boundary state:
  *
@@ -100,14 +100,14 @@ private:
     /** \brief Profile-coordinate origin. */
     scalar origin_;
 
-    /** \brief Pressure boundary values indexed by patch face. */
-    scalarField pBC_;
+    /** \brief Pressure boundary values indexed by patch face and local Gauss point. */
+    List<scalarField> pBC_;
 
-    /** \brief Temperature boundary values indexed by patch face. */
-    scalarField TBC_;
+    /** \brief Temperature boundary values indexed by patch face and local Gauss point. */
+    List<scalarField> TBC_;
 
-    /** \brief Velocity boundary values indexed by patch face. */
-    vectorField UBC_;
+    /** \brief Velocity boundary values indexed by patch face and local Gauss point. */
+    List<vectorField> UBC_;
 
     /** \brief Read, validate, and evaluate the selected profiles. */
     void initProfiles(const dictionary& dict);
@@ -134,6 +134,24 @@ public:
 
     /** \brief Default destructor. */
     virtual ~dgCompressibleFixedProfileBoundaryField() = default;
+
+    /** \brief Return whether pressure is prescribed. */
+    bool hasPressureProfile() const { return hasP_; }
+
+    /** \brief Return whether temperature is prescribed. */
+    bool hasTemperatureProfile() const { return hasT_; }
+
+    /** \brief Return whether velocity is prescribed. */
+    bool hasVelocityProfile() const { return hasU_; }
+
+    /** \brief Return pressure samples in patch-face/Gauss-point order. */
+    const List<scalarField>& pressureProfileValues() const { return pBC_; }
+
+    /** \brief Return temperature samples in patch-face/Gauss-point order. */
+    const List<scalarField>& temperatureProfileValues() const { return TBC_; }
+
+    /** \brief Return velocity samples in patch-face/Gauss-point order. */
+    const List<vectorField>& velocityProfileValues() const { return UBC_; }
 
     /**
      * \brief Reconstruct boundary and ghost conservative states.

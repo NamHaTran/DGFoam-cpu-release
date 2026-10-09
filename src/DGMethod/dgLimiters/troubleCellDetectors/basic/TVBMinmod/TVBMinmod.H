@@ -51,7 +51,8 @@ namespace Foam
  *
  * \details
  * This detector compares the owner-side average on each face with the cell
- * average and limits that jump by a two-argument TVB-minmod operator.
+ * average and limits that jump by a three-argument TVB-minmod operator when
+ * the cell has a pair of opposite faces.
  * For one scalar-like quantity, the candidate jump is
  *
  * \f[
@@ -68,16 +69,24 @@ namespace Foam
  *     a_1 = \bar{u}_{K_{nb}} - \bar{u}_K.
  * \f]
  *
- * For a boundary face, the exterior state reconstructed on that face may be
- * used instead when \c includeBoundaryFaces is enabled.
+ * The second comparison jump uses the opposite-face neighbour with the
+ * orientation of the current face:
+ *
+ * \f[
+ *     a_2 = \bar{u}_K - \bar{u}_{K_{opp}}.
+ * \f]
+ *
+ * For a boundary face, the exterior trace supplies the missing neighbour
+ * when \c includeBoundaryFaces is enabled. Without an available opposite
+ * face, the check uses the two-argument form.
  *
  * The relaxed TVB-minmod check is
  *
  * \f[
- *     \tilde{m}(a_0, a_1; Mh^2),
+ *     \tilde{m}(a_0, a_1, a_2; Mh_f^2),
  * \f]
  *
- * with cell size \f$h\f$ and user-specified TVB constant \f$M\f$. A cell is
+ * with the opposite-face spacing \f$h_f\f$ and TVB constant \f$M\f$. A cell is
  * marked troubled when the relaxed value differs from the owner-face jump.
  *
  * The detector loops over the fields listed in \c checkFields.

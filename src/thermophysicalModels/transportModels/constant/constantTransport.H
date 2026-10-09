@@ -28,7 +28,7 @@ Class
     Foam::constantTransport
 
 Description
-    Constant-viscosity transport model for CPU execution.
+    Constant-viscosity transport model for CPU and GPU execution.
 
 SourceFiles
     constantTransport.C
@@ -74,9 +74,6 @@ namespace Foam
  *     Pr  0.72;   // [-]
  * }
  * \endcode
- *
- * \par Limitations
- * This model supports CPU execution only.
  *
  * \ingroup grpDGThermo
  */
@@ -124,7 +121,7 @@ public:
     /** Virtual destructor */
     virtual ~constantTransport() override = default;
 
-    /** Reject GPU configuration packing for this CPU-only model. */
+    /** Pack constant transport coefficients for GPU execution. */
     virtual void packGpuConfig(dgDeviceTransportConfig& config) const override;
 
 

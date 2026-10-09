@@ -27,6 +27,8 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "constantTransport.H"
+#include "gpuConstantTransportConfig.H"
+#include "gpuTransportConfig.H"
 #include "IOstreams.H"
 
 namespace Foam
@@ -63,11 +65,16 @@ constantTransport::constantTransport
 
 // * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * * //
 
-void constantTransport::packGpuConfig(dgDeviceTransportConfig&) const
+void constantTransport::packGpuConfig(dgDeviceTransportConfig& config) const
 {
-    FatalErrorInFunction
-        << "The constant transport model supports CPU execution only."
-        << nl << exit(FatalError);
+    config = {};
+    config.modelFamilyId = modelFamilyId();
+    config.modelId = modelId();
+
+    dgDeviceConstantTransportParams params{};
+    params.mu = mu_;
+    params.Pr = Pr0_;
+    config.setParams(params);
 }
 
 

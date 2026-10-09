@@ -37,6 +37,7 @@ Description
 
 #include "label.H"
 #include "gpuDgCompressibleFixedValueBoundaryFieldConfig.H"
+#include "gpuDgCompressibleFixedProfileBoundaryFieldConfig.H"
 #include "gpuDgCompressibleZeroGradientBoundaryFieldConfig.H"
 #include "gpuDgCompressibleSymmetryBoundaryFieldConfig.H"
 #include "gpuDgCompressibleSlipWallBoundaryFieldConfig.H"

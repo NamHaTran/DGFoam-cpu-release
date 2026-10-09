@@ -2,6 +2,7 @@
 #define Foam_gpuTransportConfig_H
 
 #include "deviceParameterStorage.H"
+#include "gpuConstantTransportConfig.H"
 #include "gpuPowerVHSConfig.H"
 #include "gpuSutherlandConfig.H"
 #include "thermoModelManifest.H"

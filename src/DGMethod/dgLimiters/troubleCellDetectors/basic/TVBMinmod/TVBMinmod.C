@@ -39,6 +39,62 @@ DGF_REGISTER_MODEL
     dictionary
 );
 
+template<class Type>
+static label oppositeFaceIndex
+(
+    const faceGaussField<Type>& faceField,
+    const label cellID,
+    const label localFaceI
+)
+{
+    const dgGeomFace& face = *faceField.faces()[localFaceI];
+    const vector normal =
+        face.ownerId() == cellID ? face.normal() : -face.normal();
+    label opposite = -1;
+    // A one-dimensional stencil needs two nearly parallel, opposing faces.
+    scalar smallestDot = -0.99;
+
+    forAll(faceField.faces(), candidateI)
+    {
+        if (candidateI == localFaceI)
+        {
+            continue;
+        }
+
+        const dgGeomFace& candidate = *faceField.faces()[candidateI];
+        const vector candidateNormal =
+            candidate.ownerId() == cellID
+          ? candidate.normal() : -candidate.normal();
+        const scalar dot = normal & candidateNormal;
+
+        if (dot < smallestDot)
+        {
+            smallestDot = dot;
+            opposite = candidateI;
+        }
+    }
+
+    return opposite;
+}
+
+
+template<class Type>
+static scalar directionalCellSize
+(
+    const faceGaussField<Type>& faceField,
+    const label localFaceI,
+    const label oppositeFaceI
+)
+{
+    const dgGeomFace& face = *faceField.faces()[localFaceI];
+    const dgGeomFace& opposite = *faceField.faces()[oppositeFaceI];
+    return max
+    (
+        mag((face.centre() - opposite.centre()) & face.normal()),
+        VSMALL
+    );
+}
+
 static scalar scalarMinmod(const List<scalar>& args);
 static scalar tvbMinmodValue(const List<scalar>& args, const scalar condition);
 static scalar vectorComponentValue(const vector& v, const direction cmpt);
@@ -445,12 +501,10 @@ static bool detectScalarField
 )
 {
     const scalar meanP = cellMean(field, cellID);
-    const scalar h = max(cell.cellSize(), VSMALL);
-    const scalar condition = M*sqr(h);
     const labelList& neighbours = cell.neighborCells();
     const faceGaussField<scalar>& faceField = gaussField.faceField();
 
-    List<scalar> args(2, Zero);
+    List<scalar> args(3, Zero);
 
     forAll(neighbours, localFaceI)
     {
@@ -461,6 +515,17 @@ static bool detectScalarField
             continue;
         }
 
+        const label oppositeFaceI =
+            oppositeFaceIndex(faceField, cellID, localFaceI);
+        const bool hasOpposite =
+            oppositeFaceI >= 0
+         && (neighbours[oppositeFaceI] >= 0 || includeBoundaryFaces);
+        args.setSize(hasOpposite ? 3 : 2);
+        const scalar h = hasOpposite
+          ? directionalCellSize(faceField, localFaceI, oppositeFaceI)
+          : max(cell.cellSize(), VSMALL);
+        const scalar condition = M*sqr(h);
+
         if (neighID >= 0)
         {
             args[0] = weightedFaceMean(faceField, localFaceI, false) - meanP;
@@ -470,6 +535,17 @@ static bool detectScalarField
         {
             args[0] = weightedFaceMean(faceField, localFaceI, false) - meanP;
             args[1] = weightedFaceMean(faceField, localFaceI, true) - meanP;
+        }
+
+        if (hasOpposite)
+        {
+            const label oppositeNeighID = neighbours[oppositeFaceI];
+            args[2] = meanP -
+            (
+                oppositeNeighID >= 0
+              ? cellMean(field, oppositeNeighID)
+              : weightedFaceMean(faceField, oppositeFaceI, true)
+            );
         }
 
         if (mag(tvbMinmodValue(args, condition) - args[0]) > 1e-10) return true;
@@ -503,12 +579,10 @@ static bool detectVectorComponent
 )
 {
     const scalar meanP = cellMean(field, cellID, cmpt);
-    const scalar h = max(cell.cellSize(), VSMALL);
-    const scalar condition = M*sqr(h);
     const labelList& neighbours = cell.neighborCells();
     const faceGaussField<vector>& faceField = gaussField.faceField();
 
-    List<scalar> args(2, Zero);
+    List<scalar> args(3, Zero);
 
     forAll(neighbours, localFaceI)
     {
@@ -519,6 +593,17 @@ static bool detectVectorComponent
             continue;
         }
 
+        const label oppositeFaceI =
+            oppositeFaceIndex(faceField, cellID, localFaceI);
+        const bool hasOpposite =
+            oppositeFaceI >= 0
+         && (neighbours[oppositeFaceI] >= 0 || includeBoundaryFaces);
+        args.setSize(hasOpposite ? 3 : 2);
+        const scalar h = hasOpposite
+          ? directionalCellSize(faceField, localFaceI, oppositeFaceI)
+          : max(cell.cellSize(), VSMALL);
+        const scalar condition = M*sqr(h);
+
         if (neighID >= 0)
         {
             args[0] = weightedFaceMean(faceField, localFaceI, cmpt, false) - meanP;
@@ -528,6 +613,20 @@ static bool detectVectorComponent
         {
             args[0] = weightedFaceMean(faceField, localFaceI, cmpt, false) - meanP;
             args[1] = weightedFaceMean(faceField, localFaceI, cmpt, true) - meanP;
+        }
+
+        if (hasOpposite)
+        {
+            const label oppositeNeighID = neighbours[oppositeFaceI];
+            args[2] = meanP -
+            (
+                oppositeNeighID >= 0
+              ? cellMean(field, oppositeNeighID, cmpt)
+              : weightedFaceMean
+                (
+                    faceField, oppositeFaceI, cmpt, true
+                )
+            );
         }
 
         if (mag(tvbMinmodValue(args, condition) - args[0]) > 1e-10) return true;

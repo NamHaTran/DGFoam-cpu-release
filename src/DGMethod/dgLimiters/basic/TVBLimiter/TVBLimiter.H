@@ -50,8 +50,8 @@ namespace Foam
  *
  * \details
  * For each selected cell, this limiter compares owner-side face-average jumps
- * with neighbouring cell-average jumps using the TVB-corrected minmod
- * operator
+ * with cell-average jumps on both sides of a pair of opposite faces using
+ * the TVB-corrected minmod operator
  *
  * \f[
  *     \overline{m}(a_1,\ldots,a_m)
@@ -61,6 +61,12 @@ namespace Foam
  *       m(a_1,\ldots,a_m), & \text{otherwise}.
  *     \end{cases}
  * \f]
+ *
+ * For an oriented face, the arguments are the interior face-average jump,
+ * the neighbour mean minus the current mean, and the current mean minus the
+ * opposite neighbour mean. The TVB length \f$h\f$ is the spacing between
+ * those faces. Cells without an available opposite face use two arguments
+ * and the existing characteristic cell size.
  *
  * The most restrictive face/component correction is converted to a scalar
  * coefficient \f$\theta \in [0,1]\f$. The cell mean is preserved and all

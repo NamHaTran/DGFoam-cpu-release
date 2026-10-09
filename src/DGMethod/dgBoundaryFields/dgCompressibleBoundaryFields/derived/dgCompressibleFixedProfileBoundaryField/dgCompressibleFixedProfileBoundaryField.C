@@ -28,6 +28,7 @@ License
 
 #include "dgCompressibleFixedProfileBoundaryField.H"
 #include "dgThermoConservative.H"
+#include <cmath>
 
 namespace Foam
 {
@@ -59,9 +60,9 @@ dgCompressibleFixedProfileBoundaryField
     UProf_(),
     dir_(dict.get<vector>("direction")),
     origin_(dict.get<scalar>("origin")),
-    pBC_(patch.size(), Zero),
-    TBC_(patch.size(), Zero),
-    UBC_(patch.size(), Zero)
+    pBC_(patch.size()),
+    TBC_(patch.size()),
+    UBC_(patch.size())
 {
     const scalar magDir = mag(dir_);
 
@@ -142,46 +143,82 @@ void dgCompressibleFixedProfileBoundaryField::initProfiles
     }
 
     const objectRegistry* obr = &dgMesh_.getFvMesh();
-    const scalarField s((dir_ & patch_.Cf()) - origin_);
+    if (hasP_) pProf_ = Function1<scalar>::New("pProfile", dict, obr);
+    if (hasT_) TProf_ = Function1<scalar>::New("TProfile", dict, obr);
+    if (hasU_) UProf_ = Function1<vector>::New("UProfile", dict, obr);
 
-    if (hasP_)
+    // Cache stationary spatial profiles in the same Gauss order as the traces.
+    label nPatchFaces = 0;
+    forAll(dgMesh_.faces(), faceI)
     {
-        pProf_ = Function1<scalar>::New("pProfile", dict, obr);
-        pBC_ = pProf_->value(s);
-
-        forAll(pBC_, faceI)
+        const dgGeomFace& face = *dgMesh_.faces()[faceI];
+        if
+        (
+            !face.isBoundary() || face.isProcessorPatch()
+         || face.patchID() != patch_.index()
+        )
         {
-            if (pBC_[faceI] <= 0)
+            continue;
+        }
+
+        const label patchFaceI = dgMesh_.getLocalFaceID(faceI, patch_.index());
+        const List<vector>& points = face.physicGaussPoints();
+        if
+        (
+            patchFaceI < 0 || patchFaceI >= patch_.size()
+         || points.size() != face.nGauss() || points.empty()
+         || !pBC_[patchFaceI].empty()
+        )
+        {
+            FatalErrorInFunction
+                << "Invalid face/Gauss-point mapping for fixedProfile on patch "
+                << patch_.name() << ", DG face " << faceI
+                << exit(FatalError);
+        }
+
+        scalarField s(points.size());
+        forAll(points, gp)
+        {
+            s[gp] = (dir_ & points[gp]) - origin_;
+        }
+
+        pBC_[patchFaceI].setSize(points.size(), Zero);
+        TBC_[patchFaceI].setSize(points.size(), Zero);
+        UBC_[patchFaceI].setSize(points.size(), vector::zero);
+        if (hasP_) pBC_[patchFaceI] = pProf_->value(s);
+        if (hasT_) TBC_[patchFaceI] = TProf_->value(s);
+        if (hasU_) UBC_[patchFaceI] = UProf_->value(s);
+
+        forAll(points, gp)
+        {
+            const scalar p = pBC_[patchFaceI][gp];
+            const scalar T = TBC_[patchFaceI][gp];
+            const vector& U = UBC_[patchFaceI][gp];
+            if
+            (
+                (hasP_ && (!std::isfinite(p) || p <= 0))
+             || (hasT_ && (!std::isfinite(T) || T <= 0))
+             || (hasU_ &&
+                (!std::isfinite(U.x()) || !std::isfinite(U.y())
+                 || !std::isfinite(U.z())))
+            )
             {
                 FatalIOErrorInFunction(dict)
-                    << "pProfile returned non-positive pressure "
-                    << pBC_[faceI] << " at patch face " << faceI
-                    << " on patch " << patch_.name() << exit(FatalIOError);
+                    << "Invalid profile value on patch " << patch_.name()
+                    << ", patch face " << patchFaceI << ", Gauss point " << gp
+                    << ": p=" << p << ", T=" << T << ", U=" << U
+                    << exit(FatalIOError);
             }
         }
+        ++nPatchFaces;
     }
 
-    if (hasT_)
+    if (nPatchFaces != patch_.size())
     {
-        TProf_ = Function1<scalar>::New("TProfile", dict, obr);
-        TBC_ = TProf_->value(s);
-
-        forAll(TBC_, faceI)
-        {
-            if (TBC_[faceI] <= 0)
-            {
-                FatalIOErrorInFunction(dict)
-                    << "TProfile returned non-positive temperature "
-                    << TBC_[faceI] << " at patch face " << faceI
-                    << " on patch " << patch_.name() << exit(FatalIOError);
-            }
-        }
-    }
-
-    if (hasU_)
-    {
-        UProf_ = Function1<vector>::New("UProfile", dict, obr);
-        UBC_ = UProf_->value(s);
+        FatalErrorInFunction
+            << "Expected " << patch_.size() << " faces on patch "
+            << patch_.name() << ", found " << nPatchFaces
+            << exit(FatalError);
     }
 }
 

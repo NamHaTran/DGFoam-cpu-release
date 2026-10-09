@@ -59,6 +59,7 @@ struct dgDevicePengRobinsonParams;
 struct dgDeviceConstantCpParams;
 struct dgDeviceSutherlandParams;
 struct dgDevicePowerVHSParams;
+struct dgDeviceConstantTransportParams;
 struct dgDeviceRhoBasedConservativeParams;
 
 namespace gpuThermo
@@ -69,6 +70,7 @@ struct PengRobinson;
 struct ConstantCp;
 struct Sutherland;
 struct PowerVHS;
+struct ConstantTransport;
 class gpuRhoBasedConservative;
 }
 
@@ -141,8 +143,9 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU(thermoConservativeFamily, thermoModelIdGpuPolicy
     )                                                                       \
     Model                                                                   \
     (                                                                       \
-        thermoTransportFamily, constantTransport,                          \
-        void, 3, CPU_ONLY, void                                             \
+        thermoTransportFamily, constantTransport,                           \
+        gpuThermo::ConstantTransport, 3, GPU_REQUIRED,                      \
+        dgDeviceConstantTransportParams                                     \
     )
 
 /** Models in the conservative-thermo family. */

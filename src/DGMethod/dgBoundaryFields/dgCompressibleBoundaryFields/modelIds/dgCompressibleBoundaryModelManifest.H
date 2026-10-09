@@ -61,6 +61,7 @@ class dgCompressibleMaxwellVelocitySlip;
 class dgCompressibleSmoluchowskiTemperatureJump;
 
 struct dgDeviceCompressibleFixedValueBoundaryFieldParams;
+struct dgDeviceCompressibleFixedProfileBoundaryFieldParams;
 struct dgDeviceCompressibleZeroGradientBoundaryFieldParams;
 struct dgDeviceCompressibleSymmetryBoundaryFieldParams;
 struct dgDeviceCompressibleSlipWallBoundaryFieldParams;
@@ -78,6 +79,7 @@ struct dgDeviceCompressibleSmoluchowskiTemperatureJumpParams;
 namespace gpuBoundary
 {
 struct gpuDgCompressibleFixedValueBoundaryField;
+struct gpuDgCompressibleFixedProfileBoundaryField;
 struct gpuDgCompressibleZeroGradientBoundaryField;
 struct gpuDgCompressibleSymmetryBoundaryField;
 struct gpuDgCompressibleSlipWallBoundaryField;
@@ -226,7 +228,9 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     (                                                                        \
         dgCompressibleBoundaryFamily,                                        \
         dgCompressibleFixedProfileBoundaryField,                             \
-        void, 13, CPU_ONLY, void, SPLIT_STATE                               \
+        gpuBoundary::gpuDgCompressibleFixedProfileBoundaryField,             \
+        13, GPU_REQUIRED,                                                    \
+        dgDeviceCompressibleFixedProfileBoundaryFieldParams, SPLIT_STATE     \
     )
 
 /** Concrete velocity-slip wall models. */
