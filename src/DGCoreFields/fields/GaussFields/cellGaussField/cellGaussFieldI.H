@@ -39,7 +39,6 @@ SourceFiles
 #define Foam_cellGaussFieldI_H
 
 #include "cellGaussField.H"
-#include "basisFunctions.H"
 #include "IOstreams.H"
 
 namespace Foam
@@ -246,50 +245,7 @@ void cellGaussField<Type>::interpolateAuxGaussPts()
         FatalErrorInFunction << "No DOF data to interpolate" << abort(FatalError);
     }
 
-    List<scalar> basis;
-    List<scalar> dBasis_dEta1;
-    List<scalar> dBasis_dEta2;
-    List<scalar> dBasis_dEta3;
-
-    switch (cell_->type())
-    {
-        case dgCellType::HEX:
-            computeHexBasisAndDerivatives
-            (
-                cell_->centreEta(), dgMesh_->pOrder(), basis,
-                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-            );
-            break;
-
-        case dgCellType::PRISM:
-            computePrismBasisAndDerivatives
-            (
-                cell_->centreEta(), dgMesh_->pOrder(), basis,
-                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-            );
-            break;
-
-        case dgCellType::PYRAMID:
-            computePyramidBasisAndDerivatives
-            (
-                cell_->centreEta(), dgMesh_->pOrder(), basis,
-                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-            );
-            break;
-
-        case dgCellType::TET:
-            computeTetBasisAndDerivatives
-            (
-                cell_->centreEta(), dgMesh_->pOrder(), basis,
-                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-            );
-            break;
-
-        default:
-            FatalErrorInFunction
-                << "Unsupported cell type " << cell_->type()
-                << abort(FatalError);
-    }
+    const List<scalar>& basis = cell_->centreBasis();
 
     auxGaussValue_ = pTraits<Type>::zero;
     for (label k = 0; k < nDof_; ++k)

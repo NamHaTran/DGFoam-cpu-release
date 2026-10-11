@@ -461,6 +461,27 @@ public:
         /** Return the cached mean-temperature fallback for one cell. */
         inline scalar TMean(const label cellID) const { return TMean_[cellID]; }
 
+        /**
+         * \brief Reconstruct velocity and thermodynamics at the cell centroid.
+         *
+         * Uses current conservative DoFs and cached centroid basis values.
+         * Density and temperature are bounded below by 1e-12, as in the GPU API.
+         *
+         * \param cellID Owner cell index.
+         * \param rho Reconstructed density.
+         * \param U Reconstructed velocity.
+         * \param T Temperature from the selected thermophysical components.
+         * \param p Pressure from the selected equation of state.
+         */
+        void calcCellCentreState
+        (
+            const label cellID,
+            scalar& rho,
+            vector& U,
+            scalar& T,
+            scalar& p
+        ) const;
+
         /** Reconstruct temperature from density and stored thermodynamic energy */
         scalar calcTemperatureFromRhoHe
         (

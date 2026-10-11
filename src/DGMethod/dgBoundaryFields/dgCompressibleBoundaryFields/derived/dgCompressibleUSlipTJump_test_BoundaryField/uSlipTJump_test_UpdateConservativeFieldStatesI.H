@@ -50,26 +50,21 @@ void dgCompressibleUSlipTJump_test_BoundaryField::updateConservativeFieldStates
 ) const
 {
     const auto& TFace = T_.gaussFields()[cellID].faceField();
-    const label patchFaceID = dgMesh_.getLocalFaceID
-    (
-        TFace.globalFaceID(faceLocalID), patch_.index()
-    );
-
     dgCompressibleBoundaryState state;
     state.cellID = cellID;
     state.faceLocalID = faceLocalID;
     state.localGauss = localGauss;
     state.n = n;
-    state.normalDeltaCoeff = patch_.deltaCoeffs()[patchFaceID];
+    setCellCentreState(state);
     state.rhoMinus = rhoMinus;
     state.rhoUMinus = rhoUMinus;
     state.EMinus = EMinus;
     state.TBC = TFace.midValueOnFace(faceLocalID, localGauss);
     state.gradUMinus = thermo_.gradU().gaussFields()[cellID]
         .faceField().minusValueOnFace(faceLocalID, localGauss);
-    // Match the surface temperature gradient used by the GPU slip evaluator.
+    // Use the interior gradient for tangential extrapolation and thermal creep.
     state.gradTMinus = thermo_.gradT().gaussFields()[cellID]
-        .faceField().midValueOnFace(faceLocalID, localGauss);
+        .faceField().minusValueOnFace(faceLocalID, localGauss);
 
     const scalar TBC = TJumpModel_->calcTJump(state, TWall_);
     state.TBC = TBC;

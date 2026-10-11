@@ -31,6 +31,7 @@ License
 #include "dgCompressibleVelocitySlipModel.H"
 #include "dgThermoConservative.H"
 
+#include <cmath>
 #include <type_traits>
 
 namespace Foam
@@ -109,6 +110,35 @@ dgCompressibleUSlipTJump_test_BoundaryField
 }
 
 
+void dgCompressibleUSlipTJump_test_BoundaryField::setCellCentreState
+(
+    dgCompressibleBoundaryState& state
+) const
+{
+    const auto& face = *T_.gaussFields()[state.cellID].faceField()
+        .faces()[state.faceLocalID];
+    const vector delta = face.physicGaussPoints()[state.localGauss]
+        - dgMesh_.cells()[state.cellID]->centre();
+    const scalar normalDistance = delta & state.n;
+    if (!(normalDistance > scalar(0)) || !std::isfinite(normalDistance))
+    {
+        FatalErrorInFunction
+            << "Non-positive centroid-to-wall normal distance in cell "
+            << state.cellID << ", face " << state.faceLocalID
+            << ", Gauss point " << state.localGauss << abort(FatalError);
+    }
+    state.normalDeltaCoeff = scalar(1)/normalDistance;
+    state.tangentialDelta = delta - normalDistance*state.n;
+    scalar rho;
+    thermo_.calcCellCentreState
+    (
+        state.cellID, rho, state.centreVelocity,
+        state.centreTemperature, state.centrePressure
+    );
+    state.useCellCentre = true;
+}
+
+
 #include "uSlipTJump_test_UpdateConservativeFieldStatesI.H"
 #include "uSlipTJump_test_UpdatePrimitiveFieldStatesI.H"
 
@@ -123,6 +153,26 @@ void dgCompressibleUSlipTJump_test_BoundaryField::checkPatchType() const
             << "but patch " << this->patch_.name()
             << " is of type " << this->patch_.type() << nl
             << exit(FatalError);
+    }
+
+    // Validate the geometry on the host before either CPU or GPU updates.
+    for (label patchFaceI = 0; patchFaceI < patch_.size(); ++patchFaceI)
+    {
+        const label faceI = patch_.patch().start() + patchFaceI;
+        const dgGeomFace& face = *dgMesh_.faces()[faceI];
+        const point centre = dgMesh_.cells()[face.ownerId()]->centre();
+        const auto& points = face.physicGaussPoints();
+        forAll(points, g)
+        {
+            const scalar h = (points[g] - centre) & face.normal();
+            if (!(h > scalar(0)) || !std::isfinite(h))
+            {
+                FatalErrorInFunction
+                    << "Invalid centroid-to-wall normal distance on patch "
+                    << patch_.name() << ", face " << patchFaceI
+                    << ", Gauss point " << g << abort(FatalError);
+            }
+        }
     }
 }
 

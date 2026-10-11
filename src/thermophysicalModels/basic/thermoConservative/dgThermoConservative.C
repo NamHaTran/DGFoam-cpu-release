@@ -298,6 +298,37 @@ void Foam::dgThermoConservative::setTMean
 }
 
 
+void Foam::dgThermoConservative::calcCellCentreState
+(
+    const label cellID,
+    scalar& rho,
+    vector& U,
+    scalar& T,
+    scalar& p
+) const
+{
+    const List<scalar>& basis = mesh_.cells()[cellID]->centreBasis();
+    const auto& rhoDof = rho_.dof()[cellID].dof();
+    const auto& rhoUDof = rhoU_.dof()[cellID].dof();
+    const auto& EDof = E_.dof()[cellID].dof();
+    rho = 0;
+    vector rhoU(Zero);
+    scalar E = 0;
+    forAll(basis, k)
+    {
+        rho += basis[k]*rhoDof[k];
+        rhoU += basis[k]*rhoUDof[k];
+        E += basis[k]*EDof[k];
+    }
+    rho = rho > scalar(1e-12) ? rho : scalar(1e-12);
+    U = rhoU/rho;
+    const scalar he = E/rho - scalar(0.5)*magSqr(U);
+    T = calcRawTemperatureFromRhoHe(rho, he);
+    T = T > scalar(1e-12) ? T : scalar(1e-12);
+    p = eos().calcPFromRhoT(rho, T);
+}
+
+
 scalar Foam::dgThermoConservative::calcTemperatureFromRhoHe
 (
     const label cellID,

@@ -27,6 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgGeomCell.H"
+#include "basisFunctions.H"
 #include "faceList.H"
 #include "cellList.H"
 #include "cellShape.H"
@@ -51,6 +52,7 @@ Foam::dgGeomCell::dgGeomCell
     mesh_(mesh),
     refCell_(refCell),
     centreEta_(vector::zero),
+    centreBasis_(),
     cellSize_(0)
 {
     // Preserve the original cell model and replace only its vertex ordering.
@@ -126,6 +128,50 @@ Foam::dgGeomCell::dgGeomCell
     }
 
     centreEta_ = Foam::mapXToEta(centre(), cellPoints_, type_);
+
+    List<scalar> dBasis_dEta1;
+    List<scalar> dBasis_dEta2;
+    List<scalar> dBasis_dEta3;
+
+    switch (type_)
+    {
+        case dgCellType::HEX:
+            computeHexBasisAndDerivatives
+            (
+                centreEta_, refCell_->order(), centreBasis_,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        case dgCellType::PRISM:
+            computePrismBasisAndDerivatives
+            (
+                centreEta_, refCell_->order(), centreBasis_,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        case dgCellType::PYRAMID:
+            computePyramidBasisAndDerivatives
+            (
+                centreEta_, refCell_->order(), centreBasis_,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        case dgCellType::TET:
+            computeTetBasisAndDerivatives
+            (
+                centreEta_, refCell_->order(), centreBasis_,
+                dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
+            );
+            break;
+
+        default:
+            FatalErrorInFunction
+                << "Unsupported cell type " << type_
+                << abort(FatalError);
+    }
 
     // Get face labels in model order (global face IDs)
     faceLabels_ = shape.meshFaces(mesh_.faces(), mesh_.cells()[cellID_]);

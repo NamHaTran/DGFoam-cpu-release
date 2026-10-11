@@ -114,6 +114,9 @@ private:
     /** \brief Packed GPU-side temperature-jump configuration for this patch. */
     dgDeviceCompressibleTemperatureJumpConfig gpuTJumpConfig_;
 
+    /** \brief Set centroid state and geometry at the selected face Gauss point. */
+    void setCellCentreState(dgCompressibleBoundaryState& state) const;
+
     /**
      * \brief Correct the physical velocity and temperature gradients.
      *

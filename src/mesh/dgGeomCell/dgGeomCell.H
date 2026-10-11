@@ -204,6 +204,9 @@ private:
     /** Cell centroid mapped to reference eta coordinates */
     vector centreEta_;
 
+    /** Basis values at the physical cell centroid */
+    List<scalar> centreBasis_;
+
     /** Characteristic cell size derived from volume and total face area */
     scalar cellSize_;
 
@@ -284,6 +287,12 @@ public:
         inline const vector& centreEta() const
         {
             return centreEta_;
+        }
+
+        /** Return cached basis values at the cell centroid */
+        inline const List<scalar>& centreBasis() const
+        {
+            return centreBasis_;
         }
 
         /** Return cell volume (from fvMesh) */

@@ -71,17 +71,20 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::jumpLength
     const dgCompressibleBoundaryState& state
 ) const
 {
-    const scalar rhoMean =
-        max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
-    const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
-    const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
-    const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
-    const scalar TMean =
-        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
-    const scalar pMean = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+    scalar pBC = state.centrePressure;
+    if (!state.useCellCentre)
+    {
+        const scalar rhoMean =
+            max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
+        const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
+        const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
+        const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
+        const scalar TMean =
+            thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
+        pBC = thermo_.eos().calcPFromRhoT(rhoMean, TMean);
+    }
 
     const scalar TMid = max(state.TBC, scalar(1e-12));
-    const scalar pBC = pMean;
     const scalar rhoBC =
         max(thermo_.eos().calcRhoFromPT(pBC, TMid), scalar(1e-12));
 
@@ -108,18 +111,29 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::calcTJump
     const scalar Twall
 ) const
 {
-    const scalar rhoMean =
-        max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
-    const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
-    const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
-    const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
-    const scalar TMean =
-        thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
-    const scalar deltaCoeff = max(state.normalDeltaCoeff, scalar(1e-12));
+    scalar TReference = state.centreTemperature;
+    if (state.useCellCentre)
+    {
+        TReference += state.gradTMinus & state.tangentialDelta;
+    }
+    else
+    {
+        const scalar rhoMean =
+            max(rho_.dof()[state.cellID].dof()[0], scalar(1e-12));
+        const vector UMean = rhoU_.dof()[state.cellID].dof()[0]/rhoMean;
+        const scalar EMean = thermo_.E().dof()[state.cellID].dof()[0];
+        const scalar heMean = EMean/rhoMean - scalar(0.5)*magSqr(UMean);
+        const scalar TMean =
+            thermo_.calcTemperatureFromRhoHe(state.cellID, rhoMean, heMean);
+        TReference = TMean;
+    }
+    const scalar deltaCoeff = state.useCellCentre
+      ? state.normalDeltaCoeff
+      : max(state.normalDeltaCoeff, scalar(1e-12));
     const scalar valueFraction =
         scalar(1)/(scalar(1) + deltaCoeff*jumpLength(state));
 
-    return valueFraction*Twall + (scalar(1) - valueFraction)*TMean;
+    return valueFraction*Twall + (scalar(1) - valueFraction)*TReference;
 }
 
 

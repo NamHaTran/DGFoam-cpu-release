@@ -64,6 +64,7 @@ updatePrimitiveGradFieldBCValue
     state.faceLocalID = faceLocalID;
     state.localGauss = localGauss;
     state.n = n;
+    setCellCentreState(state);
     state.TBC = TBC;
     state.gradTMinus = gradTMinus;
 

@@ -146,8 +146,9 @@ public:
      * \brief Solve the gas velocity at the wall using a finite difference.
      *
      * \details
-     * Uses snGradU = normalDeltaCoeff*(USlip - UMean), with UMean
-     * reconstructed from the owner-cell conservative means. Slip length,
+     * Uses snGradU = normalDeltaCoeff*(USlip - UReference). With centroid
+     * data, UReference = Ucentre + gradUMinus & tangentialDelta; otherwise
+     * it is reconstructed from the owner-cell conservative means. Slip length,
      * curvature stress and thermal creep use the surface state. Only the
      * tangential velocity slips; the normal velocity follows Uwall.
      *

@@ -123,9 +123,11 @@ public:
      * \brief Solve the gas temperature at the wall using a finite difference.
      *
      * \details
-     * Uses snGradT = normalDeltaCoeff*(TJump - TMean), with TMean
-     * reconstructed from the owner-cell conservative means. Surface
-     * properties and the pressure closure are those of jumpLength(state).
+     * Uses snGradT = normalDeltaCoeff*(TJump - TReference). With centroid
+     * data, TReference = Tcentre + gradTMinus dot tangentialDelta and the
+     * coefficient is the inverse centroid-to-Gauss-point normal distance.
+     * Otherwise TReference is reconstructed from the conservative means.
+     * Surface properties and pressure follow jumpLength(state).
      *
      * \param state Boundary state with a positive normalDeltaCoeff.
      * \param Twall Prescribed wall temperature.

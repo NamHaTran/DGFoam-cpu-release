@@ -95,6 +95,21 @@ struct dgCompressibleBoundaryState
     /// Interior temperature-gradient vector.
     vector gradTMinus;
 
+    /// Use centroid values and Gauss-point non-orthogonal corrections.
+    bool useCellCentre;
+
+    /// Velocity reconstructed at the owner cell centroid.
+    vector centreVelocity;
+
+    /// Temperature reconstructed at the owner cell centroid.
+    scalar centreTemperature;
+
+    /// Pressure reconstructed at the owner cell centroid.
+    scalar centrePressure;
+
+    /// Tangential part of the vector from the centroid to this Gauss point.
+    vector tangentialDelta;
+
     /// Construct an empty, invalid-index boundary state.
     dgCompressibleBoundaryState()
     :
@@ -111,7 +126,12 @@ struct dgCompressibleBoundaryState
         EPlus(Zero),
         TBC(Zero),
         gradUMinus(Zero),
-        gradTMinus(Zero)
+        gradTMinus(Zero),
+        useCellCentre(false),
+        centreVelocity(Zero),
+        centreTemperature(Zero),
+        centrePressure(Zero),
+        tangentialDelta(Zero)
     {}
 };
 
