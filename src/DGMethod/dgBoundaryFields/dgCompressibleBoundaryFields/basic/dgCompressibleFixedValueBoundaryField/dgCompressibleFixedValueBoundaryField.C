@@ -56,7 +56,13 @@ dgCompressibleFixedValueBoundaryField::dgCompressibleFixedValueBoundaryField
     const scalar TValue = dict.get<scalar>("TValue");
     const vector UValue = dict.get<vector>("UValue");
 
-    primitiveToConservative(pValue, TValue, UValue, rhoValue_, rhoUValue_, EValue_);
+    const ConservativeState value = primitiveToConservative
+    (
+        pValue, TValue, UValue
+    );
+    rhoValue_ = value.rho;
+    rhoUValue_ = value.rhoU;
+    EValue_ = value.E;
 }
 
 #include "fixedValueUpdateConservativeFieldStatesI.H"

@@ -77,54 +77,27 @@ public:
     virtual ~dgCompressibleZeroGradientBoundaryField() = default;
 
     /** \brief Remove normal derivatives from the full primitive gradients. */
-    virtual void updatePrimitiveGradientBCValue
+    virtual void evaluateGradientMid
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const tensor& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        tensor& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
+        const BoundaryPoint& point,
+        const GradientInput<tensor>& minus,
+        GradientOutput<tensor>& mid
     ) const override;
 
     /** \brief Remove normal derivatives from symmetric primitive gradients. */
-    virtual void updatePrimitiveGradientBCValue
+    virtual void evaluateGradientMid
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const symmTensor& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        symmTensor& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
+        const BoundaryPoint& point,
+        const GradientInput<symmTensor>& minus,
+        GradientOutput<symmTensor>& mid
     ) const override;
 
     /** \brief Remove normal derivatives from spherical primitive gradients. */
-    virtual void updatePrimitiveGradientBCValue
+    virtual void evaluateGradientMid
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const sphericalTensor& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        sphericalTensor& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
+        const BoundaryPoint& point,
+        const GradientInput<sphericalTensor>& minus,
+        GradientOutput<sphericalTensor>& mid
     ) const override;
 };
 

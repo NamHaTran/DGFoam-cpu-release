@@ -57,15 +57,13 @@ dgCompressiblePressureMachTemperatureBoundaryField
     const scalar TValue = dict.get<scalar>("TValue");
     const vector machValue = dict.get<vector>("MachValue");
 
-    pressureMachTemperatureToConservative
+    const ConservativeState value = pressureMachTemperatureToConservative
     (
-        pValue,
-        TValue,
-        machValue,
-        rhoValue_,
-        rhoUValue_,
-        EValue_
+        pValue, TValue, machValue
     );
+    rhoValue_ = value.rho;
+    rhoUValue_ = value.rhoU;
+    EValue_ = value.E;
 }
 
 #include "compressiblePressureMachTemperatureUpdateConservativeFieldStatesI.H"

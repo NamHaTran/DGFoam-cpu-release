@@ -26,6 +26,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgCompressibleBoundaryThermo.H"
 #include "dgCompressibleIsothermoWallBoundaryField.H"
 #include "dgThermoConservative.H"
 
@@ -84,32 +85,30 @@ void assignIsothermoWallPrimitiveGradient
 }
 
 #define FOAM_ISOTHERMO_WALL_PRIMITIVE_GRADIENT_STATE(Type) \
-void dgCompressibleIsothermoWallBoundaryField::updatePrimitiveGradientGhostState \
+void dgCompressibleIsothermoWallBoundaryField::evaluateGradientGhost \
 ( \
-    const label, const label, const label, const vector& n, \
-    const vector& gradRhoMinus, const Type& gradUMinus, \
-    const vector& gradTMinus, const vector& gradPMinus, \
-    vector& gradRhoPlus, Type& gradUPlus, vector& gradTPlus, vector& gradPPlus \
+    const BoundaryPoint& point, \
+    const GradientInput<Type>& minus, \
+    GradientOutput<Type>& plus \
 ) const \
 { \
     assignIsothermoWallPrimitiveGradient \
     ( \
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
-        gradRhoPlus, gradUPlus, gradTPlus, gradPPlus, true \
+        point.n, minus.rho, minus.U, minus.T, minus.p, \
+        plus.rho, plus.U, plus.T, plus.p, true \
     ); \
 } \
-void dgCompressibleIsothermoWallBoundaryField::updatePrimitiveGradientBCValue \
+void dgCompressibleIsothermoWallBoundaryField::evaluateGradientMid \
 ( \
-    const label, const label, const label, const vector& n, \
-    const vector& gradRhoMinus, const Type& gradUMinus, \
-    const vector& gradTMinus, const vector& gradPMinus, \
-    vector& gradRhoBC, Type& gradUBC, vector& gradTBC, vector& gradPBC \
+    const BoundaryPoint& point, \
+    const GradientInput<Type>& minus, \
+    GradientOutput<Type>& mid \
 ) const \
 { \
     assignIsothermoWallPrimitiveGradient \
     ( \
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
-        gradRhoBC, gradUBC, gradTBC, gradPBC, false \
+        point.n, minus.rho, minus.U, minus.T, minus.p, \
+        mid.rho, mid.U, mid.T, mid.p, false \
     ); \
 }
 

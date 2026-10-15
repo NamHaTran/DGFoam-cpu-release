@@ -180,26 +180,18 @@ dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::inletVelocity
 }
 
 
-void
+dgCompressibleBoundaryField::ConservativeState
 dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateInletState
 (
-    const vector& n,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus
+    const vector& n
 ) const
 {
     const scalar pIn =
         coupledPatchPtr_ ? pressureRatio_*coupledPatchPtr_->pOut() : pIn_;
 
-    primitiveToConservative
+    return primitiveToConservative
     (
-        max(pIn, scalar(SMALL)),
-        Tin_,
-        inletVelocity(n),
-        rhoPlus,
-        rhoUPlus,
-        EPlus
+        max(pIn, scalar(SMALL)), Tin_, inletVelocity(n)
     );
 }
 
@@ -261,38 +253,22 @@ void dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::resolveCoupling
 
 
 void
-dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::updateConservativeFieldStates
+dgCompressibleMachInletKnudsenOutletCouplingBoundaryField::evaluateState
 (
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint& point,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
     if (position_ == "inlet")
     {
-        updateInletState(n, rhoPlus, rhoUPlus, EPlus);
-        rhoBC = rhoPlus;
-        rhoUBC = rhoUPlus;
-        EBC = EPlus;
+        states.plus = updateInletState(point.n);
+        states.mid = states.plus;
         return;
     }
 
-    rhoPlus = rhoMinus;
-    rhoUPlus = rhoUMinus;
-    EPlus = EMinus;
-    rhoBC = rhoPlus;
-    rhoUBC = rhoUPlus;
-    EBC = EPlus;
+    states.plus = minus;
+    states.mid = states.plus;
 }
 
 

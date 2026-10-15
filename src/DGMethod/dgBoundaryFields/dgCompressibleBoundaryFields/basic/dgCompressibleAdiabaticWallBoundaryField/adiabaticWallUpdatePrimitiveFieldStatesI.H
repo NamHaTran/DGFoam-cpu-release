@@ -25,32 +25,30 @@ void assignAdiabaticWallPrimitiveGradient
 }
 
 #define FOAM_ADIABATIC_WALL_PRIMITIVE_GRADIENT_STATE(Type) \
-void dgCompressibleAdiabaticWallBoundaryField::updatePrimitiveGradientGhostState \
+void dgCompressibleAdiabaticWallBoundaryField::evaluateGradientGhost \
 ( \
-    const label, const label, const label, const vector& n, \
-    const vector& gradRhoMinus, const Type& gradUMinus, \
-    const vector& gradTMinus, const vector& gradPMinus, \
-    vector& gradRhoPlus, Type& gradUPlus, vector& gradTPlus, vector& gradPPlus \
+    const BoundaryPoint& point, \
+    const GradientInput<Type>& minus, \
+    GradientOutput<Type>& plus \
 ) const \
 { \
     assignAdiabaticWallPrimitiveGradient \
     ( \
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
-        gradRhoPlus, gradUPlus, gradTPlus, gradPPlus, true \
+        point.n, minus.rho, minus.U, minus.T, minus.p, \
+        plus.rho, plus.U, plus.T, plus.p, true \
     ); \
 } \
-void dgCompressibleAdiabaticWallBoundaryField::updatePrimitiveGradientBCValue \
+void dgCompressibleAdiabaticWallBoundaryField::evaluateGradientMid \
 ( \
-    const label, const label, const label, const vector& n, \
-    const vector& gradRhoMinus, const Type& gradUMinus, \
-    const vector& gradTMinus, const vector& gradPMinus, \
-    vector& gradRhoBC, Type& gradUBC, vector& gradTBC, vector& gradPBC \
+    const BoundaryPoint& point, \
+    const GradientInput<Type>& minus, \
+    GradientOutput<Type>& mid \
 ) const \
 { \
     assignAdiabaticWallPrimitiveGradient \
     ( \
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
-        gradRhoBC, gradUBC, gradTBC, gradPBC, false \
+        point.n, minus.rho, minus.U, minus.T, minus.p, \
+        mid.rho, mid.U, mid.T, mid.p, false \
     ); \
 }
 

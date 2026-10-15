@@ -98,19 +98,15 @@ void assignSymmetryAdditionalField
 /**
  * \brief Set the additional ghost state and the arithmetic middle state.
  */
-void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
+void dgCompressibleSymmetryBoundaryField::evaluateAdditional
 (
-    const word&,
-    const label,
-    const label,
-    const label,
-    const vector& n,
+    const BoundaryPoint& point,
+    const word& fieldName,
     const scalar& minus,
-    scalar& plus,
-    scalar& mid
+    TracePair<scalar> traces
 ) const
 {
-    assignSymmetryAdditionalField(n, minus, plus, mid);
+    assignSymmetryAdditionalField(point.n, minus, traces.plus, traces.mid);
 }
 
 
@@ -175,27 +171,23 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalGradientBCValue
 /**
  * \brief Set the additional ghost state and the arithmetic middle state.
  */
-void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
+void dgCompressibleSymmetryBoundaryField::evaluateAdditional
 (
-    const word&,
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
+    const BoundaryPoint& point,
+    const word& fieldName,
     const vector& minus,
-    vector& plus,
-    vector& mid
+    TracePair<vector> traces
 ) const
 {
-    assignSymmetryAdditionalField(n, minus, plus, mid);
+    assignSymmetryAdditionalField(point.n, minus, traces.plus, traces.mid);
 
     if
     (
         weakEnforce_
-     && useWeakGhostState(n, interiorMomentum(cellID, faceLocalID, localGauss))
+     && useWeakGhostState(point.n, interiorMomentum(point.cellID, point.faceLocalID, point.localGauss))
     )
     {
-        plus = minus - (n & minus)*n;
+        traces.plus = minus - (point.n & minus)*point.n;
     }
 }
 
@@ -203,28 +195,24 @@ void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
 /**
  * \brief Set the additional ghost state and the arithmetic middle state.
  */
-void dgCompressibleSymmetryBoundaryField::updateAdditionalFieldGhostState
+void dgCompressibleSymmetryBoundaryField::evaluateAdditional
 (
-    const word&,
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
+    const BoundaryPoint& point,
+    const word& fieldName,
     const tensor& minus,
-    tensor& plus,
-    tensor& mid
+    TracePair<tensor> traces
 ) const
 {
-    assignSymmetryAdditionalField(n, minus, plus, mid);
+    assignSymmetryAdditionalField(point.n, minus, traces.plus, traces.mid);
 
     if
     (
         weakEnforce_
-     && useWeakGhostState(n, interiorMomentum(cellID, faceLocalID, localGauss))
+     && useWeakGhostState(point.n, interiorMomentum(point.cellID, point.faceLocalID, point.localGauss))
     )
     {
-        const tensor projection(tensor::I - sqr(n));
-        plus = projection & minus & projection;
+        const tensor projection(tensor::I - sqr(point.n));
+        traces.plus = projection & minus & projection;
     }
 }
 

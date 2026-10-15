@@ -30,6 +30,7 @@ License
 #include "dgThermoConservative.H"
 #include "dgField.H"
 #include "GaussField.H"
+#include "dgBoundaryHelper.H"
 
 namespace Foam
 {
@@ -52,42 +53,40 @@ void updatePrimitiveGradientImpl
     faceGaussField<vector>& gradTFace = gradT.faceField();
     faceGaussField<vector>& gradPFace = gradP.faceField();
 
-    for (label faceI = 0; faceI < gradRhoFace.nFaces(); ++faceI)
-    {
-        if (!gradRhoFace.isBoundary(faceI))
+    dgBoundaryHelper::forEachBoundaryPoint
+    (
+        gradRhoFace, cellID, patchToCondition,
+        [&](const dgBoundaryHelper::BoundaryPoint& point, const label conditionI)
         {
-            continue;
-        }
-
-        const label conditionI = patchToCondition[gradRhoFace.getOwnerPatchID(faceI)];
-
-        if (conditionI < 0)
-        {
-            continue;
-        }
-
-        const vector n = gradRhoFace.faces()[faceI]->normal();
-
-        for (label g = 0; g < gradRhoFace.nGaussPerFace(); ++g)
-        {
-            bConditions[conditionI]->updatePrimitiveGradFieldStates
-            (
-                cellID, faceI, g, n,
+            const label faceI = point.faceLocalID;
+            const label g = point.localGauss;
+            const dgBoundaryHelper::PrimitiveGradientInput<GradUType> minus
+            {
                 gradRhoFace.minusValueOnFace(faceI, g),
                 gradUFace.minusValueOnFace(faceI, g),
                 gradTFace.minusValueOnFace(faceI, g),
-                gradPFace.minusValueOnFace(faceI, g),
+                gradPFace.minusValueOnFace(faceI, g)
+            };
+            dgBoundaryHelper::PrimitiveGradientOutput<GradUType> plus
+            {
                 gradRhoFace.plusValueOnFace(faceI, g),
                 gradUFace.plusValueOnFace(faceI, g),
                 gradTFace.plusValueOnFace(faceI, g),
-                gradPFace.plusValueOnFace(faceI, g),
+                gradPFace.plusValueOnFace(faceI, g)
+            };
+            dgBoundaryHelper::PrimitiveGradientOutput<GradUType> mid
+            {
                 gradRhoFace.midValueOnFace(faceI, g),
                 gradUFace.midValueOnFace(faceI, g),
                 gradTFace.midValueOnFace(faceI, g),
                 gradPFace.midValueOnFace(faceI, g)
+            };
+            bConditions[conditionI]->updatePrimitiveGradFieldStates
+            (
+                point, minus, plus, mid
             );
         }
-    }
+    );
 }
 }
 
@@ -359,60 +358,41 @@ void dgCompressibleBoundaryManager::update
     GaussField<vector>& UG
 ) const
 {
-    const label cellID = rhoG.cellID();
-
     faceGaussField<scalar>& rhoFace = rhoG.faceField();
     faceGaussField<vector>& rhoUFace = rhoUG.faceField();
     faceGaussField<scalar>& EFace = EG.faceField();
     faceGaussField<vector>& UFace = UG.faceField();
 
-    for (label faceI = 0; faceI < rhoFace.nFaces(); ++faceI)
-    {
-        if (!rhoFace.isBoundary(faceI))
+    dgBoundaryHelper::forEachBoundaryPoint
+    (
+        rhoFace, rhoG.cellID(), patchToCondition_,
+        [&](const dgBoundaryHelper::BoundaryPoint& point, const label conditionI)
         {
-            continue;
-        }
-
-        const label patchID = rhoFace.getOwnerPatchID(faceI);
-        const label conditionI = patchToCondition_[patchID];
-
-        if (conditionI < 0)
-        {
-            continue;
-        }
-
-        const vector n = rhoFace.faces()[faceI]->normal();
-
-        for (label g = 0; g < rhoFace.nGaussPerFace(); ++g)
-        {
-            const scalar rhoMinus = rhoFace.minusValueOnFace(faceI, g);
-            const vector rhoUMinus = rhoUFace.minusValueOnFace(faceI, g);
-            const scalar EMinus = EFace.minusValueOnFace(faceI, g);
-            UFace.minusValueOnFace(faceI, g) = rhoUMinus/max(rhoMinus, SMALL);
+            const label faceI = point.faceLocalID;
+            const label g = point.localGauss;
+            const dgBoundaryHelper::ConservativeState minus
+            {
+                rhoFace.minusValueOnFace(faceI, g),
+                rhoUFace.minusValueOnFace(faceI, g),
+                EFace.minusValueOnFace(faceI, g)
+            };
+            dgBoundaryHelper::BoundaryStates states{minus, minus};
+            UFace.minusValueOnFace(faceI, g) = minus.velocity(SMALL);
 
             bConditions_[conditionI]->updateConservativeFieldStates
             (
-                cellID,
-                faceI,
-                g,
-                n,
-                rhoMinus,
-                rhoUMinus,
-                EMinus,
-                rhoFace.plusValueOnFace(faceI, g),
-                rhoUFace.plusValueOnFace(faceI, g),
-                EFace.plusValueOnFace(faceI, g),
-                rhoFace.midValueOnFace(faceI, g),
-                rhoUFace.midValueOnFace(faceI, g),
-                EFace.midValueOnFace(faceI, g)
+                point, minus, states
             );
 
-            UFace.plusValueOnFace(faceI, g) =
-                rhoUFace.plusValueOnFace(faceI, g)
-               /rhoFace.plusValueOnFace(faceI, g);
-
+            rhoFace.plusValueOnFace(faceI, g) = states.plus.rho;
+            rhoUFace.plusValueOnFace(faceI, g) = states.plus.rhoU;
+            EFace.plusValueOnFace(faceI, g) = states.plus.E;
+            rhoFace.midValueOnFace(faceI, g) = states.mid.rho;
+            rhoUFace.midValueOnFace(faceI, g) = states.mid.rhoU;
+            EFace.midValueOnFace(faceI, g) = states.mid.E;
+            UFace.plusValueOnFace(faceI, g) = states.plus.rhoU/states.plus.rho;
         }
-    }
+    );
 }
 
 
@@ -426,39 +406,25 @@ static void updateAdditionalBoundaryField
 )
 {
     faceGaussField<Type>& face = field.faceField();
-
-    for (label faceI = 0; faceI < face.nFaces(); ++faceI)
-    {
-        if (!face.isBoundary(faceI))
+    dgBoundaryHelper::forEachBoundaryPoint
+    (
+        face, field.cellID(), patchToCondition,
+        [&](const dgBoundaryHelper::BoundaryPoint& point, const label conditionI)
         {
-            continue;
-        }
-
-        const label patchID = face.getOwnerPatchID(faceI);
-        const label conditionI = patchToCondition[patchID];
-
-        if (conditionI < 0)
-        {
-            continue;
-        }
-
-        const vector n = face.faces()[faceI]->normal();
-
-        for (label g = 0; g < face.nGaussPerFace(); ++g)
-        {
+            const label faceI = point.faceLocalID;
+            const label g = point.localGauss;
             conditions[conditionI]->updateAdditionalFieldStates
             (
-                fieldName,
-                field.cellID(),
-                faceI,
-                g,
-                n,
+                point, fieldName,
                 face.minusValueOnFace(faceI, g),
-                face.plusValueOnFace(faceI, g),
-                face.midValueOnFace(faceI, g)
+                dgBoundaryHelper::BoundaryTracePair<Type>
+                {
+                    face.plusValueOnFace(faceI, g),
+                    face.midValueOnFace(faceI, g)
+                }
             );
         }
-    }
+    );
 }
 
 

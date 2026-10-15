@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressibleFixedValueBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryField.H"
 #include "gpuDgCompressibleBoundaryFieldConfig.H"
 #include "gpuBoundaryConfigWriteContext.H"
@@ -25,23 +26,6 @@ License
 namespace Foam
 {
 
-namespace detail
-{
-
-inline void setGpuFixedValueVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
-
 inline void writeGpuDgCompressibleFixedValueBoundaryFieldContext
 (
     const dictionary& dict,
@@ -50,7 +34,7 @@ inline void writeGpuDgCompressibleFixedValueBoundaryFieldContext
 {
     params.pValue = dict.get<scalar>("pValue");
     params.TValue = dict.get<scalar>("TValue");
-    detail::setGpuFixedValueVector(params.UValue, dict.get<vector>("UValue"));
+    dgBoundaryHelper::packVector(params.UValue, dict.get<vector>("UValue"));
 }
 
 /** Serialize fixed-value parameters and additional-field values. */

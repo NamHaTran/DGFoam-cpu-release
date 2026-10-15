@@ -114,21 +114,12 @@ private:
      * wall-normal derivatives while retaining the unconstrained components.
      */
     template<class GradUType>
-    inline void updatePrimitiveGradFieldBCValue
-    (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const GradUType& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        GradUType& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
-    ) const;
+    inline void evaluateGradientMidImpl
+(
+    const BoundaryPoint& point,
+    const GradientInput<GradUType>& minus,
+    GradientOutput<GradUType>& mid
+) const;
 
 public:
 
@@ -154,86 +145,39 @@ public:
     /**
      * \brief Reflect ghost momentum and rebuild the slip/jump wall state.
      *
-     * \param cellID Owner cell index.
-     * \param faceLocalID Local face index on the owner cell.
-     * \param localGauss Local Gauss-point index on the face.
-     * \param n Outward unit normal of the owner cell.
-     * \param rhoMinus Interior density.
-     * \param rhoUMinus Interior momentum.
-     * \param EMinus Interior total energy.
-     * \param rhoPlus Ghost density.
-     * \param rhoUPlus Ghost momentum.
-     * \param EPlus Ghost total energy.
-     * \param rhoBC Physical middle density.
-     * \param rhoUBC Physical middle momentum.
-     * \param EBC Physical middle total energy.
+     * \param point Boundary addressing and outward unit normal.
+     * \param minus Interior values read at the current evaluation step.
+     * \param states Independent conservative ghost and physical outputs.
      */
-    virtual void updateConservativeFieldStates
+    virtual void evaluateState
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
-        scalar& rhoPlus,
-        vector& rhoUPlus,
-        scalar& EPlus,
-        scalar& rhoBC,
-        vector& rhoUBC,
-        scalar& EBC
+        const BoundaryPoint& point,
+        const ConservativeState& minus,
+        BoundaryStates& states
     ) const override;
 
     /** \brief Correct primitive gradients at the physical wall boundary. */
-    virtual void updatePrimitiveGradientBCValue
+    virtual void evaluateGradientMid
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const tensor& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        tensor& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
+        const BoundaryPoint& point,
+        const GradientInput<tensor>& minus,
+        GradientOutput<tensor>& mid
     ) const override;
 
     /** \brief Correct primitive gradients at the physical wall boundary. */
-    virtual void updatePrimitiveGradientBCValue
+    virtual void evaluateGradientMid
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const symmTensor& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        symmTensor& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
+        const BoundaryPoint& point,
+        const GradientInput<symmTensor>& minus,
+        GradientOutput<symmTensor>& mid
     ) const override;
 
     /** \brief Correct primitive gradients at the physical wall boundary. */
-    virtual void updatePrimitiveGradientBCValue
+    virtual void evaluateGradientMid
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const vector& gradRhoMinus,
-        const sphericalTensor& gradUMinus,
-        const vector& gradTMinus,
-        const vector& gradPMinus,
-        vector& gradRhoBC,
-        sphericalTensor& gradUBC,
-        vector& gradTBC,
-        vector& gradPBC
+        const BoundaryPoint& point,
+        const GradientInput<sphericalTensor>& minus,
+        GradientOutput<sphericalTensor>& mid
     ) const override;
 
     /** \brief Check that the boundary condition is applied on a wall patch. */

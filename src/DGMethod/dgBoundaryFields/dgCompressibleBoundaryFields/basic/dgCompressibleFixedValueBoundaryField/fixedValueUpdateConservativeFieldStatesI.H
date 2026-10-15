@@ -1,24 +1,12 @@
-void dgCompressibleFixedValueBoundaryField::updateConservativeFieldStates
+void dgCompressibleFixedValueBoundaryField::evaluateState
 (
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar,
-    const vector&,
-    const scalar,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint&,
+    const ConservativeState&,
+    BoundaryStates& states
 ) const
 {
-    rhoPlus = rhoValue_;
-    rhoUPlus = rhoUValue_;
-    EPlus = EValue_;
-    rhoBC = rhoPlus;
-    rhoUBC = rhoUPlus;
-    EBC = EPlus;
+    states.plus.rho = rhoValue_;
+    states.plus.rhoU = rhoUValue_;
+    states.plus.E = EValue_;
+    states.mid = states.plus;
 }

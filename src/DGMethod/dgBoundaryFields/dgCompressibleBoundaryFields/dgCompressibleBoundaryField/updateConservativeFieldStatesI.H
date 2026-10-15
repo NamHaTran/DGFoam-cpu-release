@@ -25,7 +25,7 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 File
-    dgCompressibleBoundaryField/updateConservativeFieldStatesI.H
+    dgCompressibleBoundaryField/evaluateStateI.H
 
 Description
     Default conservative ghost-state and boundary-value update.
@@ -38,43 +38,19 @@ Description
  * \details
  * Copies the interior state to both the ghost and physical boundary states.
  *
- * \param cellID Owner cell index.
- * \param faceLocalID Local face index on the owner cell.
- * \param localGauss Local Gauss-point index on the face.
- * \param n Outward unit normal of the owner cell.
- * \param rhoMinus Interior density.
- * \param rhoUMinus Interior momentum.
- * \param EMinus Interior total energy.
- * \param rhoPlus Ghost density.
- * \param rhoUPlus Ghost momentum.
- * \param EPlus Ghost total energy.
- * \param rhoBC Physical boundary density.
- * \param rhoUBC Physical boundary momentum.
- * \param EBC Physical boundary total energy.
+ * \param point Boundary Gauss-point addressing and outward unit normal.
+ * \param minus Interior conservative state.
+ * \param states Independent ghost and physical boundary outputs.
  */
-inline void Foam::dgCompressibleBoundaryField::updateConservativeFieldStates
+inline void Foam::dgCompressibleBoundaryField::evaluateState
 (
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint&,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
-    rhoPlus = rhoMinus;
-    rhoUPlus = rhoUMinus;
-    EPlus = EMinus;
-    rhoBC = rhoMinus;
-    rhoUBC = rhoUMinus;
-    EBC = EMinus;
+    states.plus = minus;
+    states.mid = minus;
 }
 
 // ************************************************************************* //

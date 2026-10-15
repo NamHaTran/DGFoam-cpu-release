@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressibleIsothermoWallBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryField.H"
 #include "gpuBoundaryConfigWriteContext.H"
 #include "messageStream.H"
@@ -25,23 +26,6 @@ License
 namespace Foam
 {
 
-namespace detail
-{
-
-inline void setGpuIsothermoWallVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
-
 inline void writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
 (
     const dictionary& dict,
@@ -51,7 +35,7 @@ inline void writeGpuDgCompressibleIsothermoWallBoundaryFieldContext
 {
     params.Twall = dict.get<scalar>("TValue");
     params.rampTime = dict.lookupOrDefault<scalar>("rampTime", 0);
-    detail::setGpuIsothermoWallVector
+    dgBoundaryHelper::packVector
     (
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)

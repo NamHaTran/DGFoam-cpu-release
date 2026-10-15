@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressiblePressureMachTemperatureBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryField.H"
 #include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
@@ -22,23 +23,6 @@ License
 
 namespace Foam
 {
-
-namespace detail
-{
-
-inline void setGpuPressureMachTemperatureVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
 
 inline void writeGpuDgCompressiblePressureMachTemperatureBoundaryFieldContext
 (
@@ -48,7 +32,7 @@ inline void writeGpuDgCompressiblePressureMachTemperatureBoundaryFieldContext
 {
     params.pValue = dict.get<scalar>("pValue");
     params.TValue = dict.get<scalar>("TValue");
-    detail::setGpuPressureMachTemperatureVector
+    dgBoundaryHelper::packVector
     (
         params.MachValue,
         dict.get<vector>("MachValue")

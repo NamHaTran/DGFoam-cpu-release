@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressibleAdiabaticWallBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryField.H"
 #include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
@@ -22,23 +23,6 @@ License
 
 namespace Foam
 {
-
-namespace detail
-{
-
-inline void setGpuAdiabaticWallVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
 
 inline void writeGpuDgCompressibleAdiabaticWallBoundaryFieldContext
 (
@@ -52,7 +36,7 @@ inline void writeGpuDgCompressibleAdiabaticWallBoundaryFieldContext
         dict.lookupOrDefault<scalar>("weakEnforcementTangentialAngleTolDeg", 5.0);
     params.tangentialMinSpeed =
         dict.lookupOrDefault<scalar>("weakEnforcementTangentialMinSpeed", 1e-6);
-    detail::setGpuAdiabaticWallVector
+    dgBoundaryHelper::packVector
     (
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)

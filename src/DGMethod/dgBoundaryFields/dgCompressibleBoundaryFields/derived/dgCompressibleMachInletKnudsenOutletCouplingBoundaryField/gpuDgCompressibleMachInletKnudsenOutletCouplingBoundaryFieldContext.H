@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryField.H"
 #include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
@@ -23,23 +24,6 @@ License
 
 namespace Foam
 {
-
-namespace detail
-{
-
-inline void setGpuMachInletKnudsenOutletCouplingVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
 
 inline void writeGpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldContext
 (
@@ -67,7 +51,7 @@ inline void writeGpuDgCompressibleMachInletKnudsenOutletCouplingBoundaryFieldCon
 
     if (!params.usePatchNormalDirection)
     {
-        detail::setGpuMachInletKnudsenOutletCouplingVector
+        dgBoundaryHelper::packVector
         (
             params.direction,
             coeff.get<vector>("direction")

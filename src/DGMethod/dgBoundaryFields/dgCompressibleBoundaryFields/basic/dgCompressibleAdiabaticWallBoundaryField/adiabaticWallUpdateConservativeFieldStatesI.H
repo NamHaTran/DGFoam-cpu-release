@@ -1,24 +1,14 @@
-void dgCompressibleAdiabaticWallBoundaryField::updateConservativeFieldStates
+void dgCompressibleAdiabaticWallBoundaryField::evaluateState
 (
-    const label,
-    const label,
-    const label,
-    const vector&,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint&,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
-    rhoPlus = rhoMinus;
-    rhoUPlus = -rhoUMinus;
-    EPlus = EMinus;
-    rhoBC = rhoMinus;
-    rhoUBC = vector::zero;
-    EBC = EMinus;
+    states.plus.rho = minus.rho;
+    states.plus.rhoU = -minus.rhoU;
+    states.plus.E = minus.E;
+    states.mid.rho = minus.rho;
+    states.mid.rhoU = vector::zero;
+    states.mid.E = minus.E;
 }

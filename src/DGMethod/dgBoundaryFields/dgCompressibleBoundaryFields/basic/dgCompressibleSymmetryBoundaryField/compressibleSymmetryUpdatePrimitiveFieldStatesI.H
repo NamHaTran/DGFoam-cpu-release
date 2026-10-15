@@ -155,24 +155,21 @@ void assignSymmetryPrimitiveGradientBCValue
 /**
  * \brief Apply symmetry reflection to the primitive gradients.
  */
-void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
+void dgCompressibleSymmetryBoundaryField::evaluateGradientGhost
 (
-    const label cellID, const label faceLocalID, const label localGauss,
-    const vector& n,
-    const vector& gradRhoMinus, const tensor& gradUMinus,
-    const vector& gradTMinus, const vector& gradPMinus,
-    vector& gradRhoPlus, tensor& gradUPlus,
-    vector& gradTPlus, vector& gradPPlus
+    const BoundaryPoint& point,
+    const GradientInput<tensor>& minus,
+    GradientOutput<tensor>& plus
 ) const
 {
     assignSymmetryPrimitiveGradientGhostState
     (
-        n, weakEnforce_ && useWeakGhostState
+        point.n, weakEnforce_ && useWeakGhostState
         (
-            n, interiorMomentum(cellID, faceLocalID, localGauss)
+            point.n, interiorMomentum(point.cellID, point.faceLocalID, point.localGauss)
         ),
-        gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
-        gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
+        minus.rho, minus.U, minus.T, minus.p,
+        plus.rho, plus.U, plus.T, plus.p
     );
 }
 
@@ -180,24 +177,21 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 /**
  * \brief Apply symmetry reflection to the primitive gradients.
  */
-void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
+void dgCompressibleSymmetryBoundaryField::evaluateGradientGhost
 (
-    const label cellID, const label faceLocalID, const label localGauss,
-    const vector& n,
-    const vector& gradRhoMinus, const symmTensor& gradUMinus,
-    const vector& gradTMinus, const vector& gradPMinus,
-    vector& gradRhoPlus, symmTensor& gradUPlus,
-    vector& gradTPlus, vector& gradPPlus
+    const BoundaryPoint& point,
+    const GradientInput<symmTensor>& minus,
+    GradientOutput<symmTensor>& plus
 ) const
 {
     assignSymmetryPrimitiveGradientGhostState
     (
-        n, weakEnforce_ && useWeakGhostState
+        point.n, weakEnforce_ && useWeakGhostState
         (
-            n, interiorMomentum(cellID, faceLocalID, localGauss)
+            point.n, interiorMomentum(point.cellID, point.faceLocalID, point.localGauss)
         ),
-        gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
-        gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
+        minus.rho, minus.U, minus.T, minus.p,
+        plus.rho, plus.U, plus.T, plus.p
     );
 }
 
@@ -205,19 +199,17 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 /**
  * \brief Apply symmetry reflection to the primitive gradients.
  */
-void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
+void dgCompressibleSymmetryBoundaryField::evaluateGradientGhost
 (
-    const label, const label, const label, const vector& n,
-    const vector& gradRhoMinus, const sphericalTensor& gradUMinus,
-    const vector& gradTMinus, const vector& gradPMinus,
-    vector& gradRhoPlus, sphericalTensor& gradUPlus,
-    vector& gradTPlus, vector& gradPPlus
+    const BoundaryPoint& point,
+    const GradientInput<sphericalTensor>& minus,
+    GradientOutput<sphericalTensor>& plus
 ) const
 {
     assignSymmetryPrimitiveGradientGhostState
     (
-        n, false, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
-        gradRhoPlus, gradUPlus, gradTPlus, gradPPlus
+        point.n, false, minus.rho, minus.U, minus.T, minus.p,
+        plus.rho, plus.U, plus.T, plus.p
     );
 }
 
@@ -225,19 +217,17 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientGhostState
 /**
  * \brief Apply tangential projection to the primitive boundary gradients.
  */
-void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
+void dgCompressibleSymmetryBoundaryField::evaluateGradientMid
 (
-    const label, const label, const label, const vector& n,
-    const vector& gradRhoMinus, const tensor& gradUMinus,
-    const vector& gradTMinus, const vector& gradPMinus,
-    vector& gradRhoBC, tensor& gradUBC,
-    vector& gradTBC, vector& gradPBC
+    const BoundaryPoint& point,
+    const GradientInput<tensor>& minus,
+    GradientOutput<tensor>& mid
 ) const
 {
     assignSymmetryPrimitiveGradientBCValue
     (
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
-        gradRhoBC, gradUBC, gradTBC, gradPBC
+        point.n, minus.rho, minus.U, minus.T, minus.p,
+        mid.rho, mid.U, mid.T, mid.p
     );
 }
 
@@ -245,19 +235,17 @@ void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
 /**
  * \brief Apply tangential projection to the primitive boundary gradients.
  */
-void dgCompressibleSymmetryBoundaryField::updatePrimitiveGradientBCValue
+void dgCompressibleSymmetryBoundaryField::evaluateGradientMid
 (
-    const label, const label, const label, const vector& n,
-    const vector& gradRhoMinus, const symmTensor& gradUMinus,
-    const vector& gradTMinus, const vector& gradPMinus,
-    vector& gradRhoBC, symmTensor& gradUBC,
-    vector& gradTBC, vector& gradPBC
+    const BoundaryPoint& point,
+    const GradientInput<symmTensor>& minus,
+    GradientOutput<symmTensor>& mid
 ) const
 {
     assignSymmetryPrimitiveGradientBCValue
     (
-        n, gradRhoMinus, gradUMinus, gradTMinus, gradPMinus,
-        gradRhoBC, gradUBC, gradTBC, gradPBC
+        point.n, minus.rho, minus.U, minus.T, minus.p,
+        mid.rho, mid.U, mid.T, mid.p
     );
 }
 

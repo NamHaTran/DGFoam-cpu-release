@@ -41,40 +41,30 @@ Description
  * about the physical boundary state before both states are converted to
  * conservative form.
  */
-void dgCompressibleFixedProfileBoundaryField::updateConservativeFieldStates
+void dgCompressibleFixedProfileBoundaryField::evaluateState
 (
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector&,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint& point,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
     const auto& rhoFace =
-        thermo_.rho().gaussFields()[cellID].faceField();
+        thermo_.rho().gaussFields()[point.cellID].faceField();
     const label patchFaceID = dgMesh_.getLocalFaceID
     (
-        rhoFace.globalFaceID(faceLocalID),
+        rhoFace.globalFaceID(point.faceLocalID),
         patch_.index()
     );
 
-    const scalar rhoM = max(rhoMinus, scalar(SMALL));
-    const vector UM = rhoUMinus/rhoM;
-    const scalar heM = EMinus/rhoM - 0.5*magSqr(UM);
-    const scalar pM = thermo_.calcPressureFromRhoHe(cellID, rhoM, heM);
-    const scalar TM = thermo_.calcTemperatureFromRhoHe(cellID, rhoM, heM);
+    const scalar rhoM = max(minus.rho, scalar(SMALL));
+    const vector UM = minus.rhoU/rhoM;
+    const scalar heM = minus.E/rhoM - 0.5*magSqr(UM);
+    const scalar pM = thermo_.calcPressureFromRhoHe(point.cellID, rhoM, heM);
+    const scalar TM = thermo_.calcTemperatureFromRhoHe(point.cellID, rhoM, heM);
 
-    const scalar pBC = hasP_ ? pBC_[patchFaceID][localGauss] : pM;
-    const scalar TBC = hasT_ ? TBC_[patchFaceID][localGauss] : TM;
-    const vector UBC = hasU_ ? UBC_[patchFaceID][localGauss] : UM;
+    const scalar pBC = hasP_ ? pBC_[patchFaceID][point.localGauss] : pM;
+    const scalar TBC = hasT_ ? TBC_[patchFaceID][point.localGauss] : TM;
+    const vector UBC = hasU_ ? UBC_[patchFaceID][point.localGauss] : UM;
 
     scalar pPlus = 2*pBC - pM;
     scalar TPlus = 2*TBC - TM;
@@ -90,25 +80,9 @@ void dgCompressibleFixedProfileBoundaryField::updateConservativeFieldStates
         TPlus = TBC;
     }
 
-    primitiveToConservative
-    (
-        pBC,
-        TBC,
-        UBC,
-        rhoBC,
-        rhoUBC,
-        EBC
-    );
+    states.mid = primitiveToConservative(pBC, TBC, UBC);
 
-    primitiveToConservative
-    (
-        pPlus,
-        TPlus,
-        UPlus,
-        rhoPlus,
-        rhoUPlus,
-        EPlus
-    );
+    states.plus = primitiveToConservative(pPlus, TPlus, UPlus);
 }
 
 // ************************************************************************* //

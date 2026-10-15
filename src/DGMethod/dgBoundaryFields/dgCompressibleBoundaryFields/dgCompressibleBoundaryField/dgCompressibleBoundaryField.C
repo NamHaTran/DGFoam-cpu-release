@@ -27,6 +27,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "dgCompressibleBoundaryField.H"
+#include "dgCompressibleBoundaryThermo.H"
 #include "dgCompressibleBoundaryManager.H"
 #include "dgThermoConservative.H"
 #include "addToRunTimeSelectionTable.H"
@@ -140,40 +141,24 @@ autoPtr<dgCompressibleBoundaryField> dgCompressibleBoundaryField::New
 }
 
 
-void dgCompressibleBoundaryField::primitiveToConservative
+dgCompressibleBoundaryField::ConservativeState
+dgCompressibleBoundaryField::primitiveToConservative
 (
     const scalar p,
     const scalar T,
-    const vector& U,
-    scalar& rho,
-    vector& rhoU,
-    scalar& E
+    const vector& U
 ) const
 {
-    rho  = thermo_.eos().calcRhoFromPT(p, T);
-    rhoU = rho*U;
-
-    const scalar he = thermo_.calcHeFromRhoT(rho, T);
-
-    if (thermo_.heIsInternalEnergy())
-    {
-        E = rho*(he + 0.5*magSqr(U));
-    }
-    else
-    {
-        E = rho*(he + 0.5*magSqr(U)) - p;
-    }
+    return dgBoundaryHelper::fromPTU(thermo_, p, T, U);
 }
 
 
-void dgCompressibleBoundaryField::pressureMachTemperatureToConservative
+dgCompressibleBoundaryField::ConservativeState
+dgCompressibleBoundaryField::pressureMachTemperatureToConservative
 (
     const scalar p,
     const scalar T,
-    const vector& Mach,
-    scalar& rho,
-    vector& rhoU,
-    scalar& E
+    const vector& Mach
 ) const
 {
     const scalar Cp = thermo_.thermo().calcCp(T);
@@ -181,7 +166,7 @@ void dgCompressibleBoundaryField::pressureMachTemperatureToConservative
     const scalar gamma = thermo_.thermo().calcGamma(Cp, Cv);
     const scalar a = thermo_.thermo().calcSpeedOfSound(T, gamma);
 
-    primitiveToConservative(p, T, a*Mach, rho, rhoU, E);
+    return primitiveToConservative(p, T, a*Mach);
 }
 
 
@@ -193,14 +178,7 @@ scalar dgCompressibleBoundaryField::pressureVelocityToConservativeEnergy
 ) const
 {
     const scalar T = thermo_.eos().calcTFromPRho(p, rho);
-    const scalar he = thermo_.calcHeFromRhoT(rho, T);
-
-    if (thermo_.heIsInternalEnergy())
-    {
-        return rho*(he + 0.5*magSqr(U));
-    }
-
-    return rho*(he + 0.5*magSqr(U)) - p;
+    return dgBoundaryHelper::fromRhoTPU(thermo_, rho, T, p, U).E;
 }
 
 

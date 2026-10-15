@@ -36,6 +36,7 @@ Description
 #define Foam_gpuDgCompressibleUSlipTJump_test_BoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryModelManifest.H"
 #include "dgCompressibleBoundaryField.H"
 #include "dgCompressibleUSlipTJump_test_BoundaryField.H"
@@ -48,22 +49,7 @@ Description
 namespace Foam
 {
 
-namespace detail
-{
 
-/** \brief Copy a wall velocity into device parameter storage. */
-inline void setGpuUSlipTJump_test_Vector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
 
 
 /** \brief Read the test boundary dictionary into device parameters. */
@@ -76,7 +62,7 @@ inline void writeGpuDgCompressibleUSlipTJump_test_BoundaryFieldContext
 {
     params.TValue = dict.get<scalar>("TValue");
     params.rampTime = dict.lookupOrDefault<scalar>("rampTime", 0);
-    detail::setGpuUSlipTJump_test_Vector
+    dgBoundaryHelper::packVector
     (
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)

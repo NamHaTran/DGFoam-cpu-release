@@ -26,6 +26,7 @@ License
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgCompressibleBoundaryThermo.H"
 #include "dgCompressibleUSlipTJump_test_BoundaryField.H"
 #include "dgCompressibleTemperatureJumpModel.H"
 #include "dgCompressibleVelocitySlipModel.H"

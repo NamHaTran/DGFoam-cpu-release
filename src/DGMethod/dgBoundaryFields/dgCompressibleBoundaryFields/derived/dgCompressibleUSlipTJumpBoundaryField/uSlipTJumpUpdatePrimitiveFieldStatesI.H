@@ -34,65 +34,56 @@ Description
 
 template<class GradUType>
 inline void dgCompressibleUSlipTJumpBoundaryField::
-updatePrimitiveGradFieldBCValue
+evaluateGradientMidImpl
 (
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const vector& gradRhoMinus,
-    const GradUType& gradUMinus,
-    const vector& gradTMinus,
-    const vector& gradPMinus,
-    vector& gradRhoBC,
-    GradUType& gradUBC,
-    vector& gradTBC,
-    vector& gradPBC
+    const BoundaryPoint& point,
+    const GradientInput<GradUType>& minus,
+    GradientOutput<GradUType>& mid
 ) const
 {
-    gradRhoBC = gradRhoMinus;
-    gradUBC = gradUMinus;
-    gradTBC = gradTMinus;
-    gradPBC = gradPMinus;
+    mid.rho = minus.rho;
+    mid.U = minus.U;
+    mid.T = minus.T;
+    mid.p = minus.p;
 
     const scalar TBC =
-        T_.gaussFields()[cellID]
-            .faceField().midValueOnFace(faceLocalID, localGauss);
+        T_.gaussFields()[point.cellID]
+            .faceField().midValueOnFace(point.faceLocalID, point.localGauss);
 
     dgCompressibleBoundaryState state;
-    state.cellID = cellID;
-    state.faceLocalID = faceLocalID;
-    state.localGauss = localGauss;
-    state.n = n;
+    state.cellID = point.cellID;
+    state.faceLocalID = point.faceLocalID;
+    state.localGauss = point.localGauss;
+    state.n = point.n;
     state.TBC = TBC;
-    state.gradTMinus = gradTMinus;
+    state.gradTMinus = minus.T;
 
     vector correctedGradT;
     if (TJumpModel_->calcGradT(state, TWall_, correctedGradT))
     {
-        gradTBC = correctedGradT;
+        mid.T = correctedGradT;
     }
 
-    state.gradUMinus = tensor(gradUMinus);
-    state.gradTMinus = gradTBC;
+    state.gradUMinus = tensor(minus.U);
+    state.gradTMinus = mid.T;
     const vector UMid =
-        U_.gaussFields()[cellID]
-            .faceField().midValueOnFace(faceLocalID, localGauss);
+        U_.gaussFields()[point.cellID]
+            .faceField().midValueOnFace(point.faceLocalID, point.localGauss);
 
     tensor gradUFull;
     if (USlipModel_->calcGradU(state, UWall_, UMid, gradUFull))
     {
         if constexpr (std::is_same_v<GradUType, tensor>)
         {
-            gradUBC = gradUFull;
+            mid.U = gradUFull;
         }
         else if constexpr (std::is_same_v<GradUType, symmTensor>)
         {
-            gradUBC = symm(gradUFull);
+            mid.U = symm(gradUFull);
         }
         else
         {
-            gradUBC = sph(gradUFull);
+            mid.U = sph(gradUFull);
         }
     }
 }
@@ -100,28 +91,14 @@ updatePrimitiveGradFieldBCValue
 
 #define FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC(Type) \
 void dgCompressibleUSlipTJumpBoundaryField:: \
-updatePrimitiveGradientBCValue \
+evaluateGradientMid \
 ( \
-    const label cellID, \
-    const label faceLocalID, \
-    const label localGauss, \
-    const vector& n, \
-    const vector& gradRhoMinus, \
-    const Type& gradUMinus, \
-    const vector& gradTMinus, \
-    const vector& gradPMinus, \
-    vector& gradRhoBC, \
-    Type& gradUBC, \
-    vector& gradTBC, \
-    vector& gradPBC \
+    const BoundaryPoint& point, \
+    const GradientInput<Type>& minus, \
+    GradientOutput<Type>& mid \
 ) const \
 { \
-    updatePrimitiveGradFieldBCValue \
-    ( \
-        cellID, faceLocalID, localGauss, n, \
-        gradRhoMinus, gradUMinus, gradTMinus, gradPMinus, \
-        gradRhoBC, gradUBC, gradTBC, gradPBC \
-    ); \
+    evaluateGradientMidImpl(point, minus, mid); \
 }
 
 FOAM_U_SLIP_T_JUMP_PRIMITIVE_GRADIENT_BC(tensor)

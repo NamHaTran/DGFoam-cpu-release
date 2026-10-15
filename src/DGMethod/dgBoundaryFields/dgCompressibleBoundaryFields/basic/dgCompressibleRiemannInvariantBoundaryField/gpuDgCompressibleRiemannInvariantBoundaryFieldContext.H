@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressibleRiemannInvariantBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryField.H"
 #include "gpuBoundaryConfigWriteContext.H"
 #include "vector.H"
@@ -23,23 +24,6 @@ License
 
 namespace Foam
 {
-
-namespace detail
-{
-
-inline void setGpuRiemannInvariantVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
 
 inline void writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
 (
@@ -52,7 +36,7 @@ inline void writeGpuDgCompressibleRiemannInvariantBoundaryFieldContext
         dict.found("pInf") ? dict.get<scalar>("pInf") : dict.get<scalar>("pValue");
     params.TInf =
         dict.found("TInf") ? dict.get<scalar>("TInf") : dict.get<scalar>("TValue");
-    detail::setGpuRiemannInvariantVector
+    dgBoundaryHelper::packVector
     (
         params.UInf,
         dict.found("UInf") ? dict.get<vector>("UInf") : dict.get<vector>("UValue")

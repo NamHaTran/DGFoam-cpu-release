@@ -38,31 +38,21 @@ Description
 /**
  * \brief Update conservative ghost and physical boundary states.
  */
-void dgCompressibleSymmetryBoundaryField::updateConservativeFieldStates
+void dgCompressibleSymmetryBoundaryField::evaluateState
 (
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint& point,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
-    rhoPlus  = rhoMinus;
-    rhoUPlus = rhoUMinus
-        - (useWeakGhostState(n, rhoUMinus) ? 1.0 : 2.0)
-            *(n & rhoUMinus)*n;
-    EPlus    = EMinus;
-    rhoBC  = rhoMinus;
-    rhoUBC = rhoUMinus - (n & rhoUMinus)*n;
-    EBC    = EMinus;
+    states.plus.rho  = minus.rho;
+    states.plus.rhoU = minus.rhoU
+        - (useWeakGhostState(point.n, minus.rhoU) ? 1.0 : 2.0)
+            *(point.n & minus.rhoU)*point.n;
+    states.plus.E    = minus.E;
+    states.mid.rho  = minus.rho;
+    states.mid.rhoU = minus.rhoU - (point.n & minus.rhoU)*point.n;
+    states.mid.E    = minus.E;
 }
 
 // ************************************************************************* //

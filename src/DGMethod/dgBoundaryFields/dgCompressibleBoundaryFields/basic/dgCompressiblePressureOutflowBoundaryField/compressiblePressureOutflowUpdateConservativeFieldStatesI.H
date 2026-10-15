@@ -1,52 +1,38 @@
-void dgCompressiblePressureOutflowBoundaryField::updateConservativeFieldStates
+void dgCompressiblePressureOutflowBoundaryField::evaluateState
 (
-    const label cellID,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint& point,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
-    const scalar rhoMinusSafe = max(rhoMinus, scalar(SMALL));
-    const vector UMinus = rhoUMinus/rhoMinusSafe;
+    const scalar rhoMinusSafe = max(minus.rho, scalar(SMALL));
+    const vector UMinus = minus.rhoU/rhoMinusSafe;
     const scalar kMinus = 0.5*magSqr(UMinus);
-    const scalar heMinus = EMinus/rhoMinusSafe - kMinus;
+    const scalar heMinus = minus.E/rhoMinusSafe - kMinus;
     const scalar aMinus =
-        max(thermo_.calcSpeedOfSoundFromRhoHe(cellID, rhoMinusSafe, heMinus), scalar(SMALL));
-    const scalar machMinus = mag(n & UMinus)/aMinus;
+        max(thermo_.calcSpeedOfSoundFromRhoHe(point.cellID, rhoMinusSafe, heMinus), scalar(SMALL));
+    const scalar machMinus = mag(point.n & UMinus)/aMinus;
 
     if (machMinus >= subsonicMachThreshold_)
     {
-        rhoPlus = rhoMinus;
-        rhoUPlus = rhoUMinus;
-        EPlus = EMinus;
-        rhoBC = rhoMinus;
-        rhoUBC = rhoUMinus;
-        EBC = EMinus;
+        states.plus = minus;
+        states.mid = minus;
         return;
     }
 
-    rhoPlus = rhoMinus;
-    rhoUPlus = rhoUMinus;
+    states.plus.rho = minus.rho;
+    states.plus.rhoU = minus.rhoU;
     const scalar pMinus =
-        thermo_.calcPressureFromRhoHe(cellID, rhoMinusSafe, heMinus);
+        thermo_.calcPressureFromRhoHe(point.cellID, rhoMinusSafe, heMinus);
     const scalar pPlus =
         (2*pValue_ - pMinus <= 0) ? pValue_ : (2*pValue_ - pMinus);
-    EPlus = pressureVelocityToConservativeEnergy
+    states.plus.E = pressureVelocityToConservativeEnergy
     (
         pPlus,
         rhoMinusSafe,
         UMinus
     );
-    rhoBC = rhoPlus;
-    rhoUBC = rhoUPlus;
-    EBC = 0.5*(EPlus + EMinus);
+    states.mid.rho = states.plus.rho;
+    states.mid.rhoU = states.plus.rhoU;
+    states.mid.E = 0.5*(states.plus.E + minus.E);
 }

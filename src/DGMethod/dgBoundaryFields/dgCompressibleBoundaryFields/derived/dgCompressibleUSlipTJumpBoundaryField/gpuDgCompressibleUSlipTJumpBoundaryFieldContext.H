@@ -15,6 +15,7 @@ License
 #define Foam_gpuDgCompressibleUSlipTJumpBoundaryFieldContext_H
 
 #include "dictionary.H"
+#include "dgBoundaryConfig.H"
 #include "dgCompressibleBoundaryModelManifest.H"
 #include "dgCompressibleBoundaryField.H"
 #include "dgCompressibleUSlipTJumpBoundaryField.H"
@@ -27,23 +28,6 @@ License
 namespace Foam
 {
 
-namespace detail
-{
-
-inline void setGpuUSlipTJumpVector
-(
-    scalar (&target)[3],
-    const vector& value
-)
-{
-    target[0] = value.x();
-    target[1] = value.y();
-    target[2] = value.z();
-}
-
-} // End namespace detail
-
-
 inline void writeGpuDgCompressibleUSlipTJumpBoundaryFieldContext
 (
     const dictionary& dict,
@@ -53,7 +37,7 @@ inline void writeGpuDgCompressibleUSlipTJumpBoundaryFieldContext
 {
     params.TValue = dict.get<scalar>("TValue");
     params.rampTime = dict.lookupOrDefault<scalar>("rampTime", 0);
-    detail::setGpuUSlipTJumpVector
+    dgBoundaryHelper::packVector
     (
         params.Uwall,
         dict.lookupOrDefault<vector>("Uwall", vector::zero)

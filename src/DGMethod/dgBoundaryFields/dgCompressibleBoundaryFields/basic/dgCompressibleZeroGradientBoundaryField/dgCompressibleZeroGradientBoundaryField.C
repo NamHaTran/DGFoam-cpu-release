@@ -65,81 +65,54 @@ inline vector removeNormalGradient
 
 
 void dgCompressibleZeroGradientBoundaryField::
-updatePrimitiveGradientBCValue
+evaluateGradientMid
 (
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const vector& gradRhoMinus,
-    const tensor& gradUMinus,
-    const vector& gradTMinus,
-    const vector& gradPMinus,
-    vector& gradRhoBC,
-    tensor& gradUBC,
-    vector& gradTBC,
-    vector& gradPBC
+    const BoundaryPoint& point,
+    const GradientInput<tensor>& minus,
+    GradientOutput<tensor>& mid
 ) const
 {
-    gradRhoBC = removeNormalGradient(gradRhoMinus, n);
-    gradUBC = gradUMinus - (gradUMinus & n)*n;
-    gradTBC = removeNormalGradient(gradTMinus, n);
-    gradPBC = removeNormalGradient(gradPMinus, n);
+    mid.rho = removeNormalGradient(minus.rho, point.n);
+    mid.U = minus.U - (minus.U & point.n)*point.n;
+    mid.T = removeNormalGradient(minus.T, point.n);
+    mid.p = removeNormalGradient(minus.p, point.n);
 }
 
 
 void dgCompressibleZeroGradientBoundaryField::
-updatePrimitiveGradientBCValue
+evaluateGradientMid
 (
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const vector& gradRhoMinus,
-    const symmTensor& gradUMinus,
-    const vector& gradTMinus,
-    const vector& gradPMinus,
-    vector& gradRhoBC,
-    symmTensor& gradUBC,
-    vector& gradTBC,
-    vector& gradPBC
+    const BoundaryPoint& point,
+    const GradientInput<symmTensor>& minus,
+    GradientOutput<symmTensor>& mid
 ) const
 {
-    const tensor tangentialProjector = tensor::I - sqr(n);
+    const tensor tangentialProjector = tensor::I - sqr(point.n);
 
-    gradRhoBC = removeNormalGradient(gradRhoMinus, n);
-    gradUBC = symm
+    mid.rho = removeNormalGradient(minus.rho, point.n);
+    mid.U = symm
     (
         tangentialProjector
-      & tensor(gradUMinus)
+      & tensor(minus.U)
       & tangentialProjector
     );
-    gradTBC = removeNormalGradient(gradTMinus, n);
-    gradPBC = removeNormalGradient(gradPMinus, n);
+    mid.T = removeNormalGradient(minus.T, point.n);
+    mid.p = removeNormalGradient(minus.p, point.n);
 }
 
 
 void dgCompressibleZeroGradientBoundaryField::
-updatePrimitiveGradientBCValue
+evaluateGradientMid
 (
-    const label,
-    const label,
-    const label,
-    const vector& n,
-    const vector& gradRhoMinus,
-    const sphericalTensor&,
-    const vector& gradTMinus,
-    const vector& gradPMinus,
-    vector& gradRhoBC,
-    sphericalTensor& gradUBC,
-    vector& gradTBC,
-    vector& gradPBC
+    const BoundaryPoint& point,
+    const GradientInput<sphericalTensor>& minus,
+    GradientOutput<sphericalTensor>& mid
 ) const
 {
-    gradRhoBC = removeNormalGradient(gradRhoMinus, n);
-    gradUBC = sphericalTensor(Zero);
-    gradTBC = removeNormalGradient(gradTMinus, n);
-    gradPBC = removeNormalGradient(gradPMinus, n);
+    mid.rho = removeNormalGradient(minus.rho, point.n);
+    mid.U = sphericalTensor(Zero);
+    mid.T = removeNormalGradient(minus.T, point.n);
+    mid.p = removeNormalGradient(minus.p, point.n);
 }
 
 } // End namespace Foam

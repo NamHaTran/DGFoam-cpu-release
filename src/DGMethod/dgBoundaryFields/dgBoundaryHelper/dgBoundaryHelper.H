@@ -24,146 +24,23 @@ License
     You should have received a copy of the GNU General Public License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
-Description
-    Helper utilities for classification of boundary patches in DG.
-
-SourceFiles
+File
     dgBoundaryHelper.H
 
+Description
+    Umbrella for all boundary helpers in this directory.
+
 \*---------------------------------------------------------------------------*/
 
-#ifndef dgBoundaryHelper_H
-#define dgBoundaryHelper_H
+#ifndef Foam_dgBoundaryHelper_H
+#define Foam_dgBoundaryHelper_H
 
-#include "fvPatch.H"
-
-namespace Foam
-{
-
-/*---------------------------------------------------------------------------*\
-                     Namespace dgBoundaryHelper
-\*---------------------------------------------------------------------------*/
-
-/**
- * \namespace Foam::dgBoundaryHelper
- * \brief Utility functions for DG boundary patch classification.
- *
- * \details
- * This namespace provides a lightweight set of helper functions
- * to classify OpenFOAM boundary patches into logical categories
- * used by the DG framework:
- *  - Interface patches (e.g. processor boundaries)
- *  - General physical boundary patches (walls, inlets, outlets, symmetry)
- *  - Constraint or special patches (e.g. overset, empty)
- *
- * The classification is based solely on the fvPatch type string and is
- * intentionally kept simple and extensible.
- */
-namespace dgBoundaryHelper
-{
-
-//======================================================================//
-//  Interface boundary patches
-//======================================================================//
-
-/**
- * \brief Return true if the patch is treated as an interface patch.
- *
- * Interface patches are used to connect DG cells across
- * processor boundaries or other internal interfaces.
- *
- * \param patch Boundary patch to classify.
- * \return True for DG interface patches.
- */
-inline bool isInterfacePatch(const fvPatch& patch)
-{
-    const word& type = patch.type();
-
-    return
-    (
-        type == "processor"
-    );
-}
-
-
-//======================================================================//
-//  General (physical) boundary patches
-//======================================================================//
-
-/**
- * \brief Return true if the patch is treated as a general physical boundary.
- *
- * General patches represent physical boundaries such as
- * walls, inlets, outlets, and symmetry planes.
- *
- * \param patch Boundary patch to classify.
- * \return True for general physical boundary patches.
- */
-inline bool isGeneralPatch(const fvPatch& patch)
-{
-    const word& type = patch.type();
-
-    return
-    (
-        type == "wall"
-     || type == "patch"          // generic patch (inlet, outlet, etc.)
-     || type == "symmetry"
-     || type == "symmetryPlane"
-    );
-}
-
-
-//======================================================================//
-//  Constraint / special boundary patches
-//======================================================================//
-
-/**
- * \brief Return true if the patch is treated as a constraint or special patch.
- *
- * Constraint patches impose additional topological or
- * numerical constraints, or mark directions that should not receive
- * DG ghost-state updates (for example, overset and empty).
- *
- * \param patch Boundary patch to classify.
- * \return True for constraint or special patches.
- */
-inline bool isConstraintPatch(const fvPatch& patch)
-{
-    const word& type = patch.type();
-
-    return
-    (
-        type == "overset"
-     || type == "empty"
-    );
-}
-
-
-//======================================================================//
-//  Sanity check helpers
-//======================================================================//
-
-/**
- * \brief Return true if the patch type is recognised by the DG framework.
- *
- * Returns true if the patch belongs to any known DG category.
- *
- * \param patch Boundary patch to classify.
- * \return True if the patch belongs to a supported DG category.
- */
-inline bool isKnownPatchType(const fvPatch& patch)
-{
-    return
-    (
-        isGeneralPatch(patch)
-     || isInterfacePatch(patch)
-     || isConstraintPatch(patch)
-    );
-}
-
-} // End namespace dgBoundaryHelper
-
-} // End namespace Foam
+#include "dgBoundaryTrace.H"
+#include "dgCompressibleBoundaryHelper.H"
+#include "dgBoundaryConfig.H"
+#include "dgBoundaryIteration.H"
+#include "dgBoundaryPatchClassification.H"
+#include "dgBoundaryPoint.H"
 
 #endif
 

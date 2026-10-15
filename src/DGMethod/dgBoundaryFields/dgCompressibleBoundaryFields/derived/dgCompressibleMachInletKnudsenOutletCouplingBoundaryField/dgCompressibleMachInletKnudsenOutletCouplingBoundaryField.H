@@ -100,13 +100,7 @@ private:
     vector inletVelocity(const vector& n) const;
 
     /// Fill the conservative inlet ghost state.
-    void updateInletState
-    (
-        const vector& n,
-        scalar& rhoPlus,
-        vector& rhoUPlus,
-        scalar& EPlus
-    ) const;
+    ConservativeState updateInletState(const vector& n) const;
 
 public:
 
@@ -139,21 +133,11 @@ public:
     ) override;
 
     /// Update both conservative states for the coupled inlet or outlet.
-    virtual void updateConservativeFieldStates
+    virtual void evaluateState
     (
-        const label cellID,
-        const label faceLocalID,
-        const label localGauss,
-        const vector& n,
-        const scalar rhoMinus,
-        const vector& rhoUMinus,
-        const scalar EMinus,
-        scalar& rhoPlus,
-        vector& rhoUPlus,
-        scalar& EPlus,
-        scalar& rhoBC,
-        vector& rhoUBC,
-        scalar& EBC
+        const BoundaryPoint& point,
+        const ConservativeState& minus,
+        BoundaryStates& states
     ) const override;
 
     /// Ensure the boundary condition is attached to a generic patch.

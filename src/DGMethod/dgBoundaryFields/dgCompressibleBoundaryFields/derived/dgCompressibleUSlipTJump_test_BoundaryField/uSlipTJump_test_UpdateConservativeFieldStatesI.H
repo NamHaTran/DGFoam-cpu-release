@@ -32,57 +32,40 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
-void dgCompressibleUSlipTJump_test_BoundaryField::updateConservativeFieldStates
+void dgCompressibleUSlipTJump_test_BoundaryField::evaluateState
 (
-    const label cellID,
-    const label faceLocalID,
-    const label localGauss,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint& point,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
-    const auto& TFace = T_.gaussFields()[cellID].faceField();
+    const auto& TFace = T_.gaussFields()[point.cellID].faceField();
     dgCompressibleBoundaryState state;
-    state.cellID = cellID;
-    state.faceLocalID = faceLocalID;
-    state.localGauss = localGauss;
-    state.n = n;
+    state.cellID = point.cellID;
+    state.faceLocalID = point.faceLocalID;
+    state.localGauss = point.localGauss;
+    state.n = point.n;
     setCellCentreState(state);
-    state.rhoMinus = rhoMinus;
-    state.rhoUMinus = rhoUMinus;
-    state.EMinus = EMinus;
-    state.TBC = TFace.midValueOnFace(faceLocalID, localGauss);
-    state.gradUMinus = thermo_.gradU().gaussFields()[cellID]
-        .faceField().minusValueOnFace(faceLocalID, localGauss);
+    state.rhoMinus = minus.rho;
+    state.rhoUMinus = minus.rhoU;
+    state.EMinus = minus.E;
+    state.TBC = TFace.midValueOnFace(point.faceLocalID, point.localGauss);
+    state.gradUMinus = thermo_.gradU().gaussFields()[point.cellID]
+        .faceField().minusValueOnFace(point.faceLocalID, point.localGauss);
     // Use the interior gradient for tangential extrapolation and thermal creep.
-    state.gradTMinus = thermo_.gradT().gaussFields()[cellID]
-        .faceField().minusValueOnFace(faceLocalID, localGauss);
+    state.gradTMinus = thermo_.gradT().gaussFields()[point.cellID]
+        .faceField().minusValueOnFace(point.faceLocalID, point.localGauss);
 
     const scalar TBC = TJumpModel_->calcTJump(state, TWall_);
     state.TBC = TBC;
     const vector UBC = USlipModel_->calcUSlip(state, UWall_);
 
     // Match the original USlipTJump ghost state.
-    const scalar normalMomentum = n & rhoUMinus;
-    rhoPlus = rhoMinus;
-    rhoUPlus = rhoUMinus - scalar(2)*normalMomentum*n;
-    EPlus = EMinus;
+    const scalar normalMomentum = point.n & minus.rhoU;
+    states.plus.rho = minus.rho;
+    states.plus.rhoU = minus.rhoU - scalar(2)*normalMomentum*point.n;
+    states.plus.E = minus.E;
 
     // The physical state is evaluated independently of the conservative mean.
-    rhoBC = rhoMinus;
-    rhoUBC = rhoBC*UBC;
-    const scalar heBC = thermo_.calcHeFromRhoT(rhoBC, TBC);
-    EBC = rhoBC*(heBC + scalar(0.5)*magSqr(UBC));
-    if (!thermo_.heIsInternalEnergy())
-    {
-        EBC -= thermo_.eos().calcPFromRhoT(rhoBC, TBC);
-    }
+    states.mid = dgBoundaryHelper::fromRhoTU(thermo_, minus.rho, TBC, UBC);
 }

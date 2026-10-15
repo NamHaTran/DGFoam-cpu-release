@@ -1,26 +1,16 @@
-void dgCompressibleRiemannInvariantBoundaryField::updateConservativeFieldStates
+void dgCompressibleRiemannInvariantBoundaryField::evaluateState
 (
-    const label cellID,
-    const label,
-    const label,
-    const vector& n,
-    const scalar rhoMinus,
-    const vector& rhoUMinus,
-    const scalar EMinus,
-    scalar& rhoPlus,
-    vector& rhoUPlus,
-    scalar& EPlus,
-    scalar& rhoBC,
-    vector& rhoUBC,
-    scalar& EBC
+    const BoundaryPoint& point,
+    const ConservativeState& minus,
+    BoundaryStates& states
 ) const
 {
     const scalar gammaMinusOne = gammaInf_ - 1.0;
     const scalar gammaInv = 1.0/gammaInf_;
     const scalar gammaMinusOneInv = 1.0/gammaMinusOne;
-    const vector UMinus = rhoUMinus/rhoMinus;
-    const scalar VnMinus = n & UMinus;
-    const scalar VnInf = n & UInf_;
+    const vector UMinus = minus.rhoU/minus.rho;
+    const scalar VnMinus = point.n & UMinus;
+    const scalar VnInf = point.n & UInf_;
     const scalar magUMinus = mag(UMinus);
 
     if
@@ -35,20 +25,16 @@ void dgCompressibleRiemannInvariantBoundaryField::updateConservativeFieldStates
 
         if (cosTheta <= tangentialCosTol)
         {
-            rhoPlus = rhoMinus;
-            rhoUPlus = rhoUMinus;
-            EPlus = EMinus;
-            rhoBC = rhoMinus;
-            rhoUBC = rhoUMinus;
-            EBC = EMinus;
+            states.plus = minus;
+            states.mid = minus;
             return;
         }
     }
 
     const scalar kMinus = 0.5*magSqr(UMinus);
-    const scalar heMinus = EMinus/rhoMinus - kMinus;
-    const scalar pMinus = thermo_.calcPressureFromRhoHe(cellID, rhoMinus, heMinus);
-    const scalar cMinusLocal = sqrt(gammaInf_*pMinus/rhoMinus);
+    const scalar heMinus = minus.E/minus.rho - kMinus;
+    const scalar pMinus = thermo_.calcPressureFromRhoHe(point.cellID, minus.rho, heMinus);
+    const scalar cMinusLocal = sqrt(gammaInf_*pMinus/minus.rho);
     const scalar machMinus = mag(VnMinus)/max(cMinusLocal, SMALL);
     scalar rPlus = Zero;
     scalar rMinus = Zero;
@@ -87,28 +73,28 @@ void dgCompressibleRiemannInvariantBoundaryField::updateConservativeFieldStates
 
     if (VnMinus <= 0.0)
     {
-        UBC = UInf_ + (VnBC - VnInf)*n;
+        UBC = UInf_ + (VnBC - VnInf)*point.n;
         sBC = sInf_;
     }
     else
     {
-        UBC = UMinus + (VnBC - VnMinus)*n;
-        sBC = pMinus/pow(rhoMinus, gammaInf_);
+        UBC = UMinus + (VnBC - VnMinus)*point.n;
+        sBC = pMinus/pow(minus.rho, gammaInf_);
     }
 
-    rhoPlus = pow((cBC*cBC)/(gammaInf_*sBC), gammaMinusOneInv);
-    const scalar pBC = rhoPlus*cBC*cBC*gammaInv;
-    rhoUPlus = rhoPlus*UBC;
+    states.plus.rho = pow((cBC*cBC)/(gammaInf_*sBC), gammaMinusOneInv);
+    const scalar pBC = states.plus.rho*cBC*cBC*gammaInv;
+    states.plus.rhoU = states.plus.rho*UBC;
 
     if (thermo_.heIsInternalEnergy())
     {
-        EPlus = pBC*gammaMinusOneInv + 0.5*rhoPlus*magSqr(UBC);
+        states.plus.E = pBC*gammaMinusOneInv + 0.5*states.plus.rho*magSqr(UBC);
     }
     else
     {
-        EPlus = pBC*gammaMinusOneInv + 0.5*rhoPlus*magSqr(UBC) - pBC;
+        states.plus.E = pBC*gammaMinusOneInv + 0.5*states.plus.rho*magSqr(UBC) - pBC;
     }
-    rhoBC = 0.5*(rhoMinus + rhoPlus);
-    rhoUBC = 0.5*(rhoUMinus + rhoUPlus);
-    EBC = 0.5*(EMinus + EPlus);
+    states.mid.rho = 0.5*(minus.rho + states.plus.rho);
+    states.mid.rhoU = 0.5*(minus.rhoU + states.plus.rhoU);
+    states.mid.E = 0.5*(minus.E + states.plus.E);
 }
