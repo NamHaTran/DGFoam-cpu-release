@@ -32,6 +32,7 @@ License
 #include "mathematicalConstants.H"
 
 #include <cmath>
+#include <limits>
 
 namespace Foam
 {
@@ -85,6 +86,8 @@ dgArtificialDiffusionNonSmooth::dgArtificialDiffusionNonSmooth
     Skappa_(-1.0),
     Kappa_(0.25),
     sensorOffset_(1),
+    sensorRatio_("Amplitude"),
+    hOverP_(mesh.nCells(), Zero),
     diffusiveCFL_(0.25),
     report_(false),
     muAV_
@@ -110,6 +113,35 @@ dgArtificialDiffusionNonSmooth::dgArtificialDiffusionNonSmooth
     pyramidHighModeDof_()
 {
     readCoeffs();
+
+    // Nektar++ VariableConverter::SetElmtMinHP uses the shortest edge.
+    // Cache this static-mesh scale outside the RK-stage coefficient updates.
+    const fvMesh& fvMesh = mesh_.getFvMesh();
+    const labelListList& cellEdges = fvMesh.cellEdges();
+    const edgeList& edges = fvMesh.edges();
+    const pointField& points = fvMesh.points();
+    const scalar p = max(scalar(mesh_.pOrder()), scalar(1));
+
+    forAll(hOverP_, cellI)
+    {
+        scalar h = GREAT;
+        const labelList& edgeIDs = cellEdges[cellI];
+
+        forAll(edgeIDs, edgeI)
+        {
+            const edge& e = edges[edgeIDs[edgeI]];
+            h = min(h, mag(points[e[1]] - points[e[0]]));
+        }
+
+        if (edgeIDs.empty() || !std::isfinite(h) || h <= VSMALL)
+        {
+            FatalErrorInFunction
+                << "Invalid minimum edge length in cell " << cellI
+                << abort(FatalError);
+        }
+
+        hOverP_[cellI] = h/p;
+    }
 
     tetHighModeDof_ =
         highOrderModeIndices
@@ -173,6 +205,7 @@ void dgArtificialDiffusionNonSmooth::readCoeffs()
     Skappa_ = coeffs.lookupOrDefault<scalar>("Skappa", Skappa_);
     Kappa_ = coeffs.lookupOrDefault<scalar>("Kappa", Kappa_);
     sensorOffset_ = coeffs.lookupOrDefault<label>("sensorOffset", sensorOffset_);
+    sensorRatio_ = coeffs.lookupOrDefault<word>("sensorRatio", sensorRatio_);
     diffusiveCFL_ =
         coeffs.lookupOrDefault<scalar>("diffusiveCFL", diffusiveCFL_);
     report_ = coeffs.lookupOrDefault<bool>("report", report_);
@@ -184,14 +217,35 @@ void dgArtificialDiffusionNonSmooth::readCoeffs()
             << nl << exit(FatalIOError);
     }
 
-    if (Kappa_ <= VSMALL)
+    if (sensorRatio_ != "Amplitude" && sensorRatio_ != "Energy")
+    {
+        FatalIOErrorInFunction(coeffs)
+            << "artificialDiffusion/sensorRatio must be Amplitude or Energy."
+            << nl << exit(FatalIOError);
+    }
+
+    if (!std::isfinite(mu0_) || mu0_ < scalar(0))
+    {
+        FatalIOErrorInFunction(coeffs)
+            << "artificialDiffusion/mu0 must be finite and non-negative."
+            << nl << exit(FatalIOError);
+    }
+
+    if (!std::isfinite(Skappa_))
+    {
+        FatalIOErrorInFunction(coeffs)
+            << "artificialDiffusion/Skappa must be finite."
+            << nl << exit(FatalIOError);
+    }
+
+    if (!std::isfinite(Kappa_) || Kappa_ <= VSMALL)
     {
         FatalIOErrorInFunction(coeffs)
             << "artificialDiffusion/Kappa must be positive."
             << nl << exit(FatalIOError);
     }
 
-    if (diffusiveCFL_ <= SMALL)
+    if (!std::isfinite(diffusiveCFL_) || diffusiveCFL_ <= SMALL)
     {
         FatalIOErrorInFunction(coeffs)
             << "artificialDiffusion/diffusiveCFL must be positive."
@@ -312,19 +366,21 @@ scalar dgArtificialDiffusionNonSmooth::densitySensor(const label cellID) const
         denominator += w*sqr(rhoCell[gpI]);
     }
 
-    if (denominator <= VSMALL || numerator <= VSMALL)
+    const scalar sensorFloor = std::numeric_limits<scalar>::epsilon();
+
+    if (denominator <= VSMALL)
     {
-        return std::log10(VSMALL);
+        return std::log10(sensorFloor);
     }
 
-    return std::log10
-    (
-        max
-        (
-            std::sqrt(max(numerator/denominator, scalar(0))),
-            VSMALL
-        )
-    );
+    scalar ratio = max(numerator/denominator, scalar(0));
+
+    if (sensorRatio_ == "Amplitude")
+    {
+        ratio = std::sqrt(ratio);
+    }
+
+    return std::log10(max(ratio, sensorFloor));
 }
 
 
@@ -334,7 +390,8 @@ scalar dgArtificialDiffusionNonSmooth::activation
     const label pOrder
 ) const
 {
-    const scalar order = max(scalar(pOrder), scalar(1));
+    // Match Nektar++ GetSensor: linear elements use the quadratic threshold.
+    const scalar order = max(scalar(pOrder), scalar(2));
     const scalar Skappa = Skappa_ - scalar(4.25)*std::log10(order);
 
     if (logSensor < Skappa - Kappa_)
@@ -357,10 +414,7 @@ scalar dgArtificialDiffusionNonSmooth::activation
 
 scalar dgArtificialDiffusionNonSmooth::hOverP(const label cellID) const
 {
-    const dgGeomCell& cell = *mesh_.cells()[cellID];
-    const scalar p = max(scalar(mesh_.pOrder()), scalar(1));
-
-    return max(cell.cellSize(), VSMALL)/p;
+    return hOverP_[cellID];
 }
 
 
@@ -415,13 +469,19 @@ dgField<scalar>& dgArtificialDiffusionNonSmooth::updateMuAV()
 
     for (label cellI = 0; cellI < mesh_.nCells(); ++cellI)
     {
-        const scalar logSensor = densitySensor(cellI);
-        const scalar chi = activation(logSensor, mesh_.pOrder());
+        // There must be at least one retained modal shell. In particular,
+        // a constant (p=0) density must never activate artificial diffusion.
+        const bool canSense = mesh_.pOrder() >= sensorOffset_;
+        const scalar logSensor = canSense
+          ? densitySensor(cellI)
+          : std::log10(std::numeric_limits<scalar>::epsilon());
+        const scalar chi = canSense
+          ? activation(logSensor, mesh_.pOrder())
+          : scalar(0);
         const scalar mu = chi*mu0_*maxWaveSpeed(cellI)*hOverP(cellI);
 
         setCellMuAV(cellI, mu);
 
-        /*
         if (report_ && chi > scalar(0))
         {
             Info<< "artificialDiffusion NonSmooth: cell " << cellI
@@ -429,7 +489,6 @@ dgField<scalar>& dgArtificialDiffusionNonSmooth::updateMuAV()
                 << " activation=" << chi
                 << " muAV=" << mu << nl;
         }
-        */
     }
 
     for (label cellI = 0; cellI < mesh_.nCells(); ++cellI)
@@ -470,7 +529,28 @@ scalar dgArtificialDiffusionNonSmooth::diffusiveDeltaT(const label cellID) const
         muAVMax = max(muAVMax, mag(muAVCell[gpI]));
     }
 
-    if (muAVMax <= SMALL)
+    // A smooth cell can still receive diffusion through a face shared with
+    // a troubled cell. Include neighbour traces, also across processor faces.
+    const faceGaussField<scalar>& muAVFace =
+        muAV_.gaussFields()[cellID].faceField();
+
+    for (label faceI = 0; faceI < muAVFace.nFaces(); ++faceI)
+    {
+        for (label gpI = 0; gpI < muAVFace.nGaussPerFace(); ++gpI)
+        {
+            muAVMax = max
+            (
+                muAVMax,
+                max
+                (
+                    mag(muAVFace.minusValueOnFace(faceI, gpI)),
+                    mag(muAVFace.plusValueOnFace(faceI, gpI))
+                )
+            );
+        }
+    }
+
+    if (muAVMax <= VSMALL)
     {
         return GREAT;
     }
@@ -495,6 +575,7 @@ void dgArtificialDiffusionNonSmooth::writeInfo(Ostream& os) const
             << "  Skappa       : " << Skappa_ << nl
             << "  Kappa        : " << Kappa_ << nl
             << "  sensorOffset : " << sensorOffset_ << nl
+            << "  sensorRatio  : " << sensorRatio_ << nl
             << "  diffusiveCFL : " << diffusiveCFL_ << nl;
     }
 }

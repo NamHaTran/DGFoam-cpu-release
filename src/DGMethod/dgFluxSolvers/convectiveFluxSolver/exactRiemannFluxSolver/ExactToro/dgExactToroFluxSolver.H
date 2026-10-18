@@ -189,6 +189,9 @@ public:
 
     virtual ~dgExactToroFluxSolver() = default;
 
+    /// Pack the constant heat-capacity ratio and equation type for GPU execution.
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override;
+
     /**
      * \brief Compute scalar-valued fluxes.
      *

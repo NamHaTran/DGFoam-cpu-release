@@ -145,6 +145,9 @@ public:
 
     virtual ~dgRoeFluxSolver() = default;
 
+    /** Pack the constant heat-capacity ratio and equation type for GPU execution. */
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override;
+
     virtual void computeFlux
     (
         const label cellID,

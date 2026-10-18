@@ -1,4 +1,58 @@
+/*---------------------------------------------------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     |
+    \\  /    A nd           | www.openfoam.com
+     \\/     M anipulation  |
+-------------------------------------------------------------------------------
+    Copyright (C) 2015-2024 OpenCFD Ltd.
+    Copyright (C) 2024-2026 Ha Nam Tran
+-------------------------------------------------------------------------------
+License
+    This file is part of DGFoam.
+
+    DGFoam is free software: you can redistribute it and/or modify it
+    under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    DGFoam is distributed in the hope that it will be useful, but WITHOUT
+    ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+    FITNESS FOR A PARTICULAR PURPOSE.  See the GNU General Public License
+    for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
+
+File
+    gpuRoeConfig.H
+
+Description
+    Parameters shared by CPU Roe and its GPU implementation.
+
+\*---------------------------------------------------------------------------*/
+
 #ifndef Foam_gpuRoeConfig_H
 #define Foam_gpuRoeConfig_H
-namespace Foam { struct dgDeviceRoeFluxSolverParams {}; }
+
+#include "scalar.H"
+#include "label.H"
+
+namespace Foam
+{
+
+/** Constant thermodynamic ratio and equation selection uploaded to the GPU. */
+struct dgDeviceRoeFluxSolverParams
+{
+    /** Heat-capacity ratio from the constantCp thermo law. */
+    scalar gamma;
+
+    /** Equation selection for the single-expression launch interface. */
+    label equationType;
+};
+
+} // End namespace Foam
+
 #endif
+
+// ************************************************************************* //

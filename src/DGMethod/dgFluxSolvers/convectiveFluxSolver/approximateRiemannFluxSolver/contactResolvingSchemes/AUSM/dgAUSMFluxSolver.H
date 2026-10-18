@@ -270,6 +270,9 @@ public:
 
     virtual ~dgAUSMFluxSolver() = default;
 
+    /** Pack the selected variant, correction coefficients, and equation for GPU execution. */
+    virtual void packGpuConfig(dgDeviceFluxSolverConfig& config) const override;
+
     /**
      * \brief Compute scalar-valued numerical fluxes.
      *

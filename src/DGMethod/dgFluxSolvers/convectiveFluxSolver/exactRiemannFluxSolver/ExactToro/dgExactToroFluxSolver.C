@@ -390,6 +390,30 @@ void dgExactToroFluxSolver::read(const dictionary&)
 {}
 
 
+void dgExactToroFluxSolver::packGpuConfig
+(
+    dgDeviceFluxSolverConfig& config
+) const
+{
+    // The current GPU thermo interface supports the constantCp law only.
+    // Do not infer gamma from sound speed: that would change real-gas cases.
+    if (thermo_.thermo().type() != "constantCp")
+    {
+        FatalErrorInFunction
+            << "GPU ExactToro requires the constantCp thermo law, but got "
+            << thermo_.thermo().type() << '.' << abort(FatalError);
+    }
+
+    dgFluxSolver::packGpuConfig(config);
+    const scalar Cp = thermo_.thermo().calcCp(scalar(0));
+    const scalar Cv = thermo_.thermo().calcCv(scalar(0));
+    dgDeviceExactToroFluxSolverParams params{};
+    params.gamma = thermo_.thermo().calcGamma(Cp, Cv);
+    params.equationType = static_cast<label>(eqnType_);
+    config.setParams(params);
+}
+
+
 void dgExactToroFluxSolver::calcGamma
 (
     const label cellID,

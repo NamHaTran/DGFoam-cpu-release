@@ -137,6 +137,36 @@ dgAUSMFluxSolver::dgAUSMFluxSolver
 }
 
 
+void dgAUSMFluxSolver::packGpuConfig
+(
+    dgDeviceFluxSolverConfig& config
+) const
+{
+    static_assert
+    (
+        static_cast<label>(variantType::ausm0) == static_cast<label>(dgDeviceAUSMVariant::ausm0)
+     && static_cast<label>(variantType::ausm1) == static_cast<label>(dgDeviceAUSMVariant::ausm1)
+     && static_cast<label>(variantType::ausm2) == static_cast<label>(dgDeviceAUSMVariant::ausm2)
+     && static_cast<label>(variantType::ausm3) == static_cast<label>(dgDeviceAUSMVariant::ausm3),
+        "CPU/GPU AUSM variant IDs must agree"
+    );
+
+    dgFluxSolver::packGpuConfig(config);
+    dgDeviceAUSMFluxSolverParams params{};
+    params.variant = static_cast<label>(variant_);
+    params.beta = beta_;
+    params.alpha = alpha_;
+    params.Kp = Kp_;
+    params.Ku = Ku_;
+    params.sigma = sigma_;
+    params.Mco = Mco_;
+    params.usePressureMachCorrection = usePressureMachCorrection_;
+    params.useVelocityPressureCorrection = useVelocityPressureCorrection_;
+    params.equationType = static_cast<label>(eqnType_);
+    config.setParams(params);
+}
+
+
 void dgAUSMFluxSolver::setVariant(const variantType variant)
 {
     variant_ = variant;

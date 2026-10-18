@@ -82,6 +82,29 @@ void dgRoeFluxSolver::read(const dictionary&)
 {}
 
 
+void dgRoeFluxSolver::packGpuConfig
+(
+    dgDeviceFluxSolverConfig& config
+) const
+{
+    // Upload gamma from the thermo law rather than inferring it from a^2*rho/p.
+    if (thermo_.thermo().type() != "constantCp")
+    {
+        FatalErrorInFunction
+            << "GPU Roe requires the constantCp thermo law, but got "
+            << thermo_.thermo().type() << '.' << abort(FatalError);
+    }
+
+    dgFluxSolver::packGpuConfig(config);
+    const scalar Cp = thermo_.thermo().calcCp(scalar(0));
+    const scalar Cv = thermo_.thermo().calcCv(scalar(0));
+    dgDeviceRoeFluxSolverParams params{};
+    params.gamma = thermo_.thermo().calcGamma(Cp, Cv);
+    params.equationType = static_cast<label>(eqnType_);
+    config.setParams(params);
+}
+
+
 void dgRoeFluxSolver::calcGamma
 (
     const label cellID,

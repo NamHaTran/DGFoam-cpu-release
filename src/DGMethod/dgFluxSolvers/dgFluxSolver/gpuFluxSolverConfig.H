@@ -40,6 +40,9 @@ Description
 #include "gpuCentralConfig.H"
 #include "gpuHLLCConfig.H"
 #include "gpuHLLEConfig.H"
+#include "gpuExactToroConfig.H"
+#include "gpuRoeConfig.H"
+#include "gpuAUSMConfig.H"
 #include "gpuLaxFriedrichsConfig.H"
 
 #include <cstddef>

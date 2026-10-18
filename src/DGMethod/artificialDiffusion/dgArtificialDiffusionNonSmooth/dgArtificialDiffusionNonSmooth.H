@@ -52,6 +52,9 @@ namespace Foam
  * \f]
  *
  * where \f$\chi\f$ is a modal smoothness activation based on the density field.
+ * Here \f$h\f$ is the shortest mesh edge and \f$p\f$ is clamped to at least 1
+ * in the viscosity scale. This is a conservative Laplacian diffusivity, not
+ * a dynamic viscosity added to the molecular viscous stress.
  *
  * Example \c constant/dgOptions syntax:
  *
@@ -64,6 +67,7 @@ namespace Foam
  *     Skappa       -1.0;
  *     Kappa         0.25;
  *     sensorOffset  1;
+ *     sensorRatio   Amplitude;
  *     diffusiveCFL  0.25;
  *     report        false;
  * }
@@ -78,12 +82,16 @@ namespace Foam
  *   Larger values add stronger artificial diffusion in troubled cells.
  * - \c Skappa: Base threshold for the base-10 logarithmic density sensor.
  *   The effective threshold is shifted by polynomial order as
- *   \f$S_\kappa - 4.25\log_{10}(p)\f$.
+ *   \f$S_\kappa - 4.25\log_{10}(\max(p,2))\f$.
  * - \c Kappa: Half-width of the sine activation ramp.  The activation changes
  *   smoothly from 0 to 1 across
  *   \f$[S_\kappa-\kappa, S_\kappa+\kappa]\f$.
  * - \c sensorOffset: Number of highest modal shells included in the density
  *   smoothness sensor.  A value of 1 uses the top shell only.
+ *   The sensor is disabled when \c sensorOffset exceeds the polynomial order.
+ * - \c sensorRatio: \c Amplitude uses the square root of the high-order to
+ *   total L2 energy ratio; \c Energy uses the energy ratio directly.
+ *   Changing this entry generally requires retuning \c Skappa and \c Kappa.
  * - \c diffusiveCFL: CFL coefficient used to estimate the explicit diffusive
  *   time-step restriction from \c muAV.
  * - \c report: Prints per-cell sensor, activation, and \c muAV values for
@@ -127,6 +135,12 @@ class dgArtificialDiffusionNonSmooth
 
         /** \brief Number of top modal shells included in the smoothness sensor. */
         label sensorOffset_;
+
+        /** \brief Modal sensor ratio: \c Amplitude or \c Energy. */
+        word sensorRatio_;
+
+        /** \brief Cached minimum mesh-edge length divided by max(p, 1). */
+        List<scalar> hOverP_;
 
         /** \brief CFL coefficient for artificial-diffusion time-step limits. */
         scalar diffusiveCFL_;
@@ -216,7 +230,8 @@ class dgArtificialDiffusionNonSmooth
          * \brief Return the local length scale divided by polynomial order.
          *
          * \param cellID Local cell index.
-         * \return \f$h/p\f$ scale used by the artificial viscosity formula.
+         * \return Minimum cell-edge length divided by max(p, 1), as used by
+         *         the Nektar++ NonSmooth model.
          */
         scalar hOverP(const label cellID) const;
 
@@ -243,7 +258,8 @@ class dgArtificialDiffusionNonSmooth
          * \brief Read \c artificialDiffusion coefficients from \c dgOptions.
          *
          * Recognized entries are \c enabled, \c type, \c mu0, \c Skappa,
-         * \c Kappa, \c sensorOffset, \c diffusiveCFL, and \c report.
+         * \c Kappa, \c sensorOffset, \c sensorRatio, \c diffusiveCFL, and
+         * \c report.
          */
         void readCoeffs();
 
@@ -315,8 +331,9 @@ public:
         /**
          * \brief Return the explicit diffusive time-step limit for a cell.
          *
-         * Uses the current \c muAV field and the configured \c diffusiveCFL.
-         * Returns \c GREAT when the model is disabled or \c muAV is zero.
+         * Uses the current cell and neighbour-face \c muAV values and the
+         * configured \c diffusiveCFL. Returns \c GREAT when the model is
+         * disabled or all contributing coefficients are zero.
          *
          * \param cellID Local cell index.
          * \return Artificial-diffusion time-step restriction.
