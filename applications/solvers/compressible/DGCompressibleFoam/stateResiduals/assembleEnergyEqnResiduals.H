@@ -72,7 +72,7 @@ if (selfDiff)
 
     const auto totalEDiffFluxExpr =
         (dg::expr(tMDiffFlux()) & dg::expr(UG))
-      - dg::expr(kappaG)*dg::expr(gradTG)
+      - dg::expr(viscousKappaG)*dg::expr(gradTG)
       + dg::expr(tInternalE())*dg::expr(tMDotD());
 
     tEDiffFlux =
@@ -87,7 +87,7 @@ else
 {
     const auto EDiffFluxExpr =
         (dg::expr(tMDiffFlux()) & dg::expr(UG))
-      - dg::expr(kappaG)*dg::expr(gradTG);
+      - dg::expr(viscousKappaG)*dg::expr(gradTG);
 
     tEDiffFlux =
         dg::evaluate<vector>(EDiffFluxExpr, cellI, &dgMesh);

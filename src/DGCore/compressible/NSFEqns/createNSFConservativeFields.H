@@ -14,6 +14,7 @@ dgField<scalar> rho
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimDensity,      // dimensions of the mean field only
     true,           // this field has DOF
     true,           // this field has mean values field declared inside dgField
     true            // this field has fvm field declared inside dgField
@@ -31,6 +32,7 @@ dgField<vector> rhoU
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimDensity*dimVelocity,      // dimensions of the mean field only
     true,           // this field has DOF
     true,           // this field has mean values field declared inside dgField
     true            // this field has fvm field declared inside dgField
@@ -49,6 +51,7 @@ dgField<scalar> E
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimPressure,      // dimensions of the mean field only
     true,           // this field has DOF
     true,           // this field has mean values field declared inside dgField
     true            // this field has fvm field declared inside dgField

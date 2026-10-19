@@ -58,4 +58,8 @@ dgFluxSolvers/convectiveFluxSolver/approximateRiemannFluxSolver/centralSchemes/c
 dgFluxSolvers/convectiveFluxSolver/exactRiemannFluxSolver/ExactToro/dgExactToroFluxSolver.C
 dgFluxSolvers/diffusiveFluxSolver/centralPenalty/dgCentralPenaltyFluxSolver.C
 
+artificialDiffusion/dgArtificialDiffusionPhysical/dgArtificialDiffusionPhysical.C
+artificialDiffusion/dgArtificialDiffusionPhysical/dgPhysicalDiffusionUpdate.C
+artificialDiffusion/dgArtificialDiffusionPhysical/dgPhysicalDiffusionDeltaT.C
+
 LIB = $(DG_LIBBIN)/libDGMethod

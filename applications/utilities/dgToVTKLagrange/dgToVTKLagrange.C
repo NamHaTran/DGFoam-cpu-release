@@ -29,6 +29,7 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgFoamBanner.H"
 #include "fvCFD.H"
 #include "timeSelector.H"
 #include "OSspecific.H"
@@ -79,6 +80,8 @@ using namespace Foam;
  */
 int main(int argc, char *argv[])
 {
+    Foam::argList::noBanner();
+
     timeSelector::addOptions(false, true);
 
     argList::addNote
@@ -117,6 +120,7 @@ int main(int argc, char *argv[])
     );
 
     #include "setRootCase.H"
+    Foam::printDgFoamBanner(args);
     #include "createTime.H"
     #include "createMesh.H"
 

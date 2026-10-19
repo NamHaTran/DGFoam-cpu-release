@@ -29,6 +29,7 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgFoamBanner.H"
 #include "fvCFD.H"
 
 #include "dgField.H"
@@ -129,6 +130,8 @@ using namespace Foam;
 
 int main(int argc, char *argv[])
 {
+    Foam::argList::noBanner();
+
     argList::addNote
     (
         "Generate DG conservative dof0 fields rho/rhoU/E at time 0 "
@@ -136,6 +139,7 @@ int main(int argc, char *argv[])
     );
 
     #include "setRootCase.H"
+    Foam::printDgFoamBanner(args);
     #include "createTime.H"
     #include "createMesh.H"
 

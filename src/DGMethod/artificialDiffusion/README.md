@@ -82,7 +82,9 @@ fluxSchemes
 ```
 
 The coefficient is refreshed for each stage. All cell coefficients are set
-before interpolating face traces, then processor traces are exchanged.
+before assigning face traces directly, then processor traces are exchanged.
+The coefficient field stores Gauss values without modal DoFs; no polynomial
+interpolation or higher-order DoF output is needed.
 Physical boundary traces take the interior coefficient. Conservative states
 and gradients continue to use the solver's existing boundary conditions.
 The local explicit diffusion time-step estimate includes coefficients from
@@ -111,3 +113,6 @@ This is the conservative Laplacian model, separate from Nektar++'s
 `ShockCaptureType Physical` viscosity/stress model. DGFoam uses its existing
 LDG gradient projection and selectable diffusive flux instead of copying
 Nektar++'s diffusion operator.
+
+The optional [Physical/Ducros model](dgArtificialDiffusionPhysical/README.md)
+adds dynamic viscosity through stress and heat flux on both CPU and GPU.

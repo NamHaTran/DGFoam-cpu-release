@@ -43,6 +43,7 @@ SourceFiles
 #define Foam_dgField_H
 
 #include "regIOobject.H"
+#include "dimensionSet.H"
 #include "cellDof.H"
 #include "dofField.H"
 #include "GaussField.H"
@@ -109,6 +110,9 @@ class dgField
         /** \brief Optional persistent cell-average volField owned by this field. */
         mutable autoPtr<GeometricField<Type, fvPatchField, volMesh>> meanFieldPtr_;
 
+        /** \brief Dimensions of mean output only; unused by DG arithmetic. */
+        dimensionSet meanDimensions_;
+
         /** \brief Whether to keep a persistent cell-centre FVM volField. */
         /* bool declareFVMField_; */
 
@@ -145,11 +149,12 @@ class dgField
         ) const;
 
         /**
-         * \brief Update one cell and its physical boundary-face values in a
+         * \brief Update one cell and its boundary-face values in a
          * cell-average volField.
          *
          * Physical boundary-face values are averaged using the face Gauss
-         * weights and surface Jacobian. Processor faces are not modified.
+         * weights and surface Jacobian. Processor faces receive the local
+         * owner-cell mean, including when preparing field output.
          */
         void updateMeanFieldCell
         (
@@ -191,6 +196,28 @@ public:
         (
             const IOobject& io,
             const dgGeomMesh& mesh,
+            bool hasDof = true,
+            bool declareMeanField = false,
+            bool /*declareFVMField*/ = false
+        );
+
+        /**
+         * \brief Construct with dimensions for the mean adapter only.
+         *
+         * DoF backing fields and Gauss values retain their existing numerical
+         * representation. The constructor without dimensions uses dimless.
+         *
+         * \param io OpenFOAM I/O descriptor.
+         * \param mesh DG geometric mesh.
+         * \param meanDimensions Dimensions assigned only to mean volFields.
+         * \param hasDof Allocate DoF storage.
+         * \param declareMeanField Create a persistent mean volField.
+         */
+        dgField
+        (
+            const IOobject& io,
+            const dgGeomMesh& mesh,
+            const dimensionSet& meanDimensions,
             bool hasDof = true,
             bool declareMeanField = false,
             bool /*declareFVMField*/ = false
@@ -297,10 +324,35 @@ public:
             return meanFieldPtr_.valid();
         }
 
+        /** \brief Return the mean adapter name, distinct from the DG object. */
+        inline word meanFieldName() const
+        {
+            return name() + "_Mean";
+        }
+
+        /** \brief Return stored mean dimensions, without affecting DG values. */
+        inline const dimensionSet& meanDimensions() const
+        {
+            return meanDimensions_;
+        }
+
+        /**
+         * \brief Refresh a present mean adapter and exchange coupled patches.
+         *
+         * Call collectively in the same field order on all ranks, outside
+         * cell loops. Physical boundary Gauss values must already be current.
+         */
+        void syncMeanField() const;
+
+        /** \brief Refresh registered mean adapters in sorted field order. */
+        static void syncMeanFields(const objectRegistry& registry);
+
         /**
          * \brief Return the persistent mean volField, updating values first.
          *
          * Fatal error if the field was constructed without declareMeanField.
+         * This is a local refresh; use syncMeanField() collectively before
+         * function objects require coupled-patch values.
          */
         const GeometricField<Type, fvPatchField, volMesh>& meanField() const;
 
@@ -315,6 +367,7 @@ public:
          * \brief Update one persistent mean-field cell if this field owns one.
          *
          * This is a no-op when declareMeanField was false.
+         * Coupled-patch communication is deferred to syncMeanField().
          */
         void updateMeanFieldCellIfPresent(const label cellI) const;
 

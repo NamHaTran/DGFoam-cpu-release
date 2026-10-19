@@ -11,6 +11,7 @@ dgField<scalar> rhos
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimDensity,      // dimensions of the mean field only
     true,
     true
 );

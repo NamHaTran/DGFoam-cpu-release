@@ -8,3 +8,5 @@ dgArtificialDiffusionNonSmooth artificialDiffNonSmooth
     stateFields.primitive.U(),
     stateFields.thermophysical.a()
 );
+
+dgArtificialDiffusionPhysical physicalDiffusion(dgMesh, thermo());

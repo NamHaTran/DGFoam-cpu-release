@@ -46,7 +46,7 @@ dgConvectiveTerm<vector, tensor> MConvTerm
 //
 //     tau_mD = mD (x) U + U (x) mD - 2/3 (mD.U) I.
 const auto tauExpr =
-    dg::expr(muG)
+    dg::expr(viscousMuG)
    *(
         dg::expr(gradUG)
       + dg::T(dg::expr(gradUG))

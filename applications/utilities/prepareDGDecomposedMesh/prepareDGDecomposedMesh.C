@@ -30,6 +30,7 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgFoamBanner.H"
 #include "fvCFD.H"
 #include "polyMesh.H"
 #include "polyBoundaryMeshEntries.H"
@@ -46,8 +47,11 @@ Description
 
 int main(int argc, char *argv[])
 {
+    Foam::argList::noBanner();
+
     argList::noParallel();
     #include "setRootCase.H"
+    Foam::printDgFoamBanner(args);
     #include "createTime.H"
 
     if (runTime.processorCase())

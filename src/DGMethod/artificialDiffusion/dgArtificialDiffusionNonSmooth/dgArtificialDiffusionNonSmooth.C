@@ -101,7 +101,7 @@ dgArtificialDiffusionNonSmooth::dgArtificialDiffusionNonSmooth
             IOobject::AUTO_WRITE
         ),
         mesh,
-        true
+        false
     ),
     tetNDof_(Zero),
     hexNDof_(Zero),
@@ -193,11 +193,18 @@ void dgArtificialDiffusionNonSmooth::readCoeffs()
     enabled_ = coeffs.lookupOrDefault<bool>("enabled", false);
     type_ = coeffs.lookupOrDefault<word>("type", word("NonSmooth"));
 
+    // Physical viscosity has its own model and never adds Laplacian mass diffusion.
+    if (type_ == "Physical")
+    {
+        enabled_ = false;
+        return;
+    }
+
     if (enabled_ && type_ != "NonSmooth")
     {
         FatalIOErrorInFunction(coeffs)
             << "Unsupported artificialDiffusion type '" << type_
-            << "'. Only type 'NonSmooth' is implemented."
+            << "'. Supported types are NonSmooth and Physical."
             << nl << exit(FatalIOError);
     }
 
@@ -440,22 +447,8 @@ void dgArtificialDiffusionNonSmooth::setCellMuAV
     const scalar mu
 )
 {
-    List<scalar>& cellDof = muAV_.dof()[cellID].dof();
-
-    if (cellDof.empty())
-    {
-        FatalErrorInFunction
-            << "muAV field has no DoFs in cell " << cellID << '.'
-            << abort(FatalError);
-    }
-
-    forAll(cellDof, dofI)
-    {
-        cellDof[dofI] = scalar(0);
-    }
-
-    cellDof[0] = mu;
-    muAV_.updateCellDof(cellID);
+    // The coefficient is cellwise constant and owns no polynomial DoFs.
+    muAV_.gaussFields()[cellID].cellField() = mu;
 }
 
 
@@ -493,7 +486,23 @@ dgField<scalar>& dgArtificialDiffusionNonSmooth::updateMuAV()
 
     for (label cellI = 0; cellI < mesh_.nCells(); ++cellI)
     {
-        muAV_.interpolateFromDof(cellI);
+        auto& face = muAV_.gaussFields()[cellI].faceField();
+        const scalar mu = muAV_.gaussFields()[cellI].cellField()[0];
+        for (label f = 0; f < face.nFaces(); ++f)
+        {
+            const dgGeomFace& geometry = *face.faces()[f];
+            const label neighbour = geometry.isBoundary() ? -1
+              : (geometry.ownerId() == cellI
+                ? geometry.neighborId() : geometry.ownerId());
+            const scalar plus = neighbour >= 0
+              ? muAV_.gaussFields()[neighbour].cellField()[0] : mu;
+            for (label gp = 0; gp < face.nGaussPerFace(); ++gp)
+            {
+                face.minusValueOnFace(f,gp) = mu;
+                face.plusValueOnFace(f,gp) = plus;
+                if (geometry.isBoundary()) face.midValueOnFace(f,gp) = mu;
+            }
+        }
     }
 
     muAV_.synch();

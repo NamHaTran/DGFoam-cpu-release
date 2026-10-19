@@ -71,6 +71,7 @@ Description
 
 \*---------------------------------------------------------------------------*/
 
+#include "dgFoamBanner.H"
 #include "DGGenerals.H"
 #include "DGCompressible.H"
 #include "PIDReport.H"
@@ -78,9 +79,12 @@ Description
 
 int main(int argc, char *argv[])
 {
+    Foam::argList::noBanner();
+
     #include "dgPostProcess.H"
 
     #include "setRootCase.H"
+    Foam::printDgFoamBanner(args);
 
     // Build the standard OpenFOAM run-time database:
     // - runTime reads system/controlDict,
@@ -155,6 +159,8 @@ int main(int argc, char *argv[])
             // 4) Apply the explicit stage update to the registered fields.
             #include "advanceStage.H"
         }
+
+        #include "updateMeanFields.H"
 
         if (timeDisc.converged())
         {

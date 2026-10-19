@@ -58,6 +58,20 @@ dgField<Type>::dgField
     bool /*declareFVMField*/
 )
 :
+    dgField(io, mesh, dimless, hasDof, declareMeanField)
+{}
+
+template<class Type>
+dgField<Type>::dgField
+(
+    const IOobject& io,
+    const dgGeomMesh& mesh,
+    const dimensionSet& meanDimensions,
+    bool hasDof,
+    bool declareMeanField,
+    bool /*declareFVMField*/
+)
+:
     regIOobject(io),
     mesh_(mesh),
     hasDof_(hasDof),
@@ -65,6 +79,7 @@ dgField<Type>::dgField
     gaussFields_(),
     declareMeanField_(declareMeanField),
     meanFieldPtr_(nullptr),
+    meanDimensions_(meanDimensions),
     /*
     declareFVMField_(declareFVMField),
     FVMFieldPtr_(nullptr),
@@ -121,14 +136,14 @@ dgField<Type>::dgField
             (
                 IOobject
                 (
-                    io.name() + "_Mean",
+                    meanFieldName(),
                     io.instance(),
                     mesh_.getFvMesh(),
                     IOobject::NO_READ,
                     IOobject::NO_WRITE
                 ),
                 mesh_.getFvMesh(),
-                dimensioned<Type>("zero", dimless, pTraits<Type>::zero)
+                dimensioned<Type>("zero", meanDimensions_, pTraits<Type>::zero)
             )
         );
 
@@ -197,7 +212,7 @@ dgField<Type>::cellAverageVolField() const
                 false
             ),
             mesh_.getFvMesh(),
-            dimensioned<Type>("zero", dimless, pTraits<Type>::zero)
+            dimensioned<Type>("zero", meanDimensions_, pTraits<Type>::zero)
         )
     );
 
@@ -307,12 +322,22 @@ void dgField<Type>::updateMeanFieldCell
 
     for (label localFaceI = 0; localFaceI < faceField.nFaces(); ++localFaceI)
     {
-        if
-        (
-            !faceField.isBoundary(localFaceI)
-         || faceField.isProcessorPatch(localFaceI)
-        )
+        if (!faceField.isBoundary(localFaceI))
         {
+            continue;
+        }
+
+        const label patchI = faceField.getOwnerPatchID(localFaceI);
+        const label patchFaceI = mesh_.getLocalFaceID
+        (
+            faceField.globalFaceID(localFaceI),
+            patchI
+        );
+
+        if (faceField.isProcessorPatch(localFaceI))
+        {
+            // Export the local owner-cell mean on processor boundary faces.
+            avgField.boundaryFieldRef()[patchI][patchFaceI] = avgField[cellI];
             continue;
         }
 
@@ -338,13 +363,6 @@ void dgField<Type>::updateMeanFieldCell
                 << faceField.globalFaceID(localFaceI) << nl
                 << abort(FatalError);
         }
-
-        const label patchI = faceField.getOwnerPatchID(localFaceI);
-        const label patchFaceI = mesh_.getLocalFaceID
-        (
-            faceField.globalFaceID(localFaceI),
-            patchI
-        );
 
         avgField.boundaryFieldRef()[patchI][patchFaceI] =
             faceIntegral/totalFaceWeight;
@@ -411,6 +429,27 @@ void dgField<Type>::updateFVMField() const
     }
 }
 */
+
+template<class Type>
+void dgField<Type>::syncMeanField() const
+{
+    if (meanFieldPtr_.valid())
+    {
+        updateMeanField();
+        // Preserve the physical face averages; only coupled patches evaluate.
+        meanFieldPtr_().boundaryFieldRef().template evaluateCoupled<void>();
+    }
+}
+
+template<class Type>
+void dgField<Type>::syncMeanFields(const objectRegistry& registry)
+{
+    const wordList names(registry.sortedNames<dgField<Type>>());
+    for (const word& fieldName : names)
+    {
+        registry.lookupObject<dgField<Type>>(fieldName).syncMeanField();
+    }
+}
 
 template<class Type>
 void dgField<Type>::updateMeanField() const

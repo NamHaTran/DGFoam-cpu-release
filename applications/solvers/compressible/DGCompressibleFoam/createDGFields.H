@@ -91,3 +91,6 @@ autoPtr<dgCompressibleBoundaryManager> compressibleBC
         dgMesh
     )
 );
+
+// Prepare initial mean adapters, including the -dgPostProcess path.
+#include "updateMeanFields.H"

@@ -18,6 +18,7 @@ dgField<scalar> p
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimPressure,      // dimensions of the mean field only
     false,           // this field doesn't have DOF
     true,            // this field has mean values field declared inside dgField
     true             // this field has FVM values field declared inside dgField
@@ -34,6 +35,7 @@ dgField<scalar> T
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimTemperature,      // dimensions of the mean field only
     false,           // this field doesn't have DOF
     true,            // this field has mean values field declared inside dgField
     true             // this field has FVM values field declared inside dgField
@@ -50,6 +52,7 @@ dgField<vector> U
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimVelocity,      // dimensions of the mean field only
     false,           // this field doesn't have DOF
     true,            // this field has mean values field declared inside dgField
     true             // this field has FVM values field declared inside dgField

@@ -129,3 +129,6 @@ IOdictionary sTransportProps
 
 [[maybe_unused]] const scalar sD =
     sTransportProps.get<scalar>("diffusivity");
+
+// Prepare initial mean adapters, including the -dgPostProcess path.
+#include "updateMeanFields.H"

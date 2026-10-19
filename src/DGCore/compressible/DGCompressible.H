@@ -5,6 +5,7 @@
 #include "dgCompressibleBoundaryManager.H"
 #include "dgFluxSolverManager.H"
 #include "dgArtificialDiffusionNonSmooth.H"
+#include "dgArtificialDiffusionPhysical.H"
 #include "dgThermoConservative.H"
 
 #endif

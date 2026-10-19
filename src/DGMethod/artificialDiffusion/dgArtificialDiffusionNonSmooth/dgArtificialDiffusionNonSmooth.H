@@ -246,8 +246,8 @@ class dgArtificialDiffusionNonSmooth
         /**
          * \brief Store a cellwise-constant artificial viscosity value.
          *
-         * The cell mean mode is assigned \p mu and all higher modes are reset
-         * to zero before refreshing the cell DoF representation.
+         * The cell Gauss values are assigned \p mu directly, without allocating
+         * modal DoFs or performing polynomial interpolation.
          *
          * \param cellID Local cell index.
          * \param mu Artificial viscosity value for the cell.

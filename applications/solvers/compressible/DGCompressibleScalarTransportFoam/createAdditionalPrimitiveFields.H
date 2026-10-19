@@ -11,6 +11,7 @@ dgField<scalar> s
         IOobject::AUTO_WRITE
     ),
     dgMesh,
+    dimless,      // dimensions of the mean field only
     false,
     true
 );
