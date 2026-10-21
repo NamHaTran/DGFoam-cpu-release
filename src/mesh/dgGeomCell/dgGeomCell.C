@@ -254,6 +254,21 @@ Foam::dgGeomCell::dgGeomCell
                 << " at Gauss point " << gp << abort(FatalError);
         }
     }
+
+    // Preserve the quadrature order used by massMatrix(): curved mappings
+    // require the physical Jacobian at each point, not a reference diagonal.
+    massMatrixDiag_.setSize(refCell_->nDof(), Zero);
+    const List<scalar>& weights = refCell_->weights();
+    const List<List<scalar>>& basis = refCell_->basis();
+    forAll(weights, gp)
+    {
+        const scalar quadWeight = weights[gp]*J3D_[gp];
+        forAll(massMatrixDiag_, dofI)
+        {
+            massMatrixDiag_[dofI] +=
+                basis[gp][dofI]*basis[gp][dofI]*quadWeight;
+        }
+    }
 }
 
 Foam::dgGeomCell::~dgGeomCell()

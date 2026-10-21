@@ -367,13 +367,13 @@ void dgMassProjection::solve()
 }
 
 
-void dgMassProjection::solve(const label cellID)
+void dgMassProjection::solve(const label cellID, const bool interpolate)
 {
     validateCellID(cellID);
 
-    solveType<scalar>(cellID);
-    solveType<vector>(cellID);
-    solveType<tensor>(cellID);
+    solveType<scalar>(cellID, interpolate);
+    solveType<vector>(cellID, interpolate);
+    solveType<tensor>(cellID, interpolate);
 }
 
 

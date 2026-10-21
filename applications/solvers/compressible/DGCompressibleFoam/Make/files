@@ -1,3 +1,6 @@
 DGCompressibleFoam.C
+../../../../src/DGCore/compressible/solver/dgCompressibleSystem.C
+../../../../src/DGCore/compressible/solver/dgCompressibleRunControl.C
+solver/dgCompressibleEquations.C
 
 EXE = $(DG_APPBIN)/DGCompressibleFoam

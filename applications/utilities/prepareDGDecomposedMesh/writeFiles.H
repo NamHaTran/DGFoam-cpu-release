@@ -23,8 +23,11 @@ IOobject dgFacePhysicGaussIO
 );
 
 OFstream os1(dgFacePhysicGaussIO.objectPath());
+// Geometry must round-trip independently of the solution writePrecision.
+os1.precision(std::numeric_limits<scalar>::max_digits10);
 dgFacePhysicGaussIO.writeHeader(os1, "vectorListList");
 os1 << dgFacePhysicGauss << nl;
+os1.check("writing dgFacePhysicGauss");
 
 IOobject dgFaceJacobianIO
 (
@@ -36,5 +39,7 @@ IOobject dgFaceJacobianIO
 );
 
 OFstream os2(dgFaceJacobianIO.objectPath());
+os2.precision(std::numeric_limits<scalar>::max_digits10);
 dgFaceJacobianIO.writeHeader(os2, "scalarListList");
 os2 << dgFaceJ2D << nl;
+os2.check("writing dgFaceJacobian");

@@ -1,4 +1,5 @@
 EXE_INC = \
+    -I$(DG_SRC)/DGCore/compressible/solver \
     -I$(DG_SRC)/DGCore/generalHeaders \
     -I$(DG_SRC)/DGCore/compressible \
     -I$(DG_SRC)/DGCore/compressible/generalheaders \

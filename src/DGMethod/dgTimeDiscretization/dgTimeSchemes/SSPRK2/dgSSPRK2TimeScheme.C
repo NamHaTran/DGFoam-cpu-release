@@ -107,15 +107,6 @@ void clearResidualCell
 
 
 template<class Type>
-void syncUpdatedCell(dgField<Type>& U, const label cellID)
-{
-    // Update the Gauss representation after changing the DoFs.
-    U.interpolateFromDof(cellID);
-    U.updateCellDof(cellID);
-}
-
-
-template<class Type>
 void updateSSPRK2Stage
 (
     SSPRK2FieldState<Type>& state,
@@ -152,8 +143,7 @@ void updateSSPRK2Stage
                     UOldCellDof[dofI] + dt*(R1[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
-            copyCell(state.UStage1(), U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -170,7 +160,7 @@ void updateSSPRK2Stage
                   + 0.5*(U1CellDof[dofI] + dt*(R2[dofI]/massDiag[dofI]));
             }
 
-            syncUpdatedCell(U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 

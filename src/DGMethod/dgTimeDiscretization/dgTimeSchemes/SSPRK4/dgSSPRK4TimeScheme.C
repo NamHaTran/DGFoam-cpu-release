@@ -61,15 +61,6 @@ void copyCell(dgField<Type>& dst, const dgField<Type>& src, const label cellID)
 
 
 template<class Type>
-void syncUpdatedCell(dgField<Type>& U, const label cellID)
-{
-    // Update the Gauss representation after changing the DoFs.
-    U.interpolateFromDof(cellID);
-    U.updateCellDof(cellID);
-}
-
-
-template<class Type>
 void saveOldCell(SSPRK4FieldState<Type>& state, const label cellID)
 {
     copyCell(state.UOld(), state.U(), cellID);
@@ -161,8 +152,7 @@ void updateSSPRK4Stage
                     U0[dofI] + 0.391752226571890*dt*(R0[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
-            copyCell(state.UStage(0), U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -180,8 +170,7 @@ void updateSSPRK4Stage
                   + 0.368410593050371*dt*(R1[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
-            copyCell(state.UStage(1), U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -199,8 +188,7 @@ void updateSSPRK4Stage
                   + 0.251891774247377*dt*(R2[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
-            copyCell(state.UStage(2), U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -218,8 +206,7 @@ void updateSSPRK4Stage
                   + 0.544974750228521*dt*(R3[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
-            copyCell(state.UStage(3), U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -242,7 +229,7 @@ void updateSSPRK4Stage
                   + 0.226007483236906*dt*(R4[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 

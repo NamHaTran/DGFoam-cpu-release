@@ -283,7 +283,8 @@ void dgMassProjection::solveFieldCell
 (
     dgField<Type>& field,
     const List<List<Type>>& R,
-    const label cellID
+    const label cellID,
+    const bool interpolate
 ) const
 {
     validateCellID(cellID);
@@ -307,7 +308,7 @@ void dgMassProjection::solveFieldCell
 
     List<Type>& cellDof = field.dof()[cellID].dof();
     const List<Type>& cellResidual = R[cellID];
-    const List<scalar> massDiag(mesh_.cells()[cellID]->massMatrixDiag());
+    const List<scalar>& massDiag = mesh_.cells()[cellID]->massMatrixDiag();
 
     if
     (
@@ -337,7 +338,10 @@ void dgMassProjection::solveFieldCell
         cellDof[dofI] = cellResidual[dofI]/massDiag[dofI];
     }
 
-    field.interpolateFromDof(cellID);
+    if (interpolate)
+    {
+        field.interpolateFromDof(cellID);
+    }
     field.updateCellDof(cellID);
 }
 
@@ -357,14 +361,21 @@ void dgMassProjection::solveField
 
 
 template<class Type>
-void dgMassProjection::solveType(const label cellID) const
+void dgMassProjection::solveType
+(
+    const label cellID,
+    const bool interpolate
+) const
 {
     const auto& fieldPtrs = fields<Type>();
     const auto& fieldResiduals = residuals<Type>();
 
     forAll(fieldPtrs, fieldI)
     {
-        solveFieldCell(*fieldPtrs[fieldI], fieldResiduals[fieldI], cellID);
+        solveFieldCell
+        (
+            *fieldPtrs[fieldI], fieldResiduals[fieldI], cellID, interpolate
+        );
     }
 }
 

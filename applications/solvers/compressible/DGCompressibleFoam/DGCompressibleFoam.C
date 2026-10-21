@@ -25,176 +25,102 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Description
-    Density-based DG solver for the compressible Navier-Stokes-Fourier
-    equations.
+    Density-based CPU DG solver for the compressible Navier-Stokes-Fourier
+    equations. Field construction retains the OpenFOAM registry lifecycle;
+    system, stage and equation interfaces coordinate the numerical workflow.
 
-    The solver advances the conservative variables
-
-        rho, rhoU, E
-
-    and assembles the mass, momentum, and total-energy conservation laws with
-    convective fluxes, Newtonian viscous stress, and Fourier heat conduction.
-    LDG auxiliary equations project the conservative gradients needed to
-    reconstruct grad(U), grad(T), and other thermo gradients before the
-    diffusive residual is assembled.
-
-    Tutorial execution flow:
-    1. Build the OpenFOAM time database and fvMesh.
-    2. Wrap the fvMesh into a dgGeomMesh that stores DG geometry/basis data.
-    3. Create conservative and primitive DG fields plus the thermo model.
-    4. Create flux-solver and time-discretization managers from dgSchemes.
-    5. For each physical time step:
-       - compute a global explicit deltaT from the current DG state,
-       - iterate over RK/Euler stages managed by dgTimeDiscretization,
-       - prepare stage input states and boundary data,
-       - project LDG auxiliary gradients for viscous/thermal terms,
-       - assemble cell-local DG residuals for mass, momentum, and energy,
-       - advance the registered conservative fields.
-    6. Write the updated state and proceed to the next physical step.
-
-    Core dgFoam ideas used by this tutorial:
-    - dgGeomMesh extends fvMesh with DG geometry, quadrature, basis, and
-      cell/face connectivity.
-    - dgField stores one DG variable over the whole mesh, while each cell owns
-      a GaussField that bundles interior and face Gauss-point values.
-    - cellGaussField, faceGaussField, and boundaryGaussField behave much like
-      scalar/vector/tensor containers, so many expressions can be written in a
-      compact pointwise algebra style.
-    - dgConvectiveTerm assembles convective DG operators with the selected
-      numerical flux.
-    - dgDiffusiveTerm assembles the central diffusive DG operators for
-      viscous stress and heat conduction.
-    - auxEqnResidual and dgMassProjection solve the LDG auxiliary gradient
-      blocks used by the Navier-Stokes-Fourier closure.
-    - dgTimeDiscretization drives the explicit stage loop and updates the
-      registered conservative fields using the selected time scheme.
+    The time-dependent unknowns are rho, rhoU and E, where E is total energy
+    per unit volume. U, T and p are reconstructed from this conservative
+    state. Equation definitions remain in solveAuxiliaryEqn.H and
+    stateResiduals/; see README.md for the mathematical conventions.
 
 \*---------------------------------------------------------------------------*/
 
 #include "dgFoamBanner.H"
 #include "DGGenerals.H"
 #include "DGCompressible.H"
-#include "PIDReport.H"
+#include "dgCompressibleRunControl.H"
+#include "dgCompressibleSystem.H"
+#include "dgCompressibleStage.H"
+#include "solver/dgCompressibleEquations.H"
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 int main(int argc, char *argv[])
 {
     Foam::argList::noBanner();
 
+    // Enable the DG post-processing path before normal case initialization.
     #include "dgPostProcess.H"
 
     #include "setRootCase.H"
     Foam::printDgFoamBanner(args);
 
-    // Build the standard OpenFOAM run-time database:
-    // - runTime reads system/controlDict,
-    // - mesh reads the polyMesh and creates the underlying fvMesh.
+    // Read the case time controls and finite-volume mesh. The gravity field
+    // supplies the momentum/energy source terms, including the zero-g case.
     #include "createTime.H"
     #include "createMesh.H"
     #include "readGravitationalAcceleration.H"
 
-    // Build the DG-specific geometric layer on top of fvMesh. This is the
-    // core geometry/data structure used throughout the solver: it provides
-    // per-cell basis data, Gauss points, Jacobians, face connectivity, and
-    // other DG geometric information needed for interpolation, integration,
-    // flux assembly, and also the time-step estimate.
+    // Add DG basis functions, quadrature and cell/face geometry to the mesh.
     #include "createDGMesh.H"
 
-    // Create the DG solution fields and thermo model. The conservative
-    // variables are the primary unknowns advanced by the time integrator,
-    // while primitive/transport fields are reconstructed from them and used
-    // to build fluxes and boundary states in a more natural form.
+    // Create conservative DoFs, derived Gauss fields, thermo and physical BCs.
+    // Gauss values are evaluations of the DG polynomial, not separate RK
+    // unknowns; flux expressions read them after the state is reconstructed.
     #include "createDGFields.H"
 
-    // Read dgSchemes and construct the two runtime "engines":
-    // - dgFluxSolverManager selects numerical fluxes for each PDE term,
-    // - dgTimeDiscretization manages stage looping and residual updates.
-    #include "readSolverSettings.H"
-
-    // Estimate the stable explicit time step before the first stage. This is
-    // especially important for pseudo-LTS because the per-cell increments are
-    // derived from the same calculation.
-    #include "calculateDeltaT.H"
-
-    PIDReport pidReport
+    // Bind the fields/models to the shared CPU workflow. The system provides
+    // flux selection, time integration, gradient projection and limiters;
+    // the application equations below retain the actual PDE definitions.
+    dgCompressibleSystem system
     (
-        runTime, dgMesh, "DGCompressibleFoam", timeDisc.schemeType(),
-        timeDisc.nStages()
+        runTime, mesh, dgMesh, stateFields, thermo(), compressibleBC(), g
     );
+    dgCompressibleStage stage(system);
+    dgCompressibleEquations equations(system);
 
-    // Each outer iteration is one physical time step.
-    while (runTime.run())
+    // With adaptive stepping or LTS, estimate the first step from the initial
+    // state. Fixed-step runs retain the deltaT read from controlDict.
+    stage.updateDeltaT(equations);
+
+    // Run control handles time advancement, residual reporting and output.
+    // It does not define any flux or source term of the PDE system.
+    dgCompressibleRunControl control(system, "DGCompressibleFoam");
+
+    // One outer iteration is a physical step, or a pseudo-time iteration for
+    // local time stepping. The inner loop visits the configured RK stages.
+    while (control.loop())
     {
-        pidReport.beginStep();
-        timeDisc.residualMonitor().setHistoryEnabled(!pidReport.quiet());
-        ++runTime;
-
-        if (!pidReport.quiet())
+        while (control.nextStage())
         {
-            Info<< "Time = " << runTime.timeName() << nl
-                << "deltaT = " << runTime.deltaTValue() << nl << endl;
+            // Start from synchronized stage data: clear residuals, impose
+            // physical boundary states and reset cached numerical fluxes.
+            stage.prepare(equations);
+
+            // Project grad(rho/rhoU/E), then reconstruct grad(U/T/p) needed
+            // by the viscous, thermal and optional self-diffusion fluxes.
+            equations.updateGradients();
+
+            // Assemble M*dQ/dt = R from volume, surface and source integrals.
+            // This fills residual buffers; it does not advance the solution.
+            equations.assembleResiduals();
+
+            // If the convergence criterion is met, keep the evaluated state
+            // and let finishStep write it without another RK update.
+            if (control.updateResiduals()) break;
+
+            // Update all-cell DoFs, then all-cell Gauss/RK history, then
+            // limit and reconstruct thermo. Keeping the all-cell passes
+            // separate prevents face interpolation from using old neighbours.
+            stage.advance(equations);
         }
 
-        // The inner loop walks through explicit RK/Euler stages.
-        // dgTimeDiscretization::loop() updates its internal stage index and
-        // tells the solver when the current physical step is complete.
-        while (timeDisc.loop())
-        {
-            // 1) Synchronize stage input fields and impose BCs.
-            #include "prepareStageFields.H"
-
-            // 2) Project conservative gradients and rebuild gradient-derived
-            //    primitive/thermo data for this stage.
-            #include "solveAuxiliaryEqn.H"
-
-            // 3) Assemble the semi-discrete DG residual for this stage.
-            //    This is where dgFoam feels most mathematical: Gauss fields
-            //    support pointwise +, -, *, / just like ordinary values.
-            #include "stateResiduals/assembleStageResiduals.H"
-
-            timeDisc.updateResiduals();
-            if (!pidReport.quiet()) timeDisc.writeResiduals(Info);
-            if (timeDisc.converged()) break;
-
-            // 4) Apply the explicit stage update to the registered fields.
-            #include "advanceStage.H"
-        }
-
-        #include "updateMeanFields.H"
-
-        if (timeDisc.converged())
-        {
-            pidReport.finalize();
-            Info<< "DG solution converged; writing final state and stopping"
-                << nl;
-            if (!runTime.writeAndEnd())
-            {
-                FatalErrorInFunction << "Failed to write converged solution"
-                    << exit(FatalError);
-            }
-            continue;
-        }
-
-        // Clear stage bookkeeping so the next physical step starts from
-        // stage 0 with fresh residual storage.
-        timeDisc.reset();
-
-        // Estimate the stable explicit time step from the current state
-        // before incrementing the OpenFOAM time database.
-        #include "calculateDeltaT.H"
-
-        pidReport.endStep();
-
-        if (!pidReport.quiet())
-        {
-            runTime.write();
-            runTime.printExecutionTime(Info);
-        }
+        // Refresh output fields, handle convergence, and otherwise reset
+        // stage bookkeeping, choose the next deltaT and write when enabled.
+        control.finishStep(stage, equations);
     }
-
-    pidReport.finalize();
-
-    Info<< "End\n" << endl;
+    // Complete the run reports after the time loop has ended.
+    control.finalize();
 
     return 0;
 }

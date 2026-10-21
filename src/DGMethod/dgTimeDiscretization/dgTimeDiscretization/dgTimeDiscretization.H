@@ -68,7 +68,9 @@ class Ostream;
  * This class owns the runtime-selected concrete \c dgTimeScheme and exposes a
  * uniform driver interface to the solver. The stage loop is advanced through
  * \c loop(), residuals are accumulated through \c addResidual(), and the
- * per-cell explicit update is applied through \c updateStage().
+ * per-cell DoF update is applied through \c updateStage(). A second pass with
+ * \c saveStageFields() rebuilds Gauss values from the complete stage state
+ * and stores any intermediate fields before limiting.
  *
  * At the semi-discrete level, the solver advances
  *
@@ -438,13 +440,26 @@ public:
         }
 
         /**
-         * \brief Save the current intermediate stage state of one cell.
+         * \brief Interpolate and save the updated stage state of one cell.
+         *
+         * Call only after updateStage() has updated the DoFs of every local
+         * cell. Rebuilding traces in this second pass ensures that neighbour
+         * DoFs belong to the same stage. Complete this pass before limiting.
          *
          * \param cellID Local DG cell index
          */
         inline void saveStageFields(const label cellID)
         {
-            timeScheme_().saveStageFields(cellID);
+            dgTimeScheme& scheme = timeScheme_();
+            for (const word& name : scheme.scalarFieldNames())
+            {
+                scheme.scalarField(name).interpolateFromDof(cellID);
+            }
+            for (const word& name : scheme.vectorFieldNames())
+            {
+                scheme.vectorField(name).interpolateFromDof(cellID);
+            }
+            scheme.saveStageFields(cellID);
         }
 
         /**
@@ -474,10 +489,11 @@ public:
         }
 
         /**
-         * \brief Apply one stage update to a single cell with an explicit time-step.
+         * \brief Update one cell's stage DoFs with an explicit time-step.
          *
          * On the last stage, this also finalizes the physical time step of the
-         * given cell.
+         * given cell. After updating all cells, call saveStageFields() for
+         * every cell before using Gauss values or applying limiters.
          *
          * \param cellID Local DG cell index
          * \param dt Physical time-step size

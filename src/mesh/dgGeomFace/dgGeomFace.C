@@ -151,6 +151,8 @@ Foam::dgGeomFace::dgGeomFace(const dgGeomFace& other)
     gaussPointsNeighbor_(other.gaussPointsNeighbor_),
     centreEtaOwner_(other.centreEtaOwner_),
     centreEtaNeighbor_(other.centreEtaNeighbor_),
+    centreBasisOwner_(other.centreBasisOwner_),
+    centreBasisNeighbor_(other.centreBasisNeighbor_),
     ownerBasisData_(other.ownerBasisData_),
     neighborBasisData_(other.neighborBasisData_),
     J2D_(other.J2D_),
@@ -237,6 +239,8 @@ Foam::dgGeomFace& Foam::dgGeomFace::operator=(const dgGeomFace& other)
         gaussPointsNeighbor_ = other.gaussPointsNeighbor_;
         centreEtaOwner_    = other.centreEtaOwner_;
         centreEtaNeighbor_ = other.centreEtaNeighbor_;
+        centreBasisOwner_ = other.centreBasisOwner_;
+        centreBasisNeighbor_ = other.centreBasisNeighbor_;
         type_             = other.type_;
         ownerBasisData_   = other.ownerBasisData_;
         neighborBasisData_ = other.neighborBasisData_;
@@ -610,11 +614,20 @@ void Foam::dgGeomFace::computeBasisAndDerivatives()
 {
     // Calculate basis functions and derivatives for both owner and neighbor
     ownerBasisData_ = refFace_->computeBasisAndDerivatives(gaussPointsOwner_, ownerCellType_);
+    centreBasisOwner_ = refFace_->computeBasisAndDerivatives
+    (
+        List<vector>(1, centreEtaOwner_), ownerCellType_
+    ).basis[0];
+    centreBasisNeighbor_.clear();
 
     // Only compute neighbor if it exists
     if (neighborPos_ != dgFacePosition::NONE)
     {
         neighborBasisData_ = refFace_->computeBasisAndDerivatives(gaussPointsNeighbor_, neighborCellType_);
+        centreBasisNeighbor_ = refFace_->computeBasisAndDerivatives
+        (
+            List<vector>(1, centreEtaNeighbor_), neighborCellType_
+        ).basis[0];
     }
 }
 

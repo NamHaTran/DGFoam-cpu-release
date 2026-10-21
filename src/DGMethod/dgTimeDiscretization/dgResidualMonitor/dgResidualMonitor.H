@@ -62,7 +62,7 @@ class dgResidualMonitor
     /** Runtime used for sample labels and persistent monitor state. */
     Time& runTime_;
 
-    /** Per-field normalized tolerances from system/dgSolution. */
+    /** Scalar or per-component vector tolerances from system/dgSolution. */
     dictionary tolerances_;
 
     /** Restart data written with the registered solution fields. */
@@ -104,7 +104,7 @@ public:
 
     /**
      * \brief Consume one globally reduced stage-zero residual sample.
-     * \param names Expanded component names, such as rhoUx
+     * \param names Scalar field names or vector names expanded with x, y, z
      * \param fields Original field names used for tolerance lookup
      * \param absolute Mass-weighted RMS residuals over the entire domain
      */

@@ -29,13 +29,15 @@ solutionControl
     tolerances
     {
         rho     1e-5;
-        rhoU    1e-5;
+        rhoU    (1e-6 1e-8 1e-5);
         E       1e-5;
     }
 }
 ```
 
-`rhoU` applies the same tolerance independently to `rhoUx`, `rhoUy` and `rhoUz`.
+Vector tolerances must contain three values in `(x y z)` order. Here `rhoUx`,
+`rhoUy` and `rhoUz` use `1e-6`, `1e-8` and `1e-5`, respectively. Scalar input
+for a vector field is not supported. Scalar fields retain scalar tolerances.
 Additional conservative fields can be selected by their registered field names.
 Only selected fields participate in the stopping condition; other fields are
 reported as `monitor only`. An absent dictionary, absent tolerance block, or no

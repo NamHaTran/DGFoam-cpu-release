@@ -404,10 +404,13 @@ public:
         virtual void clearResiduals() = 0;
 
         /**
-         * \brief Apply the scheme-specific update for one cell at the current stage.
+         * \brief Update one cell's DoFs at the current stage.
          *
          * The residual buffer of the current stage is assumed to already contain
-         * the assembled semi-discrete DG operator for \p cellID.
+         * the assembled semi-discrete DG operator for \p cellID. This method
+         * does not interpolate Gauss values or save intermediate fields. The
+         * driver must complete all local DoF updates before rebuilding traces
+         * and calling saveStageFields(), prior to limiting.
          *
          * \param cellID Local DG cell index
          * \param dt Physical time-step size

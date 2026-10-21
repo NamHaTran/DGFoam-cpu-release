@@ -168,7 +168,8 @@ private:
     (
         dgField<Type>& field,
         const List<List<Type>>& R,
-        const label cellID
+        const label cellID,
+        const bool interpolate = true
     ) const;
 
     /** Solve one registered field on all local cells. */
@@ -181,7 +182,7 @@ private:
 
     /** Solve all registered fields of one value type on one cell. */
     template<class Type>
-    void solveType(const label cellID) const;
+    void solveType(const label cellID, const bool interpolate = true) const;
 
     /** Solve all registered fields of one value type on all local cells. */
     template<class Type>
@@ -356,8 +357,13 @@ public:
         /** \brief Solve all registered auxiliary fields on all local cells. */
         void solve();
 
-        /** \brief Solve all registered auxiliary fields on one local cell. */
-        void solve(const label cellID);
+        /**
+         * \brief Solve all registered auxiliary fields on one local cell.
+         * \param cellID Local cell index.
+         * \param interpolate Refresh Gauss values immediately. If false, the
+         * caller must interpolate after solving every cell, before using traces.
+         */
+        void solve(const label cellID, const bool interpolate = true);
 
         /** \brief Solve one registered auxiliary field on all local cells. */
         void solve(const word& fieldName);

@@ -146,6 +146,12 @@ private:
         /** Face centroid mapped to neighbour-cell reference eta coordinates */
         vector centreEtaNeighbor_;
 
+        /** Cached basis at the face centroid in the owner cell frame. */
+        List<scalar> centreBasisOwner_;
+
+        /** Cached basis at the face centroid in the neighbour cell frame. */
+        List<scalar> centreBasisNeighbor_;
+
         /** Basis-function data on the owner side */
         Foam::basisData ownerBasisData_;
 
@@ -220,6 +226,18 @@ public:
         inline const vector& centreEtaNeighbor() const
         {
             return centreEtaNeighbor_;
+        }
+
+        /** Return the cached face-centroid basis in the owner cell frame. */
+        inline const List<scalar>& centreBasisOwner() const
+        {
+            return centreBasisOwner_;
+        }
+
+        /** Return the cached face-centroid basis in the neighbour cell frame. */
+        inline const List<scalar>& centreBasisNeighbor() const
+        {
+            return centreBasisNeighbor_;
         }
 
         /** Return face unit normal (planar assumption) */

@@ -17,6 +17,12 @@ For every processor, the utility writes these files in `constant/polyMesh`:
   and surface Jacobians for processor faces. Regenerate these after changing
   p-order.
 
+Geometry metadata is always written with round-trip precision for `scalar`
+(17 significant digits in a double-precision build), independently of
+`controlDict/writePrecision`. Regenerate metadata written by older versions
+with a low output precision before comparing serial and parallel solutions.
+Changing `writePrecision` alone does not restore digits in existing files.
+
 Regenerate all three files after changing the mesh or its decomposition. The
 current utility supports the individual `processorN` directory layout.
 

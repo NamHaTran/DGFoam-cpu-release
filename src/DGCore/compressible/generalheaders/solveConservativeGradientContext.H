@@ -122,7 +122,8 @@ forAll(mesh.cells(), cellI)
 
 forAll(mesh.cells(), cellI)
 {
-    massProjection.solve(cellI);
+    // Defer interpolation until every neighbour has its projected DoFs.
+    massProjection.solve(cellI, false);
 }
 
 /*

@@ -488,58 +488,12 @@ void Foam::faceGaussField<Type>::interpolateAuxGaussPts()
     }
 
     const auto interpolateAt =
-        [this]
+        []
         (
             const cellDof<Type>& dof,
-            const vector& eta,
-            const dgCellType cellType
+            const List<scalar>& basis
         )
         {
-            List<scalar> basis;
-            List<scalar> dBasis_dEta1;
-            List<scalar> dBasis_dEta2;
-            List<scalar> dBasis_dEta3;
-
-            switch (cellType)
-            {
-                case dgCellType::HEX:
-                    computeHexBasisAndDerivatives
-                    (
-                        eta, mesh_->pOrder(), basis,
-                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-                    );
-                    break;
-
-                case dgCellType::PRISM:
-                    computePrismBasisAndDerivatives
-                    (
-                        eta, mesh_->pOrder(), basis,
-                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-                    );
-                    break;
-
-                case dgCellType::PYRAMID:
-                    computePyramidBasisAndDerivatives
-                    (
-                        eta, mesh_->pOrder(), basis,
-                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-                    );
-                    break;
-
-                case dgCellType::TET:
-                    computeTetBasisAndDerivatives
-                    (
-                        eta, mesh_->pOrder(), basis,
-                        dBasis_dEta1, dBasis_dEta2, dBasis_dEta3
-                    );
-                    break;
-
-                default:
-                    FatalErrorInFunction
-                        << "Unsupported cell type " << cellType
-                        << abort(FatalError);
-            }
-
             Type value = pTraits<Type>::zero;
             for (label k = 0; k < dof.nDof(); ++k)
             {
@@ -565,7 +519,7 @@ void Foam::faceGaussField<Type>::interpolateAuxGaussPts()
         {
             auxMinusValues_[localFaceI] = interpolateAt
             (
-                cellPDof, face.centreEtaOwner(), face.ownerCellType()
+                cellPDof, face.centreBasisOwner()
             );
 
             auxPlusValues_[localFaceI] = auxMinusValues_[localFaceI];
@@ -574,8 +528,7 @@ void Foam::faceGaussField<Type>::interpolateAuxGaussPts()
                 auxPlusValues_[localFaceI] = interpolateAt
                 (
                     neighbourCellDof(localFaceI),
-                    face.centreEtaNeighbor(),
-                    face.neighborCellType()
+                    face.centreBasisNeighbor()
                 );
             }
         }
@@ -583,7 +536,7 @@ void Foam::faceGaussField<Type>::interpolateAuxGaussPts()
         {
             auxMinusValues_[localFaceI] = interpolateAt
             (
-                cellPDof, face.centreEtaOwner(), face.ownerCellType()
+                cellPDof, face.centreBasisOwner()
             );
             auxPlusValues_[localFaceI] = auxMinusValues_[localFaceI];
         }
@@ -591,13 +544,12 @@ void Foam::faceGaussField<Type>::interpolateAuxGaussPts()
         {
             auxMinusValues_[localFaceI] = interpolateAt
             (
-                cellPDof, face.centreEtaNeighbor(), face.neighborCellType()
+                cellPDof, face.centreBasisNeighbor()
             );
             auxPlusValues_[localFaceI] = interpolateAt
             (
                 neighbourCellDof(localFaceI),
-                face.centreEtaOwner(),
-                face.ownerCellType()
+                face.centreBasisOwner()
             );
         }
     }

@@ -8,6 +8,13 @@ forAll(mesh.cells(), cellI)
     timeDisc.updateStage(cellI);
 }
 
+// Every neighbour now owns the updated DoFs. Rebuild Gauss values and save
+// the pre-limiter RK intermediates in a separate all-cell pass.
+forAll(mesh.cells(), cellI)
+{
+    timeDisc.saveStageFields(cellI);
+}
+
 // Limit the updated conservative stage state before it is reused by the next
 // stage. Limiters act on the conservative DG fields directly, so refresh the
 // primitive and thermo fields afterwards.

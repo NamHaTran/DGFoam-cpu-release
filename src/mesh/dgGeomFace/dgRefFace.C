@@ -89,12 +89,14 @@ Foam::basisData Foam::dgRefFace::computeBasisAndDerivatives
 )
 {
     Foam::basisData basisData;
-    basisData.basis.setSize(nGauss_);
-    basisData.dBasis_dEta1.setSize(nGauss_);
-    basisData.dBasis_dEta2.setSize(nGauss_);
-    basisData.dBasis_dEta3.setSize(nGauss_);
+    // Also support a single face-centroid point for geometry caches.
+    const label nPoints = etaPt.size();
+    basisData.basis.setSize(nPoints);
+    basisData.dBasis_dEta1.setSize(nPoints);
+    basisData.dBasis_dEta2.setSize(nPoints);
+    basisData.dBasis_dEta3.setSize(nPoints);
 
-    for (label gp = 0; gp < nGauss_; ++gp)
+    for (label gp = 0; gp < nPoints; ++gp)
     {   
         switch (cellType)
         {

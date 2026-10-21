@@ -30,6 +30,7 @@ License
 #include "OSspecific.H"
 #include "Pstream.H"
 #include "error.H"
+#include "vector.H"
 #include <cmath>
 
 namespace Foam
@@ -94,10 +95,41 @@ void dgResidualMonitor::update
     {
         if (tolerances_.found(fields[i]))
         {
-            const scalar tolerance = tolerances_.get<scalar>(fields[i]);
+            scalar tolerance = 0;
+            if (names[i] == fields[i])
+            {
+                tolerance = tolerances_.get<scalar>(fields[i]);
+            }
+            else
+            {
+                const vector fieldTolerances
+                (
+                    tolerances_.get<vector>(fields[i])
+                );
+                direction cmpt = 0;
+                for (; cmpt < vector::nComponents; ++cmpt)
+                {
+                    if
+                    (
+                        names[i]
+                     == fields[i] + vector::componentNames[cmpt]
+                    )
+                    {
+                        break;
+                    }
+                }
+                if (cmpt == vector::nComponents)
+                {
+                    FatalErrorInFunction
+                        << "Unknown residual component " << names[i]
+                        << " for vector field " << fields[i]
+                        << exit(FatalError);
+                }
+                tolerance = fieldTolerances[cmpt];
+            }
             if (!std::isfinite(tolerance) || tolerance <= 0)
             {
-                FatalErrorInFunction << "Invalid tolerance for " << fields[i]
+                FatalErrorInFunction << "Invalid tolerance for " << names[i]
                     << ": expected a finite positive value"
                     << exit(FatalError);
             }

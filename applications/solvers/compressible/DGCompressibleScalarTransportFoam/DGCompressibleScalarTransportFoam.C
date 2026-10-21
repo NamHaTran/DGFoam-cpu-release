@@ -30,7 +30,7 @@ Description
 
     The solver advances the conservative variables
 
-        rho, rhoU, E
+        rho, rhoU, E, rhos
 
     and assembles the mass, momentum, and total-energy conservation laws with
     convective fluxes, Newtonian viscous stress, and Fourier heat conduction.
@@ -38,19 +38,28 @@ Description
     reconstruct grad(U), grad(T), and other thermo gradients before the
     diffusive residual is assembled.
 
+    The additional passive scalar satisfies
+
+        d(rhos)/dt + div(rhos*U) = div(rho*D_s*grad(s)),
+        s = rhos/rho,  grad(s) = (SRhos - s*SRho)/rho.
+
+    Only rhos is time-advanced; s is reconstructed and SRhos is obtained
+    from an auxiliary gradient projection. README.md lists the field,
+    closure and residual connections needed to add another equation.
+
     Tutorial execution flow:
     1. Build the OpenFOAM time database and fvMesh.
     2. Wrap the fvMesh into a dgGeomMesh that stores DG geometry/basis data.
-    3. Create conservative and primitive DG fields plus the thermo model.
+    3. Create/register NSF and scalar fields, then construct the thermo model.
     4. Create flux-solver and time-discretization managers from dgSchemes.
-    5. For each physical time step:
-       - compute a global explicit deltaT from the current DG state,
+    5. For each physical step or local pseudo-time iteration:
+       - use the current global/per-cell explicit time-step estimate,
        - iterate over RK/Euler stages managed by dgTimeDiscretization,
        - prepare stage input states and boundary data,
        - project LDG auxiliary gradients for viscous/thermal terms,
-       - assemble cell-local DG residuals for mass, momentum, and energy,
-       - advance the registered conservative fields.
-    6. Write the updated state and proceed to the next physical step.
+       - assemble mass, momentum, energy and scalar residuals,
+       - advance all registered conservative fields and reconstruct primitives.
+    6. Estimate the next step and write the updated state when scheduled.
 
     Core dgFoam ideas used by this tutorial:
     - dgGeomMesh extends fvMesh with DG geometry, quadrature, basis, and
@@ -80,6 +89,7 @@ int main(int argc, char *argv[])
 {
     Foam::argList::noBanner();
 
+    // Provide the same DG post-processing entry point as the NSF solver.
     #include "dgPostProcess.H"
 
     #include "setRootCase.H"
@@ -99,15 +109,15 @@ int main(int argc, char *argv[])
     // flux assembly, and also the time-step estimate.
     #include "createDGMesh.H"
 
-    // Create the DG solution fields and thermo model. The conservative
-    // variables are the primary unknowns advanced by the time integrator,
-    // while primitive/transport fields are reconstructed from them and used
-    // to build fluxes and boundary states in a more natural form.
+    // Create/register rhos/SRhos and s/gradS alongside the NSF field groups.
+    // Registration makes the shared time/gradient drivers aware of them;
+    // updatePassiveScalarPrimitive.H supplies the actual relation s=rhos/rho.
+    // This include also reads D_s from scalarTransportProperties.
     #include "createDGFields.H"
 
-    // Read dgSchemes and construct the two runtime "engines":
-    // - dgFluxSolverManager selects numerical fluxes for each PDE term,
-    // - dgTimeDiscretization manages stage looping and residual updates.
+    // Read numerical choices, create flux/limiter/time/projection managers,
+    // and register the complete conservative context (including rhos) with
+    // timeDisc. The matching gradient context includes SRhos for projection.
     #include "readSolverSettings.H"
 
     // Estimate the stable explicit time step before the first stage. This is
@@ -115,7 +125,8 @@ int main(int argc, char *argv[])
     // derived from the same calculation.
     #include "calculateDeltaT.H"
 
-    // Each outer iteration is one physical time step.
+    // Each outer iteration is a physical step, or a pseudo-time iteration
+    // when local time stepping is enabled.
     while (runTime.run())
     {
         ++runTime;
@@ -125,31 +136,43 @@ int main(int argc, char *argv[])
 
         // The inner loop walks through explicit RK/Euler stages.
         // dgTimeDiscretization::loop() updates its internal stage index and
-        // tells the solver when the current physical step is complete.
+        // tells the solver when all stages of this outer step are complete.
         while (timeDisc.loop())
         {
-            // 1) Synchronize stage input fields and impose BCs.
+            // 1) Synchronize input fields, clear all registered residuals,
+            //    impose conservative BCs and rebuild s at the updated faces.
             #include "prepareStageFields.H"
 
-            // 2) Project conservative gradients and rebuild gradient-derived
-            //    primitive/thermo data for this stage.
+            // 2) Project all conservative gradients, including SRhos, then
+            //    reconstruct gradS=(SRhos-s*SRho)/rho and its boundary states
+            //    together with the NSF primitive/thermo gradients.
             #include "solveAuxiliaryEqn.H"
 
-            // 3) Assemble the semi-discrete DG residual for this stage.
-            //    This is where dgFoam feels most mathematical: Gauss fields
-            //    support pointwise +, -, *, / just like ordinary values.
+            // 3) Assemble NSF plus the scalar fluxes rhos*U and -rho*D_s*gradS.
+            //    Each residual is submitted under its conservative field name;
+            //    the scalar contribution belongs to "rhos", not "s".
+            //    Assembly fills R in M*dQ/dt=R without updating the DoFs.
             #include "stateResiduals/assembleStageResiduals.H"
 
+            // The monitor decides whether to stop on the evaluated state
+            // before applying another explicit update.
             timeDisc.updateResiduals();
             timeDisc.writeResiduals(Info);
             if (timeDisc.converged()) break;
 
-            // 4) Apply the explicit stage update to the registered fields.
+            // 4) Advance all DoFs first, then interpolate/save stage data over
+            //    the whole mesh, apply limiters and reconstruct thermo and s.
+            //    Keep the all-cell passes separate so neighbour face values
+            //    are not interpolated from a mixture of old and new DoFs.
             #include "advanceStage.H"
         }
 
+        // Refresh registered mean-field adapters used by OpenFOAM output and
+        // function objects. These do not replace the full modal DG solution.
         #include "updateMeanFields.H"
 
+        // Write the converged state immediately, even if it is not a normal
+        // output time; no additional RK stage is applied on this path.
         if (timeDisc.converged())
         {
             Info<< "DG solution converged; writing final state and stopping"
@@ -162,7 +185,7 @@ int main(int argc, char *argv[])
             continue;
         }
 
-        // Clear stage bookkeeping so the next physical step starts from
+        // Clear stage bookkeeping so the next outer step starts from
         // stage 0 with fresh residual storage.
         timeDisc.reset();
 
@@ -170,6 +193,7 @@ int main(int argc, char *argv[])
         // before incrementing the OpenFOAM time database.
         #include "calculateDeltaT.H"
 
+        // write() follows the case output schedule for the registered fields.
         runTime.write();
         runTime.printExecutionTime(Info);
     }

@@ -123,7 +123,6 @@ void updateEulerState
         UCellDof[dofI] = UOldCellDof[dofI] + dt*(RCell[dofI]/massDiag[dofI]);
     }
 
-    U.interpolateFromDof(cellID);
     U.updateCellDof(cellID);
 }
 

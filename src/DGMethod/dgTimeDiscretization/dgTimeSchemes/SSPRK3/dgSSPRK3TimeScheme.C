@@ -89,14 +89,6 @@ void clearResidualCell
 
 
 template<class Type>
-void syncUpdatedCell(dgField<Type>& U, const label cellID)
-{
-    U.interpolateFromDof(cellID);
-    U.updateCellDof(cellID);
-}
-
-
-template<class Type>
 void updateSSPRK3Stage
 (
     SSPRK3FieldState<Type>& state,
@@ -132,7 +124,7 @@ void updateSSPRK3Stage
                     UOldCellDof[dofI] + dt*(R0[dofI]/massDiag[dofI]);
             }
 
-            syncUpdatedCell(U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -149,7 +141,7 @@ void updateSSPRK3Stage
                   + 0.25*(U1CellDof + dt*(R1[dofI]/massDiag[dofI]));
             }
 
-            syncUpdatedCell(U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 
@@ -166,7 +158,7 @@ void updateSSPRK3Stage
                   + (2.0/3.0)*(U2CellDof + dt*(R2[dofI]/massDiag[dofI]));
             }
 
-            syncUpdatedCell(U, cellID);
+            U.updateCellDof(cellID);
             break;
         }
 

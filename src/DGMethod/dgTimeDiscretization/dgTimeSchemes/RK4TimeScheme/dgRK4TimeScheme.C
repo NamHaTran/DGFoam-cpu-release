@@ -194,7 +194,6 @@ void updateRK4Stage
         }
     }
 
-    U.interpolateFromDof(cellID);
     U.updateCellDof(cellID);
 }
 

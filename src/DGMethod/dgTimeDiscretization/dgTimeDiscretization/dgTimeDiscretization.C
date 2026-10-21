@@ -255,7 +255,7 @@ void dgTimeDiscretization::updateResiduals()
         const scalar cellVolume = mesh_.cells()[cellI]->volume();
         if (!std::isfinite(cellVolume) || cellVolume <= 0) invalid = 1;
         volume += cellVolume;
-        const List<scalar> mass = mesh_.cells()[cellI]->massMatrixDiag();
+        const List<scalar>& mass = mesh_.cells()[cellI]->massMatrixDiag();
         forAll(mass, dofI)
         {
             if (!std::isfinite(mass[dofI]) || mass[dofI] <= 0)

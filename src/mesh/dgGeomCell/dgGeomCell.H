@@ -213,6 +213,9 @@ private:
     /** List of internal Gauss Jacobian */
     List<scalar> J3D_;
 
+    /** Physical mass diagonal cached after geometry initialization. */
+    List<scalar> massMatrixDiag_;
+
 public:
 
     //====================================================================//
@@ -353,27 +356,10 @@ public:
             return M;
         }
 
-        /** Return the diagonal of the mass matrix for the cell */
-        inline List<scalar> massMatrixDiag() const
+        /** Return the cached physical-cell mass diagonal. */
+        inline const List<scalar>& massMatrixDiag() const
         {
-            const label nDof = refCell_->nDof();
-            List<scalar> diag(nDof, Zero);
-
-            const List<scalar>& w = refCell_->weights();
-            const List<List<scalar>>& b = refCell_->basis();
-
-            forAll(w, gp)
-            {
-                // J3D_ is det(dX/deta), including collapsed-coordinate factors.
-                const scalar quadWeight = w[gp]*J3D_[gp];
-
-                for (label i = 0; i < nDof; ++i)
-                {
-                    diag[i] += b[gp][i]*b[gp][i]*quadWeight;
-                }
-            }
-
-            return diag;
+            return massMatrixDiag_;
         }
 
     //====================================================================//
