@@ -35,7 +35,7 @@ const auto EFluxExpr =
     (dg::expr(EG) + dg::expr(pG))*dg::expr(UG);
 
 tmp<GaussField<vector>> tEFlux =
-    dg::evaluate<vector>(EFluxExpr, cellI, &dgMesh);
+    evaluateFlux(EFluxExpr, UG, energyFluxStorage);
 
 dgConvectiveTerm<scalar, vector> EConvTerm
 (
@@ -76,12 +76,7 @@ if (selfDiff)
       + dg::expr(tInternalE())*dg::expr(tMDotD());
 
     tEDiffFlux =
-        dg::evaluate<vector>
-        (
-            totalEDiffFluxExpr,
-            cellI,
-            &dgMesh
-        );
+        evaluateFlux(totalEDiffFluxExpr, UG, energyDiffFluxStorage);
 }
 else
 {
@@ -90,7 +85,7 @@ else
       - dg::expr(viscousKappaG)*dg::expr(gradTG);
 
     tEDiffFlux =
-        dg::evaluate<vector>(EDiffFluxExpr, cellI, &dgMesh);
+        evaluateFlux(EDiffFluxExpr, UG, energyDiffFluxStorage);
 }
 
 dgDiffusiveTerm<scalar, vector> EDiffTerm
@@ -124,21 +119,19 @@ ERes.addTerm(EDiffTerm);
 
 #include "addArtificialDiffusionEnergyTerm.H"
 
-//     S_E = rhoU.g.
-const auto EGravitySrcExpr =
-    dg::expr(rhoUG) & dg::uniform(g.value());
-
-tmp<GaussField<scalar>> tEGravitySrc =
-    dg::evaluate<scalar>(EGravitySrcExpr, cellI, &dgMesh);
-
-dgSourceTerm<scalar> EGravitySrcTerm
-(
-    "energyGravitySourceTerm",
-    basisField,
-    tEGravitySrc()
-);
-
-ERes.addTerm(EGravitySrcTerm);
+//     S_E = rhoU.g. Keep the optional term alive through assembly.
+std::optional<dgSourceTerm<scalar>> EGravitySrcTerm;
+if (hasGravity)
+{
+    const auto EGravitySrcExpr = dg::expr(rhoUG) & dg::uniform(g.value());
+    EGravitySrcTerm.emplace
+    (
+        "energyGravitySourceTerm",
+        basisField,
+        dg::evaluateCell<scalar>(EGravitySrcExpr, cellI, &dgMesh)
+    );
+    ERes.addTerm(*EGravitySrcTerm);
+}
 
 ERes.calcResidual();
 

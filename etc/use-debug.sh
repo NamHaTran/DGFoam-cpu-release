@@ -1,5 +1,7 @@
 #!/bin/sh
 
+unset DG_GPU_PROFILING
+
 DG_SCRIPT_PATH="${BASH_SOURCE[0]:-${(%):-%x}}"
 DG_ROOT="$(cd "$(dirname "$DG_SCRIPT_PATH")/.." && pwd -P)"
 

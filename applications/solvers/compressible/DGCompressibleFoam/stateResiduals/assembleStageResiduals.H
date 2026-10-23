@@ -12,6 +12,8 @@
 //     mass     : convective + Franz-Durst mass diffusion
 //     momentum : convective + viscous/mass-diffusive stress + gravity
 //     energy   : convective + mechanical/thermal fluxes + volume sources
+#include "prepareFluxWorkspace.H"
+
 const bool selfDiff = thermo->selfDiffusion();
 const scalar selfDiffCoeffScale = thermo->selfDiffCoeffScale();
 #include "prepareArtificialDiffusion.H"
@@ -38,7 +40,7 @@ forAll(mesh.cells(), cellI)
             );
 
         tMDotD =
-            dg::evaluate<vector>(mDotDExpr, cellI, &dgMesh);
+            evaluateFlux(mDotDExpr, UG, selfDiffFluxStorage);
     }
 
     #include "stateResiduals/assembleMassEqnResiduals.H"

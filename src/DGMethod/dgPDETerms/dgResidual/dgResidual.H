@@ -26,6 +26,7 @@ Description
 #ifndef Foam_dgResidual_H
 #define Foam_dgResidual_H
 
+#include "DynamicList.H"
 #include "FixedList.H"
 #include "List.H"
 #include "UPtrList.H"
@@ -55,9 +56,9 @@ namespace Foam
  * This class centralizes the residual integration that used to be repeated in
  * each individual PDE term.  For one equation on one cell, all convective,
  * diffusive, artificial-diffusive, and source terms are registered with
- * \c addTerm().  \c calcResidual() then performs one pass over the degrees of
- * freedom and Gauss points, summing all compatible term contributions before
- * applying the quadrature weights.
+ * \c addTerm().  \c calcResidual() prepares the summed face-normal flux once,
+ * then integrates the volume, surface, and source contributions for each
+ * degree of freedom, applying the original quadrature weights.
  *
  * For flux terms, the sign convention is
  *
@@ -91,9 +92,9 @@ namespace Foam
  *       added through \c addTerm() must outlive the call to
  *       \c calcResidual().
  *
- * \note Storage uses fixed-size pointer lists to avoid dynamic allocation in
- *       the cell loop.  At most five PDE terms can be registered for one
- *       residual.
+ * \note Term pointers use fixed-size lists. At most five PDE terms can be
+ *       registered for one residual. Face-flux scratch storage is reused per
+ *       thread and grows only when a larger cell quadrature is encountered.
  */
 template<class UType, class FType>
 class dgResidual
@@ -127,6 +128,58 @@ class dgResidual
 
     /** Residual values indexed by local degree of freedom. */
     List<UType> R_;
+
+    /**
+     * \brief Sum face-normal fluxes once for all basis functions.
+     *
+     * Store points in face-major order. Field pointers are resolved once per
+     * face, and the original field summation order is retained. Tensor flux
+     * storage already contains the normal contraction.
+     */
+    void sumFaceFluxes(DynamicList<UType>& summedFlux) const
+    {
+        const faceGaussField<FType>& first = *fluxFaceFields_[0];
+        const label nGauss = first.nGaussPerFace();
+        summedFlux.resize(first.nFaces()*nGauss);
+
+        if (nGauss == 0)
+        {
+            return;
+        }
+
+        FixedList<const vector*, maxTerms_> faceFlux;
+        for (label faceI = 0; faceI < first.nFaces(); ++faceI)
+        {
+            for (label fieldI = 0; fieldI < nFluxFields_; ++fieldI)
+            {
+                faceFlux[fieldI] =
+                    &fluxFaceFields_[fieldI]->fluxOnFace(faceI, 0);
+            }
+
+            vector normal = Zero;
+            if constexpr (!std::is_same_v<FType, tensor>)
+            {
+                normal = first.normals()[faceI];
+            }
+
+            for (label g = 0; g < nGauss; ++g)
+            {
+                UType flux = pTraits<UType>::zero;
+                for (label fieldI = 0; fieldI < nFluxFields_; ++fieldI)
+                {
+                    if constexpr (std::is_same_v<FType, tensor>)
+                    {
+                        flux += faceFlux[fieldI][g];
+                    }
+                    else
+                    {
+                        flux += faceFlux[fieldI][g] & normal;
+                    }
+                }
+                summedFlux[faceI*nGauss + g] = flux;
+            }
+        }
+    }
 
 public:
 
@@ -204,11 +257,10 @@ public:
     /**
      * \brief Assemble the residual from all registered terms.
      *
-     * The method clears \c R_ and then, for every basis function:
-     * - sums all fluxes at each cell Gauss point before adding the volume
-     *   contribution;
-     * - sums all face numerical fluxes at each face Gauss point before adding
-     *   the surface contribution;
+     * The method clears \c R_ and prepares the summed face-normal flux once.
+     * Then, for every basis function:
+     * - integrates the prepared cell flux sum for the volume contribution;
+     * - integrates the prepared face flux to obtain the surface contribution;
      * - sums all source terms at each cell Gauss point before adding the source
      *   contribution.
      *
@@ -227,6 +279,31 @@ public:
             R_[dofI] = pTraits<UType>::zero;
         }
 
+        // Reuse capacity across cell-local assemblers without sharing storage
+        // between threads. Recompute values on every call; retain no flux cache.
+        static thread_local DynamicList<UType> summedFaceFlux;
+        if (nFluxFields_ > 0 && basis_.nDof() > 0)
+        {
+            sumFaceFluxes(summedFaceFlux);
+        }
+
+        // Sum the volume flux once instead of contracting every term for
+        // every basis function. Keep quadrature weights out of this buffer.
+        static thread_local DynamicList<FType> summedCellFlux;
+        if (nFluxFields_ > 1 && basis_.nDof() > 1)
+        {
+            summedCellFlux.resize(fluxCellFields_[0]->size());
+            forAll(summedCellFlux, g)
+            {
+                FType flux = pTraits<FType>::zero;
+                for (label fieldI = 0; fieldI < nFluxFields_; ++fieldI)
+                {
+                    flux += (*fluxCellFields_[fieldI])[g];
+                }
+                summedCellFlux[g] = flux;
+            }
+        }
+
         for (label dofI = 0; dofI < basis_.nDof(); ++dofI)
         {
             UType volTerm = pTraits<UType>::zero;
@@ -242,7 +319,17 @@ public:
 
                 if (nFluxFields_ > 0)
                 {
-                    if constexpr (std::is_same_v<FType, tensor>)
+                    if (nFluxFields_ > 1)
+                    {
+                        const auto& w = gradPhi.cell()->weights();
+                        const auto& J3D = gradPhi.cell()->J3D();
+                        forAll(summedCellFlux, g)
+                        {
+                            volTerm +=
+                                J3D[g]*(gradPhi[g] & summedCellFlux[g])*w[g];
+                        }
+                    }
+                    else if constexpr (std::is_same_v<FType, tensor>)
                     {
                         volTerm = Foam::volumeIntegral
                         (
@@ -266,25 +353,12 @@ public:
 
             if (nFluxFields_ > 0)
             {
-                if constexpr (std::is_same_v<FType, tensor>)
-                {
-                    surfTerm = Foam::surfaceIntegral
-                    (
-                        phi.faceField(),
-                        fluxFaceFields_,
-                        nFluxFields_,
-                        static_cast<const tensor*>(nullptr)
-                    );
-                }
-                else
-                {
-                    surfTerm = Foam::surfaceIntegral
-                    (
-                        phi.faceField(),
-                        fluxFaceFields_,
-                        nFluxFields_
-                    );
-                }
+                surfTerm = Foam::surfaceIntegral<UType>
+                (
+                    phi.faceField(),
+                    *fluxFaceFields_[0],
+                    summedFaceFlux
+                );
             }
 
             if (nSourceFields_ > 0)

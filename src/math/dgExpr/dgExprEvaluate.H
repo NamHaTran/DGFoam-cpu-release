@@ -302,17 +302,27 @@ inline std::enable_if_t<is_expression_v<Expr>, void> assign
 
     for (label faceI = 0; faceI < dst.nFaces(); ++faceI)
     {
-        for (label gpI = 0; gpI < dst.nGaussPerFace(); ++gpI)
+        // Face classification is invariant across its Gauss points.
+        if (dst.isBoundary(faceI) && !dst.isProcessorPatch(faceI))
         {
-            dst.minusValueOnFace(faceI, gpI) =
-                expression.faceMinusValueOnFace(faceI, gpI);
-            dst.plusValueOnFace(faceI, gpI) =
-                expression.facePlusValueOnFace(faceI, gpI);
-
-            if (dst.isBoundary(faceI) && !dst.isProcessorPatch(faceI))
+            for (label gpI = 0; gpI < dst.nGaussPerFace(); ++gpI)
             {
+                dst.minusValueOnFace(faceI, gpI) =
+                    expression.faceMinusValueOnFace(faceI, gpI);
+                dst.plusValueOnFace(faceI, gpI) =
+                    expression.facePlusValueOnFace(faceI, gpI);
                 dst.midValueOnFace(faceI, gpI) =
                     expression.faceMidValueOnFace(faceI, gpI);
+            }
+        }
+        else
+        {
+            for (label gpI = 0; gpI < dst.nGaussPerFace(); ++gpI)
+            {
+                dst.minusValueOnFace(faceI, gpI) =
+                    expression.faceMinusValueOnFace(faceI, gpI);
+                dst.plusValueOnFace(faceI, gpI) =
+                    expression.facePlusValueOnFace(faceI, gpI);
             }
         }
 

@@ -397,11 +397,14 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
         {   
             forAll(gpOwner, i)
             {
-                minusValues_[offset + i] = pTraits<Type>::zero;
-                for (label k = 0; k < cellPDof.nDof(); ++k)
+                const List<scalar>& basis = ownerBasis[i];
+                const label nDof = cellPDof.nDof();
+                Type value = pTraits<Type>::zero;
+                for (label k = 0; k < nDof; ++k)
                 {
-                    minusValues_[offset + i] += cellPDof[k] * ownerBasis[i][k];
+                    value += cellPDof[k] * basis[k];
                 }
+                minusValues_[offset + i] = value;
             }
 
             if (isBoundaryFace)
@@ -422,11 +425,14 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
                 const cellDof<Type>& cellNDof = neighbourCellDof(localFaceI);
                 forAll(gpNeigh, i)
                 {
-                    plusValues_[offset + i] = pTraits<Type>::zero;
-                    for (label k = 0; k < cellNDof.nDof(); ++k)
+                    const List<scalar>& basis = neighborBasis[i];
+                    const label nDof = cellNDof.nDof();
+                    Type value = pTraits<Type>::zero;
+                    for (label k = 0; k < nDof; ++k)
                     {
-                        plusValues_[offset + i] += cellNDof[k] * neighborBasis[i][k];
+                        value += cellNDof[k] * basis[k];
                     }
+                    plusValues_[offset + i] = value;
                 }
             }
         }
@@ -437,11 +443,14 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
             {
                 forAll(gpOwner, i)
                 {
-                    minusValues_[offset + i] = pTraits<Type>::zero;
-                    for (label k = 0; k < cellPDof.nDof(); ++k)
+                    const List<scalar>& basis = ownerBasis[i];
+                    const label nDof = cellPDof.nDof();
+                    Type value = pTraits<Type>::zero;
+                    for (label k = 0; k < nDof; ++k)
                     {
-                        minusValues_[offset + i] += cellPDof[k]*ownerBasis[i][k];
+                        value += cellPDof[k] * basis[k];
                     }
+                    minusValues_[offset + i] = value;
 
                     plusValues_[offset + i] = minusValues_[offset + i];
                 }
@@ -459,20 +468,26 @@ void Foam::faceGaussField<Type>::interpolateFromDof()
             
             forAll(gpNeigh, i)
             {
-                minusValues_[offset + i] = pTraits<Type>::zero;
-                for (label k = 0; k < cellPDof.nDof(); ++k)
+                const List<scalar>& basis = neighborBasis[i];
+                const label nDof = cellPDof.nDof();
+                Type value = pTraits<Type>::zero;
+                for (label k = 0; k < nDof; ++k)
                 {
-                    minusValues_[offset + i] += cellPDof[k] * neighborBasis[i][k];
+                    value += cellPDof[k] * basis[k];
                 }
+                minusValues_[offset + i] = value;
             }
 
             forAll(gpOwner, i)
             {
-                plusValues_[offset + i] = pTraits<Type>::zero;
-                for (label k = 0; k < cellNDof.nDof(); ++k)
+                const List<scalar>& basis = ownerBasis[i];
+                const label nDof = cellNDof.nDof();
+                Type value = pTraits<Type>::zero;
+                for (label k = 0; k < nDof; ++k)
                 {
-                    plusValues_[offset + i] += cellNDof[k] * ownerBasis[i][k];
+                    value += cellNDof[k] * basis[k];
                 }
+                plusValues_[offset + i] = value;
             }
         }
     }

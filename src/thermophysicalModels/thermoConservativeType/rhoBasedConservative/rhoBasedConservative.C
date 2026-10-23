@@ -373,51 +373,72 @@ void Foam::rhoBasedConservative::update(const label& cellI)
         )
     );
 
-    dg::assign
-    (
-        aG,
-        dg::map
+    // Evaluate properties together: Cp(T) is shared by sound speed and
+    // conductivity, and each temperature trace is loaded only once.
+    const auto updateProperties =
+        [this](const scalar T, scalar& a, scalar& mu, scalar& kappa)
+        {
+            const scalar Cp = thermo().calcCp(T);
+            const scalar Cv = thermo().calcCv(T);
+            a = thermo().calcSpeedOfSound(T, thermo().calcGamma(Cp, Cv));
+            mu = transport().calcMu(T);
+            kappa = mu*Cp/transport().calcPr(T);
+        };
+
+    forAll(TG.cellField(), gpI)
+    {
+        updateProperties
         (
-            [this](const scalar T)
+            TG.cellField()[gpI], aG.cellField()[gpI],
+            muG.cellField()[gpI], kappaG.cellField()[gpI]
+        );
+    }
+    updateProperties
+    (
+        TG.cellField().centreValue(), aG.cellField().centreValue(),
+        muG.cellField().centreValue(), kappaG.cellField().centreValue()
+    );
+
+    const auto& Tf = TG.faceField();
+    auto& af = aG.faceField();
+    auto& muf = muG.faceField();
+    auto& kappaf = kappaG.faceField();
+    for (label faceI = 0; faceI < Tf.nFaces(); ++faceI)
+    {
+        const bool physicalBoundary =
+            Tf.isBoundary(faceI) && !Tf.isProcessorPatch(faceI);
+        for (label gpI = 0; gpI < Tf.nGaussPerFace(); ++gpI)
+        {
+            updateProperties
+            (
+                Tf.minusValueOnFace(faceI, gpI), af.minusValueOnFace(faceI, gpI),
+                muf.minusValueOnFace(faceI, gpI), kappaf.minusValueOnFace(faceI, gpI)
+            );
+            updateProperties
+            (
+                Tf.plusValueOnFace(faceI, gpI), af.plusValueOnFace(faceI, gpI),
+                muf.plusValueOnFace(faceI, gpI), kappaf.plusValueOnFace(faceI, gpI)
+            );
+            if (physicalBoundary)
             {
-                const scalar Cp = thermo().calcCp(T);
-                const scalar Cv = thermo().calcCv(T);
-                return thermo().calcSpeedOfSound
+                updateProperties
                 (
-                    T,
-                    thermo().calcGamma(Cp, Cv)
+                    Tf.midValueOnFace(faceI, gpI), af.midValueOnFace(faceI, gpI),
+                    muf.midValueOnFace(faceI, gpI), kappaf.midValueOnFace(faceI, gpI)
                 );
-            },
-            dg::expr(TG)
-        )
-    );
-
-    dg::assign
-    (
-        muG,
-        dg::map
+            }
+        }
+        updateProperties
         (
-            [this](const scalar T)
-            {
-                return transport().calcMu(T);
-            },
-            dg::expr(TG)
-        )
-    );
-
-    dg::assign
-    (
-        kappaG,
-        dg::map
+            Tf.centreMinusValue(faceI), af.centreMinusValue(faceI),
+            muf.centreMinusValue(faceI), kappaf.centreMinusValue(faceI)
+        );
+        updateProperties
         (
-            [this](const scalar mu, const scalar T)
-            {
-                return mu*thermo().calcCp(T)/transport().calcPr(T);
-            },
-            dg::expr(muG),
-            dg::expr(TG)
-        )
-    );
+            Tf.centrePlusValue(faceI), af.centrePlusValue(faceI),
+            muf.centrePlusValue(faceI), kappaf.centrePlusValue(faceI)
+        );
+    }
 
     U_.updateMeanFieldCellIfPresent(cellI);
     T_.updateMeanFieldCellIfPresent(cellI);

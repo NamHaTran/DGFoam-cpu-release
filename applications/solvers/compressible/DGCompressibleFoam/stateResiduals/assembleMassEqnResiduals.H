@@ -12,6 +12,10 @@
 //
 // The pressure and temperature gradients were reconstructed by
 // solveAuxiliaryEqn.H before this residual assembly.
+massFluxStorage = rhoUG;
+tmp<GaussField<vector>> tMassFlux;
+tMassFlux.ref(massFluxStorage);
+
 dgConvectiveTerm<scalar, vector> massConvTerm
 (
     "massConvTerm",
@@ -19,7 +23,7 @@ dgConvectiveTerm<scalar, vector> massConvTerm
     dgFluxSolver::fluxType::convective,
     basisField,
     rhoG,
-    rhoUG,
+    tMassFlux,
     fluxSolverMgr
 );
 

@@ -66,17 +66,13 @@ export DG_LIBBIN=$DG_ROOT/platforms/$WM_OPTIONS/lib
 export DG_APPBIN=$DG_ROOT/platforms/$WM_OPTIONS/bin
 
 #-------------------------------------------------------------------------------
-# Append to library and executable paths without duplicating entries
+# Select the active build before other paths, removing previous DGFoam modes
 #-------------------------------------------------------------------------------
-case ":${LD_LIBRARY_PATH:-}:" in
-    *":$DG_LIBBIN:"*) ;;
-    *) export LD_LIBRARY_PATH=$DG_LIBBIN${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH} ;;
-esac
-
-case ":$PATH:" in
-    *":$DG_APPBIN:"*) ;;
-    *) export PATH=$DG_APPBIN:$PATH ;;
-esac
+DG_CLEAN_PATH="$("$WM_PROJECT_DIR/bin/foamCleanPath" "$PATH" "$DG_ROOT/platforms/")"
+export PATH="$DG_APPBIN${DG_CLEAN_PATH:+:$DG_CLEAN_PATH}"
+DG_CLEAN_PATH="$("$WM_PROJECT_DIR/bin/foamCleanPath" "${LD_LIBRARY_PATH:-}" "$DG_ROOT/platforms/")"
+export LD_LIBRARY_PATH="$DG_LIBBIN${DG_CLEAN_PATH:+:$DG_CLEAN_PATH}"
+unset DG_CLEAN_PATH
 
 #-------------------------------------------------------------------------------
 # Display current environment

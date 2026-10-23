@@ -19,7 +19,7 @@ const auto MFluxExpr =
   + dg::expr(pG)*dg::uniform(symmTensor::I);
 
 tmp<GaussField<tensor>> tMFlux =
-    dg::evaluate<tensor>(MFluxExpr, cellI, &dgMesh);
+    evaluateFlux(MFluxExpr, gradUG, momentumFluxStorage);
 
 dgConvectiveTerm<vector, tensor> MConvTerm
 (
@@ -70,22 +70,12 @@ if (selfDiff)
         -tauExpr + massMDiffFluxExpr;
 
     tMDiffFlux =
-        dg::evaluate<tensor>
-        (
-            totalMDiffFluxExpr,
-            cellI,
-            &dgMesh
-        );
+        evaluateFlux(totalMDiffFluxExpr, gradUG, momentumDiffFluxStorage);
 }
 else
 {
     tMDiffFlux =
-        dg::evaluate<tensor>
-        (
-            -tauExpr,
-            cellI,
-            &dgMesh
-        );
+        evaluateFlux(-tauExpr, gradUG, momentumDiffFluxStorage);
 }
 
 dgDiffusiveTerm<vector, tensor> MDiffTerm
@@ -120,21 +110,19 @@ dgResidual<vector, tensor> MRes(basisField);
 MRes.addTerm(MConvTerm);
 MRes.addTerm(MDiffTerm);
 
-//     S_m = rho*g.
-const auto MSrcExpr =
-    dg::expr(rhoG)*dg::uniform(g.value());
-
-tmp<GaussField<vector>> tMSrc =
-    dg::evaluate<vector>(MSrcExpr, cellI, &dgMesh);
-
-dgSourceTerm<vector> MSrcTerm
-(
-    "momentumSourceTerm",
-    basisField,
-    tMSrc()
-);
-
-MRes.addTerm(MSrcTerm);
+//     S_m = rho*g. Only volume values enter the source integral.
+std::optional<dgSourceTerm<vector>> MSrcTerm;
+if (hasGravity)
+{
+    const auto MSrcExpr = dg::expr(rhoG)*dg::uniform(g.value());
+    MSrcTerm.emplace
+    (
+        "momentumSourceTerm",
+        basisField,
+        dg::evaluateCell<vector>(MSrcExpr, cellI, &dgMesh)
+    );
+    MRes.addTerm(*MSrcTerm);
+}
 
 #include "addArtificialDiffusionMomentumTerm.H"
 

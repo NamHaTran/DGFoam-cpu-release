@@ -27,6 +27,7 @@ Description
 #define Foam_auxEqnResidual_H
 
 #include "FixedList.H"
+#include "DynamicList.H"
 #include "List.H"
 #include "dgBasisField.H"
 #include "dgIntegralMath.H"
@@ -174,9 +175,9 @@ public:
     /**
      * \brief Assemble residuals for all registered terms.
      *
-     * The quadrature work is delegated to \c dgIntegralMath helpers:
-     * \c gradProjectionVolumeIntegrals() and
-     * \c gradProjectionCentralSurfaceIntegrals().
+     * Volume quadrature uses \c gradProjectionVolumeIntegrals(). Central
+     * face states are prepared once and integrated for each basis function,
+     * preserving the original multiplication and accumulation order.
      */
     void calcResidual()
     {
@@ -185,6 +186,33 @@ public:
             forAll(R_[termI], dofI)
             {
                 R_[termI][dofI] = pTraits<residual_type>::zero;
+            }
+        }
+
+        // Central states and their normal products do not depend on the
+        // basis function. Reuse scratch capacity, recomputing each call.
+        static thread_local DynamicList<residual_type> centralFaces;
+        const label nGauss = nTerms_ ? faceFields_[0]->nGaussPerFace() : 0;
+        const label nFaces = nTerms_ ? faceFields_[0]->nFaces() : 0;
+        const label nFacePoints = nFaces*nGauss;
+        centralFaces.resize(nTerms_*nFacePoints);
+        for (label faceI = 0; faceI < nFaces; ++faceI)
+        {
+            const auto& first = *faceFields_[0];
+            const vector n = first.normals()[faceI];
+            const bool useBoundaryMid =
+                first.isBoundary(faceI) && !first.isProcessorPatch(faceI);
+            for (label termI = 0; termI < nTerms_; ++termI)
+            {
+                const auto& C = *faceFields_[termI];
+                for (label g = 0; g < nGauss; ++g)
+                {
+                    const UType CStar = useBoundaryMid
+                      ? C.midValueOnFace(faceI, g)
+                      : scalar(0.5)
+                       *(C.minusValueOnFace(faceI, g) + C.plusValueOnFace(faceI, g));
+                    centralFaces[termI*nFacePoints + faceI*nGauss + g] = CStar*n;
+                }
             }
         }
 
@@ -209,13 +237,27 @@ public:
                 );
             }
 
-            Foam::gradProjectionCentralSurfaceIntegrals<UType>
-            (
-                basis_.getBasis(dofI).faceField(),
-                faceFields_,
-                nTerms_,
-                surfTerms
-            );
+            for (label termI = 0; termI < nTerms_; ++termI)
+            {
+                surfTerms[termI] = pTraits<residual_type>::zero;
+            }
+            const auto& phi = basis_.getBasis(dofI).faceField();
+            for (label faceI = 0; faceI < nFaces; ++faceI)
+            {
+                const auto& face = *faceFields_[0]->faces()[faceI];
+                const auto& w = face.weights();
+                const auto& J2D = face.J2D();
+                for (label g = 0; g < nGauss; ++g)
+                {
+                    const scalar JwPhi =
+                        J2D[g]*w[g]*phi.minusValueOnFace(faceI, g);
+                    for (label termI = 0; termI < nTerms_; ++termI)
+                    {
+                        surfTerms[termI] += JwPhi
+                           *centralFaces[termI*nFacePoints + faceI*nGauss + g];
+                    }
+                }
+            }
 
             for (label termI = 0; termI < nTerms_; ++termI)
             {

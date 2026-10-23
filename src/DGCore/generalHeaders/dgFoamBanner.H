@@ -30,6 +30,9 @@ Description
     Disable the standard startup banner with argList::noBanner() before
     constructing the argument list.
 
+    GPU applications define DGFOAM_GPU_BANNER before including this header
+    and call printDgFoamGpuInfo() after printDgFoamBanner(args).
+
 \*---------------------------------------------------------------------------*/
 
 #ifndef dgFoamBanner_H
@@ -48,6 +51,10 @@ Description
 #include "sigFpe.H"
 
 #include <string>
+
+#ifdef DGFOAM_GPU_BANNER
+#include <cuda_runtime_api.h>
+#endif
 
 namespace Foam
 {
@@ -171,6 +178,72 @@ inline void printDgFoamBanner(const argList& args)
         << " user-supplied system call operations" << nl << nl;
     IOobject::writeDivider(Info) << endl;
 }
+
+#ifdef DGFOAM_GPU_BANNER
+
+/**
+ * \brief Print CUDA runtime and active GPU information on the master rank.
+ *
+ * Reports the device currently selected by CUDA without changing it.
+ * CUDA query failures terminate startup with the runtime error message.
+ */
+inline void printDgFoamGpuInfo()
+{
+    if (!Pstream::master())
+    {
+        return;
+    }
+
+    const auto checkCuda = [](const cudaError_t status, const char* operation)
+    {
+        if (status != cudaSuccess)
+        {
+            FatalErrorInFunction
+                << operation << " failed: " << cudaGetErrorString(status)
+                << exit(FatalError);
+        }
+    };
+
+    int deviceCount = 0;
+    checkCuda(cudaGetDeviceCount(&deviceCount), "cudaGetDeviceCount");
+    if (deviceCount == 0)
+    {
+        FatalErrorInFunction
+            << "No CUDA devices available" << exit(FatalError);
+    }
+
+    int device = 0;
+    checkCuda(cudaGetDevice(&device), "cudaGetDevice");
+
+    cudaDeviceProp properties{};
+    checkCuda
+    (
+        cudaGetDeviceProperties(&properties, device),
+        "cudaGetDeviceProperties"
+    );
+
+    int runtimeVersion = 0;
+    int driverVersion = 0;
+    checkCuda(cudaRuntimeGetVersion(&runtimeVersion), "cudaRuntimeGetVersion");
+    checkCuda(cudaDriverGetVersion(&driverVersion), "cudaDriverGetVersion");
+
+    Info<< "GPU    : " << properties.name << nl
+        << "Device : " << device << nl
+        << "nGPUs  : " << deviceCount << nl
+        << "CC     : " << properties.major << '.' << properties.minor << nl
+        << "SMs    : " << properties.multiProcessorCount << nl
+        << "Memory : "
+        << double(properties.totalGlobalMem)/(1024.0*1024.0*1024.0)
+        << " GiB" << nl
+        << "CUDA   : " << runtimeVersion/1000 << '.'
+        << (runtimeVersion % 1000)/10 << " (runtime)" << nl
+        << "Driver : " << driverVersion/1000 << '.'
+        << (driverVersion % 1000)/10 << " (CUDA support)" << nl << nl;
+
+    IOobject::writeDivider(Info) << endl;
+}
+
+#endif
 
 } // End namespace Foam
 

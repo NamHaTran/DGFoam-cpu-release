@@ -39,6 +39,9 @@ SourceFiles
 #include "faceGaussField.H"
 #include "dgGeomFace.H"
 #include "products.H"
+#include "UList.H"
+#include "pTraits.H"
+#include "FixedList.H"
 
 namespace Foam
 {
@@ -147,11 +150,11 @@ inline vector volumeIntegral
  * \param nFields Number of active entries in \p fields and \p results
  * \param results Output integrals, one per active field
  */
-template<class Type, class FieldPtrList, class ResultList>
+template<class Type, unsigned NFields, class ResultList>
 inline void gradProjectionVolumeIntegrals
 (
     const cellGaussField<vector>& gradPhi,
-    const FieldPtrList& fields,
+    const FixedList<const cellGaussField<Type>*, NFields>& fields,
     const label nFields,
     ResultList& results
 )
@@ -172,15 +175,69 @@ inline void gradProjectionVolumeIntegrals
     const List<scalar>& w = gradPhi.cell()->weights();
     const List<scalar>& J3D = gradPhi.cell()->J3D();
 
+    if (nGauss == 0)
+    {
+        return;
+    }
+
+    // Resolve field storage once, retaining a separate result for each field.
+    // Fixed-size pointer storage avoids allocation in the integration loop.
+    FixedList<const Type*, NFields> fieldValues;
+    for (label fieldI = 0; fieldI < nFields; ++fieldI)
+    {
+        fieldValues[fieldI] = &(*fields[fieldI])[0];
+    }
+
     for (label g = 0; g < nGauss; ++g)
     {
         const scalar Jw = J3D[g]*w[g];
 
         for (label fieldI = 0; fieldI < nFields; ++fieldI)
         {
-            results[fieldI] += Jw*((*fields[fieldI])[g]*gradPhi[g]);
+            results[fieldI] += Jw*(fieldValues[fieldI][g]*gradPhi[g]);
         }
     }
+}
+
+/**
+ * \brief Integrate a prepared sum of face-normal fluxes against one basis.
+ *
+ * \param phi Scalar basis function at face Gauss points
+ * \param geometry Flux field supplying face geometry and quadrature weights
+ * \param summedFlux Face-major flux sum, prepared once for all basis functions
+ *
+ * Preserve the multiplication and accumulation order of the field-list
+ * overloads. In particular, do not pre-multiply the flux by quadrature weights.
+ */
+template<class UType, class FType>
+inline UType surfaceIntegral
+(
+    const faceGaussField<scalar>& phi,
+    const faceGaussField<FType>& geometry,
+    const UList<UType>& summedFlux
+)
+{
+    UType surfInt = pTraits<UType>::zero;
+    const label nGauss = geometry.nGaussPerFace();
+    if (nGauss == 0)
+    {
+        return surfInt;
+    }
+
+    for (label faceI = 0; faceI < geometry.nFaces(); ++faceI)
+    {
+        const List<scalar>& w = geometry.faces()[faceI]->weights();
+        const List<scalar>& J2D = geometry.faces()[faceI]->J2D();
+        const scalar* phiFace = &phi.minusValueOnFace(faceI, 0);
+        const UType* fluxFace = &summedFlux[faceI*nGauss];
+
+        for (label g = 0; g < nGauss; ++g)
+        {
+            surfInt += J2D[g] * phiFace[g] * fluxFace[g] * w[g];
+        }
+    }
+
+    return surfInt;
 }
 
 /**
