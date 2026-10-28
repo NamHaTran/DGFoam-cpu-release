@@ -263,10 +263,10 @@ inline Foam::vector mapXToEtaPyramid
 
         scalar N[5];
 
-        N[0] = 0.25*(1-eta1)*(1-eta2)*(1-eta3); // A
-        N[1] = 0.25*(1+eta1)*(1-eta2)*(1-eta3); // B
-        N[2] = 0.25*(1+eta1)*(1+eta2)*(1-eta3); // C
-        N[3] = 0.25*(1-eta1)*(1+eta2)*(1-eta3); // D
+        N[0] = 0.125*(1-eta1)*(1-eta2)*(1-eta3); // A
+        N[1] = 0.125*(1+eta1)*(1-eta2)*(1-eta3); // B
+        N[2] = 0.125*(1+eta1)*(1+eta2)*(1-eta3); // C
+        N[3] = 0.125*(1-eta1)*(1+eta2)*(1-eta3); // D
         N[4] = 0.5 *(1+eta3);                   // E (apex)
 
         // ==========================================================
@@ -307,27 +307,27 @@ inline Foam::vector mapXToEtaPyramid
 
             if (i == 0) // A
             {
-                dN1 = -0.25*(1-eta2)*(1-eta3);
-                dN2 = -0.25*(1-eta1)*(1-eta3);
-                dN3 = -0.25*(1-eta1)*(1-eta2);
+                dN1 = -0.125*(1-eta2)*(1-eta3);
+                dN2 = -0.125*(1-eta1)*(1-eta3);
+                dN3 = -0.125*(1-eta1)*(1-eta2);
             }
             else if (i == 1) // B
             {
-                dN1 =  0.25*(1-eta2)*(1-eta3);
-                dN2 = -0.25*(1+eta1)*(1-eta3);
-                dN3 = -0.25*(1+eta1)*(1-eta2);
+                dN1 =  0.125*(1-eta2)*(1-eta3);
+                dN2 = -0.125*(1+eta1)*(1-eta3);
+                dN3 = -0.125*(1+eta1)*(1-eta2);
             }
             else if (i == 2) // C
             {
-                dN1 =  0.25*(1+eta2)*(1-eta3);
-                dN2 =  0.25*(1+eta1)*(1-eta3);
-                dN3 = -0.25*(1+eta1)*(1+eta2);
+                dN1 =  0.125*(1+eta2)*(1-eta3);
+                dN2 =  0.125*(1+eta1)*(1-eta3);
+                dN3 = -0.125*(1+eta1)*(1+eta2);
             }
             else if (i == 3) // D
             {
-                dN1 = -0.25*(1+eta2)*(1-eta3);
-                dN2 =  0.25*(1-eta1)*(1-eta3);
-                dN3 = -0.25*(1-eta1)*(1+eta2);
+                dN1 = -0.125*(1+eta2)*(1-eta3);
+                dN2 =  0.125*(1-eta1)*(1-eta3);
+                dN3 = -0.125*(1-eta1)*(1+eta2);
             }
             else // E
             {
@@ -565,10 +565,10 @@ inline vector mapEtaToXPyramid(
 
     List<scalar> shapeFunc(5);
 
-    shapeFunc[0] = 0.25 * (1 - eta1) * (1 - eta2) * (1 - eta3); // A
-    shapeFunc[1] = 0.25 * (1 + eta1) * (1 - eta2) * (1 - eta3); // B
-    shapeFunc[2] = 0.25 * (1 + eta1) * (1 + eta2) * (1 - eta3); // C
-    shapeFunc[3] = 0.25 * (1 - eta1) * (1 + eta2) * (1 - eta3); // D
+    shapeFunc[0] = 0.125 * (1 - eta1) * (1 - eta2) * (1 - eta3); // A
+    shapeFunc[1] = 0.125 * (1 + eta1) * (1 - eta2) * (1 - eta3); // B
+    shapeFunc[2] = 0.125 * (1 + eta1) * (1 + eta2) * (1 - eta3); // C
+    shapeFunc[3] = 0.125 * (1 - eta1) * (1 + eta2) * (1 - eta3); // D
     shapeFunc[4] = 0.5  * (1 + eta3);                             // E
 
     vector x(vector::zero);

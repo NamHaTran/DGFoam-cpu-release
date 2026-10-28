@@ -403,97 +403,30 @@ inline void computeHexBasisAndDerivatives
 }
 
 /**
- * \brief Evaluate L2-orthonormal modal basis functions for prism (wedge) cells
+ * \brief Evaluate orthogonal modal basis functions for prism cells
  *
- * This routine evaluates an L²-orthonormal hierarchical modal basis
- * defined on the reference prism element. The construction follows
- * a Duffy-type tensor-product formulation combining:
- *
- *   - Legendre polynomials in the η1-direction,
- *   - collapsed Jacobi polynomials in the (η2,η3) triangular structure.
- *
- * The orthonormal basis functions are defined as:
+ * The mapping collapses the (eta1, eta3) plane into a triangle and leaves
+ * eta2 as the extrusion coordinate. The unnormalized basis is
  *
  * \f[
  *   \psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
- *   =
- *   \sqrt{
- *     \frac{
- *       (2i+1)(2j+1)(2k+2j+2)
- *     }{8}
- *   }
- *   \;
- *   P_i^{0,0}(\eta_1)\;
- *   P_j^{0,0}(\eta_2)\;
- *   \left(\frac{1-\eta_3}{2}\right)^j
- *   P_k^{2j+1,0}(\eta_3),
+ *   = P_i^{0,0}(\eta_2) P_j^{0,0}(\eta_1)
+ *     \left(\frac{1-\eta_3}{2}\right)^j
+ *     P_k^{2j+1,0}(\eta_3),
+ *   \qquad 0 \le i \le p,\quad 0 \le j \le p,\quad 0 \le k \le p-j.
  * \f]
  *
- * with index constraints
+ * With the collapsed-coordinate Jacobian, the squared reference norm is
+ * \f$8/[(2i+1)(2j+1)(2k+2j+2)]\f$. The mass matrix is diagonal;
+ * no orthonormal scaling is applied. Modes are stored with i outermost
+ * and k innermost.
  *
- * \f[
- *   0 \le i \le p, \qquad
- *   0 \le j \le p, \qquad
- *   0 \le k \le p-j.
- * \f]
- *
- * where:
- *  - \f$P_n^{\alpha,\beta}\f$ is the Jacobi polynomial of degree n,
- *  - \f$(\eta_1,\eta_2,\eta_3) \in [-1,1]^3\f$ is the collapsed prism domain,
- *  - the factor \f$\left(\frac{1-\eta_3}{2}\right)^j\f$ enforces the triangular
- *    structure in the (η2,η3) directions,
- *  - the normalization factor guarantees L²-orthonormality.
- *
- * The basis satisfies:
- *
- * \f[
- *   \int_{\text{ref prism}}
- *   \psi_{i,j,k}\,\psi_{m,n,l}
- *   \; d\eta
- *   =
- *   \delta_{im}\,\delta_{jn}\,\delta_{kl}.
- * \f]
- *
- * Therefore, with exact integration, the reference-element mass matrix
- * is the identity matrix.
- *
- * -------------------------------------------------------------------------
- * Note
- * -------------------------------------------------------------------------
- *
- * Another commonly used orthogonal wedge basis is written in the form:
- *
- * \f[
- *   P_i^{0,0}(\eta_1)\;
- *   P_j^{0,0}(\eta_2)\;
- *   \left(\frac{1-\eta_3}{2}\right)^j
- *   P_k^{2j+1,0}(\eta_3),
- *   \qquad i \le p,\; j+k \le p,
- * \f]
- *
- * without explicit normalization.
- *
- * This alternative formulation appears in the Montjoie finite element
- * framework and related spectral/hp literature.
- *
- * Reference:
- *   https://www.math.u-bordeaux.fr/~durufle/montjoie/wedge.php
- *
- * A detailed comparison between the present L²-orthonormal scaling and
- * the Montjoie implementation will be investigated in future work.
- *
- * -------------------------------------------------------------------------
- *
- * The routine evaluates:
- *  - the values of all orthonormal modal basis functions at a point,
- *  - and their first derivatives with respect to each reference coordinate.
- *
- * \param etaPt        Reference coordinates (η1,η2,η3)
+ * \param etaPt        Collapsed reference coordinates (eta1, eta2, eta3)
  * \param pOrder       Maximum polynomial order
- * \param basis        Values of the orthonormal basis functions
- * \param dBasis_dx    Derivatives with respect to η1
- * \param dBasis_dy    Derivatives with respect to η2
- * \param dBasis_dz    Derivatives with respect to η3
+ * \param basis        Values of the orthogonal basis functions
+ * \param dBasis_dx    Derivatives with respect to eta1
+ * \param dBasis_dy    Derivatives with respect to eta2
+ * \param dBasis_dz    Derivatives with respect to eta3
  */
 inline void computePrismBasisAndDerivatives
 (
@@ -526,13 +459,13 @@ inline void computePrismBasisAndDerivatives
 
     for (label i = 0; i <= pOrder; ++i)
     {
-        const scalar Pi  = jacobi(static_cast<unsigned>(i), 0.0, 0.0, x);
-        const scalar dPi = jacobi_prime(static_cast<unsigned>(i), 0.0, 0.0, x);
+        const scalar Pi  = jacobi(static_cast<unsigned>(i), 0.0, 0.0, y);
+        const scalar dPi = jacobi_prime(static_cast<unsigned>(i), 0.0, 0.0, y);
 
         for (label j = 0; j <= pOrder; ++j)
         {
-            const scalar Pj  = jacobi(static_cast<unsigned>(j), 0.0, 0.0, y);
-            const scalar dPj = jacobi_prime(static_cast<unsigned>(j), 0.0, 0.0, y);
+            const scalar Pj  = jacobi(static_cast<unsigned>(j), 0.0, 0.0, x);
+            const scalar dPj = jacobi_prime(static_cast<unsigned>(j), 0.0, 0.0, x);
 
             const scalar S =
                 (j == 0 ? 1.0 : std::pow(half*oneMinusZ, j));
@@ -572,12 +505,12 @@ inline void computePrismBasisAndDerivatives
                 // =============================
                 // d/dx
                 // =============================
-                dBasis_dx[idx] = norm * dPi * Pj * S * Pk;
+                dBasis_dx[idx] = norm * Pi * dPj * S * Pk;
 
                 // =============================
                 // d/dy
                 // =============================
-                dBasis_dy[idx] = norm * Pi * dPj * S * Pk;
+                dBasis_dy[idx] = norm * dPi * Pj * S * Pk;
 
                 // =============================
                 // d/dz
