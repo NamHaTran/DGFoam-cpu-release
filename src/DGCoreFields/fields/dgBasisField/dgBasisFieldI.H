@@ -38,6 +38,8 @@ SourceFiles
 #ifndef Foam_dgBasisFieldI_H
 #define Foam_dgBasisFieldI_H
 
+#include <cmath>
+
 namespace Foam
 {
 
@@ -109,93 +111,101 @@ inline void dgBasisField::computeBasisField()
 inline void dgBasisField::computeDBasisField()
 {
     const dgGeomCell& cell = *mesh_.cells()[cellID_];
-    const List<vector>& cellPoints = cell.points();
-
-    const auto& dB1 = cell.dBasis_dEta1();
-    const auto& dB2 = cell.dBasis_dEta2();
-    const auto& dB3 = cell.dBasis_dEta3();
-
-    const label nFaces = faceLabels_.size();
-    dBasis_.setSize(nDof_);
-
-    for (label dof = 0; dof < nDof_; ++dof)
+    invJT_.setSize(cell.nGauss());
+    forAll(invJT_, gp)
     {
-        GaussField<vector> dPhi(cellID_, &mesh_);
-
-        // ---- CELL GAUSS POINTS ---- //
-        for (label g = 0; g < cell.nGauss(); ++g)
-        {
-            const vector gradEta(dB1[g][dof], dB2[g][dof], dB3[g][dof]);
-            const tensor J =
-                geometricJacobian::calcJacobianTensorAtInteriorGaussPt
-                (
-                    cell.type(),
-                    cell.gaussPoints()[g],
-                    cellPoints
-                );
-
-            dPhi.cellValueAt(g) = T(inv(J)) & gradEta;
-        }
-
-        // ---- FACE GAUSS POINTS ---- //
-        for (label lf = 0; lf < nFaces; ++lf)
-        {
-            const label faceID = faceLabels_[lf];
-            const dgGeomFace& face = *mesh_.faces()[faceID];
-            const bool isBoundary = (faceID >= mesh_.nInternalFaces());
-            const bool ownerSide = (mesh_.faceOwner()[faceID] == cellID_);
-
-            auto loadVec = [&](const List<List<scalar>>& B1,
-                               const List<List<scalar>>& B2,
-                               const List<List<scalar>>& B3,
-                               label g)
-            {
-                return vector(B1[g][dof], B2[g][dof], B3[g][dof]);
-            };
-
-            if (ownerSide)
-            {
-                const auto& m1 = face.owner_dBasis_dEta1();
-                const auto& m2 = face.owner_dBasis_dEta2();
-                const auto& m3 = face.owner_dBasis_dEta3();
-
-                const auto& p1 =
-                    isBoundary ? m1 : face.neighbor_dBasis_dEta1();
-                const auto& p2 =
-                    isBoundary ? m2 : face.neighbor_dBasis_dEta2();
-                const auto& p3 =
-                    isBoundary ? m3 : face.neighbor_dBasis_dEta3();
-
-                const label nG = face.gaussPointsOwner().size();
-
-                for (label g = 0; g < nG; ++g)
-                {
-                    dPhi.faceMinusValueAt(lf, g) = loadVec(m1, m2, m3, g);
-                    dPhi.facePlusValueAt(lf, g)  = loadVec(p1, p2, p3, g);
-                }
-            }
-            else
-            {
-                const auto& m1 = face.neighbor_dBasis_dEta1();
-                const auto& m2 = face.neighbor_dBasis_dEta2();
-                const auto& m3 = face.neighbor_dBasis_dEta3();
-
-                const auto& p1 = face.owner_dBasis_dEta1();
-                const auto& p2 = face.owner_dBasis_dEta2();
-                const auto& p3 = face.owner_dBasis_dEta3();
-
-                const label nG = face.gaussPointsNeighbor().size();
-
-                for (label g = 0; g < nG; ++g)
-                {
-                    dPhi.faceMinusValueAt(lf, g) = loadVec(m1, m2, m3, g);
-                    dPhi.facePlusValueAt(lf, g)  = loadVec(p1, p2, p3, g);
-                }
-            }
-        }
-
-        dBasis_[dof] = dPhi;
+        invJT_[gp] = T(inv
+        (
+            geometricJacobian::calcJacobianTensorAtInteriorGaussPt
+            (
+                cell.type(), cell.gaussPoints()[gp], cell.points()
+            )
+        ));
     }
+}
+
+inline vector dgBasisField::volumeGradient(const label dof, const label gp) const
+{
+    const auto& cell = *mesh_.cells()[cellID_];
+    const scalar r = cell.dBasis_dEta1()[gp][dof];
+    const scalar s = cell.dBasis_dEta2()[gp][dof];
+    const scalar t = cell.dBasis_dEta3()[gp][dof];
+    const tensor& J = invJT_[gp];
+    return vector
+    (
+        std::fma(J.xx(), r, std::fma(J.xy(), s, J.xz()*t)),
+        std::fma(J.yx(), r, std::fma(J.yy(), s, J.yz()*t)),
+        std::fma(J.zx(), r, std::fma(J.zy(), s, J.zz()*t))
+    );
+}
+
+inline GaussField<vector> dgBasisField::getDBasis(const label dof) const
+{
+    const auto& cell = *mesh_.cells()[cellID_];
+    const label nFaces = faceLabels_.size();
+    GaussField<vector> dPhi(cellID_, &mesh_);
+    for (label gp = 0; gp < cell.nGauss(); ++gp)
+    {
+        dPhi.cellValueAt(gp) = volumeGradient(dof, gp);
+    }
+    // ---- FACE GAUSS POINTS ---- //
+    for (label lf = 0; lf < nFaces; ++lf)
+    {
+        const label faceID = faceLabels_[lf];
+        const dgGeomFace& face = *mesh_.faces()[faceID];
+        const bool isBoundary = (faceID >= mesh_.nInternalFaces());
+        const bool ownerSide = (mesh_.faceOwner()[faceID] == cellID_);
+
+        auto loadVec = [&](const List<List<scalar>>& B1,
+                           const List<List<scalar>>& B2,
+                           const List<List<scalar>>& B3,
+                           label g)
+        {
+            return vector(B1[g][dof], B2[g][dof], B3[g][dof]);
+        };
+
+        if (ownerSide)
+        {
+            const auto& m1 = face.owner_dBasis_dEta1();
+            const auto& m2 = face.owner_dBasis_dEta2();
+            const auto& m3 = face.owner_dBasis_dEta3();
+
+            const auto& p1 =
+                isBoundary ? m1 : face.neighbor_dBasis_dEta1();
+            const auto& p2 =
+                isBoundary ? m2 : face.neighbor_dBasis_dEta2();
+            const auto& p3 =
+                isBoundary ? m3 : face.neighbor_dBasis_dEta3();
+
+            const label nG = face.gaussPointsOwner().size();
+
+            for (label g = 0; g < nG; ++g)
+            {
+                dPhi.faceMinusValueAt(lf, g) = loadVec(m1, m2, m3, g);
+                dPhi.facePlusValueAt(lf, g)  = loadVec(p1, p2, p3, g);
+            }
+        }
+        else
+        {
+            const auto& m1 = face.neighbor_dBasis_dEta1();
+            const auto& m2 = face.neighbor_dBasis_dEta2();
+            const auto& m3 = face.neighbor_dBasis_dEta3();
+
+            const auto& p1 = face.owner_dBasis_dEta1();
+            const auto& p2 = face.owner_dBasis_dEta2();
+            const auto& p3 = face.owner_dBasis_dEta3();
+
+            const label nG = face.gaussPointsNeighbor().size();
+
+            for (label g = 0; g < nG; ++g)
+            {
+                dPhi.faceMinusValueAt(lf, g) = loadVec(m1, m2, m3, g);
+                dPhi.facePlusValueAt(lf, g)  = loadVec(p1, p2, p3, g);
+            }
+        }
+    }
+
+    return dPhi;
 }
 
 
@@ -205,12 +215,6 @@ inline const GaussField<scalar>&
 dgBasisField::getBasis(const label dof) const
 {
     return basis_[dof];
-}
-
-inline const GaussField<vector>&
-dgBasisField::getDBasis(const label dof) const
-{
-    return dBasis_[dof];
 }
 
 } // End namespace Foam

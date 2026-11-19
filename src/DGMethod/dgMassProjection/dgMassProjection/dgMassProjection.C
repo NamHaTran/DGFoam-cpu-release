@@ -197,7 +197,7 @@ const dgField<tensor>& dgMassProjection::tensorField
 }
 
 
-List<List<scalar>>& dgMassProjection::scalarResidual
+List<UList<scalar>>& dgMassProjection::scalarResidual
 (
     const word& fieldName
 )
@@ -206,7 +206,7 @@ List<List<scalar>>& dgMassProjection::scalarResidual
 }
 
 
-const List<List<scalar>>& dgMassProjection::scalarResidual
+const List<UList<scalar>>& dgMassProjection::scalarResidual
 (
     const word& fieldName
 ) const
@@ -215,7 +215,7 @@ const List<List<scalar>>& dgMassProjection::scalarResidual
 }
 
 
-List<List<vector>>& dgMassProjection::vectorResidual
+List<UList<vector>>& dgMassProjection::vectorResidual
 (
     const word& fieldName
 )
@@ -224,7 +224,7 @@ List<List<vector>>& dgMassProjection::vectorResidual
 }
 
 
-const List<List<vector>>& dgMassProjection::vectorResidual
+const List<UList<vector>>& dgMassProjection::vectorResidual
 (
     const word& fieldName
 ) const
@@ -233,7 +233,7 @@ const List<List<vector>>& dgMassProjection::vectorResidual
 }
 
 
-List<List<tensor>>& dgMassProjection::tensorResidual
+List<UList<tensor>>& dgMassProjection::tensorResidual
 (
     const word& fieldName
 )
@@ -242,7 +242,7 @@ List<List<tensor>>& dgMassProjection::tensorResidual
 }
 
 
-const List<List<tensor>>& dgMassProjection::tensorResidual
+const List<UList<tensor>>& dgMassProjection::tensorResidual
 (
     const word& fieldName
 ) const

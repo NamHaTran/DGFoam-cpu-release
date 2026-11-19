@@ -1,1142 +1,235 @@
 # Solver Structure
 
-This page explains the structure of the main DGFoam solver executable and how it connects the DG mesh, DG fields, thermodynamics, numerical fluxes, residual assembly, and explicit time integration.
+`DGCompressibleFoam` is the CPU density-based DG solver for the compressible
+Navier–Stokes–Fourier equations. It advances `rho`, `rhoU`, and `E`, where `E`
+is total energy per unit volume. Numerical workflow is shared through DGCore;
+the application's equation adapter retains the mathematical definitions.
 
-The current main solver is:
-
-```text
-applications/solvers/compressible/DGCompressibleFoam
-```
-
-`DGCompressibleFoam` is a density-based DG solver for the compressible Navier--Stokes--Fourier equations. The solved conservative variables are:
-
-```text
-rho    density
-rhoU   momentum
-E      total energy per unit volume
-```
-
-Primitive fields such as `U`, `p`, and `T` are reconstructed from the conservative fields and are mainly used for flux calculation, thermodynamic closure, boundary conditions, and output.
-
----
-
-## 1. Directory layout
-
-The solver directory has the following important structure:
+## 1. Source map
 
 ```text
 applications/solvers/compressible/DGCompressibleFoam/
 ├── DGCompressibleFoam.C
-├── Make/
-│   ├── files
-│   └── options
-├── createDGMesh.H
 ├── createDGFields.H
-├── createConservativeFields.H
-├── createPrimaryFields.H
-├── readSolverSettings.H
-├── calculateDeltaT.H
-├── prepareStageFields.H
 ├── solveAuxiliaryEqn.H
-├── advanceStage.H
-├── synchConservative.H
-├── synchPrimary.H
-├── updateBC.H
-├── resetState.H
-├── dgPostProcess.H
-├── derivedFunctionObjects/
 ├── stateResiduals/
 │   ├── assembleStageResiduals.H
 │   ├── assembleMassEqnResiduals.H
 │   ├── assembleMomentumEqnResiduals.H
 │   └── assembleEnergyEqnResiduals.H
-└── testOperators/
+├── solver/
+│   ├── dgCompressibleEquations.H
+│   └── dgCompressibleEquations.C
+├── derivedFunctionObjects/
+├── Make/
+├── CMakeLists.txt
+├── Allwmake
+└── Allwclean
+
+src/DGCore/compressible/solver/
+├── dgCompressibleSystem.H/.C
+├── dgCompressibleEquationHooks.H
+├── dgCompressibleStage.H
+├── dgCompressibleStageI.H
+├── dgCompressibleRunControl.H/.C
+└── dgCompressibleRunControlI.H
 ```
 
-The solver follows the common OpenFOAM style where the main `.C` file is kept short and the solver steps are split into include files.
+`advanceStage.H` and `updateBC.H` remain in the application, but the base
+executable now calls the shared stage methods. Do not use those retained
+includes as the map of its active main loop.
 
-This is useful for development because each include file corresponds to one stage of the algorithm:
+## 2. Ownership and responsibilities
 
-| File | Main purpose |
+| Component | Responsibility |
 |---|---|
-| `DGCompressibleFoam.C` | Main program and time loop |
-| `createDGMesh.H` | Build the DG geometry layer from `fvMesh` |
-| `createDGFields.H` | Create conservative, primitive, gradient, thermo, and boundary objects |
-| `readSolverSettings.H` | Read DG numerical settings and construct runtime-selected managers |
-| `calculateDeltaT.H` | Estimate stable explicit time step |
-| `prepareStageFields.H` | Prepare field states before each explicit stage |
-| `solveAuxiliaryEqn.H` | Solve/project LDG auxiliary gradient equations |
-| `stateResiduals/assembleStageResiduals.H` | Assemble mass, momentum, and energy residuals |
-| `advanceStage.H` | Apply explicit RK/Euler stage update |
-| `synchConservative.H` | Synchronize conservative fields across processor boundaries |
-| `synchPrimary.H` | Synchronize primitive fields across processor boundaries |
-| `updateBC.H` | Update physical boundary ghost states |
-| `resetState.H` | Clear cached flux states before new residual assembly |
-| `dgPostProcess.H` | Enable post-processing mode |
+| Main and `createDGFields.H` | Own mesh, fields, contexts, thermo and boundary manager with OpenFOAM registry lifetimes |
+| `dgCompressibleSystem` | Reference that state; own numerical dictionaries, artificial diffusion, flux/limiter managers, time scheme and gradient projection |
+| `dgCompressibleStage` | Synchronize state, prepare/advance stages, reconstruct output means and estimate CFL/LTS increments |
+| `dgCompressibleRunControl` | Enter time/stage loops, monitor residuals, stop on convergence, report performance and write output |
+| `dgCompressibleEquationHooks` | Default conservative BC and primitive/thermo reconstruction hooks |
+| `dgCompressibleEquations` | Implement `updateGradients()` and `assembleResiduals()` using application equation files |
 
----
+The shared stage uses templates to call the concrete equation adapter. Shared
+code neither includes application equation files nor depends on their class.
+Public system accessors return references to the existing objects.
 
-## 2. Build target
+## 3. Startup and registration
 
-The solver is compiled as an executable into `$(DG_APPBIN)`.
+The main file enables `dgPostProcess.H`, then creates OpenFOAM time, `fvMesh`
+and gravity, followed by `dgGeomMesh`. `createDGFields.H` creates the
+conservative and primitive fields before constructing thermo, because thermo
+looks them up in the object registry.
 
-```make
-DGCompressibleFoam.C
+Host contexts group:
 
-EXE = $(DG_APPBIN)/DGCompressibleFoam
-```
-
-The solver links against the DGFoam libraries:
-
-```make
--lDGMesh
--lDGCoreFields
--lDGMethod
--lDGFluidThermophysicalModels
-```
-
-It also links OpenFOAM libraries such as:
-
-```make
--lfiniteVolume
--lmeshTools
-```
-
-So the solver itself should normally contain only high-level algorithm logic. Most reusable implementation should stay inside `src/` libraries.
-
-When adding a new numerical method, do not directly hard-code it inside `DGCompressibleFoam.C` unless it is solver-specific. Prefer adding it to the proper library:
-
-```text
-src/DGMethod
-src/DGCoreFields
-src/thermophysicalModels
-src/mesh
-```
-
-Then include and link it through `Make/options`.
-
----
-
-## 3. Main solver flow
-
-The main file `DGCompressibleFoam.C` follows this high-level flow:
-
-```text
-main()
-|
-|-- setRootCase
-|-- createTime
-|-- createMesh
-|-- readGravitationalAcceleration
-|
-|-- createDGMesh
-|-- createDGFields
-|-- readSolverSettings
-|-- calculateDeltaT
-|
-|-- while runTime.run()
-|   |
-|   |-- ++runTime
-|   |
-|   |-- while timeDiscretization.loop()
-|   |   |
-|   |   |-- prepareStageFields
-|   |   |-- solveAuxiliaryEqn
-|   |   |-- assembleStageResiduals
-|   |   |-- advanceStage
-|   |   |-- writeResiduals
-|   |
-|   |-- timeDiscretization.reset()
-|   |-- calculateDeltaT
-|   |-- runTime.write()
-|   |-- printExecutionTime
-|
-|-- End
-```
-
-A useful mental model is:
-
-```text
-OpenFOAM database
-    ↓
-fvMesh
-    ↓
-dgGeomMesh
-    ↓
-dgField objects
-    ↓
-thermo + boundary + flux managers
-    ↓
-explicit stage loop
-    ↓
-residual assembly
-    ↓
-time update of conservative fields
-```
-
----
-
-## 4. OpenFOAM setup stage
-
-The first part of the solver is still standard OpenFOAM infrastructure:
-
-```cpp
-#include "setRootCase.H"
-#include "createTime.H"
-#include "createMesh.H"
-#include "readGravitationalAcceleration.H"
-```
-
-These files create:
-
-| Object | Meaning |
+| Context | Core fields |
 |---|---|
-| `runTime` | OpenFOAM time database from `system/controlDict` |
-| `mesh` | Standard `fvMesh` read from `constant/polyMesh` |
-| `g` | Gravitational acceleration field |
+| Conservative | `rho`, `rhoU`, `E` |
+| Conservative gradient | `SRho`, `SRhoU`, `SE` |
+| Primitive | `rho`, `U`, `T`, `p` |
+| Primitive gradient | `gradU`, `gradT`, `gradP` |
+| Thermophysical | Thermo-owned caloric/acoustic/transport fields |
 
-DGFoam does not replace OpenFOAM's mesh database. Instead, it builds a DG layer on top of the existing `fvMesh`.
+`dgCompressibleSystem` constructs its managers in dependency order. In
+particular it registers the conservative context with `dgTimeDiscretization`
+before creating and registering the gradient context with `dgMassProjection`.
+Additional conservative fields are registered through their contexts.
 
----
+The main then constructs `stage` and `equations`, estimates the initial time
+step with `stage.updateDeltaT(equations)`, and constructs run control.
 
-## 5. DG mesh creation
+## 4. Active main loop
 
-The DG mesh is created by:
-
-```cpp
-#include "createDGMesh.H"
-```
-
-Inside this file:
-
-```cpp
-dgGeomMesh dgMesh(mesh);
-```
-
-`dgGeomMesh` is the bridge between OpenFOAM's `fvMesh` and the DG operators. It adds the data that a DG method needs but a normal FVM mesh does not store directly:
-
-- DG cells
-- DG faces
-- reference-cell data
-- basis values
-- basis derivatives
-- volume Gauss points
-- face Gauss points
-- Jacobians
-- owner/neighbour face mapping
-- cell-face connectivity
-- polynomial order information
-
-The solver should use `dgMesh` whenever it needs DG-specific geometry.
-
-Typical examples:
+The base application's numerical loop is:
 
 ```cpp
-const dgBasisField& basisField = dgMesh.basisField(cellI);
-```
-
-or:
-
-```cpp
-dgMesh.pOrder()
-```
-
-Do not manually reconstruct DG geometry inside the solver. If a geometry-related quantity is missing, it should usually be added to the mesh layer, not assembled ad hoc inside the solver.
-
----
-
-## 6. Field creation
-
-The solver creates fields through:
-
-```cpp
-#include "createDGFields.H"
-```
-
-This file includes two field creation stages:
-
-```cpp
-#include "createConservativeFields.H"
-#include "createPrimaryFields.H"
-```
-
-Then it creates the thermodynamic model and the boundary manager.
-
----
-
-## 7. Conservative fields
-
-The conservative fields are created in `createConservativeFields.H`.
-
-```cpp
-dgField rho;
-dgField rhoU;
-dgField E;
-```
-
-These are the real unknowns advanced by the time discretization.
-
-| Field | Meaning | I/O |
-|---|---|---|
-| `rho` | Density | read/write |
-| `rhoU` | Momentum | read/write |
-| `E` | Total energy per unit volume | read/write |
-
-They are created with `MUST_READ`, so the case must provide initial fields in the time directory.
-
-The auxiliary conservative gradient fields are also created here:
-
-```cpp
-dgField SRho;
-dgField SRhoU;
-dgField SE;
-```
-
-These represent:
-
-```text
-SRho   = grad(rho)
-SRhoU  = grad(rhoU)
-SE     = grad(E)
-```
-
-They are used by the LDG/mass-projection step before the diffusive residual is assembled.
-
-They are not directly time-advanced fields.
-
----
-
-## 8. Primitive and gradient fields
-
-Primitive fields are created in `createPrimaryFields.H`:
-
-```cpp
-dgField p;
-dgField T;
-dgField U;
-```
-
-These fields are reconstructed from the conservative variables.
-
-| Field | Meaning | Main owner of values |
-|---|---|---|
-| `U` | Velocity | solver stage update |
-| `p` | Pressure | thermo model |
-| `T` | Temperature | thermo model |
-
-Gradient fields are also created:
-
-```cpp
-dgField gradU;
-dgField gradP;
-dgField gradT;
-```
-
-These are derived fields. They are not independent solution variables.
-
-A common source of bugs is modifying `rho`, `rhoU`, or `E` without refreshing `U`, `p`, `T`, and thermo properties afterwards.
-
-After every conservative update, the solver must rebuild the primitive layer.
-
----
-
-## 9. Thermodynamic model
-
-After fields are created, the solver reads:
-
-```text
-constant/thermophysicalProperties
-```
-
-Then it constructs:
-
-```cpp
-autoPtr thermo = dgThermoConservative::New
-(
-    dgThermoTypeName,
-    thermoDict,
-    dgMesh
-);
-```
-
-The thermo model connects conservative variables to primitive and material properties.
-
-Typical thermo-owned or thermo-updated quantities include:
-
-```text
-p
-T
-he
-a
-gamma
-mu
-kappa
-```
-
-For the solver structure, the important rule is:
-
-```text
-rho, rhoU, E are authoritative.
-Primitive and thermo fields must be reconstructed from them.
-```
-
-So the conservative fields are the source of truth. The primitive fields are derived state.
-
----
-
-## 10. Boundary manager
-
-The physical compressible boundary manager is created in `createDGFields.H`:
-
-```cpp
-autoPtr compressibleBC
-(
-    new dgCompressibleBoundaryManager
-    (
-        boundaryConditionsIO,
-        thermo(),
-        dgMesh
-    )
-);
-```
-
-It reads:
-
-```text
-constant/boundaryConditions
-```
-
-The boundary manager updates ghost states at boundary face Gauss points.
-
-In this solver design, physical boundary conditions are not written directly inside each residual equation. Instead, the solver updates boundary states before flux assembly, then flux solvers can treat face data consistently.
-
-This separation is important:
-
-```text
-boundaryConditions file
-    ↓
-dgCompressibleBoundaryManager
-    ↓
-face Gauss ghost states
-    ↓
-convective/diffusive flux assembly
-```
-
-When debugging boundary-related errors, check this order first:
-
-1. Is `boundaryConditions` read correctly?
-2. Does `updateBC.H` call the correct boundary manager logic?
-3. Are conservative ghost states updated?
-4. Are primitive ghost states reconstructed after conservative BC update?
-5. Does the flux solver use the corrected face states?
-
----
-
-## 11. Solver settings and runtime managers
-
-The solver reads DG-specific numerical settings from:
-
-```text
-system/dgSchemes
-```
-
-This happens in:
-
-```cpp
-#include "readSolverSettings.H"
-```
-
-The following runtime managers are created:
-
-```cpp
-dgArtificialDiffusionNonSmooth artificialDiffusionNonSmooth;
-dgFluxSolverManager fluxSolverManager;
-dgLimiterManager limiterManager;
-dgTimeDiscretization timeDiscretization;
-dgMassProjection massProjection;
-```
-
-Their roles are:
-
-| Object | Role |
-|---|---|
-| `dgArtificialDiffusionNonSmooth` | Computes artificial viscosity field `muAV` for non-smooth regions |
-| `dgFluxSolverManager` | Selects numerical fluxes for equation terms |
-| `dgLimiterManager` | Applies limiters after explicit stage updates |
-| `dgTimeDiscretization` | Controls explicit stage loop and updates conservative fields |
-| `dgMassProjection` | Projects auxiliary gradient fields for LDG/diffusive terms |
-
-The conservative fields are registered into the time discretization object:
-
-```cpp
-timeDiscretization.registerField(rho);
-timeDiscretization.registerField(rhoU);
-timeDiscretization.registerField(E);
-```
-
-Only these fields are registered because only they are time-advanced.
-
-The auxiliary gradient fields are registered into the mass projection object:
-
-```cpp
-massProjection.registerField(SRho);
-massProjection.registerField(SRhoU);
-massProjection.registerField(SE);
-```
-
-They are solved/projected each stage, but they are not advanced by the time integrator.
-
----
-
-## 12. Time-step calculation
-
-The solver calls:
-
-```cpp
-#include "calculateDeltaT.H"
-```
-
-before the time loop and again at the end of each physical time step.
-
-The purpose is to estimate a stable explicit time step from the current DG state.
-
-For explicit DG schemes, this step is important because stability depends on:
-
-- local wave speed
-- velocity magnitude
-- cell size
-- polynomial order
-- viscous/diffusive contribution
-- selected CFL-like coefficient
-
-The actual formula should stay inside the time-step calculation logic or the DG method layer, not inside the main solver body.
-
----
-
-## 13. Outer time loop
-
-The main physical time loop is:
-
-```cpp
-while (runTime.run())
+while (control.loop())
 {
-    ++runTime;
-
-    while (timeDiscretization.loop())
+    while (control.nextStage())
     {
-        ...
+        stage.prepare(equations);
+        equations.updateGradients();
+        equations.assembleResiduals();
+        if (control.updateResiduals()) break;
+        stage.advance(equations);
     }
-
-    timeDiscretization.reset();
-    #include "calculateDeltaT.H"
-    runTime.write();
-    runTime.printExecutionTime(Info);
+    control.finishStep(stage, equations);
 }
+control.finalize();
 ```
 
-Each outer loop is one physical time step.
+With local time stepping, outer iterations use pseudo-time increments.
+`control.updateResiduals()` can terminate before an RK update when the
+assembled residual meets the convergence criterion.
 
-The solver increments `runTime`, executes all explicit stages for that time step, resets stage bookkeeping, computes the next time step, and writes output when required by `controlDict`.
+## 5. Stage preparation
+
+`stage.prepare(equations)` synchronizes primitive traces, then clears the
+per-cell stage residuals and invokes `equations.updateBoundary(cellI)` for all
+cells. It finally resets numerical-flux caches.
+
+The default boundary hook updates conservative ghost/middle states through
+`dgCompressibleBoundaryManager`, then reconstructs thermo boundary values.
+Thus auxiliary gradients and physical fluxes see consistent boundary traces.
 
----
+Physical boundary behavior is configured in `constant/boundaryConditions`.
+Processor exchange is a separate synchronization operation.
 
-## 14. Inner explicit stage loop
+## 6. Auxiliary gradients and compact storage
+
+`dgCompressibleEquations::updateGradients()` binds references to the system
+and includes `solveAuxiliaryEqn.H`. Its common projection helper is
+`src/DGCore/compressible/generalheaders/solveConservativeGradientContext.H`.
+For each conservative field C, it assembles
+
+\[
+M_K S_{C,K}=-\int_K C\nabla\phi\,dV
++\int_{\partial K}\phi C^*\mathbf n\,dS.
+\]
 
-The inner loop is controlled by:
-
-```cpp
-while (timeDiscretization.loop())
-```
-
-This loop supports different explicit schemes such as Euler or Runge--Kutta-type methods.
-
-The solver body does not need to know the exact number of stages. That information is handled by `dgTimeDiscretization`.
-
-Each stage follows this order:
-
-```text
-prepareStageFields
-solveAuxiliaryEqn
-assembleStageResiduals
-advanceStage
-writeResiduals
-```
-
-This order should not be changed casually.
-
----
-
-## 15. Stage preparation
-
-Stage preparation is handled by:
-
-```cpp
-#include "prepareStageFields.H"
-```
-
-The purpose is to make the current stage state consistent before residual assembly.
-
-The file does three important things:
-
-1. Synchronize primitive fields on processor boundaries.
-2. Clear residual buffers for each cell.
-3. Update physical boundary conditions.
-4. Reset cached flux states.
-
-Conceptually:
-
-```text
-current stage conservative state
-    ↓
-synchronize primitive fields
-    ↓
-clear old residuals
-    ↓
-update boundary ghost states
-    ↓
-clear flux caches
-    ↓
-ready for new residual assembly
-```
-
-This is necessary because residuals are recomputed from scratch at every explicit stage.
-
----
-
-## 16. Auxiliary equation solve
-
-The solver calls:
-
-```cpp
-#include "solveAuxiliaryEqn.H"
-```
-
-This step projects conservative gradients:
-
-```text
-SRho  = grad(rho)
-SRhoU = grad(rhoU)
-SE    = grad(E)
-```
-
-These projected gradients are later used to reconstruct primitive gradients and diffusive fluxes.
-
-For Navier--Stokes--Fourier, diffusive terms require gradients such as:
-
-```text
-grad(U)
-grad(T)
-grad(p)
-```
-
-The solver stores conservative gradients first, then derives primitive/thermo gradients from them.
-
-This design keeps the conservative formulation central while still allowing viscous stress and heat conduction to be computed in primitive variables.
-
----
-
-## 17. Residual assembly
-
-Residual assembly is handled by:
-
-```cpp
-#include "stateResiduals/assembleStageResiduals.H"
-```
-
-This file loops over all cells:
-
-```cpp
-forAll(mesh.cells(), cellI)
-{
-    const dgBasisField& basisField = dgMesh.basisField(cellI);
-
-    GaussField& UG = U.gaussFields()[cellI];
-    GaussField& TG = T.gaussFields()[cellI];
-    GaussField& pG = p.gaussFields()[cellI];
-    ...
-
-    #include "stateResiduals/assembleMassEqnResiduals.H"
-    #include "stateResiduals/assembleMomentumEqnResiduals.H"
-    #include "stateResiduals/assembleEnergyEqnResiduals.H"
-}
-```
-
-The residual for each equation is split into separate include files:
-
-| File | Equation |
-|---|---|
-| `assembleMassEqnResiduals.H` | Continuity equation |
-| `assembleMomentumEqnResiduals.H` | Momentum equation |
-| `assembleEnergyEqnResiduals.H` | Total energy equation |
-
-This split is useful because the full compressible residual is large. Keeping mass, momentum, and energy separated makes the solver easier to debug.
-
----
-
-## 18. Cell-local GaussField access pattern
-
-Inside residual assembly, the solver usually extracts cell-local Gauss fields first:
-
-```cpp
-GaussField& rhoG = rho.gaussFields()[cellI];
-GaussField& rhoUG = rhoU.gaussFields()[cellI];
-GaussField& EG = E.gaussFields()[cellI];
-```
-
-Then it extracts primitive and gradient fields:
-
-```cpp
-GaussField& UG = U.gaussFields()[cellI];
-GaussField& pG = p.gaussFields()[cellI];
-GaussField& TG = T.gaussFields()[cellI];
-
-GaussField& gradUG = gradU.gaussFields()[cellI];
-GaussField& gradPG = gradP.gaussFields()[cellI];
-GaussField& gradTG = gradT.gaussFields()[cellI];
-```
-
-This pattern is important for performance and readability.
-
-Instead of repeatedly writing:
-
-```cpp
-rho.gaussFields()[cellI]
-```
-
-many times, the code creates a short local reference.
-
-Because these are references, modifications directly affect the original field data.
-
-Be careful with this distinction:
-
-```cpp
-GaussField& rhoG = rho.gaussFields()[cellI];   // reference, modifies original
-GaussField  rhoG = rho.gaussFields()[cellI];   // copy, does not modify original
-```
-
-For solver development, this is one of the most important C++ details to avoid hidden bugs.
-
----
-
-## 19. Self-diffusion and artificial diffusion flags
-
-At the beginning of residual assembly, the solver checks optional models:
-
-```cpp
-const bool selfDiffusion = thermo->selfDiffusion();
-const scalar selfDiffCoeffScale = thermo->selfDiffCoeffScale();
-const bool artificialDiffusion = artificialDiffusionNonSmooth.enabled();
-```
-
-If artificial diffusion is enabled, the solver updates `muAV`:
-
-```cpp
-const dgField& muAV = artificialDiffusion
-    ? artificialDiffusionNonSmooth.updateMuAV()
-    : artificialDiffusionNonSmooth.muAV();
-```
-
-If self-diffusion is enabled, the mass-diffusion flux is computed once per cell and reused by the mass, momentum, and energy equations.
-
-This is a good pattern:
-
-```text
-compute shared physical flux once
-    ↓
-correct boundary contribution
-    ↓
-reuse in related residual equations
-```
-
-It avoids repeating the same expression in multiple equation files.
-
----
-
-## 20. Advancing one explicit stage
-
-After residuals are assembled, the solver calls:
-
-```cpp
-#include "advanceStage.H"
-```
-
-The core stage update is:
-
-```cpp
-forAll(mesh.cells(), cellI)
-{
-    timeDiscretization.updateStage(cellI);
-}
-```
-
-`dgTimeDiscretization` applies the selected explicit scheme to the registered conservative fields:
-
-```text
-rho
-rhoU
-E
-```
-
-After the conservative state is updated, the limiter is applied:
-
-```cpp
-limiterManager.correct();
-```
-
-Then conservative fields are synchronized:
-
-```cpp
-#include "synchConservative.H"
-```
-
-Finally, primitive fields and thermo properties are reconstructed.
-
-For velocity:
-
-```cpp
-U = rhoU / rho
-```
-
-For thermo quantities:
-
-```cpp
-thermo->update(cellI);
-```
-
-After all cells are updated:
-
-```cpp
-thermo->synch();
-```
-
-This order is important:
-
-```text
-update conservative fields
-    ↓
-limit conservative fields
-    ↓
-synchronize conservative fields
-    ↓
-recompute U
-    ↓
-recompute thermo fields
-    ↓
-synchronize thermo-owned fields
-```
-
-Do not update primitive fields before the limiter, because the limiter can change the conservative state.
-
----
-
-## 21. Output and restart behavior
-
-The conservative fields are created with `AUTO_WRITE`:
-
-```text
-rho
-rhoU
-E
-```
-
-Primitive fields are also written:
-
-```text
-p
-T
-U
-```
-
-The auxiliary and gradient fields are usually created with `NO_WRITE`:
-
-```text
-SRho
-SRhoU
-SE
-gradU
-gradP
-gradT
-```
-
-This means restart is based mainly on conservative fields.
-
-For a clean restart, make sure the written time directory contains valid:
-
-```text
-rho
-rhoU
-E
-```
-
-Then the primitive fields can be reconstructed again from the conservative fields and thermo model.
-
----
-
-## 22. How to add a new compressible solver
-
-A recommended workflow is:
-
-1. Copy the existing solver directory.
-2. Rename the executable in `Make/files`.
-3. Keep the standard setup files unchanged at first.
-4. Modify residual assembly only after the copied solver runs.
-5. Move reusable code into `src/` once the new logic stabilizes.
-
-Example:
-
-```text
-applications/solvers/compressible/MyDGSolver
-```
-
-Edit `Make/files`:
-
-```make
-MyDGSolver.C
-
-EXE = $(DG_APPBIN)/MyDGSolver
-```
-
-Edit the main `.C` file name accordingly.
-
-Do not start by rewriting the full time loop. First keep the same loop and only change the equation-specific residual terms.
-
----
-
-## 23. How to add a new equation term
-
-For a new source, flux, or correction term, choose the correct location:
-
-| New feature | Recommended location |
-|---|---|
-| Equation-specific source term | `stateResiduals/assemble...Residuals.H` or `src/DGMethod/dgSourceTerm` |
-| New numerical flux | `src/DGMethod/dgFluxSolvers` |
-| New diffusive operator | `src/DGMethod/dgDiffusiveTerm` |
-| New thermodynamic property | `src/thermophysicalModels` |
-| New field algebra operation | `src/DGCoreFields` or `src/math` |
-| New boundary condition | `src/DGMethod/dgBoundaryFields` |
-| New limiter | `src/DGMethod/dgLimiters` |
-
-The solver should assemble the equation, but the reusable numerical method should live in the library layer.
-
-A good rule is:
-
-```text
-If another solver can reuse it, do not keep it only inside DGCompressibleFoam.
-```
-
----
-
-## 24. How to debug the solver flow
-
-When a case fails, debug in this order:
-
-### 24.1 Check field initialization
-
-Make sure the required conservative fields exist:
-
-```text
-0/rho
-0/rhoU
-0/E
-```
-
-If the solver fails before entering the time loop, the problem is often in:
-
-```text
-createConservativeFields.H
-createPrimaryFields.H
-thermophysicalProperties
-boundaryConditions
-```
-
-### 24.2 Check DG mesh construction
-
-If the error appears during `createDGMesh.H`, inspect:
-
-```text
-dgGeomMesh
-dgGeomCell
-dgGeomFace
-reference cell/face data
-face orientation
-pOrder
-```
-
-Typical symptoms:
-
-- wrong Gauss point locations
-- negative or inconsistent Jacobian
-- face owner/neighbour mismatch
-- wrong face position mapping
-
-### 24.3 Check boundary update
-
-If the solution becomes unstable near boundaries, inspect:
-
-```text
-prepareStageFields.H
-updateBC.H
-dgCompressibleBoundaryManager
-boundaryConditions
-```
-
-Check whether conservative and primitive boundary states are consistent.
-
-### 24.4 Check auxiliary gradient solve
-
-If viscous terms are wrong but inviscid terms look reasonable, inspect:
-
-```text
-solveAuxiliaryEqn.H
-dgMassProjection
-SRho, SRhoU, SE
-gradU, gradP, gradT
-```
-
-### 24.5 Check residual assembly
-
-If instability starts inside the domain, inspect:
-
-```text
-stateResiduals/assembleStageResiduals.H
-assembleMassEqnResiduals.H
-assembleMomentumEqnResiduals.H
-assembleEnergyEqnResiduals.H
-```
-
-Print cell-local values at one selected cell first. Avoid printing all cells.
-
-### 24.6 Check stage update
-
-If residuals look correct but fields become wrong after update, inspect:
-
-```text
-advanceStage.H
-dgTimeDiscretization
-limiterManager.correct()
-synchConservative.H
-thermo->update(cellI)
-```
-
-A common issue is using stale primitive fields after the conservative state has changed.
-
----
-
-## 25. Developer checklist before modifying the solver
-
-Before changing `DGCompressibleFoam`, check these questions:
-
-1. Am I changing physics, numerics, field storage, or mesh geometry?
-2. Should this change live in the solver or in a reusable `src/` library?
-3. Does the change modify conservative fields?
-4. If yes, where are primitive and thermo fields reconstructed?
-5. Does the change require new boundary behavior?
-6. Does the change need processor synchronization?
-7. Does the change affect residuals before or after limiters?
-8. Does the change need a new entry in `dgSchemes`, `dgOptions`, or `thermophysicalProperties`?
-9. Does the change affect restart files?
-10. Can the change be tested on a 1-cell or very small mesh first?
-
----
-
-## 26. Important ordering rules
-
-These rules are easy to break during development.
-
-### Rule 1: Conservative fields are the solved state
-
-```text
-rho, rhoU, E
-```
-
-are the authoritative solution variables.
-
-### Rule 2: Primitive fields must be refreshed after conservative updates
-
-After changing conservative fields, update:
-
-```text
-U, p, T, thermo properties
-```
-
-### Rule 3: Boundary states must be updated before residual assembly
-
-Fluxes require valid left/right states at face Gauss points.
-
-### Rule 4: Residuals are recomputed every explicit stage
-
-Do not accidentally reuse residuals from a previous stage.
-
-### Rule 5: Limiters act before primitive reconstruction
-
-The limiter modifies conservative fields, so primitive fields must be computed after limiting.
-
-### Rule 6: Parallel synchronization must follow ownership of data
-
-Synchronize conservative fields after conservative updates. Synchronize primitive or thermo fields after reconstruction.
-
----
-
-## 27. Suggested reading order for new developers
-
-For someone modifying the solver for the first time, the recommended order is:
-
-1. `DGCompressibleFoam.C`
-2. `createDGMesh.H`
-3. `createConservativeFields.H`
-4. `createPrimaryFields.H`
-5. `createDGFields.H`
-6. `readSolverSettings.H`
-7. `prepareStageFields.H`
-8. `solveAuxiliaryEqn.H`
-9. `stateResiduals/assembleStageResiduals.H`
-10. `stateResiduals/assembleMassEqnResiduals.H`
-11. `stateResiduals/assembleMomentumEqnResiduals.H`
-12. `stateResiduals/assembleEnergyEqnResiduals.H`
-13. `advanceStage.H`
-14. `dgTimeDiscretization` in `src/DGMethod`
-15. `dgFluxSolverManager` and flux solvers in `src/DGMethod`
-16. `dgThermoConservative` in `src/thermophysicalModels`
-
-This order follows the runtime execution path and is usually easier than reading the libraries first.
-
----
-
-## 28. Summary
-
-`DGCompressibleFoam` is intentionally structured as a high-level driver. It does not directly own most low-level algorithms. Instead, it coordinates the main objects:
-
-```text
-dgGeomMesh
-    provides DG geometry
-
-dgField
-    stores conservative, primitive, and derived DG fields
-
-dgThermoConservative
-    reconstructs primitive and thermo properties from conservative fields
-
-dgCompressibleBoundaryManager
-    updates boundary ghost states
-
-dgFluxSolverManager
-    selects numerical fluxes
-
-dgMassProjection
-    projects auxiliary gradients
-
-dgTimeDiscretization
-    controls explicit stages and updates conservative fields
-
-dgLimiterManager
-    stabilizes updated conservative fields
-```
-
-The most important development principle is:
-
-```text
-Keep the solver as the readable algorithm driver.
-Keep reusable numerical methods inside src/ libraries.
-```
-
-This makes the code easier to maintain, easier to document, and easier to refactor later for GPU-oriented backends.
+The helper writes auxiliary residuals directly into gradient DoF storage.
+`massProjection.solve(cellI, false)` applies the diagonal inverse mass in
+place. A separate all-cell interpolation pass follows all-cell projection,
+then conservative-gradient synchronization occurs. This keeps neighbour
+traces consistent.
+
+`SRho` retains Gauss data. `SRhoU` and `SE` normally retain only DoFs, with
+Gauss communication storage on processor-adjacent cells. Consumers request
+`gaussField(cellI)` and keep its temporary handle alive while expressions use
+it. The projected gradients remain valid until the next auxiliary assembly.
+
+Primitive gradients follow from conservative gradients and thermo chain rules.
+For example, `gradU` follows from `SRhoU`, `SRho`, `rho` and `U`; it is not
+computed by an OpenFOAM finite-volume gradient of `U_Mean`.
+
+## 7. Physical equations and residual assembly
+
+`assembleResiduals()` includes `stateResiduals/assembleStageResiduals.H`,
+which selects physical/artificial diffusion and assembles mass, momentum and
+energy contributions. The convention is
+
+\[
+\partial_t Q+\nabla\cdot(F_c+F_d)=S,\qquad
+M\dot Q=R_{volume}-R_{surface}+R_{source}.
+\]
+
+The time scheme applies the inverse mass and RK coefficients later. Assembly
+must not advance the conservative unknowns itself.
+
+Edit `assembleMassEqnResiduals.H`, `assembleMomentumEqnResiduals.H`, or
+`assembleEnergyEqnResiduals.H` to change physical equations. Generic DG
+integration belongs in `src/DGMethod/dgPDETerms/`.
+
+Optional self-diffusion changes the conservative fluxes without adding an RK
+unknown. The current energy model omits the entire kinetic self-diffusion
+volume source; see [Governing Equations](../theory/governing-equations.md).
+`NonSmooth` adds conservative Laplacian diffusion, while `Physical` augments
+viscosity/conductivity and applies Ducros filtering. They are different
+artificial-diffusion models selected through `constant/dgOptions`.
+
+## 8. Advancing the state
+
+`stage.advance(equations)` preserves this order:
+
+1. Update conservative DoFs for **all** cells with `timeDisc.updateStage()`.
+2. Save stage fields for **all** cells with `timeDisc.saveStageFields()`.
+3. Apply ordered limiters and synchronize conservative fields.
+4. Reconstruct primitive/thermo fields for all cells through equation hooks.
+5. Finish primitive synchronization.
+
+Combining the first two passes cell by cell can interpolate faces from an
+old neighbour state. Primitive reconstruction must use the limited state.
+Only conservative unknowns participate in the explicit time scheme.
+
+## 9. CFL and local time stepping
+
+`stage.updateDeltaT(equations)` runs initially and after completed steps when
+adaptive stepping or LTS is enabled. It computes cell candidates from the
+current wave speed, characteristic size and `(p+1)^2` scaling, applies active
+diffusion restrictions and `maxDeltaT`, then calls `timeDisc.setDeltaT()`.
+
+Physical diffusion needs fresh gradients for its stability estimate. Therefore
+`updateGradients()` must also work outside the RK loop, without depending on
+an active stage or clearing its time-scheme residuals. Fixed global stepping
+retains the `deltaT` configured in `controlDict`.
+
+## 10. Output, convergence and reports
+
+`finishStep()` first calls `stage.prepareOutput(equations)`: synchronize
+primitives, refresh physical boundary traces, and synchronize registered mean
+adapters. OpenFOAM function objects use names such as `U_Mean` and `p_Mean`.
+These are spatial cell averages with physical dimensions.
+
+On convergence, run control writes the evaluated state through `writeAndEnd()`
+without another stage update. Otherwise it resets stage bookkeeping, estimates
+the next step, ends performance timing and performs normal output unless quiet
+performance mode suppresses it. `finalize()` completes the reports.
+
+Residuals are measured from the assembled spatial residual, with independent
+component references. They are not solution increments multiplied by deltaT.
+See [Solver Settings](../user-guide/solver-settings.md).
+
+## 11. Extending the solver
+
+A new adapter can inherit `dgCompressibleEquationHooks`, supply gradient and
+residual assembly, and override `updateBoundary(cellI)`,
+`updatePrimitive(cellI)` or `finishPrimitiveUpdate()` for additional physics.
+Register additional fields before manager construction. The conservative and
+gradient contexts must pair extra fields at matching indices and types.
+
+The existing CPU scalar example retains its include-based stage loop and
+explicit scalar reconstruction. Use its additional-field setup as an example,
+while choosing deliberately whether a new application uses the shared wrapper.
+See [Add a New Solver](add-new-solver.md).
+
+## 12. Build sources and reading order
+
+The application's `Make/files` compiles its main and adapter plus
+`dgCompressibleSystem.C` and `dgCompressibleRunControl.C` from DGCore. Stage
+implementations are templates in headers. The local `Allwmake` builds derived
+function objects before the executable.
+
+Read the main, application adapter, shared system/stage/run-control files,
+then the auxiliary and residual definitions. For the GPU equivalent, see
+[Understanding gDGCompressibleFoam](../developer-guide-gpu/gDGCompressibleFoam-explanation.md).

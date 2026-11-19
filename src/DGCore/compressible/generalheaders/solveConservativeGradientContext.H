@@ -18,22 +18,23 @@ forAll(mesh.cells(), cellI)
     const dgBasisField& basisField = dgMesh.basisField(cellI);
 
     auxEqnResidual<scalar> sRes(basisField);
-    const label rhoTermI = sRes.addTerm
+    sRes.addTerm
     (
-        stateFields.conservative.rho().gaussFields()[cellI]
+        stateFields.conservative.rho().gaussFields()[cellI],
+        stateFields.conservativeGrad.rho().dof()[cellI].dof()
     );
-    const label ETermI = sRes.addTerm
+    sRes.addTerm
     (
-        stateFields.conservative.E().gaussFields()[cellI]
+        stateFields.conservative.E().gaussFields()[cellI],
+        stateFields.conservativeGrad.E().dof()[cellI].dof()
     );
 
     auxEqnResidual<vector> vectorRes(basisField);
-    const label MTermI = vectorRes.addTerm
+    vectorRes.addTerm
     (
-        stateFields.conservative.rhoU().gaussFields()[cellI]
+        stateFields.conservative.rhoU().gaussFields()[cellI],
+        stateFields.conservativeGrad.rhoU().dof()[cellI].dof()
     );
-
-    List<label> additionalTermIds(additionalCons.size(), -1);
 
     for (label fieldI = 0; fieldI < additionalCons.size(); ++fieldI)
     {
@@ -44,9 +45,10 @@ forAll(mesh.cells(), cellI)
 
         if (fieldEntry.isType<scalar>() && gradientEntry.isType<vector>())
         {
-            additionalTermIds[fieldI] = sRes.addTerm
+            sRes.addTerm
             (
-                fieldEntry.field<scalar>().gaussFields()[cellI]
+                fieldEntry.field<scalar>().gaussFields()[cellI],
+                gradientEntry.field<vector>().dof()[cellI].dof()
             );
         }
         else if
@@ -55,9 +57,10 @@ forAll(mesh.cells(), cellI)
          && gradientEntry.isType<tensor>()
         )
         {
-            additionalTermIds[fieldI] = vectorRes.addTerm
+            vectorRes.addTerm
             (
-                fieldEntry.field<vector>().gaussFields()[cellI]
+                fieldEntry.field<vector>().gaussFields()[cellI],
+                gradientEntry.field<tensor>().dof()[cellI].dof()
             );
         }
         else
@@ -72,52 +75,6 @@ forAll(mesh.cells(), cellI)
 
     sRes.calcResidual();
     vectorRes.calcResidual();
-
-    massProjection.addResidual
-    (
-        stateFields.conservativeGrad.rho().name(),
-        cellI,
-        sRes.R(rhoTermI)
-    );
-    massProjection.addResidual
-    (
-        stateFields.conservativeGrad.rhoU().name(),
-        cellI,
-        vectorRes.R(MTermI)
-    );
-    massProjection.addResidual
-    (
-        stateFields.conservativeGrad.E().name(),
-        cellI,
-        sRes.R(ETermI)
-    );
-
-    for (label fieldI = 0; fieldI < additionalCons.size(); ++fieldI)
-    {
-        const dgFieldContextEntry& fieldEntry =
-            additionalCons[fieldI];
-        const dgFieldContextEntry& gradientEntry =
-            additionalGradients[fieldI];
-
-        if (fieldEntry.isType<scalar>())
-        {
-            massProjection.addResidual
-            (
-                gradientEntry.name(),
-                cellI,
-                sRes.R(additionalTermIds[fieldI])
-            );
-        }
-        else
-        {
-            massProjection.addResidual
-            (
-                gradientEntry.name(),
-                cellI,
-                vectorRes.R(additionalTermIds[fieldI])
-            );
-        }
-    }
 }
 
 forAll(mesh.cells(), cellI)

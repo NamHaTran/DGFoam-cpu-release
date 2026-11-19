@@ -3,6 +3,8 @@ std::optional<dgDiffusiveTerm<vector, tensor>>
 
 if (artificialDiff)
 {
+    const auto tGradient = stateFields.conservativeGrad.rhoU().gaussField(cellI);
+    const GaussField<tensor>& SRhoUG = tGradient();
     const auto artificialDiffMFluxExpr =
        -dg::expr(muAVG)*dg::expr(SRhoUG);
 

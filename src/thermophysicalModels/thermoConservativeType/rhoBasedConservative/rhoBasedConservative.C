@@ -459,7 +459,8 @@ void Foam::rhoBasedConservative::updateGradient(const label& cellI)
     const GaussField<scalar>& heG = he_.gaussFields()[cellI];
     GaussField<vector>& SRhoG =
         const_cast<dgField<vector>&>(SRho_).gaussFields()[cellI];
-    const GaussField<vector>& SEG = SE_.gaussFields()[cellI];
+    const auto tSEG = SE_.gaussField(cellI);
+    const GaussField<vector>& SEG = tSEG();
     GaussField<tensor>& gradUG = gradU_.gaussFields()[cellI];
 
     GaussField<vector>& gradPG = gradP_.gaussFields()[cellI];

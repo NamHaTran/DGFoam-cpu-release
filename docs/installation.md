@@ -100,16 +100,26 @@ This step is required because DGFoam uses OpenFOAM libraries and the OpenFOAM `w
 From the DGFoam root directory, source file bashrc of DGFoam by running
 
 ```bash
-source /etc/bashrc
+source etc/bashrc
 ```
 
 Then, to compile DGFoam, run:
 
 ```bash
-./Allwmake
+./AllwmakeCPU
 ```
 
-This script compiles the DGFoam libraries and solvers.
+This script builds the CPU libraries, utilities and CPU solvers with OpenFOAM
+`wmake`. To build CPU prerequisites and both GPU solvers, use:
+
+```bash
+BUILD_JOBS=8 ./AllmakeAll all
+```
+
+The GPU build uses CMake 3.24 or newer and a CUDA toolkit. `AllmakeGPU` can
+build only GPU targets after CPU prerequisites exist. See
+[Build System](developer-guide/build-system.md) for target selection, CUDA
+architectures and build-mode compatibility.
 
 If the compilation finishes without errors, DGFoam is ready to use.
 
@@ -133,7 +143,7 @@ cd DGFoam
 source etc/bashrc
 
 # Compile DGFoam
-./Allwmake
+./AllwmakeCPU
 ```
 
 ---
@@ -210,16 +220,16 @@ Then clean and rebuild DGFoam if necessary.
 
 ---
 
-### Permission denied when running `Allwmake`
+### Permission denied when running `AllwmakeCPU`
 
-If `Allwmake` is not executable, run:
+If `AllwmakeCPU` is not executable, run:
 
 ```bash
-chmod +x Allwmake
+chmod +x AllwmakeCPU
 ```
 
 Then compile again:
 
 ```bash
-./Allwmake
+./AllwmakeCPU
 ```

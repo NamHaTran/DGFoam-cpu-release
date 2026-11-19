@@ -196,7 +196,7 @@ inline const auto& dgMassProjection::residuals() const
 
 
 template<class Type>
-inline List<List<Type>>& dgMassProjection::residualBuffer
+inline List<UList<Type>>& dgMassProjection::residualBuffer
 (
     const word& fieldName
 )
@@ -218,7 +218,7 @@ inline List<List<Type>>& dgMassProjection::residualBuffer
 
 
 template<class Type>
-inline const List<List<Type>>& dgMassProjection::residualBuffer
+inline const List<UList<Type>>& dgMassProjection::residualBuffer
 (
     const word& fieldName
 ) const
@@ -240,14 +240,17 @@ inline const List<List<Type>>& dgMassProjection::residualBuffer
 
 
 template<class Type>
-void dgMassProjection::allocateResidual(List<List<Type>>& R) const
+void dgMassProjection::allocateResidual
+(
+    List<UList<Type>>& R,
+    dgField<Type>& field
+) const
 {
     R.setSize(mesh_.nCells());
 
     forAll(R, cellI)
     {
-        const label nDof = mesh_.cells()[cellI]->nDof();
-        R[cellI].setSize(nDof, pTraits<Type>::zero);
+        R[cellI].shallowCopy(field.dof()[cellI].dof());
     }
 }
 
@@ -255,7 +258,7 @@ void dgMassProjection::allocateResidual(List<List<Type>>& R) const
 template<class Type>
 void dgMassProjection::clearResidualCell
 (
-    List<List<Type>>& R,
+    List<UList<Type>>& R,
     const label cellID
 ) const
 {
@@ -269,7 +272,7 @@ void dgMassProjection::clearResidualCell
 
 
 template<class Type>
-void dgMassProjection::clearResidual(List<List<Type>>& R) const
+void dgMassProjection::clearResidual(List<UList<Type>>& R) const
 {
     forAll(R, cellI)
     {
@@ -282,7 +285,7 @@ template<class Type>
 void dgMassProjection::solveFieldCell
 (
     dgField<Type>& field,
-    const List<List<Type>>& R,
+    const List<UList<Type>>& R,
     const label cellID,
     const bool interpolate
 ) const
@@ -307,7 +310,7 @@ void dgMassProjection::solveFieldCell
     }
 
     List<Type>& cellDof = field.dof()[cellID].dof();
-    const List<Type>& cellResidual = R[cellID];
+    const UList<Type>& cellResidual = R[cellID];
     const List<scalar>& massDiag = mesh_.cells()[cellID]->massMatrixDiag();
 
     if
@@ -350,7 +353,7 @@ template<class Type>
 void dgMassProjection::solveField
 (
     dgField<Type>& field,
-    const List<List<Type>>& R
+    const List<UList<Type>>& R
 ) const
 {
     for (label cellID = 0; cellID < mesh_.nCells(); ++cellID)
@@ -409,7 +412,7 @@ void dgMassProjection::writeResidualType
 
         forAll(fieldResiduals[fieldI], cellI)
         {
-            const List<Type>& cellResidual = fieldResiduals[fieldI][cellI];
+            const UList<Type>& cellResidual = fieldResiduals[fieldI][cellI];
 
             forAll(cellResidual, dofI)
             {
@@ -470,7 +473,7 @@ void dgMassProjection::registerField(dgField<Type>& field)
 
     auto& fieldResiduals = residuals<Type>();
     fieldResiduals.setSize(newI + 1);
-    allocateResidual(fieldResiduals[newI]);
+    allocateResidual(fieldResiduals[newI], field);
 }
 
 
@@ -479,12 +482,12 @@ inline void dgMassProjection::addResidual
 (
     const word& fieldName,
     const label cellID,
-    const List<Type>& residual
+    const UList<Type>& residual
 )
 {
     validateCellID(cellID);
 
-    List<Type>& cellResidual = residualBuffer<Type>(fieldName)[cellID];
+    UList<Type>& cellResidual = residualBuffer<Type>(fieldName)[cellID];
 
     if (cellResidual.size() != residual.size())
     {

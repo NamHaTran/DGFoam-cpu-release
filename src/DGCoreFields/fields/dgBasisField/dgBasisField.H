@@ -30,8 +30,8 @@ Class
 Description
     Basis-function Gauss-field container for DG discretization.
 
-    Stores precomputed GaussField representations of all basis functions
-    and their derivatives for a single DG cell.
+    Stores scalar basis Gauss fields and inverse-transpose Jacobians.
+    Reference derivatives remain shared by cell type.
 
 SourceFiles
     dgBasisField.C
@@ -55,12 +55,12 @@ namespace Foam
 
 /**
  * \class Foam::dgBasisField
- * \brief Precomputed basis-function fields on Gauss points
+ * \brief Basis values and compact derivative geometry on Gauss points
  *
  * \details
- * dgBasisField stores GaussField representations of all polynomial
- * basis functions and their spatial derivatives associated with a
- * single DG cell.
+ * dgBasisField stores scalar basis fields and one inverse-transpose
+ * Jacobian per interior Gauss point. Physical derivatives are transformed
+ * on demand from the shared reference-cell basis data.
  *
  * The basis functions are evaluated at Gauss points inside the cell
  * and on its faces using geometric information provided by dgGeomMesh.
@@ -92,8 +92,8 @@ private:
         /** \brief Scalar basis-function values at cell and face Gauss points. */
         List<GaussField<scalar>> basis_;
 
-        /** \brief Basis-function derivative values stored as vector Gauss fields. */
-        List<GaussField<vector>> dBasis_;
+        /** \brief Inverse-transpose Jacobians at interior Gauss points. */
+        List<tensor> invJT_;
 
 public:
 
@@ -104,8 +104,8 @@ public:
         /**
          * \brief Construct basis-function storage for one DG cell.
          *
-         * Initializes internal storage and precomputes the basis-function
-         * fields and derivative fields associated with the selected cell.
+         * Initializes scalar basis fields and inverse-transpose Jacobians
+         * associated with the selected cell.
          *
          * \param cellID Mesh cell index.
          * \param mesh DG geometric mesh that owns the cell.
@@ -127,8 +127,8 @@ public:
         /**
          * \brief Compute derivative basis-function values at Gauss points.
          *
-         * Populates one vector GaussField per local basis function using the
-         * derivative data available for the associated cell and faces.
+         * Caches inverse-transpose Jacobians; reference derivatives remain
+         * shared by cell topology in dgRefCell.
          */
         void computeDBasisField();
 
@@ -148,9 +148,17 @@ public:
          * \brief Return the derivative GaussField of one basis function.
          *
          * \param dof Local degree-of-freedom index.
-         * \return Read-only derivative values at Gauss points.
+         * \return A temporary derivative field; no physical derivative
+         *     Gauss fields are retained by the mesh.
          */
-        const GaussField<vector>& getDBasis(const label dof) const;
+        GaussField<vector> getDBasis(const label dof) const;
+
+        /**
+         * \brief Transform shared reference derivatives at one volume point.
+         * \param dof Basis-function index.
+         * \param gp Local volume Gauss-point index.
+         */
+        vector volumeGradient(const label dof, const label gp) const;
 
         /** \brief Return the owner cell index. */
         inline label cellID() const { return cellID_; }

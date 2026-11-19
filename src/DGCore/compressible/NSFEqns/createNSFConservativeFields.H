@@ -85,7 +85,10 @@ dgField<tensor> SRhoU
         IOobject::NO_WRITE
     ),
     dgMesh,
-    true
+    true,
+    false,
+    false,
+    false   // Reconstruct Gauss values from DoFs only when consumed.
 );
 
 dgField<vector> SE
@@ -99,5 +102,8 @@ dgField<vector> SE
         IOobject::NO_WRITE
     ),
     dgMesh,
-    true
+    true,
+    false,
+    false,
+    false   // Reconstruct Gauss values from DoFs only when consumed.
 );

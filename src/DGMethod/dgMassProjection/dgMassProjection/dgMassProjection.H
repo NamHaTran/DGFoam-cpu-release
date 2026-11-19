@@ -62,7 +62,7 @@ namespace Foam
  * \brief Solve cell-local DG mass projections for auxiliary fields.
  *
  * \details
- * This class mirrors the residual-buffer part of dgTimeDiscretization, but
+ * This class borrows registered gradient DoFs as residual storage, but
  * deliberately has no stage loop, saved old state, or time increment. It is
  * meant for auxiliary equations of the form
  *
@@ -76,6 +76,8 @@ namespace Foam
  * Gauss-point representation.
  *
  * Supported field/residual value types are scalar, vector, and tensor.
+ * Clear before assembly only: clearing also overwrites the current gradient.
+ * Registered DoF lists must not be resized while their views are in use.
  */
 class dgMassProjection
 {
@@ -86,23 +88,23 @@ private:
     struct alwaysFalse : std::false_type
     {};
 
-    /** Shared DG mesh used to size residual buffers and access mass matrices. */
+    /** Shared DG mesh used to bind DoF views and access mass matrices. */
     const dgGeomMesh& mesh_;
 
     /** Registered scalar auxiliary fields. */
     List<word> scalarNames_;
     List<dgField<scalar>*> scalarFields_;
-    List<List<List<scalar>>> scalarResiduals_;
+    List<List<UList<scalar>>> scalarResiduals_;
 
     /** Registered vector auxiliary fields. */
     List<word> vectorNames_;
     List<dgField<vector>*> vectorFields_;
-    List<List<List<vector>>> vectorResiduals_;
+    List<List<UList<vector>>> vectorResiduals_;
 
     /** Registered tensor auxiliary fields. */
     List<word> tensorNames_;
     List<dgField<tensor>*> tensorFields_;
-    List<List<List<tensor>>> tensorResiduals_;
+    List<List<UList<tensor>>> tensorResiduals_;
 
     /** Return the index of \p fieldName in a name list, or -1 if absent. */
     static label findNameIndex
@@ -144,30 +146,30 @@ private:
 
     /** Return the residual buffer for one registered field. */
     template<class Type>
-    inline List<List<Type>>& residualBuffer(const word& fieldName);
+    inline List<UList<Type>>& residualBuffer(const word& fieldName);
 
     /** Return the residual buffer for one registered field. */
     template<class Type>
-    inline const List<List<Type>>& residualBuffer(const word& fieldName) const;
+    inline const List<UList<Type>>& residualBuffer(const word& fieldName) const;
 
-    /** Allocate residual storage on the mesh DoF layout. */
+    /** Bind non-owning residual views to the registered gradient DoFs. */
     template<class Type>
-    void allocateResidual(List<List<Type>>& R) const;
+    void allocateResidual(List<UList<Type>>& R, dgField<Type>& field) const;
 
     /** Clear one cell of one residual buffer. */
     template<class Type>
-    void clearResidualCell(List<List<Type>>& R, const label cellID) const;
+    void clearResidualCell(List<UList<Type>>& R, const label cellID) const;
 
     /** Clear all cells of one residual buffer. */
     template<class Type>
-    void clearResidual(List<List<Type>>& R) const;
+    void clearResidual(List<UList<Type>>& R) const;
 
     /** Solve one registered field on one cell. */
     template<class Type>
     void solveFieldCell
     (
         dgField<Type>& field,
-        const List<List<Type>>& R,
+        const List<UList<Type>>& R,
         const label cellID,
         const bool interpolate = true
     ) const;
@@ -177,7 +179,7 @@ private:
     void solveField
     (
         dgField<Type>& field,
-        const List<List<Type>>& R
+        const List<UList<Type>>& R
     ) const;
 
     /** Solve all registered fields of one value type on one cell. */
@@ -308,22 +310,22 @@ public:
         const dgField<tensor>& tensorField(const word& fieldName) const;
 
         /** \brief Return the scalar residual buffer for a registered field. */
-        List<List<scalar>>& scalarResidual(const word& fieldName);
+        List<UList<scalar>>& scalarResidual(const word& fieldName);
 
         /** \brief Return the scalar residual buffer for a registered field. */
-        const List<List<scalar>>& scalarResidual(const word& fieldName) const;
+        const List<UList<scalar>>& scalarResidual(const word& fieldName) const;
 
         /** \brief Return the vector residual buffer for a registered field. */
-        List<List<vector>>& vectorResidual(const word& fieldName);
+        List<UList<vector>>& vectorResidual(const word& fieldName);
 
         /** \brief Return the vector residual buffer for a registered field. */
-        const List<List<vector>>& vectorResidual(const word& fieldName) const;
+        const List<UList<vector>>& vectorResidual(const word& fieldName) const;
 
         /** \brief Return the tensor residual buffer for a registered field. */
-        List<List<tensor>>& tensorResidual(const word& fieldName);
+        List<UList<tensor>>& tensorResidual(const word& fieldName);
 
         /** \brief Return the tensor residual buffer for a registered field. */
-        const List<List<tensor>>& tensorResidual(const word& fieldName) const;
+        const List<UList<tensor>>& tensorResidual(const word& fieldName) const;
 
         /**
          * \brief Accumulate one cell residual contribution into a registered field.
@@ -337,7 +339,7 @@ public:
         (
             const word& fieldName,
             const label cellID,
-            const List<Type>& residual
+            const UList<Type>& residual
         );
 
     // Driver API

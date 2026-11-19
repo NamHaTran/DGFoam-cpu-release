@@ -191,6 +191,8 @@ public:
          * \param hasDof Set to \c true to allocate a DoF field, or \c false
          *     for Gauss-value-only fields.
          * \param declareMeanField Create a persistent cell-average volField.
+         * \param allocateGauss Keep Gauss values for all cells; when false,
+         *     only processor-adjacent cells retain communication storage.
          */
         dgField
         (
@@ -198,7 +200,8 @@ public:
             const dgGeomMesh& mesh,
             bool hasDof = true,
             bool declareMeanField = false,
-            bool /*declareFVMField*/ = false
+            bool /*declareFVMField*/ = false,
+            bool allocateGauss = true
         );
 
         /**
@@ -212,6 +215,8 @@ public:
          * \param meanDimensions Dimensions assigned only to mean volFields.
          * \param hasDof Allocate DoF storage.
          * \param declareMeanField Create a persistent mean volField.
+         * \param allocateGauss Keep persistent Gauss values, except that
+         *     processor-adjacent cells always retain their communication storage.
          */
         dgField
         (
@@ -220,7 +225,8 @@ public:
             const dimensionSet& meanDimensions,
             bool hasDof = true,
             bool declareMeanField = false,
-            bool /*declareFVMField*/ = false
+            bool /*declareFVMField*/ = false,
+            bool allocateGauss = true
         );
 
         /** \brief Copy construction is disabled. */
@@ -286,6 +292,20 @@ public:
         {
             return gaussFields_;
         }
+
+        /** \brief Return whether one cell retains persistent Gauss storage. */
+        inline bool hasGaussStorage(const label cellI) const
+        {
+            return gaussFields_[cellI].cellID() >= 0;
+        }
+
+        /**
+         * \brief Access stored values or interpolate a temporary from DoFs.
+         * \param cellI Cell index whose polynomial is evaluated.
+         * \return A borrowed stored field or an owned cell-local temporary.
+         * Keep this handle alive while expressions reference its values.
+         */
+        tmp<GaussField<Type>> gaussField(const label cellI) const;
 
         /** \brief Return the number of cells covered by the DG field. */
         inline label nCells() const

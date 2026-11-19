@@ -205,10 +205,11 @@ void Foam::powerVHS::read()
     const scalar denom =
         2.0 * pi * dRef_ * dRef_ * denomAB;
 
-    if (mag(denom) <= SMALL)
+    // Molecular diameters in metres give valid denominators below SMALL.
+    if (!(denom > scalar(0)) || !std::isfinite(denom))
     {
         FatalErrorInFunction
-            << "Denominator in muRef formula is near zero." << nl
+            << "Denominator in muRef formula must be positive and finite." << nl
             << exit(FatalError);
     }
 

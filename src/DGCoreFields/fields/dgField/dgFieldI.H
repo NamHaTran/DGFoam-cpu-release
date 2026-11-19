@@ -55,10 +55,11 @@ dgField<Type>::dgField
     const dgGeomMesh& mesh,
     bool hasDof,
     bool declareMeanField,
-    bool /*declareFVMField*/
+    bool /*declareFVMField*/,
+    bool allocateGauss
 )
 :
-    dgField(io, mesh, dimless, hasDof, declareMeanField)
+    dgField(io, mesh, dimless, hasDof, declareMeanField, false, allocateGauss)
 {}
 
 template<class Type>
@@ -69,7 +70,8 @@ dgField<Type>::dgField
     const dimensionSet& meanDimensions,
     bool hasDof,
     bool declareMeanField,
-    bool /*declareFVMField*/
+    bool /*declareFVMField*/,
+    bool allocateGauss
 )
 :
     regIOobject(io),
@@ -86,6 +88,12 @@ dgField<Type>::dgField
     */
     procSyncPtr_(nullptr)
 {
+    if (!allocateGauss && (!hasDof || declareMeanField))
+    {
+        FatalErrorInFunction
+            << "DoF-only fields require DoFs and no persistent mean adapter"
+            << abort(FatalError);
+    }
     const label nCells = mesh_.nCells();
     gaussFields_.setSize(nCells);
 
@@ -107,8 +115,21 @@ dgField<Type>::dgField
         // Interpolate DOF → Gauss values
         for (label cellI = 0; cellI < nCells; ++cellI)
         {
-            gaussFields_[cellI] = GaussField<Type>(dofPtr_, cellI, &mesh_);
-            gaussFields_[cellI].interpolateFromDof();
+            bool keepGauss = allocateGauss;
+            if (!keepGauss)
+            {
+                const auto& faces = mesh_.cells()[cellI]->faces();
+                forAll(faces, faceI)
+                {
+                    keepGauss = keepGauss
+                        || mesh_.faces()[faces[faceI]]->isProcessorPatch();
+                }
+            }
+            if (keepGauss)
+            {
+                gaussFields_[cellI] = GaussField<Type>(dofPtr_, cellI, &mesh_);
+                gaussFields_[cellI].interpolateFromDof();
+            }
         }
 
         //Info<< "dgField<" << pTraits<Type>::typeName
@@ -182,6 +203,27 @@ dgField<Type>::dgField
 }
 
 // * * * * * * * * * Member Functions  * * * * * * * * //
+
+template<class Type>
+tmp<GaussField<Type>> dgField<Type>::gaussField(const label cellI) const
+{
+    if (hasGaussStorage(cellI))
+    {
+        return tmp<GaussField<Type>>(gaussFields_[cellI]);
+    }
+    if (!hasDof())
+    {
+        FatalErrorInFunction
+            << "No DoF or Gauss storage for field " << name()
+            << abort(FatalError);
+    }
+    tmp<GaussField<Type>> values
+    (
+        new GaussField<Type>(dofPtr_, cellI, &mesh_)
+    );
+    values.ref().interpolateFromDof();
+    return values;
+}
 
 template<class Type>
 void dgField<Type>::synch()
@@ -496,7 +538,10 @@ void dgField<Type>::interpolateFromDof(const label cellI)
             << abort(FatalError);
     }
 
-    gaussFields_[cellI].interpolateFromDof();
+    if (hasGaussStorage(cellI))
+    {
+        gaussFields_[cellI].interpolateFromDof();
+    }
     updateMeanFieldCellIfPresent(cellI);
 }
 

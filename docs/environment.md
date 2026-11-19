@@ -128,7 +128,7 @@ source ~/OpenFOAM/DGFoam/etc/bashrc
 cd ~/OpenFOAM/DGFoam
 
 # 4. Compile or run DGFoam
-./Allwmake
+./AllwmakeCPU
 ```
 
 If DGFoam has already been compiled, you only need to source OpenFOAM and DGFoam before running DGFoam cases.
@@ -232,7 +232,7 @@ Then compile DGFoam if needed:
 
 ```bash
 cd /path/to/DGFoam
-./Allwmake
+./AllwmakeCPU
 ```
 
 ---

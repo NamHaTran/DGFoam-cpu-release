@@ -9,8 +9,8 @@ const GaussField<vector>& UG =
     stateFields.primitive.U().gaussFields()[cellI];
 const GaussField<vector>& SRhoG =
     stateFields.conservativeGrad.rho().gaussFields()[cellI];
-const GaussField<tensor>& SRhoUG =
-    stateFields.conservativeGrad.rhoU().gaussFields()[cellI];
+const auto tSRhoUG = stateFields.conservativeGrad.rhoU().gaussField(cellI);
+const GaussField<tensor>& SRhoUG = tSRhoUG();
 
 GaussField<tensor>& gradUG =
     stateFields.primitiveGrad.U().gaussFields()[cellI];

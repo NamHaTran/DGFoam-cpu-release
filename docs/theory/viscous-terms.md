@@ -317,8 +317,8 @@ physical boundary face:
     use it directly as U*
 ```
 
-In the code path, `prepareStageFields.H` calls `updateBC.H` before the
-auxiliary solve.  That update fills the conservative boundary traces for
+In the base CPU solver, `stage.prepare(equations)` calls the application's
+`updateBoundary(cellI)` hook before the auxiliary solve.  That update fills the conservative boundary traces for
 `rho`, `rhoU`, and `E`, and the auxiliary residual later reads them from
 `faceGaussField::midValues()`.
 
@@ -344,10 +344,14 @@ projection:
 In the solver workflow:
 
 1. `auxEqnResidual` assembles the weak LDG gradient equation.
-2. `dgMassProjection` stores the residuals for `SRho`, `SRhoU`, and `SE`.
-3. `dgMassProjection::solve(cellI)` applies the cell-local mass projection.
-4. The gradient fields interpolate their modal DoFs back to Gauss points.
-5. `SRho`, `SRhoU`, and `SE` synchronize face and processor data.
+2. Residual assembly writes directly into the `SRho`, `SRhoU`, and `SE` DoFs.
+3. `dgMassProjection::solve(cellI, false)` applies diagonal inverse mass in
+   place for all cells, deferring interpolation.
+4. A separate all-cell pass interpolates retained Gauss storage, followed by
+   conservative-gradient synchronization.
+5. `SRhoU` and `SE` without persistent Gauss storage are evaluated through
+   `gaussField(cellI)` at their consumers; processor-adjacent cells retain
+   communication storage. Keep temporary handles alive during expression use.
 
 The result is a DG representation of \(\nabla \mathbf{U}\) that can be evaluated
 at cell Gauss points and face Gauss points during later residual assembly.
@@ -428,8 +432,10 @@ current stage state \(\mathbf{U}\).
 
 | Component | Role |
 |---|---|
-| `createConservativeFields.H` | Creates `rho`, `rhoU`, `E`, and auxiliary fields `SRho`, `SRhoU`, `SE` |
+| `src/DGCore/compressible/NSFEqns/createNSFConservativeFields.H` | Creates `rho`, `rhoU`, `E`, and auxiliary fields `SRho`, `SRhoU`, `SE` |
+| Application `solver/dgCompressibleEquations.C` | Implements the `updateGradients()` hook |
 | `solveAuxiliaryEqn.H` | Drives the LDG auxiliary-gradient update |
+| `solveConservativeGradientContext.H` | Projects core and registered additional conservative fields |
 | `auxEqnResidual` | Assembles the weak gradient residual |
 | `dgMassProjection` | Solves the local mass projection for auxiliary fields |
 | `gradU` | Stores the pointwise primitive velocity gradient |

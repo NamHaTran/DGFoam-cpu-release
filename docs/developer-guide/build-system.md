@@ -1,946 +1,208 @@
 # Build System
 
-This page explains how DGFoam is built, how the source tree is connected to OpenFOAM, and how the main libraries and applications depend on each other.
+DGFoam uses OpenFOAM `wmake` for the CPU stack and CMake/CUDA for the main GPU
+build. Both use the active OpenFOAM libraries and DGFoam output directories.
+There is no root `Allwmake` or root `Allwclean` script in the current tree.
 
-DGFoam follows the normal OpenFOAM build style. It uses shell build scripts such as `Allwmake` and `Allwclean`, and each buildable library or application contains a `Make/files` and `Make/options` pair.
+## 1. Environment
 
----
-
-## 1. Build philosophy
-
-DGFoam is not built as a fully independent C++ project. It is built as an OpenFOAM extension.
-
-This means that DGFoam depends on the OpenFOAM environment being loaded first. After that, the DGFoam environment file defines project-specific paths such as:
-
-```bash
-DG_ROOT
-DG_SRC
-DG_APP
-DG_THIRD_PARTY
-DG_LIBBIN
-DG_APPBIN
-```
-
-The important idea is:
-
-```text
-OpenFOAM environment
-        ↓
-DGFoam environment
-        ↓
-DGFoam libraries
-        ↓
-DGFoam utilities and solvers
-```
-
-The build output also follows the active OpenFOAM build option through `WM_OPTIONS`. For example, if OpenFOAM is currently using an optimized double-precision build, DGFoam libraries and executables are placed under the matching platform directory.
-
-```text
-platforms/$WM_OPTIONS/lib
-platforms/$WM_OPTIONS/bin
-```
-
----
-
-## 2. Environment setup
-
-Before compiling DGFoam, load OpenFOAM first:
+Load OpenFOAM before DGFoam:
 
 ```bash
 source /path/to/OpenFOAM/etc/bashrc
-```
-
-Then load the DGFoam environment:
-
-```bash
 source /path/to/DGFoam/etc/bashrc
+cd "$DG_ROOT"
 ```
 
-The DGFoam environment script checks whether the OpenFOAM environment has already been loaded. If `WM_PROJECT_DIR` or `WM_OPTIONS` is missing, the script stops and asks the user to source OpenFOAM first.
+`etc/bashrc` requires `WM_PROJECT_DIR` and `WM_OPTIONS`. It sets
+`DG_LIBBIN=$DG_ROOT/platforms/$WM_OPTIONS/lib` and
+`DG_APPBIN=$DG_ROOT/platforms/$WM_OPTIONS/bin`, and puts the active directories
+first in the library/executable search paths. See
+[Environment Variables](environment-variables.md).
 
-After the script is sourced, it adds:
+## 2. Root entry points
+
+| Script | Action |
+|---|---|
+| `AllwmakeCPU` | Build CPU libraries, utilities and CPU solvers with wmake |
+| `AllmakeGPU` | Configure CMake and build selected GPU targets |
+| `AllmakeAll cpu` | CPU build |
+| `AllmakeAll all` or `AllmakeAll cpu+gpu` | CPU prerequisites, then GPU build |
+| `AllmakeAll gpu` | GPU build using existing CPU libraries |
+| `AllwcleanCPU` | Clean CPU library and application build products |
+| `AllcleanGPU clean` | Clean configured GPU targets and remove GPU outputs |
+| `AllcleanGPU purge` | Also remove the selected CMake build directory |
+| `AllcleanAll` | Combined cleanup; inspect its options before use |
+
+Examples, from the repository root:
 
 ```bash
-$DG_LIBBIN
+BUILD_JOBS=8 ./AllwmakeCPU
+BUILD_JOBS=8 ./AllmakeAll all
 ```
 
-to `LD_LIBRARY_PATH`, and:
-
-```bash
-$DG_APPBIN
-```
-
-to `PATH`.
-
-Therefore, after a successful build, DGFoam applications such as `DGCompressibleFoam` can be called directly from the terminal.
-
----
-
-## 3. Top-level build scripts
-
-At the root of the repository, DGFoam provides:
-
-```text
-Allwmake
-Allwclean
-```
-
-### `Allwmake`
-
-The root `Allwmake` performs two main steps:
-
-```text
-1. Build libraries under src/
-2. Build applications under applications/
-```
-
-Conceptually:
-
-```bash
-$DG_ROOT/src/Allwmake
-$DG_ROOT/applications/Allwmake
-```
-
-This order is important because applications must be linked against the DGFoam libraries.
-
-### `Allwclean`
-
-The root `Allwclean` performs the reverse operation:
-
-```text
-1. Clean applications
-2. Clean libraries
-```
-
-This is useful when the build tree must be reset completely.
-
----
-
-## 4. Source library build order
-
-The main source build script is:
-
-```text
-src/Allwmake
-```
-
-It first creates OpenFOAM-style symbolic include directories using:
-
-```bash
-wmakeLnInclude -f .
-```
-
-for the main source modules:
-
-```text
-src/mesh
-src/math
-src/DGCoreFields
-src/thermophysicalModels
-src/DGMethod
-```
-
-These `lnInclude` directories allow headers to be included in the standard OpenFOAM way.
-
-After the include links are created, the libraries are built in this order:
-
-```text
-1. libDGCoreFields
-2. libDGMesh
-3. libDGFluidThermophysicalModels
-4. libDGMethod
-```
-
-The order is not arbitrary. Later libraries depend on symbols and headers from earlier libraries.
-
-A simplified dependency graph is:
-
-```text
-DGCoreFields
-    ↓
-DGMesh
-    ↓
-DGFluidThermophysicalModels
-    ↓
-DGMethod
-```
-
-In practice, some modules include headers from multiple places, so the dependency graph is not strictly linear. However, the build order above is the safe order used by the project.
-
----
-
-## 5. Main libraries
-
-### 5.1 `libDGCoreFields`
-
-Source directory:
-
-```text
-src/DGCoreFields
-```
-
-Output library:
-
-```text
-$(DG_LIBBIN)/libDGCoreFields
-```
-
-Main responsibility:
-
-```text
-DG field data structures
-```
-
-This library contains the core field classes used by the DG solver. These classes provide the data containers for basis fields, Gauss fields, and cell/face-related DG field values.
-
-Other modules use this library to store and access DG unknowns and reconstructed quantities.
-
----
-
-### 5.2 `libDGMesh`
-
-Source directory:
-
-```text
-src/mesh
-```
-
-Output library:
-
-```text
-$(DG_LIBBIN)/libDGMesh
-```
-
-Main responsibility:
-
-```text
-DG geometric mesh representation
-```
-
-This library contains the DG mesh layer built on top of the OpenFOAM mesh. It handles geometric cells, faces, reference cells, reference faces, and mesh tools used by DG field reconstruction and output.
-
-Typical components include:
-
-```text
-dgGeomCell
-dgGeomFace
-dgRefCell
-dgRefFace
-dgGeomMesh
-VTK/Lagrange output tools
-```
-
-This library links against `libDGCoreFields`, because mesh objects and field objects are connected in the DG discretization.
-
----
-
-### 5.3 `libDGFluidThermophysicalModels`
-
-Source directory:
-
-```text
-src/thermophysicalModels
-```
-
-Output library:
-
-```text
-$(DG_LIBBIN)/libDGFluidThermophysicalModels
-```
-
-Main responsibility:
-
-```text
-Thermodynamic, equation-of-state, energy, and transport models
-```
-
-This library contains the thermophysical model layer used by compressible DG solvers.
-
-Typical model groups include:
-
-```text
-equation of state
-thermodynamic law
-energy model
-transport law
-conservative thermodynamic model
-```
-
-Examples of model implementations include:
-
-```text
-idealGas
-pengRobinson
-constantCp
-sensibleInternalEnergy
-Sutherland
-powerVHS
-```
-
-This module allows the solver to compute physical quantities such as pressure, temperature, internal energy, viscosity, and thermal conductivity from the conservative DG variables.
-
----
-
-### 5.4 `libDGMethod`
-
-Source directory:
-
-```text
-src/DGMethod
-```
-
-Output library:
-
-```text
-$(DG_LIBBIN)/libDGMethod
-```
-
-Main responsibility:
-
-```text
-DG numerical method components
-```
-
-This is the main numerical-method library. It contains the reusable building blocks used by the solver.
-
-Important groups include:
-
-```text
-Boundary fields
-Convective flux solvers
-Diffusive flux solvers
-Artificial diffusion
-Limiters
-Troubled-cell detectors
-Time discretization schemes
-Mass projection
-```
-
-Examples of convective flux solvers include:
-
-```text
-HLLC
-HLLE
-AUSM
-Roe
-Lax-Friedrichs
-Central
-Exact Toro
-```
-
-Examples of time schemes include:
-
-```text
-Euler
-RK4
-SSPRK2
-SSPRK3
-SSPRK4
-```
-
-This library is where most DG algorithm extensions are added.
-
----
-
-## 6. The `math` module
-
-Source directory:
-
-```text
-src/math
-```
-
-The `math` module is included through its `lnInclude` directory and used by other libraries. In the current build script, `src/math` is linked with `wmakeLnInclude`, but it is not compiled as a separate `wmake libso` library.
-
-Its role is to provide mathematical support code such as:
-
-```text
-basis functions
-Gauss integration data
-DG field math utilities
-operators for cell and face Gauss fields
-```
-
-Because this module is heavily included by other libraries, changes in `src/math` can require rebuilding dependent libraries.
-
-A safe rebuild after modifying `src/math` is:
-
-```bash
-./Allwclean
-./Allwmake
-```
-
-For faster development, rebuilding only the affected downstream library may be enough, but a full rebuild is safer when header-only or template-heavy code is changed.
-
----
-
-## 7. Application build order
-
-The application build script is:
+`BUILD_JOBS` avoids the interactive job-count prompt. Without it, scripts use
+an interactive choice or a default derived from `WM_NCOMPPROCS`/`nproc`.
+GPU compilation must be performed outside the sandbox when working through
+an agent under the project rules.
+
+## 3. CPU library order
+
+`AllwmakeCPU` invokes `src/Allwmake`, then
+`DG_BUILD_GPU_SOLVERS=0 applications/Allwmake`.
+
+`src/Allwmake` first refreshes `lnInclude` links and then builds:
+
+| Order | Source | Library |
+|---|---|---|
+| 1 | `src/DGCore/DGFoam/idRegistry/` | `libDGFoamIdRegistry` |
+| 2 | `src/DGCoreFields/` | `libDGCoreFields` |
+| 3 | `src/mesh/` | `libDGMesh` |
+| 4 | `src/thermophysicalModels/` | `libDGFluidThermophysicalModels` |
+| 5 | `src/DGMethod/` | `libDGMethod` |
+
+The ID registry must exist before libraries that register model families.
+DGCoreFields precedes DGMesh because mesh code uses field symbols.
+`src/math/` provides linked headers; it is not a separate `libDGMath` target.
+
+Each CPU library uses `Make/files` for compiled sources/output and
+`Make/options` for include paths/link dependencies. Use `$(DG_SRC)` and
+`$(DG_LIBBIN)` rather than machine-specific paths.
+
+## 4. CPU application hierarchy
 
 ```text
 applications/Allwmake
+├── utilities/Allwmake
+└── solvers/Allwmake
+    └── compressible/Allwmake
+        ├── DGCompressibleFoam/Allwmake
+        └── DGCompressibleScalarTransportFoam/Allwmake
 ```
 
-It builds utilities first, then the main compressible solver.
+The compressible dispatcher also has an optional `DG_BUILD_GPU_SOLVERS`
+wmake branch. The root CPU script explicitly disables it; the root GPU build
+uses CMake instead.
 
-The utility build order is:
+`DGCompressibleFoam/Allwmake` builds `derivedFunctionObjects/` before the
+solver. Its `Make/files` lists:
 
-```text
-1. prepareDGDecomposedMesh
-2. dgToVTKLagrange
-3. convertFoamResultsToDG
-4. generateDGInitialFields
-```
-
-After that, it builds:
-
-```text
-applications/solvers/compressible/DGCompressibleFoam
-```
-
-The main solver has its own `Allwmake` script. This script first builds the solver-specific derived function objects as a shared library, then builds the solver executable.
-
-```text
-derivedFunctionObjects
-        ↓
-DGCompressibleFoam
-```
-
----
-
-## 8. Main solver executable
-
-Solver directory:
-
-```text
-applications/solvers/compressible/DGCompressibleFoam
-```
-
-Executable output:
-
-```text
-$(DG_APPBIN)/DGCompressibleFoam
-```
-
-Main source file:
-
-```text
+```make
 DGCompressibleFoam.C
+../../../../src/DGCore/compressible/solver/dgCompressibleSystem.C
+../../../../src/DGCore/compressible/solver/dgCompressibleRunControl.C
+solver/dgCompressibleEquations.C
+
+EXE = $(DG_APPBIN)/DGCompressibleFoam
 ```
 
-The solver links against the DGFoam libraries:
+Thus the shared solver workflow is compiled into the executable. It is not
+an application-specific source hidden inside `libDGMethod`. Stage templates
+are included from the shared solver headers.
 
-```text
-libDGMesh
-libDGCoreFields
-libDGMethod
-libDGFluidThermophysicalModels
-```
-
-and OpenFOAM libraries such as:
-
-```text
-finiteVolume
-meshTools
-```
-
-The solver is therefore a relatively thin executable layer. Most reusable logic is kept inside the libraries under `src/`.
-
----
-
-## 9. `Make/files`
-
-Each buildable directory has a file:
-
-```text
-Make/files
-```
-
-This file tells `wmake` which source files must be compiled and what the output target is.
-
-For a library, the target normally has the form:
-
-```make
-LIB = $(DG_LIBBIN)/libSomeLibrary
-```
-
-For an executable, the target normally has the form:
-
-```make
-EXE = $(DG_APPBIN)/SomeExecutable
-```
-
-Example pattern:
-
-```make
-someSourceFile.C
-
-LIB = $(DG_LIBBIN)/libSomeLibrary
-```
-
-or:
-
-```make
-mainSolver.C
-
-EXE = $(DG_APPBIN)/mainSolver
-```
-
-When adding a new `.C` file to a library, it must be added to the corresponding `Make/files`. Otherwise, the file will not be compiled.
-
----
-
-## 10. `Make/options`
-
-Each buildable directory also has:
-
-```text
-Make/options
-```
-
-This file controls include paths and link libraries.
-
-A typical `Make/options` contains two important sections:
-
-```make
-EXE_INC = \
-    -I/path/to/headers
-
-LIB_LIBS = \
-    -L/path/to/libs \
-    -lsomeLibrary
-```
-
-For executables, the link section is commonly named:
-
-```make
-EXE_LIBS
-```
-
-The include section usually points to:
-
-```text
-OpenFOAM lnInclude directories
-DGFoam lnInclude directories
-thirdPartySources
-```
-
-The link section usually points to:
-
-```text
-OpenFOAM libraries
-DGFoam libraries
-```
-
-For example, if a solver uses `dgGeomMesh`, its `Make/options` must include the DG mesh headers and link to `libDGMesh`.
-
----
-
-## 11. Adding a new library source file
-
-When adding a new implementation file to an existing library, the normal steps are:
-
-```text
-1. Place the .C and .H files in the correct source module.
-2. Add the .C file to Make/files.
-3. Make sure the header is reachable through lnInclude.
-4. Add any required include path to Make/options.
-5. Add any required linked library to Make/options.
-6. Rebuild the affected library.
-```
-
-Example:
+For a local CPU rebuild after prerequisites exist:
 
 ```bash
-cd $DG_SRC/DGMethod
-wmake libso
-```
-
-If the new code changes headers used by other modules, rebuild downstream modules or run a full rebuild:
-
-```bash
-cd $DG_ROOT
-./Allwclean
+cd "$DG_ROOT/applications/solvers/compressible/DGCompressibleFoam"
 ./Allwmake
 ```
 
----
+Local `Allwmake`/`Allwclean` scripts remain valid even though the root scripts
+have different names.
 
-## 12. Adding a new solver
+## 5. GPU prerequisites and targets
 
-A new solver should normally be placed under:
+The root `CMakeLists.txt` requires CMake 3.24 and enables C++ and CUDA.
+`cmake/DGFoamGpuCommon.cmake` finds CUDA, imports the existing OpenFOAM and
+CPU DGFoam libraries, validates include paths, and supplies target options.
+Build the CPU stack first when these libraries or `lnInclude` directories
+are absent.
 
-```text
-applications/solvers
+The GPU subdirectories define targets including:
+
+| Target | Role |
+|---|---|
+| `DGGPUCore` | Core device support |
+| `DGGPUThermophysicalModels` | CUDA thermophysical reconstruction and model dispatch |
+| `DGGPUFluxSolvers` | CUDA numerical flux implementations |
+| `DGGPUBoundaryFields` | CUDA physical boundary models |
+| `DGGPUInterface` | Mesh/field/configuration bridges, time integration and limiters |
+| `gDGCompressibleFoam` | Base GPU NSF executable |
+| `gDGCompressibleScalarTransportFoam` | GPU NSF plus passive scalar executable |
+
+The base executable compiles shared sources from
+`gSrc/DGCore/compressible/solver/`, its equation adapter sources from
+`solver/`, and its mathematical `.cu` sources from `NSFEqns/` and
+`AuxiliaryEqns/`. The scalar target retains its explicit include workflow.
+
+## 6. GPU build controls
+
+```bash
+BUILD_JOBS=8 ./AllmakeGPU
 ```
+
+By default this builds both GPU solver executables and their dependencies.
+The script configures with `--fresh` unless `CMAKE_FRESH=0` is set.
+
+| Variable | Meaning/default in `AllmakeGPU` |
+|---|---|
+| `BUILD_DIR` | CMake build directory; defaults to `$DG_ROOT/build` |
+| `GPU_TARGETS` | Space-separated targets; defaults to both GPU solvers |
+| `GPU_TARGET` | Single-target fallback when `GPU_TARGETS` is unset |
+| `DG_CUDA_ARCHITECTURES` | CUDA architecture list; script defaults to `all-major` |
+| `CMAKE_ARGS` | Extra CMake configuration arguments |
+| `CMAKE_FRESH` | `1` refreshes configuration; `0` reuses the cache |
+| `DG_GPU_PROFILING` | Enables the script's dedicated profiling configuration |
 
 For example:
 
-```text
-applications/solvers/compressible/MyNewDGSolver
-```
-
-A minimal solver directory should contain:
-
-```text
-MyNewDGSolver.C
-Make/files
-Make/options
-```
-
-The `Make/files` file should define the executable target:
-
-```make
-MyNewDGSolver.C
-
-EXE = $(DG_APPBIN)/MyNewDGSolver
-```
-
-The `Make/options` file should include the required OpenFOAM and DGFoam headers and link against the required libraries.
-
-After that, add the new solver build command to the appropriate `Allwmake` script.
-
----
-
-## 13. Adding a new utility
-
-Utilities are placed under:
-
-```text
-applications/utilities
-```
-
-A utility is built similarly to a solver:
-
-```text
-utilityName.C
-Make/files
-Make/options
-```
-
-The executable should be installed to:
-
-```text
-$(DG_APPBIN)
-```
-
-After adding the utility, update:
-
-```text
-applications/Allwmake
-applications/Allwclean
-```
-
-so it is built and cleaned together with the rest of DGFoam.
-
----
-
-## 14. Adding a new boundary condition or numerical model
-
-Most reusable numerical models should be added to:
-
-```text
-src/DGMethod
-```
-
-For example:
-
-```text
-src/DGMethod/dgBoundaryFields
-src/DGMethod/dgFluxSolvers
-src/DGMethod/dgLimiters
-src/DGMethod/dgTimeDiscretization
-```
-
-The general steps are:
-
-```text
-1. Add the new class files.
-2. Register the class if it uses OpenFOAM-style runtime selection.
-3. Add the .C file to src/DGMethod/Make/files.
-4. Check include paths in src/DGMethod/Make/options.
-5. Rebuild libDGMethod.
-6. Rebuild the solver if needed.
-```
-
-Typical commands:
-
 ```bash
-cd $DG_SRC/DGMethod
-wmake libso
-
-cd $DG_APP/solvers/compressible/DGCompressibleFoam
-wmake
+BUILD_JOBS=8 GPU_TARGETS=gDGCompressibleFoam \
+    DG_CUDA_ARCHITECTURES=120 ./AllmakeGPU
 ```
 
-If the model is loaded dynamically at runtime, make sure the required library is available in `LD_LIBRARY_PATH`.
-
----
-
-## 15. Cleaning the build
-
-To clean the whole project:
-
-```bash
-cd $DG_ROOT
-./Allwclean
-```
-
-This cleans applications first and libraries afterward.
-
-To clean only applications:
-
-```bash
-cd $DG_APP
-./Allwclean
-```
-
-To clean only source libraries:
-
-```bash
-cd $DG_SRC
-./Allwclean
-```
-
-The source clean script also removes generated `lnInclude` directories from the main source modules.
-
----
-
-## 16. Common build commands
-
-### Full build
-
-```bash
-cd $DG_ROOT
-./Allwmake
-```
-
-### Full clean and rebuild
-
-```bash
-cd $DG_ROOT
-./Allwclean
-./Allwmake
-```
-
-### Rebuild one library
-
-```bash
-cd $DG_SRC/DGMethod
-wmake libso
-```
-
-### Rebuild the main solver
-
-```bash
-cd $DG_APP/solvers/compressible/DGCompressibleFoam
-wmake
-```
-
-### Rebuild solver-specific function objects
-
-```bash
-cd $DG_APP/solvers/compressible/DGCompressibleFoam/derivedFunctionObjects
-wmake libso
-```
-
----
-
-## 17. Typical build problems
-
-### OpenFOAM environment is not loaded
-
-Symptom:
-
-```text
-WM_PROJECT_DIR is missing
-WM_OPTIONS is missing
-```
-
-Fix:
-
-```bash
-source /path/to/OpenFOAM/etc/bashrc
-source $DG_ROOT/etc/bashrc
-```
-
----
-
-### DGFoam executable cannot be found
-
-Symptom:
-
-```text
-DGCompressibleFoam: command not found
-```
-
-Possible causes:
-
-```text
-$DG_APPBIN is not in PATH
-DGFoam environment was not sourced
-The solver was not built successfully
-```
-
-Fix:
-
-```bash
-source $DG_ROOT/etc/bashrc
-echo $DG_APPBIN
-ls $DG_APPBIN
-```
-
----
-
-### Shared library cannot be loaded
-
-Symptom:
-
-```text
-error while loading shared libraries
-```
-
-Possible causes:
-
-```text
-$DG_LIBBIN is not in LD_LIBRARY_PATH
-DGFoam environment was not sourced
-The required library was not built
-```
-
-Fix:
-
-```bash
-source $DG_ROOT/etc/bashrc
-echo $LD_LIBRARY_PATH
-ls $DG_LIBBIN
-```
-
----
-
-### Header file cannot be found
-
-Possible causes:
-
-```text
-lnInclude was not generated
-The include path is missing in Make/options
-The header is in a directory not covered by wmakeLnInclude
-```
-
-Fix:
-
-```bash
-cd $DG_SRC
-./Allwmake
-```
-
-or manually regenerate links for one module:
-
-```bash
-cd $DG_SRC/DGMethod
-wmakeLnInclude -f .
-```
-
-Then check the corresponding `Make/options`.
-
----
-
-### Undefined reference during linking
-
-Possible causes:
-
-```text
-The .C file was not added to Make/files
-The required library was not added to LIB_LIBS or EXE_LIBS
-The libraries are linked in an unsuitable order
-A downstream library was not rebuilt after an API change
-```
-
-Fix:
-
-```text
-1. Check Make/files.
-2. Check Make/options.
-3. Rebuild the library that owns the missing symbol.
-4. Rebuild the dependent solver or utility.
-```
-
----
-
-## 18. Recommended development workflow
-
-For small changes inside one `.C` file:
-
-```bash
-cd affected/module
-wmake libso
-```
-
-or, for a solver:
-
-```bash
-cd solver/directory
-wmake
-```
-
-For changes in headers, templates, inline functions, basis functions, or field classes:
-
-```bash
-cd $DG_ROOT
-./Allwclean
-./Allwmake
-```
-
-For adding a new model under `DGMethod`:
-
-```bash
-cd $DG_SRC/DGMethod
-wmake libso
-
-cd $DG_APP/solvers/compressible/DGCompressibleFoam
-wmake
-```
-
-For changes in low-level mesh or field classes, a full rebuild is recommended because many modules may depend on those headers.
-
----
-
-## 19. Summary
-
-The DGFoam build system is organized around OpenFOAM's `wmake` workflow.
-
-The main build chain is:
-
-```text
-source OpenFOAM
-source DGFoam/etc/bashrc
-./Allwmake
-```
-
-The main library chain is:
-
-```text
-libDGCoreFields
-    ↓
-libDGMesh
-    ↓
-libDGFluidThermophysicalModels
-    ↓
-libDGMethod
-    ↓
-DGCompressibleFoam
-```
-
-The most important files for developers are:
-
-```text
-Allwmake
-Allwclean
-Make/files
-Make/options
-etc/bashrc
-```
-
-Understanding these files is enough to add new source files, new utilities, new solvers, and new numerical models to DGFoam.
+Choose an architecture supported by the installed toolkit and GPU. Direct
+CMake configuration has its own cache defaults; the root script supplies its
+architecture default explicitly. `OPENFOAM_VERSION_NUM` and
+`WM_LABEL_SIZE_VALUE` are CMake cache settings; the current common configuration
+also defines `WM_DP`. Check these against the OpenFOAM installation when
+changing ABI or precision. Do not assume sourcing a different precision
+implicitly changes every CMake definition.
+
+## 7. Build modes and cleanup
+
+Output directories follow `WM_OPTIONS`. Source the selected OpenFOAM mode,
+then DGFoam again before building/running. `etc/bashrc` removes old DGFoam
+platform paths from `PATH` and `LD_LIBRARY_PATH` before adding the active mode.
+
+Profiling scripts are in `etc/`; `AllmakeGPU` requires the profiling environment
+when `DG_GPU_PROFILING=1` and then uses `build/$WM_OPTIONS` to separate caches.
+
+CPU cleanup uses `AllwcleanCPU`. GPU cleanup reads the selected build cache
+and removes the corresponding GPU libraries and solver executables.
+`AllcleanGPU purge` also removes `BUILD_DIR`; keep any files needed for analysis
+outside that directory before selecting purge.
+
+## 8. Adding build inputs
+
+For a CPU model, add its `.C` to the owning library's `Make/files` and update
+include/link dependencies as required. For a CPU solver, register its local
+script in `applications/solvers/compressible/Allwmake` and the matching cleanup
+script. See [Add a New Solver](add-new-solver.md).
+
+For GPU code, list compiled `.cu`/`.C` sources and include/link dependencies
+in the owning `CMakeLists.txt`. Register a new application in the parent
+CMake file as well. Model manifests generate identities/dispatch but do not
+replace build-system source registration.
+
+## 9. Troubleshooting
+
+| Symptom | Check |
+|---|---|
+| `wmake` missing | Source OpenFOAM first |
+| Missing DGFoam header | Refresh the appropriate `lnInclude`; check target include paths |
+| Missing imported CPU library during CMake configure | Build CPU prerequisites in the same active environment |
+| Undefined registration/model symbols | Source list, ID-registry link dependency and manifest registration |
+| Runtime shared-library failure | `DG_LIBBIN`, active `WM_OPTIONS` and `LD_LIBRARY_PATH` |
+| GPU compile uses old options | Selected `BUILD_DIR`, cache definitions and `CMAKE_FRESH` |
+| Base solver edits have no effect | Edit the active shared workflow or equation adapter, rather than a retained legacy include |

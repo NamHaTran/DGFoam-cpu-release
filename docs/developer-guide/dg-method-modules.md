@@ -50,9 +50,21 @@ Typical responsibilities are:
 | `DGCoreFields` | DoF fields, cell Gauss fields, face Gauss fields, boundary Gauss fields |
 | `math` | Basis functions, tensor/scalar operations, helper math functions |
 | `DGMethod` | PDE terms, numerical fluxes, residual assembly, limiters, artificial diffusion, time schemes |
-| solver application | Equation coupling, field initialization, loop control, I/O |
+| `DGCore/compressible/solver` | Shared base solver system, stage/CFL and run control |
+| solver application | Field initialization, equation adapter, physical flux/source definitions |
 
 ---
+
+The base CPU/GPU solver loops are orchestrated by shared classes in
+`src/DGCore/compressible/solver/` and `gSrc/DGCore/compressible/solver/`.
+Application adapters supply gradients and physical residual assembly. This
+keeps numerical managers reusable without moving PDE definitions into DGCore.
+See [Solver Structure](solver-structure.md).
+
+Auxiliary projection now reuses conservative-gradient DoFs as residual storage
+and applies diagonal inverse mass in place. Basis-gradient contractions use
+shared reference derivatives and compact Jacobian transforms. These storage
+choices preserve the LDG weak form described below.
 
 ## 2. Directory map
 
@@ -62,7 +74,8 @@ Current `src/DGMethod` contains these main modules:
 src/DGMethod
 ├── Make
 ├── artificialDiffusion
-│   └── dgArtificialDiffusionNonSmooth
+│   ├── dgArtificialDiffusionNonSmooth
+│   └── dgArtificialDiffusionPhysical
 ├── dgBoundaryFields
 │   ├── dgGeneralBoundaryFields
 │   └── dgCompressibleBoundaryFields
@@ -86,6 +99,8 @@ src/DGMethod
 │   ├── dgResidual
 │   └── dgSourceTerm
 └── dgTimeDiscretization
+    ├── PIDReport
+    ├── dgResidualMonitor
     ├── dgTimeDiscretization
     ├── dgTimeScheme
     └── dgTimeSchemes

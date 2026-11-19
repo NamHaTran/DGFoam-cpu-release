@@ -49,7 +49,7 @@ DGFoam is designed with the following goals:
 - to support multiple cell types and polynomial orders,
 - to make new equations and numerical operators easier to implement,
 - to keep the case setup close to OpenFOAM,
-- to prepare the code architecture for future GPU acceleration.
+- to support CUDA execution alongside the CPU implementation.
 
 ---
 
@@ -62,7 +62,7 @@ The current implementation includes:
 - compressible Navier-Stokes solver structure,
 - DG cell and face data management,
 - support for multiple cell types,
-- support for variable polynomial orders,
+- configurable polynomial order per case,
 - cell Gauss-point fields,
 - face Gauss-point fields,
 - volume and surface integration operators,
@@ -70,6 +70,19 @@ The current implementation includes:
 - OpenFOAM-style input/output,
 - OpenFOAM-style case directory structure,
 - VTK-based post-processing output.
+
+Current executables include the CPU/GPU NSF pair
+`DGCompressibleFoam` / `gDGCompressibleFoam` and their conservative
+passive-scalar extensions. Shared DGCore workflow separates numerical state,
+stage advancement and run control from application-owned equations.
+CPU parallel runs use MPI; the current GPU mesh interface rejects processor
+boundaries and runs on the supported local device mesh.
+
+The implementation also includes optional self-diffusion, Physical/NonSmooth
+shock capturing, residual-based convergence control, performance reports and
+dimensioned mean fields for OpenFOAM function objects. Start with
+[Code Structure](developer-guide/code-structure.md) for the architecture or
+[Build System](developer-guide/build-system.md) for CPU/GPU build entry points.
 
 Some features are still experimental and may change as the framework is improved.
 
@@ -104,7 +117,7 @@ Instead, it is developed as a research and development framework for:
 - testing high-order discretization strategies,
 - developing modular solver components,
 - experimenting with field/operator design,
-- building a foundation for future GPU acceleration.
+- developing and comparing CPU and CUDA implementations.
 
 ---
 

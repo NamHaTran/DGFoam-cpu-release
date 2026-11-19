@@ -10,6 +10,25 @@ src/mesh
 
 The main purpose of this module is to convert the original OpenFOAM `fvMesh` data into DG-specific geometric data. In a finite-volume solver, most operators work directly with OpenFOAM cell and face fields. In DGFoam, the solver also needs reference-cell data, reference-face data, Gauss points, basis functions, Jacobians, face orientation, and owner-neighbour connectivity at Gauss points. These data are prepared by the mesh classes.
 
+## Current storage and parallel geometry
+
+Reference basis derivatives are shared by cell type/reference-cell data.
+CPU `dgBasisField` retains inverse-transpose Jacobians at interior Gauss points
+and transforms physical derivatives on demand through `volumeGradient()`.
+The GPU mesh interface flattens shared reference derivatives into `refGradBasis`
+and cell-local inverse-transpose Jacobians into `invJT`; kernels no longer
+need a full per-cell/per-DoF physical-gradient table.
+
+For parallel DG cases, run `prepareDGDecomposedMesh` after `decomposePar` on
+the undecomposed case. Its canonical vertex/frame metadata keeps modal bases
+consistent across decompositions and restarts. See
+[Running Cases](../user-guide/running-cases.md).
+
+Mapping precision helpers are in `src/mesh/meshTools/mapping/`, including
+`dgMappingTolerance.H`. Regression sources in `testCUDA/mappingPrecision/`
+exercise physical/reference round trips, distorted/scaled cells and singular
+mapping rejection using the active `Foam::scalar` precision.
+
 ## 1. Main idea
 
 DGFoam does not replace OpenFOAM's mesh. Instead, it wraps `fvMesh` with additional DG geometry.
@@ -963,7 +982,7 @@ Files to inspect:
 ```text
 src/mesh/dgGeomMesh/dgGeomMesh.C
 src/mesh/dgGeomFace/dgGeomFace.H
-src/DGCoreFields/boundaryFields
+src/DGMethod/dgBoundaryFields
 ```
 
 Mesh-level boundary data only identify boundary faces and patches. The actual boundary value should be handled in boundary-field classes, not inside the mesh class.
@@ -975,49 +994,24 @@ mesh classes: identify boundary topology and geometry
 boundary classes: compute boundary states or boundary flux data
 ```
 
-### 11.5 Improve GPU compatibility later
+### 11.5 Maintain the existing GPU bridge
 
-Current mesh classes use several CPU-friendly structures:
+CPU geometry retains OpenFOAM containers and shared reference objects.
+`gSrc/gpuInterface/meshInterface/dgMeshGpuInterface.H` already converts them to
+flat buffers and non-owning device views. Its implementation is split across
+construction, buffer management, building, validation and view creation files.
 
-```cpp
-std::shared_ptr<dgRefCell>
-std::shared_ptr<dgRefFace>
-List<dgGeomFace*>
-List<dgGeomCell*>
-new / delete
-```
+`dgDeviceCellMeshView` and the corresponding face/whole-mesh views expose
+types, offsets, connectivity, scalar basis tables, quadrature, mass diagonals
+and compact derivative geometry. Keep those interfaces consistent whenever
+CPU geometry changes. Per-type reference tables are shared; cell-local geometry
+is selected through offsets. The GPU upload currently rejects processor patches.
 
-This is acceptable for the current CPU version, but a GPU-oriented version will probably need flatter data structures.
+When changing orientation or quadrature, check both CPU face addressing and
+flattened owner/neighbour surface tables. See
+[GPU Data Layout](gpu-data-layout-optimization.md).
 
-Possible future direction:
-
-```text
-CPU object-oriented setup stage
-        |
-        v
-flattened arrays for runtime kernels
-        |
-        v
-GPU kernels use plain arrays and indices
-```
-
-Examples of flattened arrays:
-
-```text
-cellType[cellI]
-cellStartFace[cellI]
-cellFaceLabels[offset]
-cellJ3D[cellGaussOffset + gp]
-faceOwner[faceI]
-faceNeighbour[faceI]
-faceOwnerPos[faceI]
-faceNeighbourPos[faceI]
-faceJ2D[faceGaussOffset + gp]
-faceGaussOwner[faceGaussOffset + gp]
-faceGaussNeighbour[faceGaussOffset + gp]
-```
-
-This allows the high-level mesh code to remain readable while the performance-critical loops use GPU-friendly memory.
+---
 
 ## 12. Common bugs and where to look
 

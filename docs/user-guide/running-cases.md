@@ -1,6 +1,6 @@
 # Running Cases
 
-This page explains the usual steps for running a DGFoam case. The examples use `DGCompressibleFoam`, but the same workflow applies to other DG solvers with the solver name changed where appropriate.
+This page explains the usual steps for running a DGFoam case. The parallel examples use CPU `DGCompressibleFoam`. CPU scalar transport follows the same mesh/decomposition workflow with its additional field setup. GPU solvers use an undecomposed case; the current GPU mesh interface rejects processor boundaries.
 
 Most tutorial cases provide an `Allrun` script. For the `forwardStep` tutorial, the script is:
 
@@ -30,7 +30,8 @@ All command output is redirected into files under `log/`. If any command fails, 
 Source the OpenFOAM and DGFoam environment that was used to build the code:
 
 ```sh
-source /opt/openfoam*/etc/bashrc
+source /path/to/OpenFOAM/etc/bashrc
+source /path/to/DGFoam/etc/bashrc
 ```
 
 Then check that the solver and DGFoam utilities are available:
@@ -281,3 +282,29 @@ If a script stops, open the last log file written. The failing command is usuall
 | Solver reports wrong number of processors | `mpirun -n` does not match `numberOfSubdomains` |
 | Solver cannot find fields | Initial DG fields were not generated or were not decomposed |
 | `reconstructPar` fails | Processor directories were removed too early or processor time directories are inconsistent |
+
+## GPU runs
+
+Prepare an undecomposed mesh and initial conservative fields, provide
+`system/gpuConfig`, and run `gDGCompressibleFoam` directly:
+
+```sh
+mkdir -p log
+blockMesh > log/log.blockMesh 2>&1 || exit 1
+generateDGInitialFields > log/log.generateDGInitialFields 2>&1 || exit 1
+gDGCompressibleFoam > log/log.gDGCompressibleFoam 2>&1 || exit 1
+```
+
+The required policy dictionary contains a positive work count, for example:
+
+```foam
+policySettings
+{
+    gaussPointsPerThread 1;
+}
+```
+
+Do not apply the CPU `decomposePar`/MPI sequence to the current GPU solver.
+The base CPU/GPU pair shares residual-based convergence and performance-report
+controls; see [Solver Settings](solver-settings.md). A converged run forces a
+final write even when the scheduled output time has not been reached.

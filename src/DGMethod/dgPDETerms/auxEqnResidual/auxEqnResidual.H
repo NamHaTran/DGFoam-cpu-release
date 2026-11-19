@@ -116,8 +116,11 @@ private:
     /** Non-owning list of registered face state fields. */
     FixedList<const faceGaussField<UType>*, maxTerms_> faceFields_;
 
-    /** Residual storage, indexed by [term][dof]. */
-    FixedList<List<residual_type>, maxTerms_> R_;
+    /** Optional owned residuals for callers without an external destination. */
+    FixedList<List<residual_type>, maxTerms_> ownedResiduals_;
+
+    /** Non-owning residual destinations, indexed by [term][dof]. */
+    FixedList<UList<residual_type>, maxTerms_> R_;
 
     /** Number of active terms. */
     label nTerms_;
@@ -130,6 +133,7 @@ public:
         basis_(basis),
         cellFields_(),
         faceFields_(),
+        ownedResiduals_(),
         R_(),
         nTerms_(0)
     {}
@@ -152,8 +156,27 @@ public:
 
         cellFields_[termI] = &U.cellField();
         faceFields_[termI] = &U.faceField();
-        R_[termI].setSize(basis_.nDof(), pTraits<residual_type>::zero);
+        ownedResiduals_[termI].setSize
+        (
+            basis_.nDof(), pTraits<residual_type>::zero
+        );
+        R_[termI].shallowCopy(ownedResiduals_[termI]);
 
+        return termI;
+    }
+
+    /** Assemble one state directly into caller-owned gradient DoFs. */
+    label addTerm(const GaussField<UType>& U, UList<residual_type>& output)
+    {
+        if (nTerms_ >= maxTerms_ || output.size() != basis_.nDof())
+        {
+            FatalErrorInFunction
+                << "Invalid auxiliary residual destination" << abort(FatalError);
+        }
+        const label termI = nTerms_++;
+        cellFields_[termI] = &U.cellField();
+        faceFields_[termI] = &U.faceField();
+        R_[termI].shallowCopy(output);
         return termI;
     }
 
@@ -161,13 +184,13 @@ public:
     label nTerms() const { return nTerms_; }
 
     /** Return assembled residual values for one registered term. */
-    const List<residual_type>& R(const label termI) const
+    const UList<residual_type>& R(const label termI) const
     {
         return R_[termI];
     }
 
     /** Return mutable residual values for one registered term. */
-    List<residual_type>& R(const label termI)
+    UList<residual_type>& R(const label termI)
     {
         return R_[termI];
     }
@@ -228,13 +251,17 @@ public:
 
             if (dofI != 0)
             {
-                Foam::gradProjectionVolumeIntegrals<UType>
-                (
-                    basis_.getDBasis(dofI).cellField(),
-                    cellFields_,
-                    nTerms_,
-                    volTerms
-                );
+                const auto& cell = *basis_.dgMesh().cells()[basis_.cellID()];
+                for (label gp = 0; gp < cell.nGauss(); ++gp)
+                {
+                    const scalar Jw = cell.J3D()[gp]*cell.weights()[gp];
+                    const vector gradPhi = basis_.volumeGradient(dofI, gp);
+                    for (label termI = 0; termI < nTerms_; ++termI)
+                    {
+                        volTerms[termI] +=
+                            Jw*((*cellFields_[termI])[gp]*gradPhi);
+                    }
+                }
             }
 
             for (label termI = 0; termI < nTerms_; ++termI)

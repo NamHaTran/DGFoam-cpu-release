@@ -133,7 +133,11 @@ scalar dgCompressibleSmoluchowskiTemperatureJump::calcTJump
     const scalar valueFraction =
         scalar(1)/(scalar(1) + deltaCoeff*jumpLength(state));
 
-    return valueFraction*Twall + (scalar(1) - valueFraction)*TReference;
+    const scalar TJump =
+        valueFraction*Twall + (scalar(1) - valueFraction)*TReference;
+
+    // Retain the existing middle trace if extrapolation gives a negative jump.
+    return TJump < scalar(0) ? state.TBC : TJump;
 }
 
 

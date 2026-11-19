@@ -41,6 +41,7 @@ SourceFiles
 
 #include <boost/math/special_functions/jacobi.hpp>
 #include <boost/math/tools/config.hpp>
+#include <cmath>
 #include "dgCellType.H"
 #include "dgFacePosition.H"
 #include "scalar.H"
@@ -68,13 +69,13 @@ inline label getNumBasis(const label pOrder, const dgCellType type)
     {
         // --------------------------------------------------
         // Hexahedron
-        // Constraint: i + j + k <= r
+        // Constraint: 0 <= i,j,k <= r
         // --------------------------------------------------
         case dgCellType::HEX:
         {
             for (label i = 0; i <= pOrder; ++i)
-                for (label j = 0; j <= pOrder - i; ++j)
-                    for (label k = 0; k <= pOrder - i - j; ++k)
+                for (label j = 0; j <= pOrder; ++j)
+                    for (label k = 0; k <= pOrder; ++k)
                         ++count;
 
             return count;
@@ -144,8 +145,8 @@ inline label getNumBasis(const label pOrder, const dgCellType type)
  * inspect the highest-order modal content without duplicating topology-specific
  * indexing logic.
  *
- * For simplex-like spaces (tetrahedron and the current hexahedron basis), the
- * modal shell is identified by \f$i+j+k\f$.  For prisms it is
+ * For tetrahedra the modal shell is \f$i+j+k\f$; for full-tensor
+ * hexahedra it is \f$\max(i,j,k)\f$. For prisms it is
  * \f$\max(i,j+k)\f$, and for pyramids it is \f$\max(i,j)+k\f$.
  *
  * \param pOrder Polynomial order.
@@ -178,6 +179,26 @@ inline List<label> highOrderModeIndices
     switch (type)
     {
         case dgCellType::HEX:
+        {
+            for (label i = 0; i <= pOrder; ++i)
+            {
+                for (label j = 0; j <= pOrder; ++j)
+                {
+                    for (label k = 0; k <= pOrder; ++k)
+                    {
+                        if (max(max(i, j), k) > cutoff)
+                        {
+                            indices.append(modeI);
+                        }
+
+                        ++modeI;
+                    }
+                }
+            }
+
+            break;
+        }
+
         case dgCellType::TET:
         {
             for (label i = 0; i <= pOrder; ++i)
@@ -286,48 +307,29 @@ inline List<label> highOrderModeIndices
 
 
 /**
- * \brief Evaluate orthonormal modal basis functions for hexahedral cells
+ * \brief Evaluate full-tensor L2-orthogonal Legendre modes for hexahedra
  *
- * This routine evaluates an L2-orthonormal modal basis defined on the
- * reference hexahedron using tensor products of Legendre polynomials.
- *
- * The orthonormal basis functions are defined as:
+ * The basis spans Q_p on the reference cube [-1,1]^3:
  *
  * \f[
- *   \psi_{i,j,k}(x,y,z)
- *   =
- *   \sqrt{\frac{(2i+1)(2j+1)(2k+1)}{8}}
- *   \;
- *   P_i(x)\, P_j(y)\, P_k(z),
- *   \qquad i + j + k \le p
+ *   \psi_{i,j,k}(\boldsymbol{\eta}) =
+ *   P_i(\eta_1) P_j(\eta_2) P_k(\eta_3),
+ *   \qquad 0\le i,j,k\le p.
  * \f]
  *
- * where:
- *  - \f$P_n\f$ is the Legendre polynomial of degree \f$n\f$,
- *  - \f$(x,y,z) \in [-1,1]^3\f$ is the reference hexahedral domain,
- *  - the normalization factor ensures L²-orthonormality:
+ * There are (p+1)^3 modes, ordered by i, then j, then k (k fastest).
+ * The Legendre polynomials are not normalized, so exact reference mass
+ * integration gives a diagonal matrix rather than the identity. A varying
+ * physical mapping Jacobian need not preserve this orthogonality.
+ * Cell, face and GPU basis tables all use this evaluator. Coefficients from
+ * the former total-degree layout must be remapped before restarting.
  *
- * \f[
- *   \int_{[-1,1]^3}
- *   \psi_{i,j,k}\,\psi_{m,n,l}
- *   \; dx\,dy\,dz
- *   =
- *   \delta_{im}\,\delta_{jn}\,\delta_{kl}.
- * \f]
- *
- * Therefore, the mass matrix on the reference element is exactly the
- * identity matrix when exact integration is used.
- *
- * The routine evaluates:
- *  - the values of all orthonormal modal basis functions at a given point,
- *  - and their first derivatives with respect to each reference coordinate.
- *
- * \param etaPt        Reference coordinates (x,y,z) in [-1,1]^3
- * \param pOrder       Maximum total polynomial degree
- * \param basis        Values of the orthonormal basis functions
- * \param dBasis_dx    Derivatives with respect to x
- * \param dBasis_dy    Derivatives with respect to y
- * \param dBasis_dz    Derivatives with respect to z
+ * \param etaPt        Reference coordinates in [-1,1]^3
+ * \param pOrder       Maximum polynomial degree in each coordinate
+ * \param basis        Values of the orthogonal basis functions
+ * \param dBasis_dx    Derivatives with respect to eta1
+ * \param dBasis_dy    Derivatives with respect to eta2
+ * \param dBasis_dz    Derivatives with respect to eta3
  */
 inline void computeHexBasisAndDerivatives
 (
@@ -344,14 +346,7 @@ inline void computeHexBasisAndDerivatives
     const scalar y = etaPt.y();
     const scalar z = etaPt.z();
 
-    // --------------------------------------------------
-    // L2-normalized orthogonal Legendre basis on [-1,1]^3
-    //
-    // psi_{i,j,k} = sqrt((2i+1)(2j+1)(2k+1)/8)
-    //               * P_i(x) P_j(y) P_k(z)
-    //
-    // with i + j + k <= pOrder
-    // --------------------------------------------------
+    // Full-tensor Legendre modes; k varies fastest.
 
     using boost::math::jacobi;
     using boost::math::jacobi_prime;
@@ -370,31 +365,23 @@ inline void computeHexBasisAndDerivatives
         const scalar Pi  = jacobi(static_cast<unsigned>(i), 0.0, 0.0, x);
         const scalar dPi = jacobi_prime(static_cast<unsigned>(i), 0.0, 0.0, x);
 
-        //const scalar norm_i = 2.0*i + 1.0;
-
-        for (label j = 0; j <= pOrder - i; ++j)
+        for (label j = 0; j <= pOrder; ++j)
         {
             const scalar Pj  = jacobi(static_cast<unsigned>(j), 0.0, 0.0, y);
             const scalar dPj = jacobi_prime(static_cast<unsigned>(j), 0.0, 0.0, y);
 
-            //const scalar norm_ij = norm_i * (2.0*j + 1.0);
-
-            for (label k = 0; k <= pOrder - i - j; ++k)
+            for (label k = 0; k <= pOrder; ++k)
             {
                 const scalar Pk  = jacobi(static_cast<unsigned>(k), 0.0, 0.0, z);
                 const scalar dPk = jacobi_prime(static_cast<unsigned>(k), 0.0, 0.0, z);
 
-                // L2 normalization factor on [-1,1]^3
-                const scalar scale = 1.0;
-                    //std::sqrt( norm_ij * (2.0*k + 1.0) / 8.0 );
-
                 // Basis value
-                basis[idx] = scale * Pi * Pj * Pk;
+                basis[idx] = Pi * Pj * Pk;
 
                 // Derivatives
-                dBasis_dx[idx] = scale * dPi * Pj  * Pk;
-                dBasis_dy[idx] = scale * Pi  * dPj * Pk;
-                dBasis_dz[idx] = scale * Pi  * Pj  * dPk;
+                dBasis_dx[idx] = dPi * Pj  * Pk;
+                dBasis_dy[idx] = Pi  * dPj * Pk;
+                dBasis_dz[idx] = Pi  * Pj  * dPk;
 
                 ++idx;
             }
@@ -525,97 +512,37 @@ inline void computePrismBasisAndDerivatives
 }
 
 /**
- * \brief Evaluate L2-orthonormal modal basis functions for pyramid cells
+ * \brief Evaluate L2-orthogonal modal basis functions for pyramid cells
  *
- * This routine evaluates an L²-orthonormal hierarchical modal basis
- * defined on the reference pyramid element. The construction follows
- * the standard collapsed-coordinate formulation using Jacobi polynomials
- * to ensure regular behaviour at the apex.
- *
- * The orthonormal basis functions are defined as:
+ * Uses the Montjoie PyramidDgOrtho construction in collapsed coordinates:
  *
  * \f[
- *   \psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
- *   =
- *   \sqrt{
- *     \frac{
- *       (2i+1)(2j+1)(2k+2(i+j)+3)
- *     }{8}
- *   }
- *   \;
- *   P_i^{0,0}(\eta_1)\,
- *   P_j^{0,0}(\eta_2)\,
- *   \left(\frac{1-\eta_3}{2}\right)^{i+j}\,
- *   P_k^{2(i+j)+2,\,0}(\eta_3),
+ *   \psi_{i,j,k}(\boldsymbol{\eta}) =
+ *   P_i^{0,0}(\eta_1) P_j^{0,0}(\eta_2)
+ *   \left(\frac{1-\eta_3}{2}\right)^m
+ *   P_k^{2m+2,0}(\eta_3), \qquad m=\max(i,j),
  * \f]
  *
- * with index ranges
+ * with \f$0\le k\le p\f$ and \f$0\le i,j\le p-k\f$.
+ * The existing mode order is k, then i, then j (j varies fastest).
+ * The Jacobi polynomials are not normalized. With the collapse Jacobian
+ * included, the reference mass matrix is diagonal under exact integration;
+ * a non-affine physical mapping need not preserve this orthogonality.
  *
- * \f[
- *   0 \le k \le p, \qquad
- *   0 \le i,j \le p-k.
- * \f]
- *
- * where:
- *  - \f$P_n^{\alpha,\beta}\f$ denotes the Jacobi polynomial,
- *  - \f$(\eta_1,\eta_2,\eta_3) \in [-1,1]^3\f$ is the collapsed cube domain,
- *  - the factor \f$\left(\frac{1-\eta_3}{2}\right)^{i+j}\f$
- *    enforces the pyramid collapse and guarantees regularity at the apex,
- *  - the normalization factor guarantees L²-orthonormality.
- *
- * The basis satisfies:
- *
- * \f[
- *   \int_{\text{ref pyramid}}
- *   \psi_{i,j,k}\,\psi_{m,n,l}
- *   \; d\eta
- *   =
- *   \delta_{im}\,\delta_{jn}\,\delta_{kl}.
- * \f]
- *
- * Therefore, with exact integration, the reference-element mass matrix
- * is the identity matrix.
- *
- * -------------------------------------------------------------------------
- * Note
- * -------------------------------------------------------------------------
- *
- * Another commonly used orthogonal pyramid basis is written as:
- *
- * \f[
- *   P_i^{0,0}(\eta_1)\,
- *   P_j^{0,0}(\eta_2)\,
- *   \left(\frac{1-\eta_3}{2}\right)^{\max(i,j)}\,
- *   P_k^{2\max(i,j)+2,\,0}(\eta_3),
- * \f]
- *
- * with index constraints
- *
- * \f[
- *   i \le p,\quad j \le p,\quad k \le p-j.
- * \f]
- *
- * This formulation appears in the Montjoie finite element framework
- * and related spectral/hp literature.
+ * Cell, face, centroid and post-processing evaluations share this routine.
+ * GPU mesh interfaces transfer its precomputed values and derivatives.
+ * Changing the basis changes the meaning of existing pyramid modal DoFs;
+ * old pyramid coefficients require conversion before reuse.
  *
  * Reference:
- *   https://www.math.u-bordeaux.fr/~durufle/montjoie/pyramid.php
+ * https://www.math.u-bordeaux.fr/~durufle/montjoie/pyramid.php#PyramidDgOrtho
  *
- * A detailed comparison between the present L²-orthonormal scaling
- * and the Montjoie implementation will be investigated in future work.
- *
- * -------------------------------------------------------------------------
- *
- * The routine evaluates:
- *  - the values of all orthonormal modal basis functions at a point,
- *  - and their first derivatives with respect to each reference coordinate.
- *
- * \param etaPt         Reference coordinates (η1,η2,η3)
- * \param pOrder        Maximum polynomial order
- * \param basis         Values of the orthonormal basis functions
- * \param dBasis_deta1  Derivatives with respect to η1
- * \param dBasis_deta2  Derivatives with respect to η2
- * \param dBasis_deta3  Derivatives with respect to η3
+ * \param etaPt         Collapsed coordinates in [-1,1]^3
+ * \param pOrder        Maximum approximation order
+ * \param basis         Values of the orthogonal basis functions
+ * \param dBasis_deta1  Derivatives with respect to eta1
+ * \param dBasis_deta2  Derivatives with respect to eta2
+ * \param dBasis_deta3  Derivatives with respect to eta3
  */
 inline void computePyramidBasisAndDerivatives
 (
@@ -656,22 +583,22 @@ inline void computePyramidBasisAndDerivatives
                 const scalar Pj  = jacobi(static_cast<unsigned>(j), 0.0, 0.0, eta2);
                 const scalar dPj = jacobi_prime(static_cast<unsigned>(j), 0.0, 0.0, eta2);
 
-                const label ij = i + j;
+                const label m = max(i, j);
 
                 const scalar oneMinusEta3 = 1.0 - eta3;
 
-                // ((1 - eta3)/2)^(i+j)
+                // Collapse factor for the PyramidDgOrtho mode shell.
                 const scalar powTerm =
-                    (ij == 0) ? 1.0 :
-                    std::pow(oneMinusEta3 * half, ij);
+                    (m == 0) ? 1.0 :
+                    std::pow(oneMinusEta3 * half, m);
 
                 const scalar dPowTerm_deta3 =
-                    (ij == 0) ? 0.0 :
-                    -ij * half *
-                    std::pow(oneMinusEta3 * half, ij - 1);
+                    (m == 0) ? 0.0 :
+                    -m * half *
+                    std::pow(oneMinusEta3 * half, m - 1);
 
                 const scalar alpha =
-                    2.0*ij + 2.0;
+                    2.0*m + 2.0;
 
                 const scalar Pk =
                     jacobi(static_cast<unsigned>(k), alpha, 0.0, eta3);
@@ -680,47 +607,30 @@ inline void computePyramidBasisAndDerivatives
                     jacobi_prime(static_cast<unsigned>(k), alpha, 0.0, eta3);
 
                 // ----------------------------------
-                // Normalization factor
-                // ----------------------------------
-                const scalar norm = 1.0;
-                /*
-                    std::sqrt(
-                        (2.0*i + 1.0) *
-                        (2.0*j + 1.0) *
-                        (2.0*k + 2.0*ij + 3.0)
-                        / 8.0
-                    );
-                */
-
-                // ----------------------------------
                 // Basis
                 // ----------------------------------
                 basis[idx] =
-                    norm *
                     Pi * Pj * powTerm * Pk;
 
                 // ----------------------------------
                 // d/deta1
                 // ----------------------------------
                 dBasis_deta1[idx] =
-                    norm *
                     dPi * Pj * powTerm * Pk;
 
                 // ----------------------------------
                 // d/deta2
                 // ----------------------------------
                 dBasis_deta2[idx] =
-                    norm *
                     Pi * dPj * powTerm * Pk;
 
                 // ----------------------------------
                 // d/deta3
                 // ----------------------------------
                 dBasis_deta3[idx] =
-                    norm *
+                    Pi * Pj * std::fma
                     (
-                        Pi * Pj * dPowTerm_deta3 * Pk
-                      + Pi * Pj * powTerm * dPk
+                        powTerm, dPk, dPowTerm_deta3 * Pk
                     );
 
                 ++idx;

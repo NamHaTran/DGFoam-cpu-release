@@ -31,7 +31,7 @@ These are the conservative variables solved by the density-based compressible so
 | `rhoU_dof0` | vector | momentum |
 | `E_dof0` | scalar | total energy per unit volume |
 
-The `_dof0` suffix means the field stores the cell-average or zeroth DG coefficient. For a uniform initial state, only `_dof0` is needed at time `0`.
+The `_dof0` suffix identifies the zeroth modal DG coefficient. Spatial means are exported separately as `<field>_Mean`: DoF-backed fields use their zeroth coefficient, while Gauss-only fields use volume quadrature. For a uniform initial state, only `_dof0` is needed at time `0`.
 
 For higher-order polynomial solutions, additional DoF fields may appear in output directories:
 
@@ -252,8 +252,10 @@ These fields can be grouped as:
 | Conservative fields | `rho`, `rhoU`, `E` | reconstructed or cell-level conservative state |
 | Conservative DoFs | `rho_dof0`, `rhoU_dof1`, `E_dof2` | DG coefficients |
 | Primitive fields | `U`, `p`, `T` | velocity, pressure, temperature |
+| Mean adapters | `rho_Mean`, `rhoU_Mean`, `E_Mean`, `U_Mean`, `p_Mean`, `T_Mean` | spatial cell averages with physical dimensions for OpenFOAM function objects |
 | Limiter diagnostics | `limitedCell`, `theta1`, `theta2` | limiter activity and limiting factors |
-| Artificial diffusion | `muAV`, `muAV_dof0` | artificial-viscosity field, if enabled or written |
+| Artificial diffusion | `muAV`, `muAV_dof0` | NonSmooth diffusivity, if enabled or written |
+| Physical shock capturing | `muPhysicalAV`, `physicalShockSensor`, `physicalDucros` | cell viscosity/sensor/filter diagnostics; no modal DoF files |
 
 The exact output depends on the solver, polynomial order, limiter settings, artificial-diffusion settings, and write options.
 

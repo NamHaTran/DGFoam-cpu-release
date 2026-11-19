@@ -6,7 +6,7 @@ DGFoam fluid properties are set in:
 constant/thermophysicalProperties
 ```
 
-This dictionary defines the thermodynamic closure, equation of state, transport law, and energy interpretation used by compressible solvers such as `DGCompressibleFoam`. The solver reads this file when it creates the `dgThermo` object, then uses the selected models to reconstruct primitive variables and material properties from the conservative fields.
+This dictionary defines the thermodynamic closure, equation of state, transport law, and energy interpretation used by compressible solvers such as `DGCompressibleFoam`. The solver reads this file when it creates the `dgThermoConservative` object, then uses the selected models to reconstruct primitive variables and material properties from the conservative fields.
 
 A typical ideal-gas setup is:
 
@@ -83,6 +83,7 @@ These are the currently available thermal physical models:
 | Thermo law | `constantCp` | Constant heat-capacity thermodynamic law |
 | Transport law | `Sutherland` | Sutherland-law viscosity with constant Prandtl number |
 | Transport law | `powerVHS` | Variable-Hard-Sphere power-law transport model |
+| Transport law | `constant` | Constant dynamic viscosity and Prandtl number |
 | Energy model | `sensibleInternalEnergy` | Sensible internal-energy formulation |
 
 At present, `rhoBasedConservative` supports internal-energy-based energy models. Real-gas equation-of-state support is available through `pengRobinson` with `constantCp`.
@@ -279,6 +280,31 @@ mixture
 | `kB` | `mixture/transport` | yes | Boltzmann constant |
 | `NA` | `mixture/transport` | yes | Avogadro constant |
 
+### 6.3 `constant`
+
+The runtime name is `constant`; its CPU class is `constantTransport`.
+It uses constant dynamic viscosity and Prandtl number, with
+`kappa = mu*Cp(T)/Pr`:
+
+```foam
+dgThermo
+{
+    transport constant;
+}
+
+mixture
+{
+    transport
+    {
+        mu  1.8e-5;
+        Pr  0.72;
+    }
+}
+```
+
+Both entries are required. `mu` must be nonnegative and `Pr` strictly positive.
+This model is registered for CPU and GPU in the shared thermo manifest.
+
 ---
 
 ## 7. Energy Model
@@ -307,4 +333,22 @@ When preparing a case, check that:
 - The conservative initial fields in `0/` are consistent with the selected equation of state and heat capacity.
 - The primitive state in `constant/boundaryConditions` uses the same fluid model as `constant/thermophysicalProperties`.
 - `Cp` and `molWeight` give a positive `Cv = Cp - R`.
-- All transport coefficients are positive.
+- Transport coefficients satisfy their model bounds; `constant` permits zero viscosity.
+
+## 9. CPU/GPU model architecture
+
+CPU models parse dictionaries, validate compatibility and pack coefficients.
+`src/thermophysicalModels/modelIds/thermoModelManifest.H` assigns shared
+family/model identities and GPU capabilities. `gpuThermoPhysicInterface`
+validates and uploads selected configurations and supported-model tables.
+
+Device policies live in `gSrc/thermophysicalModels/`. A selected conservative
+policy owns the full reconstruction procedure and calls EOS, caloric,
+transport and energy operations through their independent family dispatch.
+Kernels specialize on the conservative procedure rather than every Cartesian
+combination of submodels. Host runtime-selected objects are not passed to CUDA.
+
+The GPU update interpolates conservative DoFs before reconstructing Gauss
+values. Gradient reconstruction reads projected `SRho`, `SRhoU` and `SE`
+DoFs and writes primitive gradients; `SRhoU` and `SE` do not need persistent
+Gauss storage. See [the model extension guide](../cpu-gpu-communication/add-thermophysical-model-family-and-model.md).

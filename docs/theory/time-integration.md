@@ -434,8 +434,11 @@ state.
 
 ## 8. Solver workflow summary
 
-The detailed operations inside a stage are handled by `DGCompressibleFoam` and
-`dgTimeDiscretization`.  Conceptually, one time step is:
+The base CPU solver uses `dgCompressibleStage` and `dgCompressibleRunControl`
+from `src/DGCore/compressible/solver/`, with application equation hooks and
+`dgTimeDiscretization`. The GPU equivalents live in
+`gSrc/DGCore/compressible/solver/`; mathematical equations stay in the
+application adapters/kernels.  Conceptually, one time step is:
 
 ```text
 save U^n

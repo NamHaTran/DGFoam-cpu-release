@@ -294,6 +294,30 @@ The most important entries are:
 | `momentumDiffTermFlux` | numerical flux for viscous momentum terms |
 | `energyDiffTermFlux` | numerical flux for viscous energy terms |
 
+### `system/dgSolution` (optional)
+
+Steady residual convergence tolerances are read from
+`solutionControl/tolerances`. Scalar unknowns use scalar tolerances and vectors
+use three components. With no matching tolerances the residual monitor only
+reports. Restart state is written to `<time>/uniform/dgResidualMonitorState`;
+history is under `postProcessing/dgResiduals/`.
+
+### `system/gpuConfig` (GPU cases)
+
+GPU applications require a policy dictionary, for example:
+
+```foam
+policySettings
+{
+    gaussPointsPerThread 1;
+}
+```
+
+The work count must be positive. GPU cases use the undecomposed mesh; the
+current GPU mesh interface does not support processor patches. Scalar solver
+cases also need their `constant/scalarTransportProperties` and registered
+additional conservative initial fields.
+
 ### `system/blockMeshDict`
 
 `blockMeshDict` defines the mesh when using `blockMesh`. The patch names declared here must be reused consistently in:

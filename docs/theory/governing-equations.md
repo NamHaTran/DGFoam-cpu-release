@@ -898,7 +898,13 @@ The equation components are organized in the solver and libraries as follows:
 | Mass-projection classes | Apply the DG mass-matrix operation |
 | Time-discretization classes | Advance conservative DoFs in time |
 
-This modular structure is important for future development.
+The base CPU/GPU applications use shared system/interface, stage and
+run-control classes in `src/DGCore/compressible/solver/` and
+`gSrc/DGCore/compressible/solver/`. Application adapters invoke the physical
+residual definitions in `stateResiduals/` (CPU) and `NSFEqns/` (GPU).
+Auxiliary gradient DoFs are recomputed algebraically, with residual assembly
+and diagonal mass inversion sharing that storage. They are not RK unknowns.
+See [Solver Structure](../developer-guide/solver-structure.md).
 
 A new solver should reuse the existing built-in classes whenever possible.  
 Only equation-specific parts should be modified or extended.

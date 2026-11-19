@@ -38,7 +38,7 @@ boundaryField
 
 Patch names in `boundaryField` must match the mesh patch names in `constant/polyMesh/boundary`.
 
-The `compressible::` prefix is optional for compressible boundary conditions. For example, `fixedValue` and `compressible::fixedValue` select the same DGFoam compressible boundary condition, only compatible with `DGCompressibleFoam`.
+The `compressible::` prefix is optional for compressible boundary conditions. For example, `fixedValue` and `compressible::fixedValue` select the same DGFoam compressible boundary condition used by the compressible solver family.
 
 ---
 
@@ -69,6 +69,7 @@ These are the currently available boundary-condition types for `DGCompressibleFo
 | Type | Typical patch | Main purpose |
 |---|---|---|
 | `compressible::fixedValue` | inlet | Fixed primitive state using pressure, temperature, and velocity |
+| `compressible::fixedProfile` | patch/wall | Stationary spatial profiles for selected primitive fields |
 | `compressible::pressureMachTemperature` | inlet | Fixed pressure, temperature, and Mach-vector state |
 | `compressible::pressureOutflow` | outlet | Pressure outlet with subsonic pressure treatment |
 | `compressible::RiemannInvariantBC` | outlet/farfield | Characteristic farfield or outlet condition |
@@ -77,7 +78,9 @@ These are the currently available boundary-condition types for `DGCompressibleFo
 | `compressible::symmetry` | symmetry | Symmetry boundary |
 | `compressible::adiabaticWall` | wall | Viscous wall with adiabatic thermal behavior |
 | `compressible::isothermoWall` | wall | Isothermal wall with prescribed temperature and velocity |
-| `compressible::USlipTJump` | wall | Viscous wall with prescribed wall temperature and optional slip/jump models |
+| `compressible::USlipTJump` | wall | Viscous wall with prescribed wall temperature and slip/jump models |
+| `compressible::machInletKnudsenOutletCoupling` | inlet/outlet pair | Couple inlet Mach/pressure ratio to an outlet pressure or target Knudsen number |
+| `compressible::USlipTJump_test` | wall | Experimental slip/jump implementation; inspect its source before use |
 
 ### 3.1 `compressible::fixedValue`
 
@@ -333,6 +336,43 @@ wall
 }
 ```
 
+### 3.11 `compressible::fixedProfile`
+
+This model evaluates stationary OpenFOAM `Function1` profiles at physical
+boundary Gauss points. Required `direction` is normalized; the spatial
+coordinate is `dot(direction, point) - origin`. `fields` selects at least one
+of `p`, `T`, and `U`, with a corresponding `pProfile`, `TProfile`, or `UProfile`.
+Unselected primitive values come from the interior trace.
+
+```foam
+inlet
+{
+    type        compressible::fixedProfile;
+    direction   (0 1 0);
+    origin      0;
+    fields      (p T U);
+    pProfile    constant 101325;
+    TProfile    constant 300;
+    UProfile    constant (1000 0 0);
+}
+```
+
+The host caches profile samples in patch-face/Gauss-point order and the GPU
+interface uploads them. This is a spatial profile, not a time-dependent inlet
+function.
+
+### 3.12 Coupled and experimental conditions
+
+`compressible::machInletKnudsenOutletCoupling` uses inlet/outlet roles, an
+inlet Mach number and pressure ratio, and outlet pressure derived from a
+prescribed pressure or target Knudsen number. The boundary manager resolves
+the paired patches. Its specialized dictionary is defined in
+`src/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/dgCompressibleMachInletKnudsenOutletCouplingBoundaryField/`.
+
+The manifest also registers the experimental slip/jump implementation in
+`dgCompressibleUSlipTJump_test_BoundaryField`. Use the production `USlipTJump`
+condition unless the experiment specifically needs the test implementation.
+
 ## 4. General Boundary Conditions
 
 DGFoam also includes general boundary fields for non-compressible or auxiliary DG fields. These are not the main physical boundary conditions for `DGCompressibleFoam`, but they may be useful when developing additional equations or auxiliary fields.
@@ -366,3 +406,24 @@ When preparing `constant/boundaryConditions`:
 3. Make patch names match `constant/polyMesh/boundary`.
 4. Use DGFoam boundary-condition types here, not OpenFOAM field-file patch types.
 5. Keep OpenFOAM field files in `0/` using `calculated` for mesh patches of type `patch` or `wall`, and `symmetry` for mesh patches of type `symmetry`.
+
+## 6. State interface and CPU/GPU execution
+
+CPU boundary models use runtime selection and the shared
+`dgCompressibleBoundaryModelManifest.H`. GPU implementations use static dispatch
+from the same manifest and uploaded parameter payloads. Boundary identities
+and slip/jump submodel identities are separate model families.
+
+The point interface distinguishes the interior conservative state, ghost
+`plus` state and prescribed physical `mid` state. LDG projection consumes the
+middle trace on physical boundaries. Convective fluxes use the selected
+boundary approach, and diffusive fluxes consume consistent primitive gradients.
+The base CPU stage calls equation boundary hooks; the base GPU interface calls
+its boundary update before gradient/residual assembly.
+
+Additional transported fields are registered with the conservative context.
+Conditions accepting fixed additional data use registered names such as
+`rhosValue`; field registration does not itself prescribe a primitive scalar
+closure. Processor boundaries use field synchronization, separate from these
+physical models. The current GPU mesh interface rejects processor boundaries;
+CPU MPI support does not imply GPU MPI support.

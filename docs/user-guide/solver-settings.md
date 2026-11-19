@@ -65,13 +65,36 @@ So increasing `pOrder` normally requires a smaller time step or a smaller `maxCo
 
 ### Function objects and mean fields
 
-DGFoam fields such as `p`, `T`, `U`, `rho`, `rhoU`, and `E` can expose an OpenFOAM `volField` with the suffix `Mean`, for example `pMean`, `TMean`, `UMean`, `rhoMean`, `rhoUMean`, and `EMean`. These fields contain the DoF-0 value of the DG field, which is the cell-average value over each cell.
+Fields created with persistent mean adapters expose registered OpenFOAM
+volume fields named `rho_Mean`, `rhoU_Mean`, `E_Mean`, `U_Mean`, `T_Mean`
+and `p_Mean`. These are spatial cell averages evaluated from the DG state;
+DoF-backed means use the zeroth coefficient and Gauss-only primitive means use
+volume quadrature. They carry physical dimensions and are not
+time averages or separate time-advanced unknowns.
 
-Because these `*Mean` fields are regular OpenFOAM volume fields, DGFoam can in principle reuse OpenFOAM function objects that only read and process fields, such as sampling or simple field post-processing utilities. For example, a function object can sample `pMean` instead of the full DG field.
+Use these exact names in standard field-reading OpenFOAM function objects:
 
-Function objects that need to read OpenFOAM mathematical or physical models, such as OpenFOAM thermo, turbulence, or transport-model objects, are not supported by DGFoam by default. Users can add custom DGFoam-aware function objects for those workflows if needed.
+```foam
+functions
+{
+    meanExtrema
+    {
+        type            fieldMinMax;
+        libs            (fieldFunctionObjects);
+        fields          (rho_Mean U_Mean p_Mean T_Mean);
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    writeTime;
+    }
+}
+```
 
-This feature gives DGFoam a practical path to reuse OpenFOAM's large post-processing ecosystem.
+CPU output preparation refreshes physical traces and synchronizes mean
+adapters. GPU runs refresh host output initially and each step when `functions`
+is present, as well as for scheduled/final writes. Only fields constructed
+with a persistent mean adapter are available to function objects in memory.
+Functions requiring OpenFOAM thermo/turbulence model objects still need an
+appropriate DGFoam-aware implementation.
 
 ---
 
@@ -407,6 +430,89 @@ Important entries are:
 | `report` | Print artificial-diffusion information |
 
 When artificial diffusion is enabled, the solver also considers a diffusive time-step limit.
+
+### Physical artificial diffusion
+
+An alternative shock-capturing model adds dynamic viscosity and heat
+conductivity to the physical diffusive fluxes:
+
+```foam
+artificialDiffusion
+{
+    enabled         true;
+    type            Physical;
+    sensor          Dilatation;
+    mu0             0.1;
+    ducros          true;
+    ducrosEpsilon   1e-6;
+    PrAV            0.72;
+    diffusiveCFL    0.25;
+    report          false;
+}
+```
+
+`Physical` and `NonSmooth` are alternative selections. Physical adds no mass
+flux and needs no `artificialDiffusion*TermFlux` entries; retain the physical
+momentum/energy diffusive flux entries. The current model supports `constantCp`,
+Dilatation sensing and smoothing Off. It stores a maximum viscosity per cell
+and applies Ducros filtering to suppress activation in vortical flow.
+
+With adaptive stepping or LTS, its stability estimate refreshes boundary
+states and gradients before the initial and subsequent CFL calculations.
+Output includes `muPhysicalAV`, `physicalShockSensor`, and `physicalDucros`.
+`muPhysicalAV` is dynamic viscosity; NonSmooth's `muAV` is diffusivity.
+
+### Residual monitoring and convergence
+
+Optional steady convergence controls belong in `system/dgSolution`:
+
+```foam
+solutionControl
+{
+    tolerances
+    {
+        rho     1e-5;
+        rhoU    (1e-6 1e-8 1e-5);
+        E       1e-5;
+    }
+}
+```
+
+Vector tolerances require three components. The monitor samples stage-zero
+spatial residuals before updating conservative DoFs, using the diagonal-mass
+weighted norm divided by total volume. Each component is normalized by its
+maximum over the first five samples, then that reference is fixed. A component
+whose first nonzero sample occurs later initializes its reference then.
+
+After warmup, every selected component must satisfy tolerance for 20 consecutive
+samples. Without matching tolerances the solver only monitors. Convergence
+forces a final write of the evaluated state before another RK update.
+
+History is written to
+`postProcessing/dgResiduals/<first-sample-time>/residuals.dat`. Normalization and
+convergence state are saved in `<time>/uniform/dgResidualMonitorState` for
+restart. CPU and GPU use the same host monitor and component ordering.
+
+### Performance reports
+
+For the base CPU/GPU solvers, `system/controlDict` can contain:
+
+```foam
+performanceReport
+{
+    enabled     true;
+    warmupSteps 10;
+    nSteps      100;
+    nEq         5;
+    file        performance.dat;
+}
+```
+
+The measured window suppresses ordinary per-step logs and writes. The report
+uses maximum rank wall time and the FLEXI-style performance index
+`wallTime*nProcs/(nDofs*nSteps*nRKStages)`. GPU event time is diagnostic;
+PID uses wall time. `nDofs` counts spatial DoFs, while `nEq` affects the reported
+unknown count. This block is disabled when absent.
 
 ---
 

@@ -16,10 +16,6 @@ GaussField<vector>& rhoUG =
 
 GaussField<vector>& SRhoG =
     stateFields.conservativeGrad.rho().gaussFields()[cellI];
-GaussField<tensor>& SRhoUG =
-    stateFields.conservativeGrad.rhoU().gaussFields()[cellI];
-GaussField<vector>& SEG =
-    stateFields.conservativeGrad.E().gaussFields()[cellI];
 
 GaussField<tensor>& gradUG =
     stateFields.primitiveGrad.U().gaussFields()[cellI];

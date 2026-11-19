@@ -314,39 +314,23 @@ public:
 
             if (dofI != 0)
             {
-                const cellGaussField<vector>& gradPhi =
-                    basis_.getDBasis(dofI).cellField();
-
+                const auto& cell = *basis_.dgMesh().cells()[basis_.cellID()];
                 if (nFluxFields_ > 0)
                 {
-                    if (nFluxFields_ > 1)
+                    for (label gp = 0; gp < cell.nGauss(); ++gp)
                     {
-                        const auto& w = gradPhi.cell()->weights();
-                        const auto& J3D = gradPhi.cell()->J3D();
-                        forAll(summedCellFlux, g)
+                        const vector gradPhi = basis_.volumeGradient(dofI, gp);
+                        if (nFluxFields_ > 1)
                         {
-                            volTerm +=
-                                J3D[g]*(gradPhi[g] & summedCellFlux[g])*w[g];
+                            volTerm += cell.J3D()[gp]
+                               *(gradPhi & summedCellFlux[gp])*cell.weights()[gp];
                         }
-                    }
-                    else if constexpr (std::is_same_v<FType, tensor>)
-                    {
-                        volTerm = Foam::volumeIntegral
-                        (
-                            gradPhi,
-                            fluxCellFields_,
-                            nFluxFields_,
-                            static_cast<const tensor*>(nullptr)
-                        );
-                    }
-                    else
-                    {
-                        volTerm = Foam::volumeIntegral
-                        (
-                            gradPhi,
-                            fluxCellFields_,
-                            nFluxFields_
-                        );
+                        else
+                        {
+                            UType fluxAtGp = pTraits<UType>::zero;
+                            fluxAtGp += gradPhi & (*fluxCellFields_[0])[gp];
+                            volTerm += cell.J3D()[gp]*fluxAtGp*cell.weights()[gp];
+                        }
                     }
                 }
             }

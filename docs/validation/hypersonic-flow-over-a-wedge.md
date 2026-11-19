@@ -75,7 +75,7 @@ The main DG flux settings are:
 - Convective terms use the Lax-Friedrichs flux for mass, momentum, and energy. This flux is robust and stable for strong shocks, but it is also relatively diffusive.
 - Diffusive terms use a central flux for momentum and energy. This is a simple symmetric choice for viscous flux evaluation.
 
-The case also demonstrates that DGFoam can reuse OpenFOAM function objects. Here, the OpenFOAM `sets` function object is used as `sampleLine` to monitor the pressure distribution along the wedge surface. The sampled field is `pMean`, and the sampling line follows the wedge wall from the leading edge region toward the downstream end.
+The case also demonstrates that DGFoam can reuse OpenFOAM function objects. Here, the OpenFOAM `sets` function object is used as `sampleLine` to monitor the pressure distribution along the wedge surface. The sampled field is `p_Mean`, and the sampling line follows the wedge wall from the leading edge region toward the downstream end.
 
 ## 4. Boundary Conditions
 

@@ -43,7 +43,8 @@ U  (1041.572496421631 0 0);
 Open a terminal and source the OpenFOAM/DGFoam environment before running the case. For example:
 
 ```sh
-source /opt/openfoam*/etc/bashrc
+source /path/to/OpenFOAM/etc/bashrc
+source /path/to/DGFoam/etc/bashrc
 ```
 
 If your DGFoam installation uses a different setup path, source the same environment file that you normally use to build and run DGFoam.

@@ -601,33 +601,49 @@ Meaning:
 - `gaussFields_`: per-cell Gauss-point values.
 - `procSyncPtr_`: lazy processor-boundary synchronization manager.
 
-### Primary fields and auxiliary fields
+### Authoritative and derived representations
 
-A `dgField<Type>` may be created with DoFs or without DoFs.
+A field may own DoFs, persistent Gauss storage, or both. In the current NSF
+solvers, `rho`, `rhoU`, and `E` are the time-advanced unknowns. `U`, `T`, `p`,
+transport fields and primitive gradients are derived Gauss fields; they are
+not independently advanced DoF unknowns.
 
-Primary fields:
+The auxiliary conservative gradients `SRho`, `SRhoU`, and `SE` own DoFs, but
+are recomputed algebraically. The CPU NSF setup creates `SRhoU` and `SE` with
+`allocateGauss=false`. Processor-adjacent cells still retain Gauss communication
+storage. Other cells interpolate these gradients on demand:
 
-```text
-rho, rhoU, rhoE, T, U, p, ...
+```cpp
+auto tGradient = stateFields.conservativeGrad.rhoU().gaussField(cellI);
+const auto& gradient = tGradient();
 ```
 
-usually need DoF storage.
+Keep `tGradient` alive while expressions reference `gradient`. Use
+`hasGaussStorage(cellI)` when deciding whether direct `gaussFields()[cellI]`
+access is valid. `gaussField(cellI)` returns stored data or an interpolated
+temporary; it is the general accessor when storage is optional.
 
-Auxiliary fields:
-
-```text
-mu, kappa, flux, gradients, residual-like temporary fields, ...
-```
-
-may only need Gauss-point storage.
-
-This is why `dgField` supports `hasDof = true/false`.
+On the GPU, interfaces for `SRhoU` and `SE` similarly omit Gauss buffers.
+Thermophysical gradient kernels interpolate those DoFs directly. `SRho` keeps
+Gauss storage for boundary/scalar consumers.
 
 ### I/O role
 
 `dgField<Type>` derives from `regIOobject`, so it can integrate with OpenFOAM object registry and I/O behavior.
 
-For visualization or post-processing, `dgField` can create an OpenFOAM volume-field representation of cell-average values. This is different from `dofField`, which writes one `volField` per DoF index.
+For visualization or post-processing, `dgField` can own a registered
+OpenFOAM volume field named `<field>_Mean`. Its dimensions are metadata for
+this spatial mean, separate from DG arithmetic and modal backing fields.
+For example, `U_Mean` is a `volVectorField` usable by standard function objects.
+The suffix does not denote time averaging.
+
+Volume values use quadrature; physical patch values use DG middle traces.
+`syncMeanField()` refreshes an adapter and evaluates coupled patches. Call it
+collectively outside cell loops in matching rank order. The common
+`syncMeanFields.H` visits registered field types/names consistently. Ordinary
+DG writes refresh means locally without inserting per-object MPI collectives.
+CPU output preparation refreshes boundary traces and means; GPU output downloads
+current state when writes or host function objects need it.
 
 ### Typical update flow
 
@@ -675,49 +691,32 @@ src/DGCoreFields/fields/dgBasisField/
 
 ### Responsibility
 
-`dgBasisField` stores precomputed basis-function values and basis-function derivatives at Gauss points for one DG cell.
+`dgBasisField` stores scalar basis values and compact geometry for one cell.
+Physical basis derivatives are transformed on demand from shared `dgRefCell`
+reference derivatives. It retains one inverse-transpose Jacobian per interior
+Gauss point, rather than a vector Gauss field for every basis function.
 
-Important members:
+Important accessors are:
 
-```cpp
-const dgGeomMesh& mesh_;
-const label cellID_;
-labelList faceLabels_;
-label nDof_;
-List<GaussField<scalar>> basis_;
-List<GaussField<vector>> dBasis_;
-```
+| Method | Role |
+|---|---|
+| `getBasis(dof)` | Return cached scalar basis values |
+| `volumeGradient(dof, gp)` | Transform shared reference derivatives at one volume point |
+| `getDBasis(dof)` | Return a derivative Gauss field by value for compatibility |
+| `computeDBasisField()` | Populate the inverse-transpose Jacobian cache |
 
-Meaning:
+The current `getDBasis()` volume data is reconstructed; face derivative fields
+are not retained by the mesh. Residual assembly should use `volumeGradient()`
+for volume contractions and scalar basis values for the surface integral.
+Avoid describing the former full `dBasis_` table as persistent storage.
 
-- `basis_`: scalar basis-function values.
-- `dBasis_`: spatial derivatives of basis functions.
-- Each list entry corresponds to one local DoF / basis function.
+On GPU, `dgDeviceCellMeshView` exposes `refGradBasisOffsets`, `refGradBasis`
+and `invJT`. Integration helpers perform the corresponding transform when
+contracting a flux with a physical basis gradient.
 
-### Why it exists
-
-Without `dgBasisField`, basis functions may be recomputed repeatedly during residual assembly. This is expensive.
-
-`dgBasisField` precomputes:
-
-```text
-φ_i at cell and face Gauss points
-∇φ_i at cell and face Gauss points
-```
-
-Then DG operators can reuse these values when assembling volume and surface terms.
-
-### Developer notes
-
-When changing basis functions, polynomial order, or cell types:
-
-1. Update the basis-function implementation in `src/math/basisFunctions` if needed.
-2. Check reference-cell and geometric-cell data in the mesh classes.
-3. Check `dgBasisField::computeBasisField()`.
-4. Check `dgBasisField::computeDBasisField()`.
-5. Validate both volume and face basis values.
-
-A bug in `dgBasisField` can affect almost every DG term, so test with simple polynomial fields where the exact value is known.
+When changing basis functions, polynomial order or topology, check the shared
+reference derivatives, scalar basis tables, Jacobians and CPU/GPU transforms.
+Use polynomial fields with known gradients to verify the mapping.
 
 ---
 
@@ -1117,5 +1116,5 @@ DoFs → Gauss values → boundary/face states → full DG field → numerical o
 | `boundaryGaussField<Type>` | boundary subset | yes | Compact boundary Gauss-point data |
 | `GaussField<Type>` | one cell | yes | Group cell and face Gauss fields |
 | `dgField<Type>` | full mesh | yes | Main solver-level DG field |
-| `dgBasisField` | one cell | yes | Cache basis and derivative basis Gauss fields |
+| `dgBasisField` | one cell | yes | Cache scalar basis values and compact derivative geometry |
 
