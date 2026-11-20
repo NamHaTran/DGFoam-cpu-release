@@ -155,7 +155,7 @@ bool dgCompressibleMaxwellVelocitySlip::calcGradU
     if (curvature_)
     {
         const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
-        snGradU -= (state.n & tauMC)/muBC;
+        snGradU -= (tauMC & state.n)/muBC;
     }
 
     if (thermalCreep_)
@@ -212,7 +212,7 @@ vector dgCompressibleMaxwellVelocitySlip::calcUSlip
     if (curvature_ && slipLength > scalar(0))
     {
         const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
-        correction += (slipLength/muBC)*(state.n & tauMC);
+        correction += (slipLength/muBC)*(tauMC & state.n);
     }
     if (thermalCreep_)
     {
