@@ -8,7 +8,7 @@ namespace Foam
 struct dgDeviceSSPRK2TimeSchemeParams
 {
     static constexpr label nStages = 2;
-    static constexpr label nStateSlots = 2;
+    static constexpr label nStateSlots = 1;
     static constexpr label nResidualSlots = 1;
     dgDeviceTimeStageConfig stages[nStages];
 };

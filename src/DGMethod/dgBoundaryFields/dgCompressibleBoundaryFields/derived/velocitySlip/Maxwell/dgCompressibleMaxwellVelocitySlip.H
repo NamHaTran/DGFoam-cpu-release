@@ -64,6 +64,9 @@ private:
     /// Include the curvature correction through the PImc term.
     Switch curvature_;
 
+    /// Reconstruct the velocity gradient from owner-cell conservative DOF0 values.
+    tensor cellMeanGradU(const label cellI) const;
+
 public:
 
     /// Run-time type name.

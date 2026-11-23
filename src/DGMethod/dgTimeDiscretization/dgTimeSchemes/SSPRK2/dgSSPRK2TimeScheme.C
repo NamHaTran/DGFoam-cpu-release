@@ -77,7 +77,7 @@ void restoreOldCell(SSPRK2FieldState<Type>& state, const label cellID)
 template<class Type>
 void saveStageCell(SSPRK2FieldState<Type>& state, const label cellID)
 {
-    // Save the first stage for the final SSP convex combination.
+    // Preserve the first-stage snapshot for restoreStageFields().
     copyCell(state.UStage1(), state.U(), cellID);
 }
 
@@ -149,15 +149,15 @@ void updateSSPRK2Stage
 
         case 1:
         {
-            // Final SSPRK2 update blends U^n with the stage-1 state.
-            const List<Type>& U1CellDof = state.UStage1().dof()[cellID].dof();
             const List<Type>& R2 = state.R(1, cellID);
 
             forAll(UCellDof, dofI)
             {
+                // Use the same limited stage state used to assemble R2.
+                const Type U1 = UCellDof[dofI];
                 UCellDof[dofI] =
                     0.5*UOldCellDof[dofI]
-                  + 0.5*(U1CellDof[dofI] + dt*(R2[dofI]/massDiag[dofI]));
+                  + 0.5*(U1 + dt*(R2[dofI]/massDiag[dofI]));
             }
 
             U.updateCellDof(cellID);
@@ -204,7 +204,7 @@ void Foam::dgSSPRK2TimeScheme::read(const dictionary& dict)
 Foam::dgTimeSchemeStorageRequirements
 Foam::dgSSPRK2TimeScheme::gpuStorageRequirements() const
 {
-    return {2, 2, 1};
+    return {2, dgDeviceSSPRK2TimeSchemeParams::nStateSlots, 1};
 }
 
 
@@ -216,7 +216,7 @@ void Foam::dgSSPRK2TimeScheme::packGpuConfig
     config = {};
     config.modelId = modelId();
     config.nStages = 2;
-    config.nStateSlots = 2;
+    config.nStateSlots = dgDeviceSSPRK2TimeSchemeParams::nStateSlots;
     config.nResidualSlots = 1;
 
     dgDeviceTimeStageConfig& s0 = config.params.SSPRK2.stages[0];
@@ -228,14 +228,14 @@ void Foam::dgSSPRK2TimeScheme::packGpuConfig
     s0.residualCoeff[0] = 1;
     s0.assemblyResidualSlot = 0;
     s0.clearResidualMask = 1u;
-    s0.outputStateSlot = 1;
+    s0.outputStateSlot = dgTimeNoOutputState;
     s0.saveCurrentAsOld = 1;
 
     dgDeviceTimeStageConfig& s1 = config.params.SSPRK2.stages[1];
     s1.nStateTerms = 2;
     s1.stateSlot[0] = 0;
     s1.stateCoeff[0] = 0.5;
-    s1.stateSlot[1] = 1;
+    s1.stateSlot[1] = dgTimeCurrentState;
     s1.stateCoeff[1] = 0.5;
     s1.nResidualTerms = 1;
     s1.residualSlot[0] = 0;

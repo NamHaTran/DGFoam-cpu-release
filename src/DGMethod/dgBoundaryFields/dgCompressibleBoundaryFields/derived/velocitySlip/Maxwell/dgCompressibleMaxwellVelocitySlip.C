@@ -100,6 +100,16 @@ scalar dgCompressibleMaxwellVelocitySlip::jumpLength
 }
 
 
+tensor dgCompressibleMaxwellVelocitySlip::cellMeanGradU(const label cellI) const
+{
+    const scalar rho = max(rho_.dof()[cellI].dof()[0], scalar(1e-12));
+    const vector U = rhoU_.dof()[cellI].dof()[0]/rho;
+    return
+        (thermo_.SRhoU().dof()[cellI].dof()[0]
+       - U*thermo_.SRho().dof()[cellI].dof()[0])/rho;
+}
+
+
 tensor dgCompressibleMaxwellVelocitySlip::calcTauMC
 (
     const scalar muBC,
@@ -154,7 +164,8 @@ bool dgCompressibleMaxwellVelocitySlip::calcGradU
 
     if (curvature_)
     {
-        const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
+        // Previous face-trace form: const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
+        const tensor tauMC = calcTauMC(muBC, cellMeanGradU(state.cellID));
         snGradU -= (tauMC & state.n)/muBC;
     }
 
@@ -211,7 +222,8 @@ vector dgCompressibleMaxwellVelocitySlip::calcUSlip
     vector correction(Zero);
     if (curvature_ && slipLength > scalar(0))
     {
-        const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
+        // Previous face-trace form: const tensor tauMC = calcTauMC(muBC, state.gradUMinus);
+        const tensor tauMC = calcTauMC(muBC, cellMeanGradU(state.cellID));
         correction += (slipLength/muBC)*(tauMC & state.n);
     }
     if (thermalCreep_)

@@ -178,7 +178,7 @@ void SSPRK2FieldState<Type>::restoreOldField()
 template<class Type>
 void SSPRK2FieldState<Type>::saveStageField(const label stageFieldI)
 {
-    // Keep the intermediate stage field for the final convex combine.
+    // Preserve the intermediate stage for explicit restoration.
     copyField(UStages_[stageFieldI], U_);
 }
 
