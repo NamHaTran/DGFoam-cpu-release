@@ -1,0 +1,15 @@
+{
+  "mapped_commits_with_original_author_and_committer_metadata": 136,
+  "source_commits": 150,
+  "filtered_commits_before_preparation": 136,
+  "historical_paths_checked": 26856,
+  "historical_blobs_checked_for_CUDA_kernels_and_runtime_calls": 27408,
+  "source_files_unchanged": 1054,
+  "source_file_adjustments": [
+    "applications/solvers/compressible/Allwclean",
+    "applications/solvers/compressible/Allwmake",
+    "src/DGCore/DGFoam/idRegistry/idRegistry.H"
+  ],
+  "original_repository_unchanged": true,
+  "compiled": false
+}

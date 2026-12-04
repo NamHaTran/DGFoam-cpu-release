@@ -59,15 +59,6 @@ nav:
 #      - Add New Boundary Condition: developer-guide/add-new-boundary-condition.md
 #      - Coding Style: developer-guide/coding-style.md
 
-  - Developer Guide (GPU):
-      - gDGCompressibleFoam Solver: developer-guide-gpu/gDGCompressibleFoam-explanation.md
-      - Adding Self-Diffusion Terms: developer-guide-gpu/adding-self-diffusion.md
-      - Adding a Scalar Transport Equation: developer-guide-gpu/gDGCompressibleScalarTransportFoam-explanation.md
-      - GPU Data Layout Optimization: developer-guide/gpu-data-layout-optimization.md
-
-  - CPU-GPU Communication:
-      - Add Thermophysical Model Family or Model: cpu-gpu-communication/add-thermophysical-model-family-and-model.md
-
 #  - API Notes:
 #      - DGCoreFields: api-notes/dgcorefields.md
 #      - DGMethod: api-notes/dgmethod.md

@@ -30,11 +30,9 @@ Thumbs.db
 *.old
 *.backup
 
-# Local CUDA test artifacts
+# Local build artifacts
 build/
 build-profile/
-testCUDA/build/
-testCUDA/.vscode/
 
 # Paraview files
 *.foam

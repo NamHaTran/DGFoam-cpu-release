@@ -35,7 +35,18 @@ The current focus is on:
 - boundary-condition development,
 - validation against reference data,
 - reusable DG mesh, field, and operator infrastructure,
-- future GPU-oriented solver architecture.
+- CPU execution using OpenFOAM libraries and `wmake`.
+
+## Build the CPU release
+
+Source your OpenFOAM environment, then run:
+
+```bash
+source etc/bashrc
+./AllwmakeCPU
+```
+
+Use `./AllwcleanCPU` to clean the CPU build. See [release provenance](release-history/README.md) for the history extraction and source commit mapping.
 
 ## Quick Start
 

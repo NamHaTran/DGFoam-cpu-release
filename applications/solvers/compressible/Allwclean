@@ -10,12 +10,5 @@ echo "==> Cleaning DGCompressibleFoam"
 echo "==> Cleaning DGCompressibleScalarTransportFoam"
 "$COMPRESSIBLE_ROOT/DGCompressibleScalarTransportFoam/Allwclean"
 
-if [ "${DG_BUILD_GPU_SOLVERS:-0}" != "0" ]; then
-    echo "==> Cleaning gDGCompressibleFoam"
-    "$COMPRESSIBLE_ROOT/gDGCompressibleFoam/Allwclean"
-
-    echo "==> Cleaning gDGCompressibleScalarTransportFoam"
-    "$COMPRESSIBLE_ROOT/gDGCompressibleScalarTransportFoam/Allwclean"
-fi
 
 #------------------------------------------------------------------------------

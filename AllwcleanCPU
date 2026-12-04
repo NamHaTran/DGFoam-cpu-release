@@ -8,6 +8,6 @@ echo "==> Cleaning CPU/wmake src stack"
 "$DG_ROOT/src/Allwclean"
 
 echo "==> Cleaning CPU/wmake applications stack"
-DG_BUILD_GPU_SOLVERS=0 "$DG_ROOT/applications/Allwclean"
+"$DG_ROOT/applications/Allwclean"
 
 #------------------------------------------------------------------------------

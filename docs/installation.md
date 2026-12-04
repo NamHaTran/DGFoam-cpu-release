@@ -109,17 +109,7 @@ Then, to compile DGFoam, run:
 ./AllwmakeCPU
 ```
 
-This script builds the CPU libraries, utilities and CPU solvers with OpenFOAM
-`wmake`. To build CPU prerequisites and both GPU solvers, use:
-
-```bash
-BUILD_JOBS=8 ./AllmakeAll all
-```
-
-The GPU build uses CMake 3.24 or newer and a CUDA toolkit. `AllmakeGPU` can
-build only GPU targets after CPU prerequisites exist. See
-[Build System](developer-guide/build-system.md) for target selection, CUDA
-architectures and build-mode compatibility.
+This script builds the CPU libraries, utilities and CPU solvers with OpenFOAM `wmake`.
 
 If the compilation finishes without errors, DGFoam is ready to use.
 
