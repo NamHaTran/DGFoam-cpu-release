@@ -95,6 +95,9 @@ class dgResidualMonitor
     /** Master-only history containing normalized residuals and run times. */
     autoPtr<OFstream> history_;
 
+    /** Master-only history containing raw residuals and run times. */
+    autoPtr<OFstream> rawHistory_;
+
     /** Whether residual samples are written to disk. */
     bool historyEnabled_;
 

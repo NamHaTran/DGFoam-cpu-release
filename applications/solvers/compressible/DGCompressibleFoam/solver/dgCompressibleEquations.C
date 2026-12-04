@@ -45,6 +45,7 @@ void dgCompressibleEquations::updateGradients()
     auto* thermo = &system_.thermo();
     auto& fluxSolverMgr = system_.fluxSolvers();
     auto& massProjection = system_.projection();
+    auto& limiterMgr = system_.limiters();
 
     // Project SRho/SRhoU/SE with the DG mass matrix, reconstruct grad(U),
     // and apply thermo chain rules for grad(T) and grad(p). These auxiliary

@@ -67,7 +67,8 @@ class Ostream;
  * - constructing each limiter from its runtime type,
  * - preserving dictionary order through \c limiterNames_,
  * - reloading the limiter list when the dictionary changes,
- * - dispatching \c correct() on every configured limiter.
+ * - dispatching \c correct() through the conservative limiter pipeline,
+ * - dispatching \c correctAux() only on models enabling auxiliary limiting.
  *
  * The execution pattern is:
  * \f[
@@ -178,8 +179,11 @@ public:
         /** Return mutable access to a limiter by name. */
         dgLimiter& limiter(const word& name);
 
-        /** Apply every configured limiter in dictionary order. */
+        /** Apply conservative limiters in dictionary order. */
         void correct();
+
+        /** Apply only models explicitly enabling auxiliary limiting. */
+        void correctAux();
 
         /** Re-read \c dgOptions and rebuild the limiter list if modified. */
         virtual bool read() override;

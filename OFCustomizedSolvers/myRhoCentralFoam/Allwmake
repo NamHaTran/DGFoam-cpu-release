@@ -1,0 +1,5 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?}/wmake/scripts/AllwmakeParseArguments"
+# Use the installed OpenFOAM librhoCentralFoam for the original patch types.
+wmake $targetType

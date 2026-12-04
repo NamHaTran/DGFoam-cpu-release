@@ -1,0 +1,3 @@
+DGSampleSets/DGSampleSets.C
+
+LIB = $(DG_LIBBIN)/libDGFunctionObjects

@@ -46,10 +46,12 @@ namespace Foam
 class TVBLimiter;
 class positivityPreservingLimiter;
 class meanValueLimiter;
+class reducedDimensionCorrection;
 class TVBMinmod;
 class PerssonPeraire;
 class KXRCF;
 
+struct dgDeviceReducedDimensionCorrectionParams;
 struct dgDeviceTVBLimiterParams;
 struct dgDevicePositivityPreservingLimiterParams;
 struct dgDeviceTVBMinmodDetectorParams;
@@ -60,6 +62,7 @@ namespace gpuLimiter
 {
 struct TVBLimiter;
 struct PositivityPreservingLimiter;
+struct ReducedDimensionCorrection;
 }
 
 namespace gpuTroubleCellDetector
@@ -101,6 +104,12 @@ DGF_ENABLE_MODEL_FAMILY_FOR_GPU
     Model                                                                   \
     (                                                                       \
         dgLimiterFamily, meanValueLimiter, void, 3, CPU_ONLY, void          \
+    )                                                                       \
+    Model                                                                   \
+    (                                                                       \
+        dgLimiterFamily, reducedDimensionCorrection,                        \
+        gpuLimiter::ReducedDimensionCorrection, 4, GPU_REQUIRED,           \
+        dgDeviceReducedDimensionCorrectionParams                            \
     )
 
 /** Concrete DG trouble-cell detector models. */

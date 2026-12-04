@@ -82,7 +82,9 @@ namespace Foam
  * Derived classes implement the actual limiting action through
  * \c limitField() for scalar or vector DG fields, and may override
  * \c correct() when they need to operate on every cell directly instead of
- * using a detector-driven pass.
+ * using a detector-driven pass. The conservative limit() entry point forwards
+ * to correct() for existing models. Auxiliary limiting is opt-in through
+ * enableLimitAux_ and a separate limitAux() implementation.
  */
 class dgLimiter
 {
@@ -102,12 +104,30 @@ public:
 
             /** Pointer to vector DG field when \c isVector is true. */
             dgField<vector>* vectorFieldPtr;
+
+            /** Tensor DG field, available to tensor-aware limiters. */
+            dgField<tensor>* tensorFieldPtr;
         };
 
 protected:
 
         /** Resolved list of DG fields that this limiter modifies. */
         List<limitedField> limitedFields_;
+
+        /** Auxiliary fields selected independently of conservative fields. */
+        List<limitedField> auxiliaryFields_;
+
+        /** Enable the auxiliary limiting phase; disabled by default. */
+        bool enableLimitAux_;
+
+        /** Allow tensor fields for models implementing tensor correction. */
+        const bool allowTensorFields_;
+
+        /** Whether this limiter owns or modifies limitedCells reporting. */
+        const bool recordsLimitedCells_;
+
+        /** Resolve a non-empty list of DoF-backed fields from a dictionary entry. */
+        List<limitedField> resolveFields(const word& entry, bool allowTensor) const;
 
         /** Runtime-selected troubled-cell detector, optional for custom limiters. */
         autoPtr<troubleCellDetector> detector_;
@@ -207,11 +227,15 @@ public:
      *
      * \param dict Limiter dictionary
      * \param mesh DG mesh shared by the limiter hierarchy
+     * \param allowTensorFields Allow tensor fields for tensor-aware models
+     * \param recordsLimitedCells Permit ownership of limitedCells reporting
      */
     dgLimiter
     (
         const dictionary& dict,
-        const dgGeomMesh& mesh
+        const dgGeomMesh& mesh,
+        const bool allowTensorFields = false,
+        const bool recordsLimitedCells = true
     );
 
     /** \brief Disallow default construction. */
@@ -238,6 +262,21 @@ public:
 
     /** \brief Apply limiting using the configured trouble-cell detector. */
     virtual void correct();
+
+    /** Apply conservative limiting through the existing model implementation. */
+    virtual void limit() { correct(); }
+
+    /** Apply auxiliary limiting; existing models leave auxiliary fields unchanged. */
+    virtual void limitAux() {}
+
+    /** Return whether this model participates in auxiliary limiting. */
+    bool enableLimitAux() const { return enableLimitAux_; }
+
+    /** Return whether this model participates in limitedCells reporting. */
+    bool recordsLimitedCells() const { return recordsLimitedCells_; }
+
+    /** Return the separately resolved auxiliary field list. */
+    const List<limitedField>& auxiliaryFields() const { return auxiliaryFields_; }
 
     /** \brief Return the limiter dictionary. */
     inline const dictionary& dict() const

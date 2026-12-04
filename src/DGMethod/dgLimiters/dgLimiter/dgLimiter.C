@@ -43,66 +43,58 @@ defineTypeNameAndDebug(dgLimiter, 0);
 defineRunTimeSelectionTable(dgLimiter, dictionary);
 
 
-void dgLimiter::initializeLimitedFields()
+List<dgLimiter::limitedField> dgLimiter::resolveFields
+(
+    const word& entry,
+    const bool allowTensor
+) const
 {
     const objectRegistry& obr = mesh_.getFvMesh();
-
-    if (!dict_.found("fields"))
+    const wordList names = dict_.get<wordList>(entry);
+    if (names.empty())
     {
         FatalIOErrorInFunction(dict_)
-            << "Missing required entry 'fields' in dgLimiter dictionary." << nl
-            << "Please provide a non-empty list of DG field names to limit."
+            << "Entry '" << entry << "' must contain at least one DG field."
             << exit(FatalIOError);
     }
-
-    const wordList fieldNames = dict_.get<wordList>("fields");
-
-    if (fieldNames.empty())
+    List<limitedField> fields(names.size());
+    forAll(names, i)
     {
-        FatalIOErrorInFunction(dict_)
-            << "Entry 'fields' is empty in dgLimiter dictionary." << nl
-            << "Please provide at least one DG field name to limit."
-            << exit(FatalIOError);
-    }
-
-    DynamicList<limitedField> fields(fieldNames.size());
-
-    forAll(fieldNames, fieldI)
-    {
-        const word& fieldName = fieldNames[fieldI];
-
-        limitedField fieldInfo;
-        fieldInfo.fieldName = fieldName;
-        fieldInfo.isVector = false;
-        fieldInfo.scalarFieldPtr = nullptr;
-        fieldInfo.vectorFieldPtr = nullptr;
-
-        if (obr.foundObject<dgField<scalar>>(fieldName))
+        limitedField& field = fields[i];
+        field.fieldName = names[i];
+        field.isVector = false;
+        field.scalarFieldPtr = nullptr;
+        field.vectorFieldPtr = nullptr;
+        field.tensorFieldPtr = nullptr;
+        if (obr.foundObject<dgField<scalar>>(names[i]))
         {
-            fieldInfo.scalarFieldPtr =
-                &obr.lookupObjectRef<dgField<scalar>>(fieldName);
+            field.scalarFieldPtr = &obr.lookupObjectRef<dgField<scalar>>(names[i]);
         }
-        else if (obr.foundObject<dgField<vector>>(fieldName))
+        else if (obr.foundObject<dgField<vector>>(names[i]))
         {
-            fieldInfo.isVector = true;
-            fieldInfo.vectorFieldPtr =
-                &obr.lookupObjectRef<dgField<vector>>(fieldName);
+            field.isVector = true;
+            field.vectorFieldPtr = &obr.lookupObjectRef<dgField<vector>>(names[i]);
+        }
+        else if (allowTensor && obr.foundObject<dgField<tensor>>(names[i]))
+        {
+            field.tensorFieldPtr = &obr.lookupObjectRef<dgField<tensor>>(names[i]);
         }
         else
         {
             FatalIOErrorInFunction(dict_)
-                << "Field '" << fieldName
-                << "' does not exist in the mesh registry as either "
-                << "dgField<scalar> or dgField<vector>."
-                << exit(FatalIOError);
+                << "Unsupported DG field '" << names[i] << "' in " << entry
+                << ". Expected scalar/vector"
+                << (allowTensor ? "/tensor." : ".") << exit(FatalIOError);
         }
-
-        fields.append(fieldInfo);
     }
-
-    limitedFields_.transfer(fields);
+    return fields;
 }
 
+
+void dgLimiter::initializeLimitedFields()
+{
+    limitedFields_ = resolveFields("fields", allowTensorFields_);
+}
 
 void dgLimiter::initializeDetector()
 {
@@ -281,15 +273,21 @@ void dgLimiter::rebuildLimitedCellGaussFields()
 dgLimiter::dgLimiter
 (
     const dictionary& dict,
-    const dgGeomMesh& mesh
+    const dgGeomMesh& mesh,
+    const bool allowTensorFields,
+    const bool recordsLimitedCells
 )
 :
     limitedFields_(),
+    auxiliaryFields_(),
+    enableLimitAux_(false),
+    allowTensorFields_(allowTensorFields),
+    recordsLimitedCells_(recordsLimitedCells),
     detector_(nullptr),
     dict_(dict),
     mesh_(mesh),
     nLimitedCells_(0),
-    report_(dict.lookupOrDefault<bool>("report", false)),
+    report_(recordsLimitedCells && dict.lookupOrDefault<bool>("report", false)),
     limitedCellFieldPtr_(nullptr)
 {
     initializeLimitedFields();
@@ -356,7 +354,9 @@ void dgLimiter::read(const dictionary& dict)
     limitedFields_.clear();
     detector_.clear();
     nLimitedCells_ = 0;
-    report_ = dict.lookupOrDefault<bool>("report", false);
+    report_ = recordsLimitedCells_ && dict.lookupOrDefault<bool>("report", false);
+    enableLimitAux_ = false;
+    auxiliaryFields_.clear();
     limitedCellFieldPtr_.clear();
 
     initializeLimitedFields();

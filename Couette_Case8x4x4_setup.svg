@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="860" viewBox="0 0 1050 860">
+<title>Couette flow boundary conditions on the Case8x4x4 mesh</title>
+<desc>The inlet, outlet, moving top wall, stationary bottom wall, and symmetry patches are labeled directly on the 8 by 4 by 4 hexahedral mesh.</desc>
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#152437"/></marker>
+<marker id="blueArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#21588e"/></marker>
+<marker id="wallArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#973d29"/></marker>
+</defs>
+<rect width="1600" height="860" fill="white"/>
+<g font-family="Liberation Sans, Arial, sans-serif">
+<text x="48" y="57" fill="#152437" font-size="28" font-weight="700" text-anchor="start">Couette flow · boundary conditions and mesh</text>
+<text x="48" y="88" fill="#45566b" font-size="18" font-weight="400" text-anchor="start">Case8x4x4  ·  20 × 10 × 10 mm  ·  8 × 4 × 4 hexahedral cells</text>
+<rect x="35" y="112" width="540" height="164" rx="9" fill="#f7fafc" stroke="#dce4eb" stroke-width="1.4"/>
+<text x="58" y="142" fill="#21588e" font-size="20" font-weight="700" text-anchor="start">inlet + outlet · compressible::fixedProfile</text>
+<text x="58" y="167" fill="#45566b" font-size="16" font-weight="400" text-anchor="start">Riemann approach; coordinate z measured in metres</text>
+<text x="58" y="194" fill="#152437" font-size="17" font-weight="400" text-anchor="start">p(z) = 100,000 Pa</text>
+<text x="58" y="221" fill="#152437" font-size="17" font-weight="400" text-anchor="start">T(z) = 300 + 1920.9 z − 4590 z² K</text>
+<text x="58" y="250" fill="#152437" font-size="17"><tspan font-weight="700" font-style="italic">u</tspan>(z) = (3578.74 z, 0, 0) m/s</text>
+<rect x="600" y="112" width="415" height="124" rx="9" fill="#f7fafc" stroke="#dce4eb" stroke-width="1.4"/>
+<text x="625" y="144" fill="#973d29" font-size="20" font-weight="700" text-anchor="start">top · moving isothermoWall</text>
+<text x="625" y="176" fill="#152437" font-size="18" font-weight="400" text-anchor="start">T = 318.75 K</text>
+<text x="625" y="209" fill="#152437" font-size="18"><tspan font-weight="700" font-style="italic">u</tspan><tspan font-size="13" baseline-shift="sub">wall</tspan> = (35.7874, 0, 0) m/s</text>
+<rect x="600" y="690" width="415" height="120" rx="9" fill="#f7fafc" stroke="#dce4eb" stroke-width="1.4"/>
+<text x="625" y="722" fill="#973d29" font-size="18" font-weight="700" text-anchor="start">bottom · stationary isothermoWall</text>
+<text x="625" y="754" fill="#152437" font-size="18" font-weight="400" text-anchor="start">T = 300 K</text>
+<text x="625" y="787" fill="#152437" font-size="18"><tspan font-weight="700" font-style="italic">u</tspan><tspan font-size="13" baseline-shift="sub">wall</tspan> = (0, 0, 0) m/s</text>
+<rect x="35" y="704" width="540" height="106" rx="9" fill="#f7fafc" stroke="#dce4eb" stroke-width="1.4"/>
+<text x="58" y="738" fill="#395874" font-size="20" font-weight="700" text-anchor="start">frontAndBack · symmetry</text>
+<text x="58" y="770" fill="#152437" font-size="18" font-weight="400" text-anchor="start">Two faces at y = 0 and y = 10 mm</text>
+<polygon points="470.00,645.00 380.00,567.00 380.00,297.00 470.00,375.00" fill="#dfeef8" stroke="#395874" stroke-width="1.6"/>
+<polygon points="470.00,375.00 890.00,375.00 800.00,297.00 380.00,297.00" fill="#f7e9df" stroke="#395874" stroke-width="1.6"/>
+<polygon points="470.00,645.00 890.00,645.00 890.00,375.00 470.00,375.00" fill="#edf4fa" stroke="#395874" stroke-width="1.6"/>
+<line x1="522.50" y1="645.00" x2="522.50" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="522.50" y1="375.00" x2="432.50" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="575.00" y1="645.00" x2="575.00" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="575.00" y1="375.00" x2="485.00" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="627.50" y1="645.00" x2="627.50" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="627.50" y1="375.00" x2="537.50" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="680.00" y1="645.00" x2="680.00" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="680.00" y1="375.00" x2="590.00" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="732.50" y1="645.00" x2="732.50" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="732.50" y1="375.00" x2="642.50" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="785.00" y1="645.00" x2="785.00" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="785.00" y1="375.00" x2="695.00" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="837.50" y1="645.00" x2="837.50" y2="375.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="837.50" y1="375.00" x2="747.50" y2="297.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="577.50" x2="890.00" y2="577.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="447.50" y1="355.50" x2="867.50" y2="355.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="447.50" y1="625.50" x2="447.50" y2="355.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="577.50" x2="380.00" y2="499.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="510.00" x2="890.00" y2="510.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="425.00" y1="336.00" x2="845.00" y2="336.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="425.00" y1="606.00" x2="425.00" y2="336.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="510.00" x2="380.00" y2="432.00" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="442.50" x2="890.00" y2="442.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="402.50" y1="316.50" x2="822.50" y2="316.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="402.50" y1="586.50" x2="402.50" y2="316.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="442.50" x2="380.00" y2="364.50" stroke="#8ea4b8" stroke-width="1"/>
+<line x1="470.00" y1="645.00" x2="470.00" y2="375.00" stroke="#21588e" stroke-width="3.1"/>
+<line x1="890.00" y1="645.00" x2="890.00" y2="375.00" stroke="#21588e" stroke-width="3.1"/>
+<line x1="470.00" y1="645.00" x2="890.00" y2="645.00" stroke="#973d29" stroke-width="3.1"/>
+<line x1="470.00" y1="375.00" x2="890.00" y2="375.00" stroke="#973d29" stroke-width="3.1"/>
+<line x1="380.00" y1="297.00" x2="800.00" y2="297.00" stroke="#973d29" stroke-width="3.1"/>
+<line x1="580.00" y1="349.00" x2="715.00" y2="349.00" stroke="#973d29" stroke-width="2.4" marker-end="url(#wallArrow)"/>
+<text x="213" y="444" fill="#21588e" font-size="20" font-weight="700" text-anchor="start">inlet</text>
+<line x1="283.00" y1="448.00" x2="420.00" y2="503.00" stroke="#21588e" stroke-width="1.7" marker-end="url(#blueArrow)"/>
+<text x="925" y="466" fill="#21588e" font-size="20" font-weight="700" text-anchor="start">outlet</text>
+<line x1="915.00" y1="472.00" x2="894.00" y2="511.00" stroke="#21588e" stroke-width="1.7" marker-end="url(#blueArrow)"/>
+<line x1="750.00" y1="235.00" x2="677.00" y2="323.00" stroke="#973d29" stroke-width="1.7" marker-end="url(#wallArrow)"/>
+<line x1="690.00" y1="688.00" x2="790.00" y2="642.00" stroke="#973d29" stroke-width="1.7" marker-end="url(#wallArrow)"/>
+<line x1="470.00" y1="702.00" x2="652.00" y2="524.00" stroke="#395874" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="945.00" y1="580.00" x2="1000.00" y2="580.00" stroke="#152437" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="945.00" y1="580.00" x2="910.00" y2="558.00" stroke="#152437" stroke-width="1.5" marker-end="url(#arrow)"/>
+<line x1="945.00" y1="580.00" x2="945.00" y2="520.00" stroke="#152437" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="1009" y="586" fill="#152437" font-size="19" font-weight="400" text-anchor="start">x</text>
+<text x="895" y="554" fill="#152437" font-size="19" font-weight="400" text-anchor="start">y</text>
+<text x="933" y="512" fill="#152437" font-size="19" font-weight="400" text-anchor="start">z</text>
+</g>
+</svg>

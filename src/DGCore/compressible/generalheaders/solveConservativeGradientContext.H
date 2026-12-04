@@ -93,6 +93,8 @@ Foam::debugTools::writeAuxiliaryResiduals
 );
 */
 
+limiterMgr.correctAux();
+
 // Re-interpolate all projected DoFs after every cell has been solved so that
 // neighbour-side face values observe the final projected state.
 forAll(mesh.cells(), cellI)

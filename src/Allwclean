@@ -6,7 +6,7 @@ SRC_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)"
 cd "$SRC_DIR"
 
 echo "==> Cleaning lnInclude directories"
-for dir in DGCore/DGFoam/idRegistry mesh math DGCoreFields thermophysicalModels DGMethod
+for dir in DGCore/DGFoam/idRegistry mesh math DGCoreFields thermophysicalModels DGMethod DGFunctionObjects
 do
     if [ -d "$dir/lnInclude" ]
     then
@@ -32,6 +32,10 @@ wclean libso
 
 echo "==> Cleaning libDGMethod"
 cd "$SRC_DIR/DGMethod"
+wclean libso
+
+echo "==> Cleaning libDGFunctionObjects"
+cd "$SRC_DIR/DGFunctionObjects"
 wclean libso
 
 #------------------------------------------------------------------------------

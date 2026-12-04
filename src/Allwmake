@@ -34,6 +34,10 @@ wmakeLnInclude -f .
 echo "==> Linking includes in $SRC_ROOT/DGMethod"
 cd "$SRC_ROOT/DGMethod"
 wmakeLnInclude -f .
+
+echo "==> Linking includes in $SRC_ROOT/DGFunctionObjects"
+cd "$SRC_ROOT/DGFunctionObjects"
+wmakeLnInclude -f .
 #--------------------------------------------#
 
 # Build shared model-ID storage before libraries that register model families
@@ -59,5 +63,9 @@ wmake_parallel libso
 # Build DGMethod library
 echo "==> Building libDGMethod from $SRC_ROOT/DGMethod"
 cd "$SRC_ROOT/DGMethod"
+wmake_parallel libso
+
+echo "==> Building libDGFunctionObjects from $SRC_ROOT/DGFunctionObjects"
+cd "$SRC_ROOT/DGFunctionObjects"
 wmake_parallel libso
 #------------------------------------------------------------------------------

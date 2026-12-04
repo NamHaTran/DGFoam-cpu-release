@@ -63,8 +63,15 @@ The master rank writes to
 `postProcessing/dgResiduals/<first-sample-time>/residuals.dat`. Each row contains
 the current simulation time, time-step size, cumulative solver CPU time in
 seconds, one normalized residual per conservative component (matching the log),
-the warmup flag, and the consecutive convergence count. Raw residual values are
-used internally but are not written to this history file.
+the warmup flag, and the consecutive convergence count.
+
+Raw residual values are reported alongside the normalized values on the terminal
+for both CPU and GPU solvers. A separate master-only history is written to
+`postProcessing/dgResiduals/<first-sample-time>/residuals_raw` using 16-digit stream
+precision. Its columns match the normalized history, but the conservative
+component columns contain raw mass-weighted RMS residuals. Each row is flushed
+after the sample. Raw and normalized histories share the same directory.
+Both histories follow the solver's existing history-output enable/quiet setting.
 
 Normalization references and the sample count are registered as
 `<time>/uniform/dgResidualMonitorState` and written with the solution by runtime.

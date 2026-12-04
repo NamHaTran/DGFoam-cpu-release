@@ -1,4 +1,5 @@
 dgFoamVolumeToVTU/dgFoamVolumeToVTU.C
 dgFoamSurfaceToVTU/dgFoamSurfaceToVTU.C
+compressibleDGSampleSets/compressibleDGSampleSets.C
 
 LIB = $(DG_LIBBIN)/libDGCompressibleDerivedFunctionObjects

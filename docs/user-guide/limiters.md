@@ -43,10 +43,11 @@ These are the currently available runtime limiter types:
 |---|---|---|
 | `TVBLimiter` | no | TVB-corrected minmod damping of high-order modal coefficients near shocks |
 | `positivityPreserving` | no | Clamp conservative means and apply Zhang-Shu-style high-order positivity limiting |
+| `reducedDimensionCorrection` | no | Clear one or two configured Cartesian directions in selected vector/tensor modal fields |
 
 `positivityPreserving` operates directly on every cell and does not require a troubled-cell detector. It always runs the mean-value limiting step first. The high-order modal limiting step is applied only when `pOrder > 0`; for `pOrder 0`, only the cell mean exists.
 
-When `report true` is set on a limiter, DGFoam writes a `limitedCell` volume field. In the current implementation, `limitedCell = 1` marks cells modified by the limiter and `limitedCell = 0` marks cells not modified.
+When `report true` is set on a reporting limiter, DGFoam writes a `limitedCells` volume field: `1` marks modified cells and `0` marks unmodified cells. `reducedDimensionCorrection` never creates, resets or writes this indicator, even if `report true` is supplied.
 
 ---
 
@@ -258,3 +259,65 @@ TVBMinmodCoeffs
 | `report` | bool | no | `false` | Write `limitingIndicator` |
 
 Larger `M` values relax the detector and usually reduce limiting in smooth regions. Smaller values make the detector stricter.
+
+
+## `reducedDimensionCorrection` and auxiliary limiting
+
+The CPU limiter manager provides two independent passes. `correct()` applies
+conservative corrections to `fields` in dictionary order. `correctAux()` calls
+only models whose internal
+`enableLimitAux` flag is true. Existing limiters default to false. The auxiliary
+pass runs after all conservative-gradient DoFs have been projected and before
+primitive-gradient reconstruction, including gradient updates for adaptive time
+stepping. GPU dispatch uses the same phase and field-list separation.
+
+To remove only momentum in the z direction for an Oxy flow:
+
+```foam
+enforce2D
+{
+    type    reducedDimensionCorrection;
+    fields  (rhoU);
+    obmittedDir (Oz);
+    report  false;
+}
+```
+
+To constrain a flow to Ox and correct the auxiliary gradients:
+
+```foam
+enforce1D
+{
+    type          reducedDimensionCorrection;
+    fields        (rhoU);
+    obmittedDir  (Oy Oz);
+    limitGradient true;
+    gradFields    (SRho SRhoU SE);
+    report        false;
+}
+```
+
+`obmittedDir` is required and accepts one or two distinct values from `Ox`,
+`Oy`, and `Oz`. Three values, an empty list, duplicates, and unknown values are
+errors. One omitted direction gives a 2D subspace; two give a 1D subspace.
+
+`limitGradient` defaults to false and sets `enableLimitAux` internally. When
+true, `gradFields` must be non-empty. Supplying `gradFields` while disabling
+`limitGradient`, or placing a field in both lists, is an error. Field names are
+case-sensitive. Selected fields must be vector or full tensor DG fields with
+DoF storage. Additional registered conservative fields and auxiliary gradients
+are supported on the GPU through their field-pack slots.
+
+Every mode, including `dof0`, is corrected on every cell, including `pOrder 0`.
+Vector correction clears the listed components. Tensor correction clears every
+row and column for each listed direction. This tensor rule is intended for
+selected gradient fields; a physical stress tensor can have nonzero normal
+components in a reduced-dimensional compressible flow. The operation preserves
+`E` unless another model changes it. Gauss values are reconstructed from
+corrected modes before use.
+
+Place this correction before `positivityPreserving` so positivity is checked
+after momentum projection. The mesh, boundary data and initial state should
+describe the chosen reduced-dimensional flow. This correction does not remove
+modes of scalar fields or impose independence along omitted directions on their
+polynomial expansions.

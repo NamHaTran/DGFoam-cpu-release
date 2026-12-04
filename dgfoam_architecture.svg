@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1250" viewBox="0 0 1000 1250" role="img" aria-labelledby="title desc">
+<title id="title">Code architecture of dgFoam</title>
+<desc id="desc">The CPU solver initializes an OpenFOAM case and advances the compressible flow solution through explicit DG stages. Core components and OpenFOAM input, output and post-processing are shown below.</desc>
+<defs><marker id="end" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#637c95"/></marker></defs>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Liberation Sans, Arial, sans-serif">
+<text x="500" y="49" font-size="35" font-weight="700" fill="#17263a" text-anchor="middle">Code architecture of dgFoam</text>
+<text x="500" y="77" font-size="18" font-weight="400" fill="#475b72" text-anchor="middle">Compressible Navier–Stokes–Fourier solver on OpenFOAM</text>
+<rect x="48" y="101" width="904" height="92" rx="10" fill="#f1f5f9" stroke="#a9bacb" stroke-width="1.4"/>
+<text x="500" y="131" font-size="23" font-weight="700" fill="#17263a" text-anchor="middle">OpenFOAM case initialization</text>
+<text x="500" y="155" font-size="17" font-weight="400" fill="#475b72" text-anchor="middle">Time and fvMesh · DG geometry and quadrature</text>
+<text x="500" y="177" font-size="17" font-weight="400" fill="#475b72" text-anchor="middle">State fields · Thermophysical and boundary models</text>
+<path d="M500 193 V216" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<rect x="48" y="216" width="904" height="105" rx="10" fill="#edf4fb" stroke="#8eacc8" stroke-width="1.4"/>
+<text x="500" y="248" font-size="26" font-weight="700" fill="#245584" text-anchor="middle">DGCompressibleFoam</text>
+<text x="500" y="272" font-size="16" font-weight="700" fill="#245584" text-anchor="middle">CPU execution  ·  src/</text>
+<text x="500" y="293" font-size="15" font-weight="400" fill="#17263a" text-anchor="middle" font-family="Liberation Mono, monospace">dgCompressibleSystem · dgCompressibleEquations</text>
+<text x="500" y="312" font-size="15" font-weight="400" fill="#17263a" text-anchor="middle" font-family="Liberation Mono, monospace">dgCompressibleRunControl · dgCompressibleStage</text>
+<path d="M500 321 V341 H286 V361" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<rect x="48" y="361" width="475" height="628" rx="10" fill="#f5f8fb" stroke="#a9bacb" stroke-width="1.4"/>
+<text x="70" y="392" font-size="23" font-weight="700" fill="#17263a" text-anchor="start">Explicit DG stage</text>
+<text x="70" y="418" font-size="17" font-weight="400" fill="#475b72" text-anchor="start">Conservative <tspan font-weight="700">U</tspan> = (ρ, ρ<tspan font-weight="700">u</tspan>, ρE)</text>
+<rect x="86" y="437" width="400" height="87" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="286" y="464" font-size="19" font-weight="700" fill="#245584" text-anchor="middle">Prepare face states</text>
+<text x="286" y="487" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Exchange MPI traces as needed</text>
+<text x="286" y="507" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Apply physical boundary models</text>
+<path d="M286 524 V542" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<rect x="86" y="542" width="400" height="87" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="286" y="569" font-size="19" font-weight="700" fill="#245584" text-anchor="middle">Project gradients</text>
+<text x="286" y="592" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Project auxiliary gradients and recover ∇<tspan font-weight="700">u</tspan>, ∇T, ∇p</text>
+<text x="286" y="612" font-size="15" font-weight="400" fill="#475b72" text-anchor="middle" font-family="Liberation Mono, monospace">dgMassProjection</text>
+<path d="M286 629 V647" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<rect x="86" y="647" width="400" height="87" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="286" y="674" font-size="19" font-weight="700" fill="#245584" text-anchor="middle">Assemble residuals</text>
+<text x="286" y="697" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Integrate convection, diffusion and sources</text>
+<text x="286" y="717" font-size="15" font-weight="400" fill="#475b72" text-anchor="middle" font-family="Liberation Mono, monospace">dgResidual · dgFluxSolverManager</text>
+<path d="M286 734 V752" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<rect x="86" y="752" width="400" height="87" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="286" y="779" font-size="19" font-weight="700" fill="#245584" text-anchor="middle">Advance conservative DoFs</text>
+<text x="286" y="802" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Apply Euler or Runge–Kutta</text>
+<text x="286" y="822" font-size="15" font-weight="400" fill="#475b72" text-anchor="middle" font-family="Liberation Mono, monospace">dgTimeDiscretization</text>
+<path d="M286 839 V857" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<rect x="86" y="857" width="400" height="87" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="286" y="884" font-size="19" font-weight="700" fill="#245584" text-anchor="middle">Refresh the state</text>
+<text x="286" y="907" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Interpolate at Gauss points and apply limiters</text>
+<text x="286" y="927" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Rebuild primitive and thermo fields</text>
+<path d="M286 944 V967 H67 V480 H86" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)"/>
+<text x="396" y="972" font-size="14" font-weight="700" fill="#475b72" text-anchor="middle">Next stage or time step</text>
+<rect x="547" y="361" width="405" height="628" rx="10" fill="#f5f8fb" stroke="#a9bacb" stroke-width="1.4"/>
+<text x="568" y="392" font-size="23" font-weight="700" fill="#17263a" text-anchor="start">Core DG components</text>
+<rect x="568" y="420" width="363" height="115" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="749.5" y="450" font-size="19" font-weight="700" fill="#17263a" text-anchor="middle">Mesh and geometry</text>
+<text x="749.5" y="477" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">dgGeomMesh · dgGeomCell · dgGeomFace</text>
+<text x="749.5" y="497" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">dgRefCell · dgRefFace · dgBasisField</text>
+<rect x="568" y="555" width="363" height="115" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="749.5" y="585" font-size="19" font-weight="700" fill="#17263a" text-anchor="middle">Fields and algebra</text>
+<text x="749.5" y="612" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">dgField · dofField · GaussField</text>
+<text x="749.5" y="632" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">cellGaussField · faceGaussField · dgExpr</text>
+<rect x="568" y="690" width="363" height="115" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="749.5" y="720" font-size="19" font-weight="700" fill="#17263a" text-anchor="middle">Thermophysical models</text>
+<text x="749.5" y="747" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">rhoBasedConservative</text>
+<text x="749.5" y="767" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Equation of state</text>
+<text x="749.5" y="787" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Caloric and transport laws</text>
+<rect x="568" y="825" width="363" height="115" rx="7" fill="white" stroke="#aabed0" stroke-width="1.4"/>
+<text x="749.5" y="855" font-size="19" font-weight="700" fill="#17263a" text-anchor="middle">Boundary treatment</text>
+<text x="749.5" y="882" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">Physical boundary models</text>
+<text x="749.5" y="902" font-size="16" font-weight="400" fill="#475b72" text-anchor="middle">dgProcessorBoundaryManager</text>
+<path d="M486 900 H535 V1003 H500 V1022" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#end)" stroke-dasharray="6 4"/>
+<rect x="48" y="1022" width="904" height="195" rx="10" fill="#f1f5f9" stroke="#a9bacb" stroke-width="1.4"/>
+<text x="70" y="1054" font-size="22" font-weight="700" fill="#17263a" text-anchor="start">OpenFOAM I/O and interoperability</text>
+<text x="70" y="1090" font-size="17" font-weight="700" fill="#245584" text-anchor="start">Mesh and case preparation</text>
+<text x="70" y="1117" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">decomposePar</text>
+<text x="70" y="1139" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">prepareDGDecomposedMesh</text>
+<text x="70" y="1161" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">generateDGInitialFields</text>
+<text x="70" y="1183" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">convertFoamResultsToDG</text>
+<text x="372" y="1090" font-size="17" font-weight="700" fill="#245584" text-anchor="start">Runtime and parallel I/O</text>
+<text x="372" y="1117" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">Residual monitoring</text>
+<text x="372" y="1139" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">DoF and mean-field output</text>
+<text x="372" y="1161" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">reconstructPar</text>
+<text x="674" y="1090" font-size="17" font-weight="700" fill="#245584" text-anchor="start">Visualization</text>
+<text x="674" y="1117" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">dgToVTKLagrange</text>
+<text x="674" y="1139" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">Volume and surface VTU</text>
+<text x="674" y="1161" font-size="16" font-weight="400" fill="#475b72" text-anchor="start">function objects</text>
+<path d="M350 1074 V1192" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M652 1074 V1192" fill="none" stroke="#637c95" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

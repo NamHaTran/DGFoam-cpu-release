@@ -54,7 +54,7 @@ dgResidualMonitor::dgResidualMonitor
     ),
     names_(), reference_(), absolute_(), normalized_(), controlled_(),
     samples_(0), consecutive_(0), configured_(false), warmup_(true),
-    converged_(false), history_(), historyEnabled_(true)
+    converged_(false), history_(), rawHistory_(), historyEnabled_(true)
 {
     IOdictionary solution
     (
@@ -211,6 +211,24 @@ void dgResidualMonitor::update
         history_() << " warmup consecutive" << endl;
     }
 
+    if (historyEnabled_ && Pstream::master() && !rawHistory_.valid())
+    {
+        const fileName directory
+        (
+            runTime_.globalPath()/"postProcessing"/"dgResiduals"
+           /runTime_.timeName()
+        );
+        mkDir(directory);
+        rawHistory_.reset(new OFstream(directory/"residuals_raw"));
+        rawHistory_().precision(16);
+        rawHistory_() << "# simulationTime deltaT totalCpuTime_s";
+        forAll(names_, i)
+        {
+            rawHistory_() << ' ' << names_[i];
+        }
+        rawHistory_() << " warmup consecutive" << endl;
+    }
+
     absolute_ = absolute;
     warmup_ = samples_ < 5;
     configured_ = false;
@@ -262,11 +280,28 @@ void dgResidualMonitor::update
         }
         history_() << ' ' << warmup_ << ' ' << consecutive_ << endl;
     }
+    if (rawHistory_.valid() && historyEnabled_)
+    {
+        rawHistory_() << runTime_.value() << ' '
+            << runTime_.deltaTValue() << ' '
+            << runTime_.elapsedCpuTime();
+        forAll(names_, i)
+        {
+            rawHistory_() << ' ' << absolute_[i];
+        }
+        rawHistory_() << ' ' << warmup_ << ' ' << consecutive_ << endl;
+    }
 }
 
 
 void dgResidualMonitor::write(Ostream& os) const
 {
+    os << "DG raw residuals: iteration " << samples_
+        << ", sample stage0" << nl;
+    forAll(names_, i)
+    {
+        os << "    " << names_[i] << " = " << absolute_[i] << nl;
+    }
     os << "DG normalized residuals: iteration " << samples_
         << ", sample stage0" << nl;
     forAll(names_, i)

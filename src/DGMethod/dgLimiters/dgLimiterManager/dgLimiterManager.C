@@ -180,7 +180,19 @@ void dgLimiterManager::correct()
 {
     forAll(limiters_, limiterI)
     {
-        limiters_[limiterI].correct();
+        limiters_[limiterI].limit();
+    }
+}
+
+
+void dgLimiterManager::correctAux()
+{
+    forAll(limiters_, limiterI)
+    {
+        if (limiters_[limiterI].enableLimitAux())
+        {
+            limiters_[limiterI].limitAux();
+        }
     }
 }
 
