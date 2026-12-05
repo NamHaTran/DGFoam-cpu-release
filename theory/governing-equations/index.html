@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/theory/governing-equations/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Governing Equations - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Governing Equations";
+        var mkdocs_page_input_path = "theory/governing-equations.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/theory/governing-equations/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Governing Equations</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-conservative-form">1. Conservative form</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-built-in-equation-term-classes">2. Built-in equation-term classes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-mass-conservation">3. Mass conservation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-momentum-conservation">4. Momentum conservation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-total-energy-conservation">5. Total-energy conservation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-self-diffusion-model">6. Self-diffusion model</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#mass-equation">Mass equation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#momentum-equation">Momentum equation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#energy-equation">Energy equation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#artificial-diffusion-and-effective-coefficients">Artificial diffusion and effective coefficients</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-auxiliary-gradient-equations">7. Auxiliary gradient equations</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-thermodynamic-closure">8. Thermodynamic closure</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-boundary-condition-form">9. Boundary-condition form</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-semi-discrete-dg-form">10. Semi-discrete DG form</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#11-solver-workflow">11. Solver workflow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#12-equation-summary">12. Equation summary</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#13-implementation-map">13. Implementation map</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Theory</li>
+      <li class="breadcrumb-item active">Governing Equations</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/theory/governing-equations.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="governing-equations">Governing Equations</h1>
+<p>This page describes the governing equations solved by <code>DGCompressibleFoam</code>.</p>
+<p><code>DGCompressibleFoam</code> is a density-based Discontinuous Galerkin solver for compressible flow.<br />
+The solver advances the conservative variables:</p>
+<div class="arithmatex">\[
+\mathbf{U}
+=
+\begin{bmatrix}
+\rho \\
+\rho \mathbf{u} \\
+E
+\end{bmatrix}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Code field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\rho\)</span></td>
+<td><code>rho</code></td>
+<td>Density</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\rho \mathbf{u}\)</span></td>
+<td><code>rhoU</code></td>
+<td>Momentum</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E\)</span></td>
+<td><code>E</code></td>
+<td>Total energy per unit volume</td>
+</tr>
+</tbody>
+</table>
+<p>Primitive variables are reconstructed from the conservative variables:</p>
+<div class="arithmatex">\[
+\rho, \rho \mathbf{u}, E
+\quad
+\rightarrow
+\quad
+p, T, \mathbf{u}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Code field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(p\)</span></td>
+<td><code>p</code></td>
+<td>Pressure</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T\)</span></td>
+<td><code>T</code></td>
+<td>Temperature</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{u}\)</span></td>
+<td><code>U</code></td>
+<td>Velocity</td>
+</tr>
+</tbody>
+</table>
+<p>The primitive variables are used for thermodynamic reconstruction, flux evaluation, viscous terms, and boundary-condition treatment.</p>
+<hr />
+<h2 id="1-conservative-form">1. Conservative form</h2>
+<p>The governing equations are written in conservative form as:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{U}}{\partial t}
++
+\nabla \cdot \mathbf{F}_{c}(\mathbf{U})
++
+\nabla \cdot \mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
+=
+\mathbf{S}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}\)</span></td>
+<td>Conservative state vector</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{F}_{c}\)</span></td>
+<td>Convective flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{F}_{d}\)</span></td>
+<td>Diffusive flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{S}\)</span></td>
+<td>Source term</td>
+</tr>
+</tbody>
+</table>
+<p>The equation system is separated into:</p>
+<div class="arithmatex">\[
+\text{mass equation}
+\]</div>
+<div class="arithmatex">\[
+\text{momentum equation}
+\]</div>
+<div class="arithmatex">\[
+\text{total-energy equation}
+\]</div>
+<p>In the implementation, these residuals are assembled separately.<br />
+This makes the solver structure easier to read and easier to extend.</p>
+<hr />
+<h2 id="2-built-in-equation-term-classes">2. Built-in equation-term classes</h2>
+<p>In <code>DGCompressibleFoam</code>, the governing equations are not assembled by writing every convective, diffusive, source, and boundary contribution directly inside the main solver file.</p>
+<p>Instead, DGFoam separates these contributions into built-in DG classes and operators.</p>
+<p>Conceptually, each equation residual is assembled from several term types:</p>
+<table>
+<thead>
+<tr>
+<th>Term type</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convective term</td>
+<td>Computes inviscid flux contribution</td>
+</tr>
+<tr>
+<td>Diffusive term</td>
+<td>Computes viscous, thermal, and diffusion contribution</td>
+</tr>
+<tr>
+<td>Source term</td>
+<td>Computes body-force or model source contribution</td>
+</tr>
+<tr>
+<td>Auxiliary equation</td>
+<td>Reconstructs gradients required by diffusive terms</td>
+</tr>
+<tr>
+<td>Boundary term</td>
+<td>Constructs boundary face states and boundary fluxes</td>
+</tr>
+<tr>
+<td>Mass projection</td>
+<td>Applies the DG mass-matrix projection</td>
+</tr>
+<tr>
+<td>Time discretization</td>
+<td>Advances the conservative DoFs in time</td>
+</tr>
+</tbody>
+</table>
+<p>The residual can be viewed as:</p>
+<div class="arithmatex">\[
+\mathbf{R}(\mathbf{U})
+=
+\mathbf{R}_{c}(\mathbf{U})
++
+\mathbf{R}_{d}(\mathbf{U}, \nabla \mathbf{U})
++
+\mathbf{R}_{s}(\mathbf{U})
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{c}\)</span></td>
+<td>Convective residual contribution</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{d}\)</span></td>
+<td>Diffusive residual contribution</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{s}\)</span></td>
+<td>Source residual contribution</td>
+</tr>
+</tbody>
+</table>
+<p>For a flux <span class="arithmatex">\(\mathbf{F}\)</span> and a source <span class="arithmatex">\(\mathbf{S}\)</span>, the implementation uses
+the weak residual convention:</p>
+<div class="arithmatex">\[
+R(\mathbf{F}, \mathbf{S})
+=
+\int_{K} \mathbf{F} \cdot \nabla \phi \, dV
+-
+\int_{\partial K} \phi \mathbf{F}^{*}\cdot\mathbf{n}\, dS
++
+\int_{K} \phi \mathbf{S}\, dV
+\]</div>
+<p>This is the residual used by the time integrator in
+<span class="arithmatex">\(\mathbf{M}d\mathbf{U}/dt=\mathbf{R}\)</span>.</p>
+<p>This separation is important for development.</p>
+<p>The main solver controls the solution workflow:</p>
+<pre><code class="language-text">create fields
+update boundary conditions
+solve auxiliary equations
+assemble residuals
+advance solution
+write results
+</code></pre>
+<p>The detailed discretization of each term is handled by reusable DG components.</p>
+<p>This means that new equations or models should normally be implemented by adding or modifying specific term classes, instead of rewriting the entire solver.</p>
+<hr />
+<h2 id="3-mass-conservation">3. Mass conservation</h2>
+<p>The mass equation is:</p>
+<div class="arithmatex">\[
+\frac{\partial \rho}{\partial t}
++
+\nabla \cdot
+\left(
+\rho \mathbf{u}
++
+\mathbf{m}_{D}
+\right)
+=
+0
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\rho \mathbf{u}\)</span></td>
+<td>Convective mass flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{m}_{D}\)</span></td>
+<td>Self-diffusive mass flux</td>
+</tr>
+</tbody>
+</table>
+<p>If self-diffusion is disabled:</p>
+<div class="arithmatex">\[
+\mathbf{m}_{D} = \mathbf{0}
+\]</div>
+<p>and the equation reduces to:</p>
+<div class="arithmatex">\[
+\frac{\partial \rho}{\partial t}
++
+\nabla \cdot
+\left(
+\rho \mathbf{u}
+\right)
+=
+0
+\]</div>
+<p>With <code>NonSmooth</code> artificial diffusion, an additional conservative stabilization
+flux is added:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{\rho}^{AV}
+=
+-\mu_{AV} \nabla \rho
+\]</div>
+<p>Here <span class="arithmatex">\(\mu_{AV}\)</span> is a diffusivity with units of length squared per time.
+<code>Physical</code> artificial diffusion instead modifies viscous stress and heat
+conduction; it adds no artificial mass flux.</p>
+<p>The mass residual is assembled by combining:</p>
+<div class="arithmatex">\[
+R_{\rho}
+=
+R_{\rho,c}
++
+R_{\rho,d}
++
+R_{\rho,AV}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(R_{\rho,c}\)</span></td>
+<td>Convective mass residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R_{\rho,d}\)</span></td>
+<td>Diffusive mass residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R_{\rho,AV}\)</span></td>
+<td>Artificial-diffusion mass residual</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-momentum-conservation">4. Momentum conservation</h2>
+<p>The momentum equation is:</p>
+<div class="arithmatex">\[
+\frac{\partial (\rho \mathbf{u})}{\partial t}
++
+\nabla \cdot
+\left(
+\rho \mathbf{u} \otimes \mathbf{u}
++
+p \mathbf{I}
+-
+\boldsymbol{\tau}
++
+\boldsymbol{\tau}_{mD}
+\right)
+=
+\rho \mathbf{g}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\rho \mathbf{u} \otimes \mathbf{u}\)</span></td>
+<td>Convective momentum flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p \mathbf{I}\)</span></td>
+<td>Pressure flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{\tau}\)</span></td>
+<td>Viscous stress tensor</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{\tau}_{mD}\)</span></td>
+<td>Self-diffusion momentum correction</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\rho \mathbf{g}\)</span></td>
+<td>Gravity source term</td>
+</tr>
+</tbody>
+</table>
+<p>The Newtonian viscous stress tensor is:</p>
+<div class="arithmatex">\[
+\boldsymbol{\tau}
+=
+\mu_{eff}
+\left[
+\nabla \mathbf{u}
++
+(\nabla \mathbf{u})^{T}
+-
+\frac{2}{3}
+\left(
+\nabla \cdot \mathbf{u}
+\right)
+\mathbf{I}
+\right]
+\]</div>
+<p>If self-diffusion is disabled:</p>
+<div class="arithmatex">\[
+\boldsymbol{\tau}_{mD} = \mathbf{0}
+\]</div>
+<p>With <code>NonSmooth</code> artificial diffusion, an additional conservative stabilization
+flux is added:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{\rho \mathbf{u}}^{AV}
+=
+-\mu_{AV} \nabla (\rho \mathbf{u})
+\]</div>
+<p>The momentum residual is assembled from:</p>
+<div class="arithmatex">\[
+\mathbf{R}_{\rho \mathbf{u}}
+=
+\mathbf{R}_{\rho \mathbf{u},c}
++
+\mathbf{R}_{\rho \mathbf{u},d}
++
+\mathbf{R}_{\rho \mathbf{u},s}
++
+\mathbf{R}_{\rho \mathbf{u},AV}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{\rho \mathbf{u},c}\)</span></td>
+<td>Convective and pressure residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{\rho \mathbf{u},d}\)</span></td>
+<td>Viscous and diffusion residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{\rho \mathbf{u},s}\)</span></td>
+<td>Source residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{\rho \mathbf{u},AV}\)</span></td>
+<td>Artificial-diffusion residual</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-total-energy-conservation">5. Total-energy conservation</h2>
+<p>The total energy per unit volume is:</p>
+<div class="arithmatex">\[
+E
+=
+\rho E_c
+\]</div>
+<p>where:</p>
+<div class="arithmatex">\[
+E_c
+=
+e
++
+E_k
+\]</div>
+<p>and:</p>
+<div class="arithmatex">\[
+E_k
+=
+\frac{1}{2}
+\mathbf{u} \cdot \mathbf{u}
+\]</div>
+<p>Here:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(e\)</span></td>
+<td>Internal energy per unit mass</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E_k\)</span></td>
+<td>Kinetic energy per unit mass</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E_c\)</span></td>
+<td>Total energy per unit mass</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E\)</span></td>
+<td>Total energy per unit volume</td>
+</tr>
+</tbody>
+</table>
+<p>The implemented total-energy equation is:</p>
+<div class="arithmatex">\[
+\frac{\partial E}{\partial t}
++
+\nabla \cdot
+\left[
+(E + p)\mathbf{u}
++
+\mathbf{F}_{E,d}
+\right]
+=
+\rho \mathbf{u} \cdot \mathbf{g}
+\]</div>
+<p>where, without self-diffusion, the diffusive energy flux contains viscous work
+and heat conduction:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{E,d}
+=
+-\boldsymbol{\tau} \cdot \mathbf{u}
+-
+\kappa_{eff} \nabla T
+\]</div>
+<p>The important physical components are:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(-\boldsymbol{\tau} \cdot \mathbf{u}\)</span></td>
+<td>Viscous work contribution</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(-\kappa_{eff} \nabla T\)</span></td>
+<td>Heat-conduction contribution</td>
+</tr>
+</tbody>
+</table>
+<p>If self-diffusion is enabled, additional energy-diffusion terms are included.<br />
+The code uses the total momentum diffusive flux
+<span class="arithmatex">\(-\boldsymbol{\tau}+\boldsymbol{\tau}_{mD}\)</span>, so the energy diffusive flux is:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{E,d}
+=
+\left(
+-\boldsymbol{\tau}
++
+\boldsymbol{\tau}_{mD}
+\right)
+\cdot \mathbf{u}
+-
+\kappa_{eff} \nabla T
++
+e\mathbf{m}_{D}
+\]</div>
+<p>The full self-diffusive model includes
+<span class="arithmatex">\(+E_k\nabla\cdot\mathbf{m}_{D}\)</span> on the right-hand side. The current
+CPU application omits this <strong>entire term</strong>. By the product rule,</p>
+<div class="arithmatex">\[
+E_k\nabla\cdot\mathbf{m}_{D}
+=\nabla\cdot(E_k\mathbf{m}_{D})-\mathbf{m}_{D}\cdot\nabla E_k.
+\]</div>
+<p>Consequently, the current implementation assembles neither the
+left-hand-side flux <span class="arithmatex">\(-E_k\mathbf{m}_{D}\)</span> nor the right-hand-side source
+<span class="arithmatex">\(-\mathbf{m}_{D}\cdot\nabla E_k\)</span>. It retains the internal-energy flux
+<span class="arithmatex">\(e\mathbf{m}_{D}\)</span> and the work of the full molecular stress.
+The definition <span class="arithmatex">\(E=\rho(e+E_k)\)</span> is unchanged.</p>
+<p>This is a model choice in <code>stateResiduals/assembleEnergyEqnResiduals.H</code>,
+not an algebraic equivalence to the full equation. It applies whenever
+self-diffusion is enabled; there is no Mach-number switch. Retaining
+<span class="arithmatex">\(-E_k\mathbf m_D\)</span> as a left-hand-side flux while dropping only the volume
+source would define a different energy equation. The implemented equation
+balances total energy through its retained boundary fluxes and gravity source.
+The internal energy in <span class="arithmatex">\(e\mathbf m_D\)</span> is evaluated using the selected energy
+model's <code>calcHe()</code>, keeping it consistent with the caloric relation.</p>
+<p>The energy residual is assembled from:</p>
+<div class="arithmatex">\[
+R_{E}
+=
+R_{E,c}
++
+R_{E,d}
++
+R_{E,s}
++
+R_{E,AV}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(R_{E,c}\)</span></td>
+<td>Convective energy residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R_{E,d}\)</span></td>
+<td>Viscous, thermal, and diffusion residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R_{E,s}\)</span></td>
+<td>Source residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(R_{E,AV}\)</span></td>
+<td>Artificial-diffusion residual</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-self-diffusion-model">6. Self-diffusion model</h2>
+<p>DGFoam can optionally include the Franz-Durst self-diffusion model.</p>
+<p>The self-diffusive mass flux is:</p>
+<div class="arithmatex">\[
+\mathbf{m}_{D}
+=
+-D_0\mu
+\left(
+\frac{\nabla p}{p}
+-
+\frac{1}{2}
+\frac{\nabla T}{T}
+\right)
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{m}_{D}\)</span></td>
+<td>Self-diffusive mass flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(D_0\)</span></td>
+<td>Dimensionless coefficient from <code>mixture.selfDiffusion.D0</code></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mu\)</span></td>
+<td>Dynamic viscosity</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p\)</span></td>
+<td>Pressure</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T\)</span></td>
+<td>Temperature</td>
+</tr>
+</tbody>
+</table>
+<p>Setting <span class="arithmatex">\(D_0=1\)</span> recovers the coefficient <span class="arithmatex">\(\mu\)</span>; in general,
+<span class="arithmatex">\(D\rho=D_0\mu\)</span>. Conversion to the density-gradient form assumes
+<span class="arithmatex">\(p=\rho RT\)</span> with constant <span class="arithmatex">\(R\)</span>.</p>
+<p>The self-diffusion model affects the three conservation equations.</p>
+<h3 id="mass-equation">Mass equation</h3>
+<div class="arithmatex">\[
+\nabla \cdot \mathbf{m}_{D}
+\]</div>
+<p>is added to the left-hand side of the mass equation.</p>
+<h3 id="momentum-equation">Momentum equation</h3>
+<p>The self-diffusion momentum correction is:</p>
+<div class="arithmatex">\[
+\boldsymbol{\tau}_{mD}
+=
+\mathbf{m}_{D} \otimes \mathbf{u}
++
+\mathbf{u} \otimes \mathbf{m}_{D}
+-
+\frac{2}{3}
+(\mathbf{m}_{D} \cdot \mathbf{u})
+\mathbf{I}
+\]</div>
+<h3 id="energy-equation">Energy equation</h3>
+<p>In addition to the work of the self-diffusion stress
+<span class="arithmatex">\(\boldsymbol{\tau}_{mD}\cdot\mathbf{u}\)</span>, the energy equation receives
+the self-diffusion flux:</p>
+<div class="arithmatex">\[
+e\mathbf{m}_{D}
+\]</div>
+<p>There is no additional kinetic mass-diffusion volume source. Both parts
+of the original <span class="arithmatex">\(+E_k\nabla\cdot\mathbf{m}_{D}\)</span> contribution are omitted,
+as explained in Section 5.</p>
+<p>The self-diffusion option is controlled by the thermophysical model.</p>
+<h3 id="artificial-diffusion-and-effective-coefficients">Artificial diffusion and effective coefficients</h3>
+<p><code>constant/dgOptions</code> selects one artificial-diffusion model. Without active
+Physical diffusion, <span class="arithmatex">\(\mu_{eff}=\mu\)</span> and <span class="arithmatex">\(\kappa_{eff}=\kappa\)</span>.</p>
+<p>For <code>NonSmooth</code>, each core conservative field <span class="arithmatex">\(C\)</span> receives</p>
+<div class="arithmatex">\[
+\mathbf F^{AV}_C=-\mu_{AV}\nabla C,\qquad
+\mu_{AV}=A_K\mu_0\max_K(|\mathbf u|+a)
+                  \frac{h_{min,K}}{\max(p,1)}.
+\]</div>
+<p><span class="arithmatex">\(A_K\)</span> is the activation from the highest density-modal shells. The
+coefficient has diffusivity units; it is not added to molecular dynamic
+viscosity. <code>NonSmooth</code> uses separate mass, momentum and energy diffusion terms.</p>
+<p>For <code>Physical</code>, define at each volume/interior-face Gauss point</p>
+<div class="arithmatex">\[
+\ell_K=\frac{h_{min,K}}{\max(p,1)},\quad
+\lambda=|\mathbf u|+a,\quad \theta=\nabla\cdot\mathbf u,\quad
+s=\ell_K\frac{\max(-\theta,0)}{a},
+\]</div>
+<div class="arithmatex">\[
+d=\frac{\ell_K\theta}{\lambda},\qquad
+\mathbf w=\frac{\ell_K\nabla\times\mathbf u}{\lambda},\qquad
+D=\frac{d^2}{d^2+|\mathbf w|^2+\epsilon_D^2}.
+\]</div>
+<p>With <code>ducros false</code>, <span class="arithmatex">\(D=1\)</span>. The dynamic artificial viscosity is the
+maximum over the cell's sampled points:</p>
+<div class="arithmatex">\[
+\mu^{P}_{AV,K}=\max_g\left(\mu_0\rho_g\lambda_g\ell_Ks_gD_g\right),
+\quad
+\mu_{eff}=\mu+\mu^{P}_{AV,K},\quad
+\kappa_{eff}=\kappa+\frac{C_p\mu^{P}_{AV,K}}{Pr_{AV}}.
+\]</div>
+<p>These effective coefficients enter Newtonian stress and Fourier conduction.
+<code>Physical</code> contributes no mass stabilization flux and does not change the
+molecular <span class="arithmatex">\(\mu\)</span> in <span class="arithmatex">\(\mathbf m_D\)</span>, the material coefficients used by
+slip/jump laws, or passive-scalar diffusivity. The coefficient is recomputed
+from the current stage after gradient reconstruction. Both artificial models
+use cell constants and processor trace exchange; their coefficients are not
+new RK unknowns. See <a href="../../user-guide/solver-settings/">Solver Settings</a>.</p>
+<hr />
+<h2 id="7-auxiliary-gradient-equations">7. Auxiliary gradient equations</h2>
+<p>Diffusive terms require gradients such as:</p>
+<div class="arithmatex">\[
+\nabla \rho,
+\quad
+\nabla(\rho \mathbf{u}),
+\quad
+\nabla E,
+\quad
+\nabla \mathbf{u},
+\quad
+\nabla T,
+\quad
+\nabla p
+\]</div>
+<p>The time integration advances the conservative variables:</p>
+<div class="arithmatex">\[
+\rho,
+\quad
+\rho \mathbf{u},
+\quad
+E
+\]</div>
+<p>Therefore, <code>DGCompressibleFoam</code> reconstructs auxiliary gradients for the conservative variables:</p>
+<div class="arithmatex">\[
+\mathbf{S}_{\rho}
+=
+\nabla \rho
+\]</div>
+<div class="arithmatex">\[
+\mathbf{S}_{\rho \mathbf{u}}
+=
+\nabla(\rho \mathbf{u})
+\]</div>
+<div class="arithmatex">\[
+\mathbf{S}_{E}
+=
+\nabla E
+\]</div>
+<p>These auxiliary fields are not independent physical unknowns advanced in time.<br />
+They are reconstructed at each stage and used to compute diffusive fluxes.</p>
+<p>The velocity gradient can be reconstructed from conservative gradients as:</p>
+<div class="arithmatex">\[
+\nabla \mathbf{u}
+=
+\frac{
+\nabla(\rho \mathbf{u})
+-
+\mathbf{u} \otimes \nabla \rho
+}
+{\rho}
+\]</div>
+<p>Then the thermodynamic model reconstructs:</p>
+<div class="arithmatex">\[
+\nabla T,
+\quad
+\nabla p
+\]</div>
+<p>from the conservative gradients and primitive variables.</p>
+<hr />
+<h2 id="8-thermodynamic-closure">8. Thermodynamic closure</h2>
+<p>The conservative equations require a thermodynamic closure to compute:</p>
+<div class="arithmatex">\[
+p,
+\quad
+T,
+\quad
+e,
+\quad
+\mu,
+\quad
+\kappa,
+\quad
+a,
+\quad
+\gamma
+\]</div>
+<p>from:</p>
+<div class="arithmatex">\[
+\rho,
+\quad
+\rho \mathbf{u},
+\quad
+E
+\]</div>
+<p>Conceptually:</p>
+<pre><code class="language-text">conservative variables
+        ↓
+velocity reconstruction
+        ↓
+thermodynamic model
+        ↓
+primitive and transport properties
+</code></pre>
+<p>or:</p>
+<div class="arithmatex">\[
+\rho, \rho \mathbf{u}, E
+\quad
+\rightarrow
+\quad
+\mathbf{u}, p, T, e, \mu, \kappa, a, \gamma
+\]</div>
+<p>The exact equation of state and transport models depend on the selected <code>dgThermo</code> model.</p>
+<p>The solver uses the thermophysical model instead of hard-coding the equation of state directly inside the main time loop.</p>
+<hr />
+<h2 id="9-boundary-condition-form">9. Boundary-condition form</h2>
+<p>In a DG method, boundary conditions are applied through face states.</p>
+<p>For an internal face, there are two states:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}
+\quad \text{and} \quad
+\mathbf{U}^{+}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{-}\)</span></td>
+<td>Owner-side state</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{+}\)</span></td>
+<td>Neighbour-side state</td>
+</tr>
+</tbody>
+</table>
+<p>For a boundary face, there is no neighbour cell.<br />
+Therefore, the boundary-condition system constructs an external or ghost state:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{+}_{b}
+=
+\begin{bmatrix}
+\rho_b \\
+\rho \mathbf{u}_b \\
+E_b
+\end{bmatrix}
+\]</div>
+<p>The numerical flux is then evaluated from:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}
+\quad \text{and} \quad
+\mathbf{U}^{+}_{b}
+\]</div>
+<p>Conceptually:</p>
+<pre><code class="language-text">internal conservative state
+        +
+boundary condition
+        ↓
+boundary conservative state
+        ↓
+boundary primitive state
+        ↓
+numerical flux
+</code></pre>
+<p>This keeps the conservative variables as the main solved variables while allowing boundary conditions and flux solvers to use primitive variables when needed.</p>
+<hr />
+<h2 id="10-semi-discrete-dg-form">10. Semi-discrete DG form</h2>
+<p>After DG spatial discretization, the governing equations become a system of ordinary differential equations for the DoFs:</p>
+<div class="arithmatex">\[
+\mathbf{M}
+\frac{d\mathbf{U}_{h}}{dt}
+=
+\mathbf{R}(\mathbf{U}_{h})
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{M}\)</span></td>
+<td>DG mass matrix</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}_{h}\)</span></td>
+<td>DG approximation of the conservative variables</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}(\mathbf{U}_{h})\)</span></td>
+<td>Residual from volume, surface, and source terms</td>
+</tr>
+</tbody>
+</table>
+<p>For explicit time integration:</p>
+<div class="arithmatex">\[
+\frac{d\mathbf{U}_{h}}{dt}
+=
+\mathbf{M}^{-1}
+\mathbf{R}(\mathbf{U}_{h})
+\]</div>
+<p>The time scheme divides by the physical mass diagonal; auxiliary projection
+uses the same diagonal convention. On a non-affine mapping this is a diagonal
+approximation rather than a full mass inverse. See
+<a href="../dg-formulation/#6-mass-matrix">DG Formulation</a>.</p>
+<hr />
+<h2 id="11-solver-workflow">11. Solver workflow</h2>
+<p>The application creates the mesh, fields, contexts, thermo and boundary
+manager, then binds its equation adapter to DGCore system/stage/run control:</p>
+<pre><code class="language-text">create state and numerical managers
+estimate initial deltaT when adaptive stepping or LTS is enabled
+
+for each time step:
+    for each explicit stage:
+        synchronize primitive traces, clear residuals, update BCs
+        assemble/project conservative gradients
+        apply auxiliary corrections, interpolate and synchronize gradients
+        reconstruct primitive and thermodynamic gradients
+        evaluate artificial coefficients and assemble physical residuals
+        check residual convergence; stop before another update if converged
+        update conservative DoFs for all cells
+        save stage fields in a separate all-cell pass
+        apply ordered conservative limiters and synchronize
+        reconstruct primitive/thermo fields and synchronize
+    prepare boundary traces and means for output
+    update adaptive/LTS increments and perform output/reporting
+</code></pre>
+<p>Auxiliary inverse mass is part of gradient projection. Conservative inverse
+mass and RK coefficients are part of the time scheme. See
+<a href="../../developer-guide/solver-structure/">Solver Structure</a>.</p>
+<hr />
+<h2 id="12-equation-summary">12. Equation summary</h2>
+<p>With self-diffusion, the main system can be summarized as:</p>
+<div class="arithmatex">\[
+\frac{\partial \rho}{\partial t}
++
+\nabla \cdot
+\left(
+\rho \mathbf{u}
++
+\mathbf{m}_{D}
+\right)
+=
+0
+\]</div>
+<div class="arithmatex">\[
+\frac{\partial (\rho \mathbf{u})}{\partial t}
++
+\nabla \cdot
+\left(
+\rho \mathbf{u} \otimes \mathbf{u}
++
+p \mathbf{I}
+-
+\boldsymbol{\tau}
++
+\boldsymbol{\tau}_{mD}
+\right)
+=
+\rho \mathbf{g}
+\]</div>
+<div class="arithmatex">\[
+\frac{\partial E}{\partial t}
++
+\nabla \cdot
+\left[
+(E+p)\mathbf{u}
++
+\mathbf{F}_{E,d}
+\right]
+=
+\rho \mathbf{u} \cdot \mathbf{g}
+\]</div>
+<p>If self-diffusion is disabled:</p>
+<div class="arithmatex">\[
+\mathbf{m}_{D} = \mathbf{0}
+\]</div>
+<div class="arithmatex">\[
+\boldsymbol{\tau}_{mD} = \mathbf{0}
+\]</div>
+<p>and the system reduces to the standard compressible Navier-Stokes-Fourier equations with optional gravity and artificial diffusion.</p>
+<hr />
+<h2 id="13-implementation-map">13. Implementation map</h2>
+<p>The equation components are organized in the solver and libraries as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conservative fields</td>
+<td>Store <span class="arithmatex">\(\rho\)</span>, <span class="arithmatex">\(\rho \mathbf{u}\)</span>, and <span class="arithmatex">\(E\)</span></td>
+</tr>
+<tr>
+<td>Primitive fields</td>
+<td>Store <span class="arithmatex">\(p\)</span>, <span class="arithmatex">\(T\)</span>, and <span class="arithmatex">\(\mathbf{u}\)</span></td>
+</tr>
+<tr>
+<td>Thermophysical model</td>
+<td>Reconstruct primitive and transport properties</td>
+</tr>
+<tr>
+<td>Auxiliary gradient equations</td>
+<td>Compute gradients required by diffusive terms</td>
+</tr>
+<tr>
+<td>Convective-term classes</td>
+<td>Assemble inviscid residuals</td>
+</tr>
+<tr>
+<td>Diffusive-term classes</td>
+<td>Assemble viscous, thermal, and diffusion residuals</td>
+</tr>
+<tr>
+<td>Source-term classes</td>
+<td>Assemble gravity and model source terms</td>
+</tr>
+<tr>
+<td>Boundary-field classes</td>
+<td>Build boundary states and boundary flux inputs</td>
+</tr>
+<tr>
+<td>Flux-solver classes</td>
+<td>Compute numerical fluxes across faces</td>
+</tr>
+<tr>
+<td>Mass-projection classes</td>
+<td>Apply the DG mass-matrix operation</td>
+</tr>
+<tr>
+<td>Time-discretization classes</td>
+<td>Advance conservative DoFs in time</td>
+</tr>
+</tbody>
+</table>
+<p>The base CPU application uses shared system, stage and run-control classes
+in <code>src/DGCore/compressible/solver/</code>. Its equation adapter invokes the physical
+residual definitions in the application's <code>stateResiduals/</code>.
+Auxiliary gradient DoFs are recomputed algebraically, with residual assembly
+and diagonal mass inversion sharing that storage. They are not RK unknowns.
+See <a href="../../developer-guide/solver-structure/">Solver Structure</a>.</p>
+<p>A new solver should reuse the existing built-in classes whenever possible.<br />
+Only equation-specific parts should be modified or extended.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../time-integration/" class="btn btn-neutral float-left" title="Time Integration"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../user-guide/case-structure/" class="btn btn-neutral float-right" title="Case Structure">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../time-integration/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../user-guide/case-structure/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

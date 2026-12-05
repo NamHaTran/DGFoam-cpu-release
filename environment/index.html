@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/environment/" />
+      <link rel="shortcut icon" href="../img/favicon.ico" />
+    <title>Environment Setup - DGFoam CPU</title>
+    <link rel="stylesheet" href="../css/theme.css" />
+    <link rel="stylesheet" href="../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Environment Setup";
+        var mkdocs_page_input_path = "environment.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/environment/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href=".." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Environment Setup</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-required-sourcing-order">1. Required sourcing order</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-source-openfoam-first">2. Source OpenFOAM first</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-source-dgfoam">3. Source DGFoam</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-dgfoam-environment-variables">4. DGFoam environment variables</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-library-and-executable-paths">5. Library and executable paths</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-recommended-workflow">6. Recommended workflow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-add-sourcing-commands-to-bashrc">7. Add sourcing commands to .bashrc</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-check-the-environment">8. Check the environment</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-common-problems">9. Common problems</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#foamversion-command-not-found">foamVersion: command not found</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#wmake-command-not-found">wmake: command not found</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#dgfoam-solver-command-not-found">DGFoam solver command not found</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#dgfoam-library-not-found-at-runtime">DGFoam library not found at runtime</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-summary">10. Summary</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href=".." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Environment Setup</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/environment.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="environment-setup">Environment Setup</h1>
+<p>This page explains how to load the DGFoam environment.</p>
+<p>DGFoam is developed on top of <strong>OpenFOAM</strong>, so the OpenFOAM environment must be loaded first.<br />
+After that, the DGFoam environment file can be sourced to define DGFoam-specific paths and make DGFoam libraries and applications available in the terminal.</p>
+<hr />
+<h2 id="1-required-sourcing-order">1. Required sourcing order</h2>
+<p>The correct order is:</p>
+<pre><code class="language-bash">source /path/to/OpenFOAM/OpenFOAM-vXXXX/etc/bashrc
+source /path/to/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>For example:</p>
+<pre><code class="language-bash">source ~/OpenFOAM/OpenFOAM-v2412/etc/bashrc
+source ~/OpenFOAM/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>The first command loads the OpenFOAM environment.<br />
+The second command loads the DGFoam environment.</p>
+<p>This order is important because DGFoam depends on OpenFOAM libraries, OpenFOAM environment variables, and the OpenFOAM <code>wmake</code> build system.</p>
+<hr />
+<h2 id="2-source-openfoam-first">2. Source OpenFOAM first</h2>
+<p>Before using DGFoam, source the OpenFOAM environment:</p>
+<pre><code class="language-bash">source /path/to/OpenFOAM/OpenFOAM-vXXXX/etc/bashrc
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-bash">source ~/OpenFOAM/OpenFOAM-v2412/etc/bashrc
+</code></pre>
+<p>Check that OpenFOAM is loaded:</p>
+<pre><code class="language-bash">foamVersion
+</code></pre>
+<p>You can also check whether the OpenFOAM build system is available:</p>
+<pre><code class="language-bash">wmake -help
+</code></pre>
+<p>If these commands work, the OpenFOAM environment is ready.</p>
+<hr />
+<h2 id="3-source-dgfoam">3. Source DGFoam</h2>
+<p>After sourcing OpenFOAM, source the DGFoam environment file:</p>
+<pre><code class="language-bash">source /path/to/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-bash">source ~/OpenFOAM/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>This file defines the DGFoam environment variables and updates the paths required to find DGFoam libraries and executables.</p>
+<hr />
+<h2 id="4-dgfoam-environment-variables">4. DGFoam environment variables</h2>
+<p>The DGFoam environment file defines several variables used by the build system and runtime environment.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DG_ROOT</code></td>
+<td>Root directory of the DGFoam repository</td>
+</tr>
+<tr>
+<td><code>DG_SRC</code></td>
+<td>Source-code directory of DGFoam</td>
+</tr>
+<tr>
+<td><code>DG_APP</code></td>
+<td>Application directory of DGFoam</td>
+</tr>
+<tr>
+<td><code>DGFOAM_TUTORIALS</code></td>
+<td>Tutorial cases directory</td>
+</tr>
+<tr>
+<td><code>DG_THIRD_PARTY</code></td>
+<td>Third-party source directory used by DGFoam</td>
+</tr>
+<tr>
+<td><code>DG_LIBBIN</code></td>
+<td>Directory for compiled DGFoam libraries</td>
+</tr>
+<tr>
+<td><code>DG_APPBIN</code></td>
+<td>Directory for compiled DGFoam applications</td>
+</tr>
+</tbody>
+</table>
+<p>These variables allow DGFoam scripts, libraries, and applications to refer to repository locations without using hard-coded absolute paths.</p>
+<hr />
+<h2 id="5-library-and-executable-paths">5. Library and executable paths</h2>
+<p>After sourcing <code>etc/bashrc</code>, DGFoam updates the environment so that the terminal can find DGFoam libraries and executables.</p>
+<p>Conceptually, the setup does the following:</p>
+<pre><code class="language-text">DGFoam libraries     -&gt; added to library search path
+DGFoam applications  -&gt; added to executable search path
+</code></pre>
+<p>This allows DGFoam solvers to be run directly from the terminal after compilation.</p>
+<p>For example, if a solver is compiled into the DGFoam application binary directory, the shell can find it without requiring the full path.</p>
+<hr />
+<h2 id="6-recommended-workflow">6. Recommended workflow</h2>
+<p>For each new terminal session, use the following workflow:</p>
+<pre><code class="language-bash"># 1. Source OpenFOAM
+source ~/OpenFOAM/OpenFOAM-v2412/etc/bashrc
+
+# 2. Source DGFoam
+source ~/OpenFOAM/DGFoam-cpu/etc/bashrc
+
+# 3. Go to DGFoam
+cd ~/OpenFOAM/DGFoam
+
+# 4. Compile or run DGFoam
+./AllwmakeCPU
+</code></pre>
+<p>If DGFoam has already been compiled, you only need to source OpenFOAM and DGFoam before running DGFoam cases.</p>
+<hr />
+<h2 id="7-add-sourcing-commands-to-bashrc">7. Add sourcing commands to <code>.bashrc</code></h2>
+<p>If you do not want to source OpenFOAM and DGFoam manually every time, you can add the commands to your shell configuration file.</p>
+<p>For example:</p>
+<pre><code class="language-bash">echo 'source ~/OpenFOAM/OpenFOAM-v2412/etc/bashrc' &gt;&gt; ~/.bashrc
+echo 'source ~/OpenFOAM/DGFoam-cpu/etc/bashrc' &gt;&gt; ~/.bashrc
+</code></pre>
+<p>Then reload <code>.bashrc</code>:</p>
+<pre><code class="language-bash">source ~/.bashrc
+</code></pre>
+<p>After this, OpenFOAM and DGFoam will be loaded automatically when opening a new terminal.</p>
+<blockquote>
+<p>Note: This is convenient, but it also means that this OpenFOAM and DGFoam version will always be loaded by default.</p>
+</blockquote>
+<hr />
+<h2 id="8-check-the-environment">8. Check the environment</h2>
+<p>After sourcing OpenFOAM and DGFoam, you can check the environment variables:</p>
+<pre><code class="language-bash">echo $DG_ROOT
+echo $DG_SRC
+echo $DG_APP
+echo $DG_LIBBIN
+echo $DG_APPBIN
+</code></pre>
+<p>You can also check whether OpenFOAM is active:</p>
+<pre><code class="language-bash">foamVersion
+</code></pre>
+<p>If these commands return valid paths and version information, the environment is loaded correctly.</p>
+<hr />
+<h2 id="9-common-problems">9. Common problems</h2>
+<h3 id="foamversion-command-not-found"><code>foamVersion: command not found</code></h3>
+<p>This means OpenFOAM has not been sourced correctly.</p>
+<p>Run:</p>
+<pre><code class="language-bash">source /path/to/OpenFOAM/OpenFOAM-vXXXX/etc/bashrc
+</code></pre>
+<p>Then check again:</p>
+<pre><code class="language-bash">foamVersion
+</code></pre>
+<hr />
+<h3 id="wmake-command-not-found"><code>wmake: command not found</code></h3>
+<p>This means the OpenFOAM build environment is not available.</p>
+<p>Source OpenFOAM again:</p>
+<pre><code class="language-bash">source /path/to/OpenFOAM/OpenFOAM-vXXXX/etc/bashrc
+</code></pre>
+<p>Then check:</p>
+<pre><code class="language-bash">wmake -help
+</code></pre>
+<hr />
+<h3 id="dgfoam-solver-command-not-found">DGFoam solver command not found</h3>
+<p>This usually means the DGFoam environment has not been sourced, or DGFoam has not been compiled yet.</p>
+<p>First, source DGFoam:</p>
+<pre><code class="language-bash">source /path/to/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>Then compile DGFoam if needed:</p>
+<pre><code class="language-bash">cd /path/to/DGFoam
+./AllwmakeCPU
+</code></pre>
+<hr />
+<h3 id="dgfoam-library-not-found-at-runtime">DGFoam library not found at runtime</h3>
+<p>This usually means the DGFoam library path has not been added to the environment.</p>
+<p>Source OpenFOAM and DGFoam again:</p>
+<pre><code class="language-bash">source /path/to/OpenFOAM/OpenFOAM-vXXXX/etc/bashrc
+source /path/to/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>Then run the solver again.</p>
+<hr />
+<h2 id="10-summary">10. Summary</h2>
+<p>The most important point is the sourcing order:</p>
+<pre><code class="language-bash">source /path/to/OpenFOAM/OpenFOAM-vXXXX/etc/bashrc
+source /path/to/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>OpenFOAM must be loaded first because DGFoam depends on OpenFOAM.<br />
+DGFoam is loaded second to add DGFoam-specific paths, libraries, and applications.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../quick-start/" class="btn btn-neutral float-left" title="Quick Start"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../theory/overview/" class="btn btn-neutral float-right" title="Overview">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../quick-start/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../theory/overview/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "..";</script>
+    <script src="../js/theme_extra.js"></script>
+    <script src="../js/theme.js"></script>
+      <script src="../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

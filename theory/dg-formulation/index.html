@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/theory/dg-formulation/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>DG Formulation - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "DG Formulation";
+        var mkdocs_page_input_path = "theory/dg-formulation.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/theory/dg-formulation/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">DG Formulation</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-transport-equation">1. Transport equation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-mesh-partition">2. Mesh partition</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-local-approximation-space">3. Local approximation space</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-test-functions">4. Test functions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-weak-form-in-one-cell">5. Weak form in one cell</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-mass-matrix">6. Mass matrix</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-volume-residual">7. Volume residual</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-surface-residual">8. Surface residual</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-numerical-flux">9. Numerical flux</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-boundary-faces">10. Boundary faces</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#11-semi-discrete-residual-form">11. Semi-discrete residual form</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#12-convective-and-diffusive-separation">12. Convective and diffusive separation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#13-auxiliary-equations-for-gradients">13. Auxiliary equations for gradients</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#14-time-integration">14. Time integration</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#15-implementation-map-in-dgfoam">15. Implementation map in DGFoam</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#16-summary">16. Summary</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Theory</li>
+      <li class="breadcrumb-item active">DG Formulation</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/theory/dg-formulation.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="dg-formulation">DG Formulation</h1>
+<p>This page describes the Discontinuous Galerkin formulation used as the numerical foundation of DGFoam.</p>
+<p>The purpose of this page is to explain the mathematical structure behind the solver implementation:</p>
+<pre><code class="language-text">transport equation
+      ↓
+local polynomial approximation
+      ↓
+weak formulation
+      ↓
+volume and surface integrals
+      ↓
+semi-discrete DoF equations
+      ↓
+time integration
+</code></pre>
+<p>This page focuses on the general DG formulation.<br />
+Equation-specific details for <code>DGCompressibleFoam</code> are described in the governing-equations section.</p>
+<hr />
+<h2 id="1-transport-equation">1. Transport equation</h2>
+<p>Consider a general transport equation:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{U}}{\partial t}
++
+\nabla \cdot \mathbf{F}(\mathbf{U}, \nabla \mathbf{U})
+=
+\mathbf{Src}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}\)</span></td>
+<td>Dependent variable, or vector of dependent variables</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{F}\)</span></td>
+<td>Total flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{Src}\)</span></td>
+<td>Source term</td>
+</tr>
+</tbody>
+</table>
+<p>The flux can be separated into convective and diffusive parts:</p>
+<div class="arithmatex">\[
+\mathbf{F}
+=
+\mathbf{F}_{c}(\mathbf{U})
++
+\mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
+\]</div>
+<p>Therefore, the equation can also be written as:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{U}}{\partial t}
++
+\nabla \cdot \mathbf{F}_{c}(\mathbf{U})
++
+\nabla \cdot \mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
+=
+\mathbf{Src}
+\]</div>
+<p>In this convention, any physical minus signs in viscous or diffusive terms are
+included inside <span class="arithmatex">\(\mathbf{F}_{d}\)</span> itself.</p>
+<p>Depending on the equation being solved, <span class="arithmatex">\(\mathbf{U}\)</span> may represent one transported variable or a collection of dependent variables, such as velocity, pressure, density, energy, or other fields.</p>
+<p>In DGFoam, the dependent variables are approximated locally inside each cell.</p>
+<hr />
+<h2 id="2-mesh-partition">2. Mesh partition</h2>
+<p>The physical domain <span class="arithmatex">\(\Omega\)</span> is divided into non-overlapping cells:</p>
+<div class="arithmatex">\[
+\Omega
+=
+\bigcup_{e=1}^{N_{el}} \Omega_e
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\Omega\)</span></td>
+<td>Computational domain</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\Omega_e\)</span></td>
+<td>One mesh cell or element</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_{el}\)</span></td>
+<td>Number of cells</td>
+</tr>
+</tbody>
+</table>
+<p>The cells do not overlap:</p>
+<div class="arithmatex">\[
+\Omega_i \cap \Omega_j = \emptyset
+\quad
+\text{for}
+\quad
+i \ne j
+\]</div>
+<p>The boundary of a cell is denoted as:</p>
+<div class="arithmatex">\[
+\partial \Omega_e
+\]</div>
+<p>In DGFoam, the cell and face geometry is built from the OpenFOAM mesh, then extended with DG-specific information such as reference coordinates, Gauss points, basis functions, Jacobians, and face-normal data.</p>
+<hr />
+<h2 id="3-local-approximation-space">3. Local approximation space</h2>
+<p>In DG methods, the solution is approximated independently inside each cell.</p>
+<p>For a polynomial order <span class="arithmatex">\(p\)</span>, the local approximation space in cell <span class="arithmatex">\(\Omega_e\)</span> is:</p>
+<div class="arithmatex">\[
+V_h^p(\Omega_e)
+=
+\left\{
+q_h:
+q_h|_{\Omega_e}
+\in
+\mathcal{P}^{p}(\Omega_e)
+\right\}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(V_h^p\)</span></td>
+<td>DG approximation space</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathcal{P}^{p}\)</span></td>
+<td>Polynomial space of order <span class="arithmatex">\(p\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(q_h\)</span></td>
+<td>Approximate solution</td>
+</tr>
+</tbody>
+</table>
+<p>For each cell, the approximate solution is expanded using local basis functions:</p>
+<div class="arithmatex">\[
+\mathbf{U}_h(\mathbf{x}, t)
+=
+\sum_{j=0}^{N_p-1}
+\mathbf{U}_{j}^{e}(t)
+\phi_j^{e}(\mathbf{x})
+\quad
+\text{for}
+\quad
+\mathbf{x} \in \Omega_e
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}_h\)</span></td>
+<td>DG approximation of the dependent variable</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}_{j}^{e}\)</span></td>
+<td>DoF coefficient in cell <span class="arithmatex">\(e\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\phi_j^{e}\)</span></td>
+<td>Local basis function</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_p\)</span></td>
+<td>Number of basis functions or DoFs in the cell</td>
+</tr>
+</tbody>
+</table>
+<p>Because the basis is local to each cell, two neighbouring cells may have different solution values on the same face.<br />
+This discontinuity is one of the main features of DG methods.</p>
+<hr />
+<h2 id="4-test-functions">4. Test functions</h2>
+<p>In the Galerkin formulation, the test functions are chosen from the same local polynomial space as the trial solution.</p>
+<p>For each cell <span class="arithmatex">\(\Omega_e\)</span>, use:</p>
+<div class="arithmatex">\[
+\phi_i^{e}(\mathbf{x}),
+\quad
+i = 0, 1, ..., N_p-1
+\]</div>
+<p>as test functions.</p>
+<p>The governing equation is multiplied by <span class="arithmatex">\(\phi_i^e\)</span> and integrated over the cell.</p>
+<hr />
+<h2 id="5-weak-form-in-one-cell">5. Weak form in one cell</h2>
+<p>Starting from:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{U}}{\partial t}
++
+\nabla \cdot \mathbf{F}
+=
+\mathbf{Src}
+\]</div>
+<p>multiply by <span class="arithmatex">\(\phi_i^e\)</span> and integrate over <span class="arithmatex">\(\Omega_e\)</span>:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\frac{\partial \mathbf{U}_h}{\partial t}
+\, d\Omega
++
+\int_{\Omega_e}
+\phi_i^e
+\nabla \cdot \mathbf{F}_h
+\, d\Omega
+=
+\int_{\Omega_e}
+\phi_i^e
+\mathbf{Src}_h
+\, d\Omega
+\]</div>
+<p>Apply integration by parts to the flux-divergence term:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\nabla \cdot \mathbf{F}_h
+\, d\Omega
+=
+\int_{\partial \Omega_e}
+\phi_i^e
+\mathbf{F}_h \cdot \mathbf{n}
+\, d\Gamma
+-
+\int_{\Omega_e}
+\nabla \phi_i^e
+\cdot
+\mathbf{F}_h
+\, d\Omega
+\]</div>
+<p>Substituting this into the weak form gives:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\frac{\partial \mathbf{U}_h}{\partial t}
+\, d\Omega
+-
+\int_{\Omega_e}
+\nabla \phi_i^e
+\cdot
+\mathbf{F}_h
+\, d\Omega
++
+\int_{\partial \Omega_e}
+\phi_i^e
+\mathbf{F}_h \cdot \mathbf{n}
+\, d\Gamma
+=
+\int_{\Omega_e}
+\phi_i^e
+\mathbf{Src}_h
+\, d\Omega
+\]</div>
+<p>The physical face flux is replaced by a numerical flux:</p>
+<div class="arithmatex">\[
+\mathbf{F}_h \cdot \mathbf{n}
+\quad
+\rightarrow
+\quad
+\mathbf{F}^{*}
+\cdot \mathbf{n}
+\]</div>
+<p>Therefore, the DG weak form becomes:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\frac{\partial \mathbf{U}_h}{\partial t}
+\, d\Omega
+-
+\int_{\Omega_e}
+\nabla \phi_i^e
+\cdot
+\mathbf{F}_h
+\, d\Omega
++
+\int_{\partial \Omega_e}
+\phi_i^e
+\mathbf{F}^{*}
+\cdot \mathbf{n}
+\, d\Gamma
+=
+\int_{\Omega_e}
+\phi_i^e
+\mathbf{Src}_h
+\, d\Omega
+\]</div>
+<p>This equation is written for every basis function <span class="arithmatex">\(\phi_i^e\)</span> in every cell.</p>
+<hr />
+<h2 id="6-mass-matrix">6. Mass matrix</h2>
+<p>Substitute the local approximation:</p>
+<div class="arithmatex">\[
+\mathbf{U}_h(\mathbf{x}, t)
+=
+\sum_{j=0}^{N_p-1}
+\mathbf{U}_{j}^{e}(t)
+\phi_j^{e}(\mathbf{x})
+\]</div>
+<p>into the time-derivative term:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\frac{\partial \mathbf{U}_h}{\partial t}
+\, d\Omega
+=
+\sum_{j=0}^{N_p-1}
+\left(
+\int_{\Omega_e}
+\phi_i^e
+\phi_j^e
+\, d\Omega
+\right)
+\frac{d\mathbf{U}_{j}^{e}}{dt}
+\]</div>
+<p>Define the local mass matrix:</p>
+<div class="arithmatex">\[
+M_{ij}^{e}
+=
+\int_{\Omega_e}
+\phi_i^e
+\phi_j^e
+\, d\Omega
+\]</div>
+<p>Reference basis functions are orthogonal under the reference-element
+measure, including the collapsed-coordinate Jacobian for non-hexahedral
+cells. A constant physical-to-reference volume factor preserves that
+orthogonality. A variable physical Jacobian can introduce off-diagonal
+entries in the physical mass matrix.</p>
+<p>The CPU implementation caches the physical diagonal in
+<code>dgGeomCell::massMatrixDiag()</code>:</p>
+<div class="arithmatex">\[
+D_i^e=M_{ii}^e\approx\sum_g w_g|J_g|\phi_i(\boldsymbol\eta_g)^2.
+\]</div>
+<p>Both explicit time updates and auxiliary mass projection use</p>
+<div class="arithmatex">\[
+\left[\frac{d\mathbf U^e}{dt}\right]_i=\frac{R_i^e}{D_i^e}.
+\]</div>
+<p>This diagonal operation is exact for an orthogonal physical mass matrix;
+on a general non-affine mapping it is the diagonal approximation used by
+the current implementation. It is not a dense local mass solve. The full
+<code>massMatrix()</code> accessor and its diagonal cache should not be confused with
+a universally diagonal physical matrix.</p>
+<p>Auxiliary projection divides gradient residual DoFs in place. Conservative
+time updates apply the diagonal in the selected RK scheme. These operations
+use the same geometry but act on different fields; gradients are not advanced
+as time-dependent unknowns.</p>
+<hr />
+<h2 id="7-volume-residual">7. Volume residual</h2>
+<p>The volume residual comes from the cell integral:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\nabla \phi_i^e
+\cdot
+\mathbf{F}_h
+\, d\Omega
+\]</div>
+<p>Using Gauss quadrature:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\nabla \phi_i^e
+\cdot
+\mathbf{F}_h
+\, d\Omega
+\approx
+\sum_{g=1}^{N_g}
+w_g
+\left[
+\nabla \phi_i^e(\mathbf{x}_g)
+\cdot
+\mathbf{F}_h(\mathbf{x}_g)
+\right]
+J_g
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(N_g\)</span></td>
+<td>Number of cell Gauss points</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(w_g\)</span></td>
+<td>Gauss weight</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{x}_g\)</span></td>
+<td>Cell Gauss-point location</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(J_g\)</span></td>
+<td>Jacobian determinant or geometric scaling</td>
+</tr>
+</tbody>
+</table>
+<p>Conceptually, the volume computation is:</p>
+<pre><code class="language-text">for each cell:
+    for each cell Gauss point:
+        evaluate basis functions
+        evaluate basis gradients
+        evaluate solution
+        evaluate flux
+        accumulate volume residual
+</code></pre>
+<p>In implementation, this contribution is handled by built-in PDE-term classes and volume-integration operators.</p>
+<hr />
+<h2 id="8-surface-residual">8. Surface residual</h2>
+<p>The surface residual comes from the face integral:</p>
+<div class="arithmatex">\[
+\int_{\partial \Omega_e}
+\phi_i^e
+\mathbf{F}^{*}
+\cdot \mathbf{n}
+\, d\Gamma
+\]</div>
+<p>For a cell with faces <span class="arithmatex">\(f\)</span>, this can be written as:</p>
+<div class="arithmatex">\[
+\sum_{f \in \partial \Omega_e}
+\int_{f}
+\phi_i^e
+\mathbf{F}^{*}
+\cdot \mathbf{n}_{f}
+\, d\Gamma
+\]</div>
+<p>Using face Gauss quadrature:</p>
+<div class="arithmatex">\[
+\sum_{f \in \partial \Omega_e}
+\sum_{g=1}^{N_{g,f}}
+w_{f,g}
+\phi_i^e(\mathbf{x}_{f,g})
+\left[
+\mathbf{F}^{*}(\mathbf{x}_{f,g})
+\cdot
+\mathbf{n}_{f,g}
+\right]
+J_{f,g}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(N_{g,f}\)</span></td>
+<td>Number of Gauss points on face <span class="arithmatex">\(f\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(w_{f,g}\)</span></td>
+<td>Face Gauss weight</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{x}_{f,g}\)</span></td>
+<td>Face Gauss-point location</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{n}_{f,g}\)</span></td>
+<td>Face normal at the Gauss point</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(J_{f,g}\)</span></td>
+<td>Face geometric scaling</td>
+</tr>
+</tbody>
+</table>
+<p>Conceptually:</p>
+<pre><code class="language-text">for each face:
+    evaluate owner-side state
+    evaluate neighbour-side or boundary state
+    compute numerical flux
+    accumulate surface residual
+</code></pre>
+<p>In DGFoam, face values, boundary states, and numerical fluxes are handled by reusable DG field, boundary, and flux-solver classes.</p>
+<hr />
+<h2 id="9-numerical-flux">9. Numerical flux</h2>
+<p>Because the DG solution is discontinuous across faces, the face flux cannot be evaluated from a single state.</p>
+<p>For an internal face, two states exist:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}
+\quad
+\text{and}
+\quad
+\mathbf{U}^{+}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{-}\)</span></td>
+<td>Owner-side state</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{+}\)</span></td>
+<td>Neighbour-side state</td>
+</tr>
+</tbody>
+</table>
+<p>The numerical flux is written as:</p>
+<div class="arithmatex">\[
+\mathbf{F}^{*}
+=
+\mathbf{F}^{*}
+\left(
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\mathbf{n}
+\right)
+\]</div>
+<p>The numerical flux has two main roles:</p>
+<ol>
+<li>couple neighbouring cells,</li>
+<li>provide stable upwind information for wave propagation.</li>
+</ol>
+<p>For compressible flows, the convective numerical flux may be based on approximate Riemann solvers such as:</p>
+<ul>
+<li>Rusanov,</li>
+<li>HLL,</li>
+<li>HLLC,</li>
+<li>Roe.</li>
+</ul>
+<p>The exact available fluxes depend on the implemented DGFoam flux-solver classes.</p>
+<hr />
+<h2 id="10-boundary-faces">10. Boundary faces</h2>
+<p>For a boundary face, there is no neighbouring cell.</p>
+<p>Therefore, the external state is constructed from the boundary condition:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{+}_{b}
+=
+\mathcal{B}
+\left(
+\mathbf{U}^{-}
+\right)
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{-}\)</span></td>
+<td>Internal boundary-face state</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{+}_{b}\)</span></td>
+<td>Boundary or ghost state</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathcal{B}\)</span></td>
+<td>Boundary-condition operator</td>
+</tr>
+</tbody>
+</table>
+<p>The numerical flux is then computed as:</p>
+<div class="arithmatex">\[
+\mathbf{F}^{*}
+=
+\mathbf{F}^{*}
+\left(
+\mathbf{U}^{-},
+\mathbf{U}^{+}_{b},
+\mathbf{n}
+\right)
+\]</div>
+<p>This is why boundary conditions in DGFoam are closely connected to face states and numerical fluxes.</p>
+<hr />
+<h2 id="11-semi-discrete-residual-form">11. Semi-discrete residual form</h2>
+<p>Combining the mass matrix, volume residual, surface residual, and source residual gives:</p>
+<div class="arithmatex">\[
+\mathbf{M}^{e}
+\frac{d\mathbf{U}^{e}}{dt}
+=
+\mathbf{R}^{e}
+\]</div>
+<p>The local residual can be written as:</p>
+<div class="arithmatex">\[
+\mathbf{R}^{e}
+=
+\mathbf{R}_{vol}^{e}
+-
+\mathbf{R}_{surf}^{e}
++
+\mathbf{R}_{src}^{e}
+\]</div>
+<p>A practical implementation often stores the residual in the form:</p>
+<div class="arithmatex">\[
+\frac{d\mathbf{U}^{e}}{dt}
+=
+(\mathbf{M}^{e})^{-1}
+\mathbf{R}^{e}
+\]</div>
+<p>or applies an equivalent mass-projection operation.</p>
+<p>In DGFoam, this structure maps naturally to:</p>
+<pre><code class="language-text">volume contribution
+surface contribution
+source contribution
+mass projection
+time update
+</code></pre>
+<hr />
+<h2 id="12-convective-and-diffusive-separation">12. Convective and diffusive separation</h2>
+<p>For compressible Navier-Stokes equations, the residual is often separated into:</p>
+<div class="arithmatex">\[
+\mathbf{R}^{e}
+=
+\mathbf{R}_{c}^{e}
++
+\mathbf{R}_{d}^{e}
++
+\mathbf{R}_{s}^{e}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{c}^{e}\)</span></td>
+<td>Convective residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{d}^{e}\)</span></td>
+<td>Diffusive or viscous residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{s}^{e}\)</span></td>
+<td>Source residual</td>
+</tr>
+</tbody>
+</table>
+<p>The convective part mainly depends on:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{c}(\mathbf{U})
+\]</div>
+<p>The diffusive part depends on:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{d}(\mathbf{U}, \nabla \mathbf{U})
+\]</div>
+<p>The source part depends on:</p>
+<div class="arithmatex">\[
+\mathbf{Src}(\mathbf{U}, \mathbf{x}, t)
+\]</div>
+<p>In DGFoam, these terms are intended to be handled by built-in DG classes so that new equations can reuse the same assembly structure.</p>
+<hr />
+<h2 id="13-auxiliary-equations-for-gradients">13. Auxiliary equations for gradients</h2>
+<p>Diffusive terms require gradients.</p>
+<p>For example, a viscous flux may depend on:</p>
+<div class="arithmatex">\[
+\nabla \mathbf{U}
+\]</div>
+<p>or on primitive gradients such as:</p>
+<div class="arithmatex">\[
+\nabla \mathbf{u},
+\quad
+\nabla T,
+\quad
+\nabla p
+\]</div>
+<p>In a DG method, these gradients may be reconstructed using auxiliary equations.</p>
+<p>A general auxiliary gradient equation can be written as:</p>
+<div class="arithmatex">\[
+\mathbf{S}
+=
+\nabla \mathbf{U}
+\]</div>
+<p>In weak form, for each test function <span class="arithmatex">\(\phi_i\)</span>:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i
+\mathbf{S}_h
+\, d\Omega
+=
+\int_{\Omega_e}
+\phi_i
+\nabla \mathbf{U}_h
+\, d\Omega
+\]</div>
+<p>After integration by parts:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i
+\mathbf{S}_h
+\, d\Omega
+=
+\int_{\partial \Omega_e}
+\phi_i
+\mathbf{U}^{*}
+\mathbf{n}
+\, d\Gamma
+-
+\int_{\Omega_e}
+\nabla \phi_i
+\mathbf{U}_h
+\, d\Omega
+\]</div>
+<p>where <span class="arithmatex">\(\mathbf{U}^{*}\)</span> is a numerical trace for the variable.</p>
+<p>This type of auxiliary reconstruction is useful for viscous and thermal terms.</p>
+<hr />
+<h2 id="14-time-integration">14. Time integration</h2>
+<p>After spatial discretization, the global system can be written as:</p>
+<div class="arithmatex">\[
+\mathbf{M}
+\frac{d\mathbf{U}_h}{dt}
+=
+\mathbf{R}(\mathbf{U}_h)
+\]</div>
+<p>For explicit time integration:</p>
+<div class="arithmatex">\[
+\frac{d\mathbf{U}_h}{dt}
+=
+\mathbf{M}^{-1}
+\mathbf{R}(\mathbf{U}_h)
+\]</div>
+<p>A single explicit update can be written as:</p>
+<div class="arithmatex">\[
+\mathbf{U}_h^{n+1}
+=
+\mathbf{U}_h^{n}
++
+\Delta t
+\mathbf{M}^{-1}
+\mathbf{R}(\mathbf{U}_h^{n})
+\]</div>
+<p>For multi-stage Runge-Kutta methods, the residual is evaluated several times within one time step.</p>
+<p>Conceptually:</p>
+<pre><code class="language-text">for each stage:
+    compute residual
+    apply mass projection
+    update stage solution
+</code></pre>
+<p>The time-integration details are handled by DGFoam time-discretization classes.</p>
+<hr />
+<h2 id="15-implementation-map-in-dgfoam">15. Implementation map in DGFoam</h2>
+<p>The DG formulation maps to DGFoam components as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Mathematical concept</th>
+<th>DGFoam implementation concept</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cell <span class="arithmatex">\(\Omega_e\)</span></td>
+<td>DG geometric cell</td>
+</tr>
+<tr>
+<td>Face <span class="arithmatex">\(f\)</span></td>
+<td>DG geometric face</td>
+</tr>
+<tr>
+<td>Basis function <span class="arithmatex">\(\phi_i\)</span></td>
+<td>Reference-cell basis function</td>
+</tr>
+<tr>
+<td>DoF coefficient <span class="arithmatex">\(\mathbf{U}_i^e\)</span></td>
+<td>DG field degree of freedom</td>
+</tr>
+<tr>
+<td>Cell Gauss integral</td>
+<td>Volume integration operator</td>
+</tr>
+<tr>
+<td>Face Gauss integral</td>
+<td>Surface integration operator</td>
+</tr>
+<tr>
+<td>Numerical flux <span class="arithmatex">\(\mathbf{F}^{*}\)</span></td>
+<td>Flux-solver class</td>
+</tr>
+<tr>
+<td>Boundary trace <span class="arithmatex">\(\mathbf{U}_b^+\)</span></td>
+<td>Boundary-field class</td>
+</tr>
+<tr>
+<td>Residual <span class="arithmatex">\(\mathbf{R}\)</span></td>
+<td>PDE-term assembly</td>
+</tr>
+<tr>
+<td>Mass matrix <span class="arithmatex">\(\mathbf{M}\)</span></td>
+<td>Mass projection</td>
+</tr>
+<tr>
+<td>Time update</td>
+<td>Time-discretization class</td>
+</tr>
+</tbody>
+</table>
+<p>This design allows DGFoam to keep the solver workflow readable while delegating the detailed numerical operations to built-in classes.</p>
+<hr />
+<h2 id="16-summary">16. Summary</h2>
+<p>The DG formulation used by DGFoam can be summarized as:</p>
+<div class="arithmatex">\[
+\mathbf{U}_h
+=
+\sum_{j=0}^{N_p-1}
+\mathbf{U}_j \phi_j
+\]</div>
+<div class="arithmatex">\[
+\mathbf{M}
+\frac{d\mathbf{U}_h}{dt}
+=
+\mathbf{R}_{vol}
+-
+\mathbf{R}_{surf}
++
+\mathbf{R}_{src}
+\]</div>
+<div class="arithmatex">\[
+\frac{d\mathbf{U}_h}{dt}
+=
+\mathbf{M}^{-1}
+\mathbf{R}(\mathbf{U}_h)
+\]</div>
+<p>The main solver does not need to manually implement every mathematical operation.<br />
+Instead, DGFoam organizes the formulation into reusable components for:</p>
+<ul>
+<li>mesh geometry,</li>
+<li>basis functions,</li>
+<li>Gauss integration,</li>
+<li>field storage,</li>
+<li>boundary conditions,</li>
+<li>numerical fluxes,</li>
+<li>PDE terms,</li>
+<li>mass projection,</li>
+<li>time integration.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../overview/" class="btn btn-neutral float-left" title="Overview"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../basis-functions/" class="btn btn-neutral float-right" title="Basis Functions">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../overview/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../basis-functions/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

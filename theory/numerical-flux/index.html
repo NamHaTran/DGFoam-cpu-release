@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/theory/numerical-flux/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Numerical Flux - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Numerical Flux";
+        var mkdocs_page_input_path = "theory/numerical-flux.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/theory/numerical-flux/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Numerical Flux</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-numerical-flux-in-the-dg-weak-form">1. Numerical flux in the DG weak form</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-minus-and-plus-states">2. Minus and plus states</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-convective-and-diffusive-numerical-fluxes">3. Convective and diffusive numerical fluxes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-convective-flux-for-compressible-flow">4. Convective flux for compressible flow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-central-flux">5. Central flux</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-lax-friedrichs-or-rusanov-type-flux">6. Lax-Friedrichs or Rusanov-type flux</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-contact-resolving-approximate-riemann-solvers">7. Contact-resolving approximate Riemann solvers</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#71-face-local-notation">7.1 Face-local notation</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#72-ausm">7.2 AUSM</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#73-hlle">7.3 HLLE</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#74-hllc">7.4 HLLC</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#75-roe">7.5 Roe</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-exact-riemann-flux-solver">8. Exact Riemann flux solver</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#81-local-riemann-problem">8.1 Local Riemann problem</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#82-star-pressure-and-star-velocity">8.2 Star pressure and star velocity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#83-interface-sampling-and-flux">8.3 Interface sampling and flux</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#84-fallbacks">8.4 Fallbacks</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-diffusive-numerical-flux">9. Diffusive numerical flux</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-face-normal-treatment">10. Face-normal treatment</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#11-runtime-selectable-flux-solvers">11. Runtime-selectable flux solvers</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#12-flux-solver-directory-structure">12. Flux-solver directory structure</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#13-how-flux-solvers-connect-to-face-fields">13. How flux solvers connect to face fields</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#14-numerical-flux-in-residual-assembly">14. Numerical flux in residual assembly</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#15-choosing-a-flux-solver">15. Choosing a flux solver</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#16-summary">16. Summary</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Theory</li>
+      <li class="breadcrumb-item active">Numerical Flux</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/theory/numerical-flux.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="numerical-flux">Numerical Flux</h1>
+<p>This page describes the role of numerical fluxes in DGFoam.</p>
+<p>In a Discontinuous Galerkin method, the solution is discontinuous between neighbouring cells.<br />
+Therefore, a unique physical flux cannot be obtained directly from one continuous state at a face.</p>
+<p>Instead, DGFoam computes a <strong>numerical flux</strong> from the two face states:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}
+\quad \text{and} \quad
+\mathbf{U}^{+}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{-}\)</span></td>
+<td>Minus state, usually the owner-cell side</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{+}\)</span></td>
+<td>Plus state, usually the neighbour-cell or boundary side</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{n}\)</span></td>
+<td>Unit normal vector on the face</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{F}^{*}\)</span></td>
+<td>Numerical flux</td>
+</tr>
+</tbody>
+</table>
+<p>The numerical flux is a key part of the surface integral in the DG weak form.</p>
+<hr />
+<h2 id="1-numerical-flux-in-the-dg-weak-form">1. Numerical flux in the DG weak form</h2>
+<p>For a conservation law:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{U}}{\partial t}
++
+\nabla \cdot \mathbf{F}
+=
+\mathbf{Src}
+\]</div>
+<p>the DG weak form contains the surface term:</p>
+<div class="arithmatex">\[
+\int_{\partial \Omega_e}
+\phi_i
+\mathbf{F}^{*}
+\cdot
+\mathbf{n}
+\, d\Gamma
+\]</div>
+<p>The numerical flux replaces the physical face flux:</p>
+<div class="arithmatex">\[
+\mathbf{F}(\mathbf{U}) \cdot \mathbf{n}
+\quad
+\rightarrow
+\quad
+\mathbf{F}^{*}(\mathbf{U}^{-}, \mathbf{U}^{+}, \mathbf{n})
+\]</div>
+<p>This replacement is necessary because the DG solution has two possible values on an internal face:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}
+\ne
+\mathbf{U}^{+}
+\]</div>
+<p>The numerical flux has two main purposes:</p>
+<ol>
+<li>couple neighbouring cells,</li>
+<li>provide stable information transfer across faces.</li>
+</ol>
+<hr />
+<h2 id="2-minus-and-plus-states">2. Minus and plus states</h2>
+<p>For an internal face, DGFoam follows the common DG convention:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}
+=
+\text{owner-side state}
+\]</div>
+<div class="arithmatex">\[
+\mathbf{U}^{+}
+=
+\text{neighbour-side state}
+\]</div>
+<p>For a boundary face, there is no neighbour cell.<br />
+In that case, the plus state is constructed from the boundary condition:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{+}
+=
+\mathbf{U}^{+}_{b}
+\]</div>
+<p>where:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{+}_{b}
+=
+\mathcal{B}(\mathbf{U}^{-})
+\]</div>
+<p>and <span class="arithmatex">\(\mathcal{B}\)</span> represents the boundary-condition operator.</p>
+<p>Conceptually:</p>
+<pre><code class="language-text">internal face:
+    minus state = owner cell
+    plus state  = neighbour cell
+
+boundary face:
+    minus state = internal cell
+    plus state  = boundary or ghost state
+</code></pre>
+<hr />
+<h2 id="3-convective-and-diffusive-numerical-fluxes">3. Convective and diffusive numerical fluxes</h2>
+<p>For compressible Navier-Stokes equations, the total flux can be separated into:</p>
+<div class="arithmatex">\[
+\mathbf{F}
+=
+\mathbf{F}_{c}
++
+\mathbf{F}_{d}
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{F}_{c}\)</span></td>
+<td>Convective flux</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{F}_{d}\)</span></td>
+<td>Signed diffusive flux, including physical minus signs</td>
+</tr>
+</tbody>
+</table>
+<p>DGFoam separates numerical flux solvers into flux families:</p>
+<div class="arithmatex">\[
+\text{convective flux solvers}
+\]</div>
+<p>and:</p>
+<div class="arithmatex">\[
+\text{diffusive flux solvers}
+\]</div>
+<p>The convective numerical flux is generally written as:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{c}^{*}
+=
+\mathbf{F}_{c}^{*}
+(
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\mathbf{n}
+)
+\]</div>
+<p>The diffusive numerical flux is generally written as:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{d}^{*}
+=
+\mathbf{F}_{d}^{*}
+(
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\nabla \mathbf{U}^{-},
+\nabla \mathbf{U}^{+},
+\mathbf{n}
+)
+\]</div>
+<p>The exact form depends on the selected flux solver and the PDE term being assembled.</p>
+<hr />
+<h2 id="4-convective-flux-for-compressible-flow">4. Convective flux for compressible flow</h2>
+<p>For the compressible Euler or Navier-Stokes equations, the convective flux in the normal direction is:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{c}(\mathbf{U}) \cdot \mathbf{n}
+=
+\begin{bmatrix}
+\rho u_n \\
+\rho \mathbf{u} u_n + p \mathbf{n} \\
+(E+p)u_n
+\end{bmatrix}
+\]</div>
+<p>where:</p>
+<div class="arithmatex">\[
+u_n
+=
+\mathbf{u} \cdot \mathbf{n}
+\]</div>
+<p>and:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\rho\)</span></td>
+<td>Density</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{u}\)</span></td>
+<td>Velocity vector</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(u_n\)</span></td>
+<td>Normal velocity</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p\)</span></td>
+<td>Pressure</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E\)</span></td>
+<td>Total energy per unit volume</td>
+</tr>
+</tbody>
+</table>
+<p>Since there are two face states, the numerical flux must decide how waves travel across the face.</p>
+<p>A general approximate Riemann flux can be written as:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{c}^{*}
+=
+\mathcal{R}
+\left(
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\mathbf{n}
+\right)
+\]</div>
+<p>where <span class="arithmatex">\(\mathcal{R}\)</span> is the selected Riemann or approximate Riemann solver.</p>
+<hr />
+<h2 id="5-central-flux">5. Central flux</h2>
+<p>A central flux uses the average of the physical fluxes from both sides:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{central}^{*}
+=
+\frac{1}{2}
+\left[
+\mathbf{F}_{c}(\mathbf{U}^{-})
++
+\mathbf{F}_{c}(\mathbf{U}^{+})
+\right]
+\]</div>
+<p>For the normal flux:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{central}^{*} \cdot \mathbf{n}
+=
+\frac{1}{2}
+\left[
+\mathbf{F}_{c}(\mathbf{U}^{-})\cdot\mathbf{n}
++
+\mathbf{F}_{c}(\mathbf{U}^{+})\cdot\mathbf{n}
+\right]
+\]</div>
+<p>This flux is simple and low-dissipation, but by itself it may be unstable for shock-dominated compressible flows.</p>
+<p>In DGFoam, central schemes are part of the approximate Riemann flux-solver structure.</p>
+<hr />
+<h2 id="6-lax-friedrichs-or-rusanov-type-flux">6. Lax-Friedrichs or Rusanov-type flux</h2>
+<p>A common stabilizing flux is the local Lax-Friedrichs or Rusanov flux:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{LF}^{*}
+=
+\frac{1}{2}
+\left[
+\mathbf{F}_{c}(\mathbf{U}^{-})
++
+\mathbf{F}_{c}(\mathbf{U}^{+})
+\right]
+-
+\frac{1}{2}
+\lambda_{\max}
+\left(
+\mathbf{U}^{+}
+-
+\mathbf{U}^{-}
+\right)
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\lambda_{\max}\)</span></td>
+<td>Maximum wave-speed estimate at the face</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{U}^{+}-\mathbf{U}^{-}\)</span></td>
+<td>Jump in conservative variables</td>
+</tr>
+</tbody>
+</table>
+<p>For compressible flow, a typical wave-speed estimate is:</p>
+<div class="arithmatex">\[
+\lambda_{\max}
+=
+\max
+\left(
+|u_n^{-}| + a^{-},
+|u_n^{+}| + a^{+}
+\right)
+\]</div>
+<p>where <span class="arithmatex">\(a\)</span> is the speed of sound.</p>
+<p>The dissipative term:</p>
+<div class="arithmatex">\[
+-\frac{1}{2}
+\lambda_{\max}
+\left(
+\mathbf{U}^{+}
+-
+\mathbf{U}^{-}
+\right)
+\]</div>
+<p>adds upwind stabilization.</p>
+<p>This type of flux is robust and simple, but it can be more dissipative than contact-resolving schemes.</p>
+<hr />
+<h2 id="7-contact-resolving-approximate-riemann-solvers">7. Contact-resolving approximate Riemann solvers</h2>
+<p>For compressible flows, contact waves are important in shock-tube problems, shear layers, and many compressible-flow benchmarks.</p>
+<p>DGFoam includes contact-resolving approximate Riemann-solver families such as AUSM, HLLC, HLLE, and Roe. These solvers are designed to provide better wave-resolution properties than a purely central or scalar-dissipation flux.</p>
+<h3 id="71-face-local-notation">7.1 Face-local notation</h3>
+<p>Most compressible Riemann solvers are written in a one-dimensional coordinate system aligned with the face normal. For each side <span class="arithmatex">\(K=L,R\)</span>:</p>
+<div class="arithmatex">\[
+\mathbf{V}_K
+=
+\begin{bmatrix}
+\rho_K \\
+\rho_K u_K \\
+\rho_K v_K \\
+\rho_K w_K \\
+E_K
+\end{bmatrix},
+\quad
+u_K=\mathbf{u}_K\cdot\mathbf{n}
+\]</div>
+<div class="arithmatex">\[
+\mathbf{f}_K
+=
+\begin{bmatrix}
+\rho_K u_K \\
+\rho_K u_K^2+p_K \\
+\rho_K u_K v_K \\
+\rho_K u_K w_K \\
+u_K(E_K+p_K)
+\end{bmatrix}
+\]</div>
+<p>where <span class="arithmatex">\(u_K\)</span> is the normal velocity and <span class="arithmatex">\(v_K,w_K\)</span> are tangential velocity components in the face-local frame. After computing the local flux, DGFoam rotates the momentum component back to Cartesian coordinates.</p>
+<h3 id="72-ausm">7.2 AUSM</h3>
+<p>The AUSM family splits the Euler flux into an advective Mach-number part and a pressure part. DGFoam exposes this as the <code>AUSM</code> solver with variants <code>AUSM0</code>, <code>AUSM1</code>, <code>AUSM2</code>, and <code>AUSM3</code>.</p>
+<p>Define:</p>
+<div class="arithmatex">\[
+c_A=\frac{1}{2}(a_L+a_R),
+\quad
+M_L=\frac{u_L}{c_A},
+\quad
+M_R=\frac{u_R}{c_A}
+\]</div>
+<p>The split Mach functions used by the implementation are:</p>
+<div class="arithmatex">\[
+M_1^{\pm}(M)
+=
+\frac{1}{2}(M \pm |M|)
+\]</div>
+<div class="arithmatex">\[
+M_2^{+}(M)
+=
+\frac{1}{4}(M+1)^2,
+\quad
+M_2^{-}(M)
+=
+-\frac{1}{4}(M-1)^2
+\]</div>
+<div class="arithmatex">\[
+M_4^{\pm}(M)
+=
+\begin{cases}
+M_1^{\pm}(M), &amp; |M|\ge 1, \\
+M_2^{+}(M)\left[1-16\beta M_2^{-}(M)\right], &amp; |M|&lt;1,\ +, \\
+M_2^{-}(M)\left[1+16\beta M_2^{+}(M)\right], &amp; |M|&lt;1,\ -
+\end{cases}
+\]</div>
+<p>The pressure split is:</p>
+<div class="arithmatex">\[
+P_5^{\pm}(M)
+=
+\begin{cases}
+\dfrac{1}{M\pm\epsilon}M_1^{\pm}(M), &amp; |M|\ge 1, \\
+M_2^{+}(M)\left[(2-M)-16\alpha M M_2^{-}(M)\right], &amp; |M|&lt;1,\ +, \\
+M_2^{-}(M)\left[(-2-M)+16\alpha M M_2^{+}(M)\right], &amp; |M|&lt;1,\ -
+\end{cases}
+\]</div>
+<p>The interface Mach number and pressure are:</p>
+<div class="arithmatex">\[
+\bar{M}
+=
+M_4^{+}(M_L)
++
+M_4^{-}(M_R)
++
+M_p
+\]</div>
+<div class="arithmatex">\[
+\bar{p}
+=
+p_L P_5^{+}(M_L)
++
+p_R P_5^{-}(M_R)
++
+p_u
+\]</div>
+<p>where <span class="arithmatex">\(M_p\)</span> is the optional pressure-difference Mach correction and <span class="arithmatex">\(p_u\)</span> is the optional velocity-difference pressure correction used by the selected AUSM variant.</p>
+<p>The final flux is upwinded by the sign of <span class="arithmatex">\(\bar{M}\)</span>:</p>
+<div class="arithmatex">\[
+\mathbf{f}_{AUSM}^{*}
+=
+\begin{cases}
+\begin{bmatrix}
+c_A\bar{M}\rho_L \\
+c_A\bar{M}\rho_L u_L+\bar{p} \\
+c_A\bar{M}\rho_L v_L \\
+c_A\bar{M}\rho_L w_L \\
+c_A\bar{M}(E_L+p_L)
+\end{bmatrix},
+&amp; \bar{M}\ge 0, \\
+\begin{bmatrix}
+c_A\bar{M}\rho_R \\
+c_A\bar{M}\rho_R u_R+\bar{p} \\
+c_A\bar{M}\rho_R v_R \\
+c_A\bar{M}\rho_R w_R \\
+c_A\bar{M}(E_R+p_R)
+\end{bmatrix},
+&amp; \bar{M}&lt;0.
+\end{cases}
+\]</div>
+<p>If the input state is non-physical or the split state is non-finite, the implementation falls back to a local Rusanov flux.</p>
+<h3 id="73-hlle">7.3 HLLE</h3>
+<p>HLLE uses only the two bounding signal speeds <span class="arithmatex">\(S_L\)</span> and <span class="arithmatex">\(S_R\)</span>. It is robust, but it does not explicitly restore the contact wave.</p>
+<div class="arithmatex">\[
+\mathbf{f}_{HLLE}^{*}
+=
+\begin{cases}
+\mathbf{f}_L, &amp; S_L \ge 0, \\
+\mathbf{f}_R, &amp; S_R \le 0, \\
+\dfrac{
+S_R\mathbf{f}_L
+-
+S_L\mathbf{f}_R
++
+S_LS_R(\mathbf{V}_R-\mathbf{V}_L)
+}{S_R-S_L},
+&amp; S_L &lt; 0 &lt; S_R.
+\end{cases}
+\]</div>
+<p>DGFoam supports Davis and Roe-Einfeldt estimates for <span class="arithmatex">\(S_L,S_R\)</span>. A common Davis form is:</p>
+<div class="arithmatex">\[
+S_L=\min(u_L-a_L,\ u_R-a_R),
+\quad
+S_R=\max(u_L+a_L,\ u_R+a_R)
+\]</div>
+<h3 id="74-hllc">7.4 HLLC</h3>
+<p>HLLC restores the contact wave by adding the middle wave speed <span class="arithmatex">\(S_*\)</span>. DGFoam computes:</p>
+<div class="arithmatex">\[
+S_*
+=
+\frac{
+p_R-p_L
++
+\rho_L u_L(S_L-u_L)
+-
+\rho_R u_R(S_R-u_R)
+}{
+\rho_L(S_L-u_L)
+-
+\rho_R(S_R-u_R)
+}
+\]</div>
+<p>For <span class="arithmatex">\(K=L,R\)</span>, define:</p>
+<div class="arithmatex">\[
+C_K
+=
+\rho_K
+\frac{S_K-u_K}{S_K-S_*}
+\]</div>
+<p>The HLLC star state can be written in face-local variables as:</p>
+<div class="arithmatex">\[
+\mathbf{V}_{K*}
+=
+C_K
+\begin{bmatrix}
+1 \\
+S_* \\
+v_K \\
+w_K \\
+\dfrac{E_K}{\rho_K}
++
+(S_*-u_K)
+\left[
+S_*+\dfrac{p_K}{\rho_K(S_K-u_K)}
+\right]
+\end{bmatrix}
+\]</div>
+<p>and the star flux is:</p>
+<div class="arithmatex">\[
+\mathbf{f}_{K*}
+=
+\mathbf{f}_K
++
+S_K
+\left(
+\mathbf{V}_{K*}
+-
+\mathbf{V}_K
+\right)
+\]</div>
+<p>The selected HLLC flux is:</p>
+<div class="arithmatex">\[
+\mathbf{f}_{HLLC}^{*}
+=
+\begin{cases}
+\mathbf{f}_L, &amp; S_L\ge 0, \\
+\mathbf{f}_{L*}, &amp; S_L\le 0\le S_*, \\
+\mathbf{f}_{R*}, &amp; S_*\le 0\le S_R, \\
+\mathbf{f}_R, &amp; S_R\le 0.
+\end{cases}
+\]</div>
+<h3 id="75-roe">7.5 Roe</h3>
+<p>Roe's solver linearizes the Euler system with density-weighted averages. Define:</p>
+<div class="arithmatex">\[
+\tilde{u}
+=
+\frac{\sqrt{\rho_L}u_L+\sqrt{\rho_R}u_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}},
+\quad
+\tilde{v}
+=
+\frac{\sqrt{\rho_L}v_L+\sqrt{\rho_R}v_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}}
+\]</div>
+<div class="arithmatex">\[
+\tilde{w}
+=
+\frac{\sqrt{\rho_L}w_L+\sqrt{\rho_R}w_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}},
+\quad
+\tilde{H}
+=
+\frac{\sqrt{\rho_L}H_L+\sqrt{\rho_R}H_R}
+{\sqrt{\rho_L}+\sqrt{\rho_R}}
+\]</div>
+<div class="arithmatex">\[
+\tilde{a}
+=
+\sqrt{
+(\gamma-1)
+\left[
+\tilde{H}
+-
+\frac{1}{2}
+(\tilde{u}^2+\tilde{v}^2+\tilde{w}^2)
+\right]
+}
+\]</div>
+<p>The Roe flux is:</p>
+<div class="arithmatex">\[
+\mathbf{f}_{Roe}^{*}
+=
+\frac{1}{2}
+\left(
+\mathbf{f}_L+\mathbf{f}_R
+\right)
+-
+\frac{1}{2}
+\sum_{m=1}^{5}
+\alpha_m
+|\lambda_m|
+\mathbf{r}_m
+\]</div>
+<p>with eigenvalues:</p>
+<div class="arithmatex">\[
+\lambda
+=
+\left[
+\tilde{u}-\tilde{a},
+\tilde{u},
+\tilde{u},
+\tilde{u},
+\tilde{u}+\tilde{a}
+\right]
+\]</div>
+<p>where <span class="arithmatex">\(\alpha_m\)</span> are wave strengths obtained by decomposing
+<span class="arithmatex">\(\mathbf{V}_R-\mathbf{V}_L\)</span> in the Roe eigenvector basis <span class="arithmatex">\(\mathbf{r}_m\)</span>. This is the least diffusive of the listed approximate solvers, but it is less robust near non-physical states than HLLE.</p>
+<hr />
+<h2 id="8-exact-riemann-flux-solver">8. Exact Riemann flux solver</h2>
+<p>DGFoam also contains an exact Toro-type Riemann flux solver. It solves the local Euler Riemann problem in the face-normal direction, then reconstructs the Cartesian flux.</p>
+<h3 id="81-local-riemann-problem">8.1 Local Riemann problem</h3>
+<p>Conceptually, an exact Riemann solver computes the interface flux by solving the one-dimensional Riemann problem normal to the face:</p>
+<div class="arithmatex">\[
+\mathbf{U}(x,0)
+=
+\begin{cases}
+\mathbf{U}^{-}, &amp; x &lt; 0 \\
+\mathbf{U}^{+}, &amp; x &gt; 0
+\end{cases}
+\]</div>
+<p>The local primitive states are:</p>
+<div class="arithmatex">\[
+(\rho_L,u_L,v_L,w_L,p_L),
+\quad
+(\rho_R,u_R,v_R,w_R,p_R)
+\]</div>
+<h3 id="82-star-pressure-and-star-velocity">8.2 Star pressure and star velocity</h3>
+<p>Toro's method solves the nonlinear pressure equation:</p>
+<div class="arithmatex">\[
+f_L(p_*)+f_R(p_*)+u_R-u_L=0
+\]</div>
+<p>using Newton iteration:</p>
+<div class="arithmatex">\[
+p_*^{(k+1)}
+=
+p_*^{(k)}
+-
+\frac{
+f_L(p_*^{(k)})+f_R(p_*^{(k)})+u_R-u_L
+}{
+f'_L(p_*^{(k)})+f'_R(p_*^{(k)})
+}
+\]</div>
+<p>After <span class="arithmatex">\(p_*\)</span> is found, the star-region velocity is:</p>
+<div class="arithmatex">\[
+u_*
+=
+\frac{1}{2}
+\left(
+u_L+u_R+f_R(p_*)-f_L(p_*)
+\right)
+\]</div>
+<h3 id="83-interface-sampling-and-flux">8.3 Interface sampling and flux</h3>
+<p>The exact solver samples the self-similar solution at the interface:</p>
+<div class="arithmatex">\[
+\mathbf{V}_*
+=
+\mathbf{V}(\xi=0),
+\quad
+\xi=\frac{x}{t}
+\]</div>
+<p>The sampled state gives:</p>
+<div class="arithmatex">\[
+E_*
+=
+\frac{p_*}{\gamma-1}
++
+\frac{1}{2}\rho_*
+\left(
+u_*^2+v_*^2+w_*^2
+\right)
+\]</div>
+<p>The exact interface flux is:</p>
+<div class="arithmatex">\[
+\mathbf{f}_{Exact}^{*}
+=
+\begin{bmatrix}
+\rho_*u_* \\
+\rho_*u_*^2+p_* \\
+\rho_*u_*v_* \\
+\rho_*u_*w_* \\
+u_*(E_*+p_*)
+\end{bmatrix}
+\]</div>
+<p>The local momentum flux is rotated back to Cartesian form before being stored in the face flux field.</p>
+<h3 id="84-fallbacks">8.4 Fallbacks</h3>
+<p>Exact Riemann solvers are useful for verification and one-dimensional benchmark problems, but they are usually more expensive than approximate solvers. In DGFoam, <code>ExactToro</code> falls back to a local Rusanov flux if the vacuum criterion is triggered or the Newton solve does not converge.</p>
+<hr />
+<h2 id="9-diffusive-numerical-flux">9. Diffusive numerical flux</h2>
+<p><code>dgDiffusiveTerm</code> receives the <strong>signed</strong> physical diffusive flux. For
+example, momentum receives <span class="arithmatex">\(-\tau+\tau_{mD}\)</span>, and energy receives
+<span class="arithmatex">\((-\tau+\tau_{mD})\cdot\mathbf u-\kappa_{eff}\nabla T+e\mathbf m_D\)</span>.
+Here stress and conductivity use effective coefficients when Physical
+artificial diffusion is active. A numerical flux supplies the normal
+contribution to the surface integral.</p>
+<p><code>central</code> averages the physical face fluxes. For <code>centralPenalty</code>, a scalar
+unknown <span class="arithmatex">\(C\)</span> uses</p>
+<div class="arithmatex">\[
+\widehat f_{d,n}=\tfrac12(\mathbf F_d^-+\mathbf F_d^+)\cdot\mathbf n
+-\sigma_f(C^+-C^-),
+\qquad
+\sigma_f=\mathrm{CIP}\,\overline\alpha_f\frac{(p+1)^2}{h_f}.
+\]</div>
+<p>For a vector unknown, the same jump penalty is applied componentwise to the
+normal tensor flux. The implementation uses</p>
+<div class="arithmatex">\[
+ h_f=\frac{\min(V_O,V_N)}{A_f},\qquad
+ \overline\alpha_f=\frac{1}{N_{g,f}}\sum_g
+                         \tfrac12(\alpha^-_{f,g}+\alpha^+_{f,g}).
+\]</div>
+<p>For boundary faces, including processor faces, the local implementation uses
+<span class="arithmatex">\(V_N=V_O\)</span>; an exchanged remote cell volume is not used by this length
+estimate. On physical boundaries it copies the interior physical flux to the
+plus flux before averaging, while the solution jump still uses the configured
+boundary states.</p>
+<p>The required <code>diffCoef</code> entry names a registered <code>dgField&lt;scalar&gt;</code>.
+<code>CIP</code> defaults to 1. Coefficients are read from
+<code>fluxSchemes/fluxSolversCoeffs/&lt;termName&gt;FluxCoeffs</code>, then
+<code>centralPenaltyCoeffs</code>, then the supplied flux dictionary. For example,
+NonSmooth mass stabilization uses</p>
+<pre><code class="language-foam">artificialDiffusionMassTermFluxCoeffs
+{
+    diffCoef muAV;
+    CIP      1.0;
+}
+</code></pre>
+<p>Configure this alongside
+<code>artificialDiffusionMassTermFlux centralPenalty;</code> in <code>fluxSolvers</code>.
+<code>NonSmooth</code> uses separate conservative diffusion terms. <code>Physical</code> modifies
+stress/conduction fluxes and needs no extra artificial-diffusion term names.
+See <a href="../../user-guide/solver-settings/">Solver Settings</a>.</p>
+<p>The central LDG trace used to project gradients is a separate operation:
+it does not select <code>centralPenalty</code> or another Riemann solver. See
+<a href="../viscous-terms/">Gradient Estimation</a>.</p>
+<hr />
+<h2 id="10-face-normal-treatment">10. Face-normal treatment</h2>
+<p>The numerical flux depends on the face normal vector.</p>
+<p>For compressible flow, it is common to decompose the velocity into normal and tangential parts:</p>
+<div class="arithmatex">\[
+u_n
+=
+\mathbf{u}\cdot\mathbf{n}
+\]</div>
+<div class="arithmatex">\[
+\mathbf{u}
+=
+u_n\mathbf{n}
++
+u_{t1}\mathbf{t}_1
++
+u_{t2}\mathbf{t}_2
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{n}\)</span></td>
+<td>Unit normal</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{t}_1, \mathbf{t}_2\)</span></td>
+<td>Tangential unit vectors</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(u_n\)</span></td>
+<td>Normal velocity</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(u_{t1}, u_{t2}\)</span></td>
+<td>Tangential velocity components</td>
+</tr>
+</tbody>
+</table>
+<p>DGFoam provides utility functions in the base flux-solver class to:</p>
+<ul>
+<li>construct an orthonormal basis from the face normal,</li>
+<li>decompose velocity into normal and tangential components.</li>
+</ul>
+<p>This is useful because many Riemann solvers are naturally written in a one-dimensional normal coordinate system.</p>
+<hr />
+<h2 id="11-runtime-selectable-flux-solvers">11. Runtime-selectable flux solvers</h2>
+<p>DGFoam uses a base class for numerical flux solvers:</p>
+<pre><code class="language-cpp">dgFluxSolver
+</code></pre>
+<p>This base class defines a runtime-selectable interface.</p>
+<p>The main concepts are:</p>
+<table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equationType</code></td>
+<td>Tells the solver which equation is being handled</td>
+</tr>
+<tr>
+<td><code>fluxType</code></td>
+<td>Tells whether the solver is convective, diffusive, or both</td>
+</tr>
+<tr>
+<td><code>computeFlux</code></td>
+<td>Computes numerical flux on face Gauss fields</td>
+</tr>
+<tr>
+<td><code>reset</code></td>
+<td>Clears internal state or cache if needed</td>
+</tr>
+<tr>
+<td><code>read</code></td>
+<td>Reads settings from dictionary</td>
+</tr>
+</tbody>
+</table>
+<p>The equation types include:</p>
+<pre><code class="language-text">massTransport
+momentumTransport
+energyTransport
+scalarTransport
+auxiliaryEqn
+</code></pre>
+<p>The flux types include:</p>
+<pre><code class="language-text">convective
+diffusive
+both
+</code></pre>
+<p>This design allows the same high-level PDE-term assembly code to call a selected flux solver through a common interface.</p>
+<hr />
+<h2 id="12-flux-solver-directory-structure">12. Flux-solver directory structure</h2>
+<p>The DGFoam flux solvers are organized as:</p>
+<pre><code class="language-text">src/DGMethod/dgFluxSolvers/
+├── dgFluxSolver/
+├── convectiveFluxSolver/
+│   ├── approximateRiemannFluxSolver/
+│   │   ├── centralSchemes/
+│   │   │   ├── central/
+│   │   │   └── LaxFriedrichs/
+│   │   └── contactResolvingSchemes/
+│   │       ├── AUSM/
+│   │       ├── HLLC/
+│   │       ├── HLLE/
+│   │       └── Roe/
+│   └── exactRiemannFluxSolver/
+│       └── ExactToro/
+└── diffusiveFluxSolver/
+    └── centralPenalty/
+</code></pre>
+<p>This separation reflects the mathematical structure:</p>
+<div class="arithmatex">\[
+\mathbf{F}^{*}
+=
+\mathbf{F}_{c}^{*}
++
+\mathbf{F}_{d}^{*}
+\]</div>
+<p>where convective and diffusive terms may require different numerical treatments.</p>
+<hr />
+<h2 id="13-how-flux-solvers-connect-to-face-fields">13. How flux solvers connect to face fields</h2>
+<p>In DGFoam, numerical flux solvers operate on <code>faceGaussField</code> data.</p>
+<p>At each face Gauss point, the solver has access to:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-}_{f,g}
+\]</div>
+<div class="arithmatex">\[
+\mathbf{U}^{+}_{f,g}
+\]</div>
+<p>and the face normal:</p>
+<div class="arithmatex">\[
+\mathbf{n}_{f,g}
+\]</div>
+<p>The numerical flux is written back to a face Gauss field:</p>
+<div class="arithmatex">\[
+\mathbf{F}^{*}_{f,g}
+\]</div>
+<p>Conceptually:</p>
+<pre><code class="language-text">minus face state
+plus face state
+face normal
+        ↓
+flux solver
+        ↓
+numerical flux on face Gauss points
+</code></pre>
+<p>The surface integral then uses this flux field:</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega_e}
+\phi_i
+\mathbf{F}^{*}
+\cdot
+\mathbf{n}
+\, d\Gamma
+\]</div>
+<p>or a normal-projected version of this contribution, depending on the flux-field type.</p>
+<hr />
+<h2 id="14-numerical-flux-in-residual-assembly">14. Numerical flux in residual assembly</h2>
+<p>The residual assembly flow is:</p>
+<pre><code class="language-text">update face states
+        ↓
+compute numerical flux
+        ↓
+surface integration
+        ↓
+add contribution to residual
+</code></pre>
+<p>Mathematically, for cell <span class="arithmatex">\(\Omega_e\)</span>:</p>
+<div class="arithmatex">\[
+\mathbf{R}_{surf}^{e}
+=
+\sum_{f \in \partial \Omega_e}
+\int_{f}
+\phi_i
+\mathbf{F}^{*}
+\cdot
+\mathbf{n}
+\, d\Gamma
+\]</div>
+<p>Using Gauss quadrature:</p>
+<div class="arithmatex">\[
+\mathbf{R}_{surf}^{e}
+\approx
+\sum_{f \in \partial \Omega_e}
+\sum_{g=1}^{N_{g,f}}
+J_{2D,f,g}
+w_{f,g}
+\phi_i(\mathbf{x}_{f,g})
+\left[
+\mathbf{F}^{*}_{f,g}
+\cdot
+\mathbf{n}_{f,g}
+\right]
+\]</div>
+<p>This is why numerical flux solvers are directly connected to the face integration layer.</p>
+<hr />
+<h2 id="15-choosing-a-flux-solver">15. Choosing a flux solver</h2>
+<p>A flux solver should be selected based on the problem type.</p>
+<p>For smooth flows:</p>
+<pre><code class="language-text">central or low-dissipation flux may be useful
+</code></pre>
+<p>For shock-dominated compressible flows:</p>
+<pre><code class="language-text">upwind or approximate Riemann flux is usually safer
+</code></pre>
+<p>For contact discontinuities:</p>
+<pre><code class="language-text">contact-resolving schemes such as HLLC, Roe, or AUSM may improve resolution
+</code></pre>
+<p>For viscous or diffusive terms:</p>
+<pre><code class="language-text">central or centralPenalty, configured for the actual diffusive term
+</code></pre>
+<p>A practical development strategy is:</p>
+<ol>
+<li>start with a robust flux,</li>
+<li>validate on simple benchmark cases,</li>
+<li>compare with less dissipative or more contact-resolving fluxes,</li>
+<li>tune limiters or artificial diffusion if shocks are present.</li>
+</ol>
+<hr />
+<h2 id="16-summary">16. Summary</h2>
+<p>The numerical flux layer is the mechanism that connects discontinuous cell solutions across faces.</p>
+<p>The key idea is:</p>
+<div class="arithmatex">\[
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\mathbf{n}
+\quad
+\rightarrow
+\quad
+\mathbf{F}^{*}
+\]</div>
+<p>For convective terms:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{c}^{*}
+=
+\mathbf{F}_{c}^{*}
+(
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\mathbf{n}
+)
+\]</div>
+<p>For diffusive terms:</p>
+<div class="arithmatex">\[
+\mathbf{F}_{d}^{*}
+=
+\mathbf{F}_{d}^{*}
+(
+\mathbf{U}^{-},
+\mathbf{U}^{+},
+\nabla\mathbf{U}^{-},
+\nabla\mathbf{U}^{+},
+\mathbf{n}
+)
+\]</div>
+<p>In DGFoam, this functionality is organized into built-in flux-solver classes so that the main solver can stay focused on the global solution workflow.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../gauss-integration/" class="btn btn-neutral float-left" title="Gauss Integration"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../viscous-terms/" class="btn btn-neutral float-right" title="Gradient Estimation">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../gauss-integration/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../viscous-terms/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

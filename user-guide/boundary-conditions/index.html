@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/user-guide/boundary-conditions/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Boundary Conditions - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Boundary Conditions";
+        var mkdocs_page_input_path = "user-guide/boundary-conditions.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/user-guide/boundary-conditions/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Boundary Conditions</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-internal-field">1. Internal Field</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-common-compressible-entries">2. Common Compressible Entries</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-available-compressible-boundary-conditions">3. Available Compressible Boundary Conditions</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#31-compressiblefixedvalue">3.1 compressible::fixedValue</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#32-compressiblepressuremachtemperature">3.2 compressible::pressureMachTemperature</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#33-compressiblepressureoutflow">3.3 compressible::pressureOutflow</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#34-compressibleriemanninvariantbc">3.4 compressible::RiemannInvariantBC</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#35-compressiblezerogradient">3.5 compressible::zeroGradient</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#36-compressibleslipwall">3.6 compressible::slipWall</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#37-compressiblesymmetry">3.7 compressible::symmetry</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#38-compressibleadiabaticwall">3.8 compressible::adiabaticWall</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#39-compressibleisothermowall">3.9 compressible::isothermoWall</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#310-compressibleusliptjump">3.10 compressible::USlipTJump</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#311-compressiblefixedprofile">3.11 compressible::fixedProfile</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#312-coupled-and-experimental-conditions">3.12 Coupled and experimental conditions</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-general-boundary-conditions">4. General Boundary Conditions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-practical-checklist">5. Practical Checklist</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-state-interface-and-cpu-execution">6. State interface and CPU execution</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">User Guide</li>
+      <li class="breadcrumb-item active">Boundary Conditions</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/user-guide/boundary-conditions.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="boundary-conditions">Boundary Conditions</h1>
+<p>DGFoam boundary conditions are defined in:</p>
+<pre><code class="language-text">constant/boundaryConditions
+</code></pre>
+<p>This dictionary is separate from the OpenFOAM field files in <code>0/</code>. The field files are mainly used for reading and writing field data, while <code>constant/boundaryConditions</code> defines the physical DGFoam boundary behavior.</p>
+<p>A typical compressible case has this structure:</p>
+<pre><code class="language-text">internalField
+{
+    p       101325;
+    T       300;
+    U       (1041.572496421631 0 0);
+}
+
+boundaryField
+{
+    inlet
+    {
+        type        compressible::fixedValue;
+        pValue      101325;
+        TValue      300;
+        UValue      (1041.572496421631 0 0);
+    }
+
+    outlet
+    {
+        type        compressible::pressureOutflow;
+        pValue      101325;
+    }
+}
+</code></pre>
+<p>Patch names in <code>boundaryField</code> must match the mesh patch names in <code>constant/polyMesh/boundary</code>.</p>
+<p>The <code>compressible::</code> prefix is optional for compressible boundary conditions. For example, <code>fixedValue</code> and <code>compressible::fixedValue</code> select the same DGFoam compressible boundary condition used by the compressible solver family.</p>
+<hr />
+<h2 id="1-internal-field">1. Internal Field</h2>
+<p>The <code>internalField</code> subdictionary provides the primitive reference state used by compressible setup utilities and boundary handling:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>p</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>pressure</td>
+</tr>
+<tr>
+<td><code>T</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>temperature</td>
+</tr>
+<tr>
+<td><code>U</code></td>
+<td>vector</td>
+<td>yes</td>
+<td>velocity</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="2-common-compressible-entries">2. Common Compressible Entries</h2>
+<p>All compressible boundary-condition entries require:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>word</td>
+<td>yes</td>
+<td>DGFoam boundary-condition type</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-available-compressible-boundary-conditions">3. Available Compressible Boundary Conditions</h2>
+<p>These are the currently available boundary-condition types for <code>DGCompressibleFoam</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Typical patch</th>
+<th>Main purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compressible::fixedValue</code></td>
+<td>inlet</td>
+<td>Fixed primitive state using pressure, temperature, and velocity</td>
+</tr>
+<tr>
+<td><code>compressible::fixedProfile</code></td>
+<td>patch/wall</td>
+<td>Stationary spatial profiles for selected primitive fields</td>
+</tr>
+<tr>
+<td><code>compressible::pressureMachTemperature</code></td>
+<td>inlet</td>
+<td>Fixed pressure, temperature, and Mach-vector state</td>
+</tr>
+<tr>
+<td><code>compressible::pressureOutflow</code></td>
+<td>outlet</td>
+<td>Pressure outlet with subsonic pressure treatment</td>
+</tr>
+<tr>
+<td><code>compressible::RiemannInvariantBC</code></td>
+<td>outlet/farfield</td>
+<td>Characteristic farfield or outlet condition</td>
+</tr>
+<tr>
+<td><code>compressible::zeroGradient</code></td>
+<td>outlet</td>
+<td>Copy interior conservative state to boundary</td>
+</tr>
+<tr>
+<td><code>compressible::slipWall</code></td>
+<td>wall</td>
+<td>Inviscid slip wall</td>
+</tr>
+<tr>
+<td><code>compressible::symmetry</code></td>
+<td>symmetry</td>
+<td>Symmetry boundary</td>
+</tr>
+<tr>
+<td><code>compressible::adiabaticWall</code></td>
+<td>wall</td>
+<td>Viscous wall with adiabatic thermal behavior</td>
+</tr>
+<tr>
+<td><code>compressible::isothermoWall</code></td>
+<td>wall</td>
+<td>Isothermal wall with prescribed temperature and velocity</td>
+</tr>
+<tr>
+<td><code>compressible::USlipTJump</code></td>
+<td>wall</td>
+<td>Viscous wall with prescribed wall temperature and slip/jump models</td>
+</tr>
+<tr>
+<td><code>compressible::machInletKnudsenOutletCoupling</code></td>
+<td>inlet/outlet pair</td>
+<td>Couple inlet Mach/pressure ratio to an outlet pressure or target Knudsen number</td>
+</tr>
+<tr>
+<td><code>compressible::USlipTJump_test</code></td>
+<td>wall</td>
+<td>Experimental slip/jump implementation; inspect its source before use</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-compressiblefixedvalue">3.1 <code>compressible::fixedValue</code></h3>
+<p>Sets a fixed primitive state and converts it to conservative variables.</p>
+<pre><code class="language-text">inlet
+{
+    type        compressible::fixedValue;
+    pValue      101325;
+    TValue      300;
+    UValue      (1000 0 0);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>fixed pressure</td>
+</tr>
+<tr>
+<td><code>TValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>fixed temperature</td>
+</tr>
+<tr>
+<td><code>UValue</code></td>
+<td>vector</td>
+<td>yes</td>
+<td>fixed velocity</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-compressiblepressuremachtemperature">3.2 <code>compressible::pressureMachTemperature</code></h3>
+<p>Sets pressure, temperature, and Mach vector. The velocity is computed from the local speed of sound.</p>
+<pre><code class="language-text">inlet
+{
+    type        compressible::pressureMachTemperature;
+    pValue      101325;
+    TValue      300;
+    MachValue   (3 0 0);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>fixed pressure</td>
+</tr>
+<tr>
+<td><code>TValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>fixed temperature</td>
+</tr>
+<tr>
+<td><code>MachValue</code></td>
+<td>vector</td>
+<td>yes</td>
+<td>Mach-number vector</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-compressiblepressureoutflow">3.3 <code>compressible::pressureOutflow</code></h3>
+<p>Applies an outlet pressure. For subsonic outflow, the pressure is imposed while velocity information is taken from the interior state.</p>
+<pre><code class="language-text">outlet
+{
+    type                    compressible::pressureOutflow;
+    pValue                  101325;
+    subsonicMachThreshold   0.99;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>none</td>
+<td>outlet pressure</td>
+</tr>
+<tr>
+<td><code>subsonicMachThreshold</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>0.99</code></td>
+<td>Mach threshold used to identify subsonic behavior</td>
+</tr>
+</tbody>
+</table>
+<h3 id="34-compressibleriemanninvariantbc">3.4 <code>compressible::RiemannInvariantBC</code></h3>
+<p>Uses a farfield reference state with a Riemann-invariant characteristic treatment. The reference state can be given with either <code>pInf</code>, <code>TInf</code>, <code>UInf</code> or the older aliases <code>pValue</code>, <code>TValue</code>, <code>UValue</code>.</p>
+<pre><code class="language-text">outlet
+{
+    type        compressible::RiemannInvariantBC;
+    pInf        101325;
+    TInf        300;
+    UInf        (1000 0 0);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pInf</code> or <code>pValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>none</td>
+<td>reference pressure</td>
+</tr>
+<tr>
+<td><code>TInf</code> or <code>TValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>none</td>
+<td>reference temperature</td>
+</tr>
+<tr>
+<td><code>UInf</code> or <code>UValue</code></td>
+<td>vector</td>
+<td>yes</td>
+<td>none</td>
+<td>reference velocity</td>
+</tr>
+<tr>
+<td><code>fallbackToZeroGradientIfTangential</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>true</code></td>
+<td>use zero-gradient behavior when the flow is nearly tangential</td>
+</tr>
+<tr>
+<td><code>tangentialAngleTolDeg</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>5.0</code></td>
+<td>tangential-flow angle tolerance in degrees</td>
+</tr>
+<tr>
+<td><code>tangentialMinSpeed</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>1e-6</code></td>
+<td>minimum speed for tangential-flow detection</td>
+</tr>
+</tbody>
+</table>
+<h3 id="35-compressiblezerogradient">3.5 <code>compressible::zeroGradient</code></h3>
+<p>Copies the interior conservative state to the boundary ghost state.</p>
+<pre><code class="language-text">outlet
+{
+    type        compressible::zeroGradient;
+}
+</code></pre>
+<p>This condition has no additional input entries.</p>
+<h3 id="36-compressibleslipwall">3.6 <code>compressible::slipWall</code></h3>
+<p>Reflects the normal momentum component while preserving tangential motion.</p>
+<pre><code class="language-text">wall
+{
+    type        compressible::slipWall;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weakEnforcement</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>false</code></td>
+<td>enable weak wall enforcement for nearly tangential flow</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialAngleTolDeg</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>5.0</code></td>
+<td>angle tolerance in degrees</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialMinSpeed</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>1e-6</code></td>
+<td>minimum speed for weak-enforcement check</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37-compressiblesymmetry">3.7 <code>compressible::symmetry</code></h3>
+<p>Applies symmetry reflection. Use this with mesh patches of type <code>symmetry</code>.</p>
+<pre><code class="language-text">symmetryPlane
+{
+    type        compressible::symmetry;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weakEnforcement</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>false</code></td>
+<td>enable weak symmetry enforcement for nearly tangential flow</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialAngleTolDeg</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>5.0</code></td>
+<td>angle tolerance in degrees</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialMinSpeed</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>1e-6</code></td>
+<td>minimum speed for weak-enforcement check</td>
+</tr>
+</tbody>
+</table>
+<h3 id="38-compressibleadiabaticwall">3.8 <code>compressible::adiabaticWall</code></h3>
+<p>Applies a viscous adiabatic wall. Optional velocity slip can be enabled through a slip model.</p>
+<pre><code class="language-text">wall
+{
+    type            compressible::adiabaticWall;
+    weakEnforcement false;
+    Uwall           (0 0 0);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>weakEnforcement</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>false</code></td>
+<td>enable weak wall enforcement</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialAngleTolDeg</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>5.0</code></td>
+<td>angle tolerance in degrees</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialMinSpeed</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>1e-6</code></td>
+<td>minimum speed for weak-enforcement check</td>
+</tr>
+<tr>
+<td><code>enableUSlip</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>false</code></td>
+<td>enable velocity-slip model</td>
+</tr>
+<tr>
+<td><code>Uwall</code></td>
+<td>vector</td>
+<td>no</td>
+<td><code>(0 0 0)</code></td>
+<td>wall velocity</td>
+</tr>
+<tr>
+<td><code>USlipModel</code></td>
+<td>word</td>
+<td>when <code>enableUSlip true</code></td>
+<td>none</td>
+<td>velocity-slip model type</td>
+</tr>
+<tr>
+<td><code>USlipCoefficients</code></td>
+<td>dictionary</td>
+<td>no</td>
+<td>empty</td>
+<td>coefficients for <code>USlipModel</code></td>
+</tr>
+</tbody>
+</table>
+<p>Currently available velocity-slip model:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Coefficient</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Maxwell</code></td>
+<td><code>accommodationCoeff</code></td>
+<td>scalar</td>
+<td><code>1</code></td>
+<td>tangential momentum accommodation coefficient, must satisfy <code>0 &lt; accommodationCoeff &lt;= 2</code></td>
+</tr>
+<tr>
+<td><code>Maxwell</code></td>
+<td><code>thermalCreep</code></td>
+<td>Switch</td>
+<td><code>true</code></td>
+<td>include thermal-creep contribution</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code class="language-text">wall
+{
+    type            compressible::adiabaticWall;
+    enableUSlip     true;
+    USlipModel      Maxwell;
+
+    USlipCoefficients
+    {
+        accommodationCoeff  1;
+        thermalCreep        true;
+    }
+}
+</code></pre>
+<h3 id="39-compressibleisothermowall">3.9 <code>compressible::isothermoWall</code></h3>
+<p>Applies a viscous wall with prescribed wall temperature and velocity.</p>
+<pre><code class="language-text">wall
+{
+    type        compressible::isothermoWall;
+    TValue      300;
+    Uwall       (0 0 0);
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>none</td>
+<td>prescribed wall temperature</td>
+</tr>
+<tr>
+<td><code>rampTime</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>0</code></td>
+<td>non-negative temperature ramp time</td>
+</tr>
+<tr>
+<td><code>weakEnforcement</code></td>
+<td>bool</td>
+<td>no</td>
+<td><code>false</code></td>
+<td>enable weak wall enforcement</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialAngleTolDeg</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>5.0</code></td>
+<td>angle tolerance in degrees</td>
+</tr>
+<tr>
+<td><code>weakEnforcementTangentialMinSpeed</code></td>
+<td>scalar</td>
+<td>no</td>
+<td><code>1e-6</code></td>
+<td>minimum speed for weak-enforcement check</td>
+</tr>
+<tr>
+<td><code>Uwall</code></td>
+<td>vector</td>
+<td>no</td>
+<td><code>(0 0 0)</code></td>
+<td>wall velocity</td>
+</tr>
+</tbody>
+</table>
+<h3 id="310-compressibleusliptjump">3.10 <code>compressible::USlipTJump</code></h3>
+<p>Applies a viscous wall with prescribed wall temperature, velocity slip and temperature jump. Both models must be specified.</p>
+<pre><code class="language-text">wall
+{
+    type        compressible::USlipTJump;
+    TValue      300;
+    Uwall       (0 0 0);
+    USlipModel  Maxwell;
+    TJumpModel  Smoluchowski;
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TValue</code></td>
+<td>scalar</td>
+<td>yes</td>
+<td>none</td>
+<td>prescribed wall temperature</td>
+</tr>
+<tr>
+<td><code>Uwall</code></td>
+<td>vector</td>
+<td>no</td>
+<td><code>(0 0 0)</code></td>
+<td>wall velocity</td>
+</tr>
+<tr>
+<td><code>USlipModel</code></td>
+<td>word</td>
+<td>yes</td>
+<td>none</td>
+<td>velocity-slip model type</td>
+</tr>
+<tr>
+<td><code>USlipCoefficients</code></td>
+<td>dictionary</td>
+<td>no</td>
+<td>empty</td>
+<td>coefficients for <code>USlipModel</code></td>
+</tr>
+<tr>
+<td><code>TJumpModel</code></td>
+<td>word</td>
+<td>yes</td>
+<td>none</td>
+<td>temperature-jump model type</td>
+</tr>
+<tr>
+<td><code>TJumpCoefficients</code></td>
+<td>dictionary</td>
+<td>no</td>
+<td>empty</td>
+<td>coefficients for <code>TJumpModel</code></td>
+</tr>
+</tbody>
+</table>
+<p>Currently available temperature-jump model:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Coefficient</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Smoluchowski</code></td>
+<td><code>accommodationCoeff</code></td>
+<td>scalar</td>
+<td><code>1</code></td>
+<td>thermal accommodation coefficient, must satisfy <code>0 &lt; accommodationCoeff &lt;= 2</code></td>
+</tr>
+<tr>
+<td><code>Smoluchowski</code></td>
+<td><code>gamma</code></td>
+<td>scalar</td>
+<td><code>1.4</code></td>
+<td>fallback heat-capacity ratio</td>
+</tr>
+<tr>
+<td><code>Smoluchowski</code></td>
+<td><code>useThermoGamma</code></td>
+<td>bool</td>
+<td><code>true</code></td>
+<td>use gamma from the thermodynamic model when available</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code class="language-text">wall
+{
+    type            compressible::USlipTJump;
+    TValue          300;
+    USlipModel      Maxwell;
+    TJumpModel      Smoluchowski;
+
+    USlipCoefficients
+    {
+        accommodationCoeff  1;
+        thermalCreep        true;
+    }
+
+    TJumpCoefficients
+    {
+        accommodationCoeff  1;
+        gamma               1.4;
+        useThermoGamma      true;
+    }
+}
+</code></pre>
+<h3 id="311-compressiblefixedprofile">3.11 <code>compressible::fixedProfile</code></h3>
+<p>This model evaluates stationary OpenFOAM <code>Function1</code> profiles at physical
+boundary Gauss points. Required <code>direction</code> is normalized; the spatial
+coordinate is <code>dot(direction, point) - origin</code>. <code>fields</code> selects at least one
+of <code>p</code>, <code>T</code>, and <code>U</code>, with a corresponding <code>pProfile</code>, <code>TProfile</code>, or <code>UProfile</code>.
+Unselected primitive values come from the interior trace.</p>
+<pre><code class="language-foam">inlet
+{
+    type        compressible::fixedProfile;
+    direction   (0 1 0);
+    origin      0;
+    fields      (p T U);
+    pProfile    constant 101325;
+    TProfile    constant 300;
+    UProfile    constant (1000 0 0);
+}
+</code></pre>
+<p>The CPU boundary model caches profile samples in patch-face/Gauss-point order.
+The profile prescribes spatial variation; it has no time-dependent inlet law.</p>
+<h3 id="312-coupled-and-experimental-conditions">3.12 Coupled and experimental conditions</h3>
+<p><code>compressible::machInletKnudsenOutletCoupling</code> uses inlet/outlet roles, an
+inlet Mach number and pressure ratio, and outlet pressure derived from a
+prescribed pressure or target Knudsen number. The boundary manager resolves
+the paired patches. Its specialized dictionary is defined in
+<code>src/DGMethod/dgBoundaryFields/dgCompressibleBoundaryFields/derived/dgCompressibleMachInletKnudsenOutletCouplingBoundaryField/</code>.</p>
+<p>The manifest also registers the experimental slip/jump implementation in
+<code>dgCompressibleUSlipTJump_test_BoundaryField</code>. Use the production <code>USlipTJump</code>
+condition unless the experiment specifically needs the test implementation.</p>
+<h2 id="4-general-boundary-conditions">4. General Boundary Conditions</h2>
+<p>DGFoam also includes general boundary fields for non-compressible or auxiliary DG fields. These are not the main physical boundary conditions for <code>DGCompressibleFoam</code>, but they may be useful when developing additional equations or auxiliary fields.</p>
+<table>
+<thead>
+<tr>
+<th>Type</th>
+<th>Required entries</th>
+<th>Optional entries</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>generalFixedValue</code></td>
+<td><code>value</code></td>
+<td>none</td>
+<td>fixed value for scalar, vector, or tensor DG field</td>
+</tr>
+<tr>
+<td><code>generalZeroGradient</code></td>
+<td>none</td>
+<td>none</td>
+<td>copy interior value</td>
+</tr>
+<tr>
+<td><code>generalSymmetry</code></td>
+<td>none</td>
+<td>none</td>
+<td>symmetry behavior</td>
+</tr>
+<tr>
+<td><code>generalInletOutlet</code></td>
+<td><code>inletValue</code></td>
+<td><code>U</code> default <code>U</code></td>
+<td>inlet/outlet switching based on a velocity field</td>
+</tr>
+</tbody>
+</table>
+<p>Example:</p>
+<pre><code class="language-text">somePatch
+{
+    type        generalInletOutlet;
+    inletValue  0;
+    U           U;
+}
+</code></pre>
+<hr />
+<h2 id="5-practical-checklist">5. Practical Checklist</h2>
+<p>When preparing <code>constant/boundaryConditions</code>:</p>
+<ol>
+<li>Add <code>internalField</code> with <code>p</code>, <code>T</code>, and <code>U</code>.</li>
+<li>Add one <code>boundaryField</code> entry for every physical mesh patch.</li>
+<li>Make patch names match <code>constant/polyMesh/boundary</code>.</li>
+<li>Use DGFoam boundary-condition types here, not OpenFOAM field-file patch types.</li>
+<li>Keep OpenFOAM field files in <code>0/</code> using <code>calculated</code> for mesh patches of type <code>patch</code> or <code>wall</code>, and <code>symmetry</code> for mesh patches of type <code>symmetry</code>.</li>
+</ol>
+<h2 id="6-state-interface-and-cpu-execution">6. State interface and CPU execution</h2>
+<p>Boundary models use CPU runtime selection and the
+<code>dgCompressibleBoundaryModelManifest.H</code> model identities. Boundary types and
+slip/jump submodels belong to separate model families.</p>
+<p>The point interface distinguishes the interior conservative state, ghost
+<code>plus</code> state and prescribed physical <code>mid</code> state. LDG projection consumes the
+middle trace on physical boundaries. Convective fluxes use the selected
+boundary approach. Diffusive fluxes consume reconstructed gradients and the
+boundary states required by the selected numerical flux.</p>
+<p>The shared stage calls the application's boundary hook before gradient and
+residual assembly. Additional transported fields are registered with the
+conservative context. Conditions accepting fixed additional data use names
+such as <code>rhosValue</code>; field registration does not prescribe a primitive scalar
+closure. Processor boundaries exchange field traces separately from physical
+boundary models.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../solver-settings/" class="btn btn-neutral float-left" title="Solver Settings"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../thermal-physical-models/" class="btn btn-neutral float-right" title="Thermal Physical Models">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../solver-settings/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../thermal-physical-models/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

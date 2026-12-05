@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/developer-guide/mesh-classes/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Mesh Classes - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Mesh Classes";
+        var mkdocs_page_input_path = "developer-guide/mesh-classes.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/developer-guide/mesh-classes/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Mesh Classes</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#current-storage-and-parallel-geometry">Current storage and parallel geometry</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#1-main-idea">1. Main idea</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-directory-layout">2. Directory layout</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-class-overview">3. Class overview</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-dggeommesh-central-mesh-owner">4. dgGeomMesh: central mesh owner</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#41-important-data-members">4.1 Important data members</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#42-why-reference-data-are-shared">4.2 Why reference data are shared</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#43-construction-sequence">4.3 Construction sequence</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#44-why-faces-are-created-before-cells">4.4 Why faces are created before cells</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#45-cell-type-detection">4.5 Cell-type detection</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#46-boundary-face-handling">4.6 Boundary-face handling</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#47-parallel-processing-support">4.7 Parallel-processing support</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-dggeomcell-physical-dg-cell">5. dgGeomCell: physical DG cell</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#51-important-data-members">5.1 Important data members</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#52-constructor-logic">5.2 Constructor logic</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#53-cellsize_">5.3 cellSize_</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#54-j3d_-cell-volume-jacobian">5.4 J3D_: cell volume Jacobian</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#55-access-to-reference-cell-data">5.5 Access to reference-cell data</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#56-updatefaceinfo">5.6 updateFaceInfo()</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#57-face-position-mapping">5.7 Face position mapping</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-dggeomface-physical-dg-face">6. dgGeomFace: physical DG face</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#61-important-data-members">6.1 Important data members</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#62-owner-side-and-neighbour-side">6.2 Owner side and neighbour side</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#63-face-type">6.3 Face type</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#64-flattened-face-points">6.4 Flattened face points</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#65-findgaussconnectivity">6.5 findGaussConnectivity()</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#66-face-basis-data">6.6 Face basis data</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#67-j2d_-face-jacobian">6.7 J2D_: face Jacobian</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#68-boundary-information">6.8 Boundary information</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-dgrefcell-reference-cell-data">7. dgRefCell: reference-cell data</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#71-what-depends-on-dgrefcell">7.1 What depends on dgRefCell</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#72-generation-functions">7.2 Generation functions</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#73-lazy-mass-matrix">7.3 Lazy mass matrix</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-dgrefface-reference-face-data">8. dgRefFace: reference-face data</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#81-why-face-reference-data-are-separate-from-cell-reference-data">8.1 Why face reference data are separate from cell reference data</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#82-computebasisandderivatives-on-faces">8.2 computeBasisAndDerivatives() on faces</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-enums-cell-type-face-type-face-position">9. Enums: cell type, face type, face position</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#91-dgcelltype">9.1 dgCellType</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#92-dgfacetype">9.2 dgFaceType</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#93-dgfaceposition">9.3 dgFacePosition</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-data-flow-during-solver-setup">10. Data flow during solver setup</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#11-where-to-modify-code-for-common-tasks">11. Where to modify code for common tasks</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#111-add-a-new-cell-type">11.1 Add a new cell type</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#112-change-polynomial-order-handling">11.2 Change polynomial order handling</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#113-change-face-orientation-or-face-gauss-connectivity">11.3 Change face orientation or face Gauss connectivity</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#114-change-boundary-face-treatment">11.4 Change boundary-face treatment</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#115-keep-geometry-basis-and-parallel-frames-consistent">11.5 Keep geometry, basis and parallel frames consistent</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#12-common-bugs-and-where-to-look">12. Common bugs and where to look</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#121-wrong-flux-sign-on-internal-faces">12.1 Wrong flux sign on internal faces</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#122-correct-cell-solution-but-wrong-surface-flux">12.2 Correct cell solution but wrong surface flux</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#123-correct-serial-result-but-wrong-parallel-result">12.3 Correct serial result but wrong parallel result</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#124-wrong-mass-matrix">12.4 Wrong mass matrix</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#125-crash-for-a-new-mesh">12.5 Crash for a new mesh</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#13-practical-debugging-workflow">13. Practical debugging workflow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#14-design-rules-for-future-development">14. Design rules for future development</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#15-source-references">15. Source references</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developer Guide</li>
+      <li class="breadcrumb-item active">Mesh Classes</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/developer-guide/mesh-classes.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="mesh-classes">Mesh Classes</h1>
+<p>This page explains the mesh-related classes used in DGFoam. It is written for developers who want to read, modify, or extend the DGFoam source code.</p>
+<p>The mesh module is located in:</p>
+<pre><code class="language-text">src/mesh
+</code></pre>
+<p>The main purpose of this module is to convert the original OpenFOAM <code>fvMesh</code> data into DG-specific geometric data. In a finite-volume solver, most operators work directly with OpenFOAM cell and face fields. In DGFoam, the solver also needs reference-cell data, reference-face data, Gauss points, basis functions, Jacobians, face orientation, and owner-neighbour connectivity at Gauss points. These data are prepared by the mesh classes.</p>
+<h2 id="current-storage-and-parallel-geometry">Current storage and parallel geometry</h2>
+<p>Reference basis derivatives are shared by cell type/reference-cell data.
+CPU <code>dgBasisField</code> retains inverse-transpose Jacobians at interior Gauss points
+and transforms physical derivatives on demand through <code>volumeGradient()</code>.
+Volume residuals use <code>volumeGradient(dof, gp)</code> rather than retaining a full
+physical-gradient table for every cell and basis function. The physical mass
+diagonal is integrated with the Jacobian at every quadrature point.</p>
+<p>For parallel DG cases, run <code>prepareDGDecomposedMesh</code> after <code>decomposePar</code> on
+the undecomposed case. Its canonical vertex/frame metadata keeps modal bases
+consistent across decompositions and restarts. See
+<a href="../../user-guide/running-cases/">Running Cases</a>.</p>
+<p>Mapping precision helpers are in <code>src/mesh/meshTools/mapping/</code>, including
+<code>dgMappingTolerance.H</code>. Mapping checks should cover physical/reference round
+trips, distorted/scaled cells and singular Jacobians with the active
+<code>Foam::scalar</code> precision. CUDA regression sources are not part of this release.</p>
+<h2 id="1-main-idea">1. Main idea</h2>
+<p>DGFoam does not replace OpenFOAM's mesh. Instead, it wraps <code>fvMesh</code> with additional DG geometry.</p>
+<p>The basic structure is:</p>
+<pre><code class="language-text">fvMesh
+  |
+  |-- dgGeomMesh
+        |
+        |-- dgGeomCell objects
+        |-- dgGeomFace objects
+        |-- shared dgRefCell objects
+        |-- shared dgRefFace object
+        |-- cached dgBasisField objects
+</code></pre>
+<p><code>fvMesh</code> is still the source of the original mesh information, such as:</p>
+<ul>
+<li>cell centres,</li>
+<li>cell volumes,</li>
+<li>face centres,</li>
+<li>face areas,</li>
+<li>face owner list,</li>
+<li>face neighbour list,</li>
+<li>boundary patches,</li>
+<li>processor patches.</li>
+</ul>
+<p>DGFoam adds DG-specific information, such as:</p>
+<ul>
+<li>cell type: hex, prism, tet, pyramid,</li>
+<li>face type: quad or triangle,</li>
+<li>polynomial order,</li>
+<li>Gauss points,</li>
+<li>basis functions,</li>
+<li>basis-function derivatives,</li>
+<li>cell Jacobians,</li>
+<li>face Jacobians,</li>
+<li>owner-side and neighbour-side face Gauss points,</li>
+<li>owner-side and neighbour-side basis data on faces.</li>
+</ul>
+<h2 id="2-directory-layout">2. Directory layout</h2>
+<p>The important mesh source directories are:</p>
+<pre><code class="language-text">src/mesh
+├── dgGeomMesh
+│   ├── dgGeomMesh.H
+│   └── dgGeomMesh.C
+├── dgGeomCell
+│   ├── dgCellType.H
+│   ├── dgGeomCell.H
+│   ├── dgGeomCell.C
+│   ├── dgRefCell.H
+│   └── dgRefCell.C
+├── dgGeomFace
+│   ├── dgFaceType.H
+│   ├── dgFacePosition.H
+│   ├── dgGeomFace.H
+│   ├── dgGeomFace.C
+│   ├── dgRefFace.H
+│   └── dgRefFace.C
+├── meshTools
+│   └── ...
+└── Make
+    ├── files
+    └── options
+</code></pre>
+<p>The recommended reading order is:</p>
+<ol>
+<li><code>dgGeomMesh.H</code> and <code>dgGeomMesh.C</code></li>
+<li><code>dgGeomCell.H</code> and <code>dgGeomCell.C</code></li>
+<li><code>dgGeomFace.H</code> and <code>dgGeomFace.C</code></li>
+<li><code>dgRefCell.H</code> and <code>dgRefCell.C</code></li>
+<li><code>dgRefFace.H</code> and <code>dgRefFace.C</code></li>
+<li><code>dgCellType.H</code>, <code>dgFaceType.H</code>, and <code>dgFacePosition.H</code></li>
+<li>helper functions in <code>meshTools</code></li>
+</ol>
+<p><code>dgGeomMesh</code> should be read first because it shows the construction order of all mesh objects.</p>
+<h2 id="3-class-overview">3. Class overview</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dgGeomMesh</code></td>
+<td>Central DG mesh container. Owns all DG cells, faces, reference-cell objects, reference-face object, and cached basis fields.</td>
+</tr>
+<tr>
+<td><code>dgGeomCell</code></td>
+<td>DG geometric representation of one physical cell. Stores cell topology, cell type, points, face labels, neighbour labels, cell size, and volume Gauss Jacobians.</td>
+</tr>
+<tr>
+<td><code>dgGeomFace</code></td>
+<td>DG geometric representation of one physical face. Stores face type, owner/neighbour information, face position, Gauss-point connectivity, face Jacobians, and face basis data.</td>
+</tr>
+<tr>
+<td><code>dgRefCell</code></td>
+<td>Reference-cell data for a given cell type and polynomial order. Stores reference Gauss points, weights, basis values, basis derivatives, and mass matrix data.</td>
+</tr>
+<tr>
+<td><code>dgRefFace</code></td>
+<td>Reference-face data for the face quadrature. Stores 2D reference Gauss points, weights, and helper functions to compute face-side basis data.</td>
+</tr>
+<tr>
+<td><code>dgCellType</code></td>
+<td>Enum-like description of supported cell topologies: tet, hex, prism, pyramid, etc.</td>
+</tr>
+<tr>
+<td><code>dgFaceType</code></td>
+<td>Enum-like description of supported face topologies: triangle or quadrilateral.</td>
+</tr>
+<tr>
+<td><code>dgFacePosition</code></td>
+<td>Enum-like description of where a face is located in the reference cell.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-dggeommesh-central-mesh-owner">4. <code>dgGeomMesh</code>: central mesh owner</h2>
+<p>Source files:</p>
+<pre><code class="language-text">src/mesh/dgGeomMesh/dgGeomMesh.H
+src/mesh/dgGeomMesh/dgGeomMesh.C
+</code></pre>
+<p><code>dgGeomMesh</code> is the top-level DG geometry container. It receives an existing OpenFOAM <code>fvMesh</code> and builds all DG-specific geometry objects from it.</p>
+<p>In the header, the class is described as a wrapper around <code>fvMesh</code>. Its responsibilities are to create and store <code>dgGeomFace</code> and <code>dgGeomCell</code>, manage shared <code>dgRefFace</code> and <code>dgRefCell</code> data, and provide connectivity required for DG volume and surface integration.</p>
+<h3 id="41-important-data-members">4.1 Important data members</h3>
+<p>Conceptually, the most important members are:</p>
+<pre><code class="language-cpp">const fvMesh&amp; mesh_;
+label pOrder_;
+
+std::shared_ptr&lt;dgRefFace&gt; refFace_;
+
+std::shared_ptr&lt;dgRefCell&gt; refCellTet_;
+std::shared_ptr&lt;dgRefCell&gt; refCellHex_;
+std::shared_ptr&lt;dgRefCell&gt; refCellPrism_;
+std::shared_ptr&lt;dgRefCell&gt; refCellPyramid_;
+
+List&lt;dgGeomFace*&gt; faces_;
+List&lt;dgGeomCell*&gt; cells_;
+List&lt;dgBasisField*&gt; basisFields_;
+
+labelList boundaryFaces_;
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>mesh_</code> is a reference to the original OpenFOAM mesh.</li>
+<li><code>pOrder_</code> is the DG polynomial order.</li>
+<li><code>refFace_</code> is shared by all faces.</li>
+<li><code>refCellTet_</code>, <code>refCellHex_</code>, <code>refCellPrism_</code>, and <code>refCellPyramid_</code> are shared by cells of the same topology.</li>
+<li><code>faces_</code> stores all DG face objects.</li>
+<li><code>cells_</code> stores all DG cell objects.</li>
+<li><code>basisFields_</code> stores precomputed cell basis and gradient-basis data.</li>
+<li><code>boundaryFaces_</code> stores global face IDs of boundary faces.</li>
+</ul>
+<h3 id="42-why-reference-data-are-shared">4.2 Why reference data are shared</h3>
+<p>Reference data depend only on:</p>
+<ul>
+<li>polynomial order,</li>
+<li>cell type or face type,</li>
+<li>reference element definition.</li>
+</ul>
+<p>They do not depend on the physical cell position. Therefore, it is wasteful to compute and store the same reference data inside every cell.</p>
+<p>For example, all hexahedral cells with the same <code>pOrder</code> can share one <code>dgRefCell</code> object for hex reference data.</p>
+<p>This design reduces memory usage and avoids inconsistent reference data between cells.</p>
+<h3 id="43-construction-sequence">4.3 Construction sequence</h3>
+<p>The constructor of <code>dgGeomMesh</code> performs the most important setup. The logical sequence is:</p>
+<pre><code class="language-text">1. Read pOrder from system/dgSchemes.
+2. Create one shared dgRefFace.
+3. Allocate all dgGeomFace objects.
+4. Loop over all mesh cells.
+5. Detect cell type from the number of cell points.
+6. Create or reuse the matching dgRefCell.
+7. Create the dgGeomCell.
+8. Let the cell update face owner/neighbour information.
+9. After all cells are created, compute face Gauss connectivity.
+10. Compute basis and derivatives on faces.
+11. Compute Lame parameters on faces.
+12. Collect boundary faces.
+13. Assign processor-patch face connectivity in parallel runs.
+14. Optionally cache dgBasisField for each cell.
+</code></pre>
+<p>A simplified version is:</p>
+<pre><code class="language-cpp">pOrder_ = readPOrder(mesh);
+refFace_ = std::make_shared&lt;dgRefFace&gt;(pOrder_);
+
+forAll(mesh faces)
+{
+    faces_[faceI] = new dgGeomFace(faceI, mesh_, refFace_);
+}
+
+forAll(mesh cells)
+{
+    refCell = selectRefCellFromNumberOfPoints(cellI);
+    cells_[cellI] = new dgGeomCell(cellI, mesh_, refCell);
+    cells_[cellI]-&gt;updateFaceInfo(faces_);
+}
+
+forAll(faces_)
+{
+    faces_[faceI]-&gt;findGaussConnectivity();
+    faces_[faceI]-&gt;computeBasisAndDerivatives();
+    faces_[faceI]-&gt;computeLameParameters();
+}
+</code></pre>
+<h3 id="44-why-faces-are-created-before-cells">4.4 Why faces are created before cells</h3>
+<p>Faces are created before cells because each cell later updates the face information.</p>
+<p>The important call is:</p>
+<pre><code class="language-cpp">cells_[cellI]-&gt;updateFaceInfo(faces_);
+</code></pre>
+<p>This means each cell checks its own local faces and writes owner/neighbour-side information into the existing global <code>dgGeomFace</code> objects.</p>
+<p>This is important because a physical internal face must be represented by one shared <code>dgGeomFace</code>, not by two duplicated face objects. The owner cell and neighbour cell both refer to the same global face ID from <code>fvMesh</code>.</p>
+<h3 id="45-cell-type-detection">4.5 Cell-type detection</h3>
+<p>At the moment, cell type is detected from the number of cell points:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Number of points</th>
+<th>Cell type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td>tetrahedron</td>
+</tr>
+<tr>
+<td style="text-align: right;">5</td>
+<td>pyramid</td>
+</tr>
+<tr>
+<td style="text-align: right;">6</td>
+<td>prism</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td>hexahedron</td>
+</tr>
+</tbody>
+</table>
+<p>This is simple and works for the standard OpenFOAM cell shapes used by DGFoam. If support for general polyhedra is added later, this part must be redesigned.</p>
+<h3 id="46-boundary-face-handling">4.6 Boundary-face handling</h3>
+<p><code>dgGeomMesh::getBoundaryFaces()</code> loops through the OpenFOAM boundary patches and stores the global face IDs of boundary faces.</p>
+<p>Important points:</p>
+<ul>
+<li><code>emptyPolyPatch</code> is skipped.</li>
+<li>Each patch provides <code>start()</code> and <code>size()</code>.</li>
+<li>Global face ID is computed as <code>start + localFaceID</code>.</li>
+</ul>
+<p>This is useful for boundary-condition classes because they need a list of boundary faces and their patch IDs.</p>
+<h3 id="47-parallel-processing-support">4.7 Parallel-processing support</h3>
+<p><code>assignFaceConnectivityToProcPatches()</code> handles processor-patch faces when running in parallel.</p>
+<p>For normal internal faces, both owner and neighbour cells are available in the same local mesh. For processor faces, the neighbour cell belongs to another processor. Therefore, face Gauss-point connectivity cannot be treated in exactly the same way as a normal internal face.</p>
+<p>Developer note: when changing face Gauss-point storage or face connectivity, check both normal internal faces and processor-patch faces. A change that works in serial can still fail in parallel if processor-patch data are not updated consistently.</p>
+<h2 id="5-dggeomcell-physical-dg-cell">5. <code>dgGeomCell</code>: physical DG cell</h2>
+<p>Source files:</p>
+<pre><code class="language-text">src/mesh/dgGeomCell/dgGeomCell.H
+src/mesh/dgGeomCell/dgGeomCell.C
+</code></pre>
+<p><code>dgGeomCell</code> represents one physical mesh cell in the DG method. It stores the cell topology and geometry needed for volume integration and for linking the cell to its faces.</p>
+<p>The header describes the class as a geometric representation of a single DG cell. It stores topological and geometric information for DG discretization, including connectivity, vertex coordinates, and access to reference-cell data.</p>
+<h3 id="51-important-data-members">5.1 Important data members</h3>
+<p>Conceptually, the important members are:</p>
+<pre><code class="language-cpp">label cellID_;
+const fvMesh&amp; mesh_;
+dgCellType type_;
+
+std::shared_ptr&lt;dgRefCell&gt; refCell_;
+std::shared_ptr&lt;dgRefFace&gt; refFace_;
+
+labelList faceLabels_;
+labelList neighborCellLabels_;
+
+pointField cellPoints_;
+List&lt;label&gt; cellPointLabels_;
+
+scalar cellSize_;
+List&lt;scalar&gt; J3D_;
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>cellID_</code> is the cell index in <code>fvMesh</code>.</li>
+<li><code>mesh_</code> is the original OpenFOAM mesh.</li>
+<li><code>type_</code> is the DG cell type.</li>
+<li><code>refCell_</code> points to shared reference data for this cell type.</li>
+<li><code>faceLabels_</code> stores global face IDs of this cell.</li>
+<li><code>neighborCellLabels_</code> stores neighbour cell IDs for each local face.</li>
+<li><code>cellPoints_</code> stores physical vertex coordinates.</li>
+<li><code>cellSize_</code> is a characteristic length scale.</li>
+<li><code>J3D_</code> stores volume Jacobian values at internal Gauss points.</li>
+</ul>
+<h3 id="52-constructor-logic">5.2 Constructor logic</h3>
+<p>The constructor does the following:</p>
+<pre><code class="language-text">1. Read the OpenFOAM cell shape.
+2. Extract cell points in the standard OpenFOAM order.
+3. Detect cell type from number of points.
+4. Get global face labels from OpenFOAM cell shape.
+5. Compute characteristic cell size.
+6. Compute volume Jacobian determinant at each cell Gauss point.
+</code></pre>
+<p>A simplified version is:</p>
+<pre><code class="language-cpp">const cellShape&amp; shape = mesh_.cellShapes()[cellID_];
+cellPoints_ = shape.points(mesh_.points());
+
+const label nPoints = cellPoints_.size();
+
+if (nPoints == 4)      type_ = dgCellType::TET;
+else if (nPoints == 8) type_ = dgCellType::HEX;
+else if (nPoints == 6) type_ = dgCellType::PRISM;
+else if (nPoints == 5) type_ = dgCellType::PYRAMID;
+else FatalError;
+
+faceLabels_ = shape.meshFaces(mesh_.faces(), mesh_.cells()[cellID_]);
+</code></pre>
+<h3 id="53-cellsize_">5.3 <code>cellSize_</code></h3>
+<p>The current code computes an inradius-like cell size:</p>
+<pre><code class="language-text">h = 3 V / sum(|Sf|)
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>V</code> is cell volume,</li>
+<li><code>|Sf|</code> is the area of each face.</li>
+</ul>
+<p>This is used as a local cell length scale. It can be useful for CFL calculation, stabilization, or penalty terms.</p>
+<p>Developer note: if you later add anisotropic stabilization or high-order curved cells, this scalar <code>cellSize_</code> may not be enough. You may need directional length scales per face or per reference direction.</p>
+<h3 id="54-j3d_-cell-volume-jacobian">5.4 <code>J3D_</code>: cell volume Jacobian</h3>
+<p><code>J3D_</code> stores the determinant of the mapping Jacobian at cell Gauss points.</p>
+<p>The code calls:</p>
+<pre><code class="language-cpp">Foam::geometricJacobian::calcJacobianDetAtInteriorGaussPt
+(
+    type_,
+    gaussPts[gp],
+    cellPoints_
+)
+</code></pre>
+<p>and stores the magnitude in <code>J3D_[gp]</code>.</p>
+<p>This value is later used in volume integration, for example in the cell mass matrix:</p>
+<pre><code class="language-cpp">M(i, j) += basis[gp][i] * basis[gp][j] * weight[gp] * J3D_[gp];
+</code></pre>
+<h3 id="55-access-to-reference-cell-data">5.5 Access to reference-cell data</h3>
+<p><code>dgGeomCell</code> does not own basis functions directly. It accesses them through <code>refCell_</code>.</p>
+<p>Important accessors include:</p>
+<pre><code class="language-cpp">gaussPoints()
+weights()
+basis()
+dBasis_dEta1()
+dBasis_dEta2()
+dBasis_dEta3()
+nDof()
+nGauss()
+</code></pre>
+<p>This means volume operators can ask a physical cell for basis data without caring whether the data are stored directly in the cell or shared through <code>dgRefCell</code>.</p>
+<h3 id="56-updatefaceinfo">5.6 <code>updateFaceInfo()</code></h3>
+<p><code>updateFaceInfo()</code> is one of the most important functions in the mesh module.</p>
+<p>Its job is to connect this cell to its faces and to write owner/neighbour information into the global <code>dgGeomFace</code> objects.</p>
+<p>The function does the following:</p>
+<pre><code class="language-text">1. Resize the local neighbour-cell list.
+2. Loop over local faces of the cell.
+3. Convert local face ID to a reference face position.
+4. Get the global dgGeomFace pointer from faces_[faceI].
+5. Check whether this cell is the OpenFOAM owner of the face.
+6. If owner: set owner ID, owner position, owner cell type.
+7. If boundary face: set neighbour ID to -1 and neighbour position to NONE.
+8. If internal owner face: store OpenFOAM neighbour cell ID.
+9. If this cell is neighbour: set neighbour ID, neighbour position, neighbour cell type.
+</code></pre>
+<p>This function is where the relation between OpenFOAM face ownership and DG reference-face orientation is established.</p>
+<h3 id="57-face-position-mapping">5.7 Face position mapping</h3>
+<p>A local face ID alone is not enough for DG basis evaluation. DGFoam also needs to know where this face is located in the reference element.</p>
+<p>For example, a hex face may correspond to:</p>
+<pre><code class="language-text">ETA1_MIN, ETA1_MAX, ETA2_MIN, ETA2_MAX, ETA3_MIN, ETA3_MAX
+</code></pre>
+<p>The current code uses conversion functions such as:</p>
+<pre><code class="language-cpp">convertIdToPositionOnHex(localID)
+convertIdToPositionOnPrism(localID)
+convertIdToPositionOnTet(localID)
+convertIdToPositionOnPyramid(localID)
+</code></pre>
+<p>and then maps them into <code>dgFacePosition</code>.</p>
+<p>Developer note: if the basis on a face looks correct for the owner cell but wrong for the neighbour cell, this face-position mapping is one of the first places to check.</p>
+<h2 id="6-dggeomface-physical-dg-face">6. <code>dgGeomFace</code>: physical DG face</h2>
+<p>Source files:</p>
+<pre><code class="language-text">src/mesh/dgGeomFace/dgGeomFace.H
+src/mesh/dgGeomFace/dgGeomFace.C
+</code></pre>
+<p><code>dgGeomFace</code> represents one physical mesh face. It is used for DG surface integrals and numerical flux calculation.</p>
+<p>The class stores both geometric and topological data:</p>
+<ul>
+<li>face area,</li>
+<li>face normal,</li>
+<li>face centre,</li>
+<li>face type,</li>
+<li>owner cell ID,</li>
+<li>neighbour cell ID,</li>
+<li>owner-side face position,</li>
+<li>neighbour-side face position,</li>
+<li>owner-side reference Gauss points,</li>
+<li>neighbour-side reference Gauss points,</li>
+<li>face physical Gauss points,</li>
+<li>face Jacobian values,</li>
+<li>basis data on both sides.</li>
+</ul>
+<h3 id="61-important-data-members">6.1 Important data members</h3>
+<p>Conceptually, the important members are:</p>
+<pre><code class="language-cpp">label faceID_;
+dgFaceType type_;
+const fvMesh&amp; mesh_;
+std::shared_ptr&lt;dgRefFace&gt; refFace_;
+
+label nGauss_;
+List&lt;vector&gt; globalPoints_;
+
+label ownerId_;
+label neighborId_;
+
+dgFacePosition ownerPos_;
+dgFacePosition neighborPos_;
+
+dgCellType ownerCellType_;
+dgCellType neighborCellType_;
+
+List&lt;vector2D&gt; flattenedPoints_;
+List&lt;vector&gt; physGaussPoints_;
+List&lt;vector&gt; gaussPointsOwner_;
+List&lt;vector&gt; gaussPointsNeighbor_;
+
+basisData ownerBasisData_;
+basisData neighborBasisData_;
+
+List&lt;scalar&gt; J2D_;
+
+label patchID_;
+bool isBoundary_;
+bool isProcessorPatch_;
+</code></pre>
+<h3 id="62-owner-side-and-neighbour-side">6.2 Owner side and neighbour side</h3>
+<p>For an internal face, DG needs data from both sides:</p>
+<pre><code class="language-text">owner cell side      face      neighbour cell side
+      U^-        ----------          U^+
+</code></pre>
+<p>DGFoam stores:</p>
+<ul>
+<li><code>ownerId_</code>,</li>
+<li><code>neighborId_</code>,</li>
+<li><code>ownerPos_</code>,</li>
+<li><code>neighborPos_</code>,</li>
+<li><code>ownerCellType_</code>,</li>
+<li><code>neighborCellType_</code>,</li>
+<li><code>gaussPointsOwner_</code>,</li>
+<li><code>gaussPointsNeighbor_</code>,</li>
+<li><code>ownerBasisData_</code>,</li>
+<li><code>neighborBasisData_</code>.</li>
+</ul>
+<p>For boundary faces, <code>neighborId_</code> is normally <code>-1</code>, and the neighbour-side physical state is produced by a boundary-condition class instead of an actual neighbour cell.</p>
+<h3 id="63-face-type">6.3 Face type</h3>
+<p>The physical face can be:</p>
+<ul>
+<li>triangular,</li>
+<li>quadrilateral.</li>
+</ul>
+<p>This is represented by <code>dgFaceType</code>.</p>
+<p>The face type affects:</p>
+<ul>
+<li>the reference face quadrature,</li>
+<li>how the physical face is flattened to 2D,</li>
+<li>how face Gauss points are mapped,</li>
+<li>how the face Jacobian is computed.</li>
+</ul>
+<h3 id="64-flattened-face-points">6.4 Flattened face points</h3>
+<p><code>flattenedPoints_</code> stores 2D coordinates of the face vertices after flattening the physical 3D face into a local 2D plane.</p>
+<p>This is useful because face quadrature is naturally defined on a 2D reference face, while the physical mesh face exists in 3D.</p>
+<p>The function:</p>
+<pre><code class="language-cpp">flattenFace(...)
+</code></pre>
+<p>converts physical 3D face points into local 2D face coordinates.</p>
+<p>The function:</p>
+<pre><code class="language-cpp">processFlatAndSortedPoints()
+</code></pre>
+<p>prepares the ordered flattened points used later for Gauss-point mapping and basis evaluation.</p>
+<p>Developer note: if face Gauss points appear mirrored, rotated, or inconsistent between owner and neighbour cells, check the flattening and point-ordering logic.</p>
+<h3 id="65-findgaussconnectivity">6.5 <code>findGaussConnectivity()</code></h3>
+<p>This function is called after all cells have updated face information.</p>
+<p>Its role is to connect face Gauss points between:</p>
+<ul>
+<li>physical face coordinates,</li>
+<li>owner-cell reference coordinates,</li>
+<li>neighbour-cell reference coordinates.</li>
+</ul>
+<p>This is why the constructor of <code>dgGeomMesh</code> calls it after <code>updateFaceInfo()</code> for all cells.</p>
+<p>Correct order is important:</p>
+<pre><code class="language-text">create faces
+create cells
+update face owner/neighbour information
+find face Gauss connectivity
+compute face basis data
+</code></pre>
+<p>If <code>computeBasisAndDerivatives()</code> is called before <code>findGaussConnectivity()</code>, the face basis data may be computed at invalid or incomplete Gauss-point locations.</p>
+<h3 id="66-face-basis-data">6.6 Face basis data</h3>
+<p><code>dgGeomFace</code> stores two <code>basisData</code> objects:</p>
+<pre><code class="language-cpp">ownerBasisData_
+neighborBasisData_
+</code></pre>
+<p>These contain basis values and derivatives evaluated at face Gauss points, but from the reference coordinates of each adjacent cell.</p>
+<p>This is necessary because the same physical face can have different reference coordinates in the owner and neighbour cells.</p>
+<p>For example:</p>
+<pre><code class="language-text">owner reference face:     eta3 = +1
+neighbour reference face: eta1 = -1
+</code></pre>
+<p>The physical face is the same, but the reference location inside each cell is different.</p>
+<h3 id="67-j2d_-face-jacobian">6.7 <code>J2D_</code>: face Jacobian</h3>
+<p><code>J2D_</code> stores the surface Jacobian at face Gauss points.</p>
+<p>It is used in surface integration:</p>
+<pre><code class="language-text">integral_over_face flux * basis dS
+</code></pre>
+<p>At quadrature level, this becomes approximately:</p>
+<pre><code class="language-text">sum_over_gp flux_gp * basis_gp * weight_gp * J2D_gp
+</code></pre>
+<p>Developer note: if surface flux magnitude is wrong but the volume terms look correct, check <code>J2D_</code>, face normal direction, and face Gauss-point mapping.</p>
+<h3 id="68-boundary-information">6.8 Boundary information</h3>
+<p><code>dgGeomFace</code> stores:</p>
+<pre><code class="language-cpp">patchID_
+isBoundary_
+isProcessorPatch_
+</code></pre>
+<p>These are needed because boundary conditions and processor communication need to treat different face types differently.</p>
+<p>Typical cases:</p>
+<table>
+<thead>
+<tr>
+<th>Face kind</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>internal face</td>
+<td>owner and neighbour cells are local real cells</td>
+</tr>
+<tr>
+<td>physical boundary face</td>
+<td>owner cell is real, neighbour state comes from boundary condition</td>
+</tr>
+<tr>
+<td>processor face</td>
+<td>owner cell is local, neighbour cell is on another processor</td>
+</tr>
+<tr>
+<td>empty patch</td>
+<td>normally ignored for 2D-style OpenFOAM cases</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-dgrefcell-reference-cell-data">7. <code>dgRefCell</code>: reference-cell data</h2>
+<p>Source files:</p>
+<pre><code class="language-text">src/mesh/dgGeomCell/dgRefCell.H
+src/mesh/dgGeomCell/dgRefCell.C
+</code></pre>
+<p><code>dgRefCell</code> stores reference-space data for one cell topology and one polynomial order.</p>
+<p>It stores:</p>
+<pre><code class="language-cpp">label pOrder_;
+dgCellType type_;
+label nGauss_;
+label nDof_;
+
+List&lt;vector&gt; gaussP_;
+List&lt;scalar&gt; wGauss_;
+
+List&lt;List&lt;scalar&gt;&gt; basis_;
+List&lt;List&lt;scalar&gt;&gt; dBasis_dEta1_;
+List&lt;List&lt;scalar&gt;&gt; dBasis_dEta2_;
+List&lt;List&lt;scalar&gt;&gt; dBasis_dEta3_;
+
+mutable SquareMatrix&lt;scalar&gt; massMatrix_;
+mutable bool massMatrixBuilt_;
+List&lt;scalar&gt; massMatrixDiag_;
+</code></pre>
+<h3 id="71-what-depends-on-dgrefcell">7.1 What depends on <code>dgRefCell</code></h3>
+<p>Volume integration depends on <code>dgRefCell</code> because volume terms need:</p>
+<ul>
+<li>cell Gauss points,</li>
+<li>cell Gauss weights,</li>
+<li>basis values at Gauss points,</li>
+<li>basis derivatives at Gauss points,</li>
+<li>mass matrix or mass matrix diagonal.</li>
+</ul>
+<p>Physical geometry such as volume Jacobian is not stored in <code>dgRefCell</code>. It is stored in <code>dgGeomCell</code> because it depends on the actual physical cell.</p>
+<h3 id="72-generation-functions">7.2 Generation functions</h3>
+<p>Important functions:</p>
+<pre><code class="language-cpp">generateCellGaussPointsAndWeights();
+computeBasisAndDerivatives();
+constructMassMatrixDiagonal();
+constructMassMatrix() const;
+</code></pre>
+<p>The intended workflow is:</p>
+<pre><code class="language-text">1. Construct dgRefCell with pOrder and cell type.
+2. Generate reference Gauss points and weights.
+3. Evaluate basis functions and derivatives at those Gauss points.
+4. Build mass matrix data when needed.
+</code></pre>
+<h3 id="73-lazy-mass-matrix">7.3 Lazy mass matrix</h3>
+<p>The full mass matrix is marked as mutable and has a flag:</p>
+<pre><code class="language-cpp">mutable SquareMatrix&lt;scalar&gt; massMatrix_;
+mutable bool massMatrixBuilt_;
+</code></pre>
+<p>This means the mass matrix can be built on first request, even inside a <code>const</code> accessor.</p>
+<p>This is a useful optimization because not every solver path needs the full matrix. Some operations only need the diagonal.</p>
+<p>Developer note: shared reference data are built lazily. Keep their lifetime tied to the DG mesh, and avoid rebuilding identical basis/quadrature tables inside cell loops.</p>
+<h2 id="8-dgrefface-reference-face-data">8. <code>dgRefFace</code>: reference-face data</h2>
+<p>Source files:</p>
+<pre><code class="language-text">src/mesh/dgGeomFace/dgRefFace.H
+src/mesh/dgGeomFace/dgRefFace.C
+</code></pre>
+<p><code>dgRefFace</code> stores reference-face quadrature data and provides helper functions to compute basis data on faces.</p>
+<p>Important members include:</p>
+<pre><code class="language-cpp">label pOrder_;
+label nGauss_;
+List&lt;scalar&gt; wGauss_;
+List&lt;vector2D&gt; gaussP_2D_;
+</code></pre>
+<p>Important functions include:</p>
+<pre><code class="language-cpp">generateFaceGaussPointsAndWeights();
+computeBasisAndDerivatives(...);
+calcDuffyJacobian(...);
+</code></pre>
+<h3 id="81-why-face-reference-data-are-separate-from-cell-reference-data">8.1 Why face reference data are separate from cell reference data</h3>
+<p>Cell quadrature and face quadrature are different:</p>
+<ul>
+<li>cell quadrature is 3D,</li>
+<li>face quadrature is 2D.</li>
+</ul>
+<p>Even when a face belongs to a 3D cell, the surface integral is performed on a 2D surface.</p>
+<p>Therefore, DGFoam keeps reference-face data in <code>dgRefFace</code> and reference-cell data in <code>dgRefCell</code>.</p>
+<h3 id="82-computebasisandderivatives-on-faces">8.2 <code>computeBasisAndDerivatives()</code> on faces</h3>
+<p>The face version of <code>computeBasisAndDerivatives()</code> receives:</p>
+<pre><code class="language-cpp">const List&lt;vector&gt;&amp; etaPt
+const dgCellType cellType
+</code></pre>
+<p>Here, <code>etaPt</code> is not a generic 2D point. It is the list of face Gauss points expressed in the reference coordinates of a 3D cell.</p>
+<p>This is why <code>dgGeomFace</code> must first determine <code>gaussPointsOwner_</code> and <code>gaussPointsNeighbor_</code>. Only after that can it ask <code>dgRefFace</code> to compute basis values for the owner and neighbour side.</p>
+<h2 id="9-enums-cell-type-face-type-face-position">9. Enums: cell type, face type, face position</h2>
+<h3 id="91-dgcelltype">9.1 <code>dgCellType</code></h3>
+<p><code>dgCellType</code> tells the code what reference element should be used.</p>
+<p>Typical values are:</p>
+<pre><code class="language-text">HEX
+PRISM
+TET
+PYRAMID
+NONE
+</code></pre>
+<p>It controls:</p>
+<ul>
+<li>reference-cell quadrature,</li>
+<li>basis-function formula,</li>
+<li>Jacobian calculation,</li>
+<li>local face-position mapping.</li>
+</ul>
+<h3 id="92-dgfacetype">9.2 <code>dgFaceType</code></h3>
+<p><code>dgFaceType</code> tells the code whether the physical face is triangular or quadrilateral.</p>
+<p>Typical values are:</p>
+<pre><code class="language-text">TRI
+QUAD
+NONE
+</code></pre>
+<p>It controls:</p>
+<ul>
+<li>reference-face quadrature,</li>
+<li>flattened face handling,</li>
+<li>face Gauss-point mapping.</li>
+</ul>
+<h3 id="93-dgfaceposition">9.3 <code>dgFacePosition</code></h3>
+<p><code>dgFacePosition</code> tells the code which side of the reference cell a face belongs to.</p>
+<p>For example, a face may correspond to:</p>
+<pre><code class="language-text">eta1 = -1
+eta1 = +1
+eta2 = -1
+eta2 = +1
+eta3 = -1
+eta3 = +1
+</code></pre>
+<p>For prism, tet, and pyramid cells, the exact positions are more complex because the reference domains are not simple cubes. Therefore, DGFoam uses explicit mapping functions for each cell type.</p>
+<p>Developer note: <code>dgFacePosition</code> is a sensitive part of the code. If it is wrong, numerical fluxes may use basis values from the wrong reference side.</p>
+<h2 id="10-data-flow-during-solver-setup">10. Data flow during solver setup</h2>
+<p>A typical solver creates <code>dgGeomMesh</code> after reading or creating the OpenFOAM mesh.</p>
+<p>The setup flow is:</p>
+<pre><code class="language-text">createTime
+createMesh
+createFields
+create dgGeomMesh
+create DG fields
+run time loop
+</code></pre>
+<p>Inside <code>dgGeomMesh</code>, the mesh data are prepared once. Then other modules, such as DG fields, flux classes, and weak-form operators, reuse this prepared data.</p>
+<p>The important dependency direction is:</p>
+<pre><code class="language-text">DG operators / fields
+        |
+        v
+dgGeomMesh
+        |
+        +-- dgGeomCell
+        |       +-- dgRefCell
+        |
+        +-- dgGeomFace
+                +-- dgRefFace
+</code></pre>
+<p>The mesh module should not depend on solver equations such as Euler, Navier-Stokes, or energy equations. It should only prepare geometry and basis-related data.</p>
+<h2 id="11-where-to-modify-code-for-common-tasks">11. Where to modify code for common tasks</h2>
+<h3 id="111-add-a-new-cell-type">11.1 Add a new cell type</h3>
+<p>Files to inspect:</p>
+<pre><code class="language-text">src/mesh/dgGeomCell/dgCellType.H
+src/mesh/dgGeomCell/dgRefCell.C
+src/mesh/dgGeomCell/dgGeomCell.C
+src/mesh/dgGeomMesh/dgGeomMesh.C
+src/math/basisFunctions
+src/math/Jacobian
+</code></pre>
+<p>You need to add or update:</p>
+<pre><code class="language-text">1. New enum value in dgCellType.
+2. Cell-type detection in dgGeomMesh and dgGeomCell.
+3. Reference Gauss rule in dgRefCell.
+4. Basis functions and derivatives.
+5. Physical Jacobian calculation.
+6. Face-position mapping.
+7. Face basis evaluation for this cell type.
+</code></pre>
+<p>Do not only add the enum. The code must know how to integrate over the new reference cell and how to map each face.</p>
+<h3 id="112-change-polynomial-order-handling">11.2 Change polynomial order handling</h3>
+<p>Files to inspect:</p>
+<pre><code class="language-text">src/mesh/dgGeomMesh/dgGeomMesh.C
+src/mesh/dgGeomCell/dgRefCell.C
+src/mesh/dgGeomFace/dgRefFace.C
+src/math/basisFunctions
+</code></pre>
+<p>Main points:</p>
+<ul>
+<li><code>pOrder</code> is read from <code>system/dgSchemes</code>.</li>
+<li><code>dgRefCell</code> uses <code>pOrder</code> to determine <code>nDof</code>, Gauss points, and basis data.</li>
+<li><code>dgRefFace</code> uses <code>pOrder</code> to determine face Gauss rules.</li>
+<li>If <code>nDof</code> changes, field storage and restart files must also be consistent.</li>
+</ul>
+<h3 id="113-change-face-orientation-or-face-gauss-connectivity">11.3 Change face orientation or face Gauss connectivity</h3>
+<p>Files to inspect:</p>
+<pre><code class="language-text">src/mesh/dgGeomFace/dgGeomFace.C
+src/mesh/dgGeomFace/dgFacePosition.H
+src/mesh/meshTools
+src/mesh/dgGeomCell/dgGeomCell.C
+</code></pre>
+<p>Check these items carefully:</p>
+<pre><code class="language-text">1. local face ID from OpenFOAM cell shape,
+2. conversion from local face ID to dgFacePosition,
+3. owner-side reference Gauss points,
+4. neighbour-side reference Gauss points,
+5. physical face Gauss points,
+6. J2D values,
+7. face normal direction.
+</code></pre>
+<p>Useful debug output:</p>
+<pre><code class="language-cpp">face.printDebugInfo();
+cell.printDebugInfo();
+</code></pre>
+<h3 id="114-change-boundary-face-treatment">11.4 Change boundary-face treatment</h3>
+<p>Files to inspect:</p>
+<pre><code class="language-text">src/mesh/dgGeomMesh/dgGeomMesh.C
+src/mesh/dgGeomFace/dgGeomFace.H
+src/DGMethod/dgBoundaryFields
+</code></pre>
+<p>Mesh-level boundary data only identify boundary faces and patches. The actual boundary value should be handled in boundary-field classes, not inside the mesh class.</p>
+<p>Keep this separation:</p>
+<pre><code class="language-text">mesh classes: identify boundary topology and geometry
+boundary classes: compute boundary states or boundary flux data
+</code></pre>
+<h3 id="115-keep-geometry-basis-and-parallel-frames-consistent">11.5 Keep geometry, basis and parallel frames consistent</h3>
+<p>Changing orientation or quadrature affects basis interpolation, owner/neighbour
+surface addressing, physical mass diagonals and mapping inverses together.
+Recheck canonical frames after decomposition and restart. In particular, the
+prism extrusion coordinate is <code>eta2</code>; the triangle collapses in <code>eta1, eta3</code>.
+See <a href="../../theory/basis-functions/#5-prism-basis">Basis Functions</a>.</p>
+<p>The CPU release has no device mesh bridge. Numerical geometry changes should
+be verified through the CPU interpolation/integration paths and MPI traces.</p>
+<hr />
+<h2 id="12-common-bugs-and-where-to-look">12. Common bugs and where to look</h2>
+<h3 id="121-wrong-flux-sign-on-internal-faces">12.1 Wrong flux sign on internal faces</h3>
+<p>Check:</p>
+<pre><code class="language-text">- face normal direction,
+- owner/neighbour IDs,
+- owner/neighbour face positions,
+- mapping between owner and neighbour Gauss points.
+</code></pre>
+<p>Start from:</p>
+<pre><code class="language-text">dgGeomCell::updateFaceInfo()
+dgGeomFace::findGaussConnectivity()
+</code></pre>
+<h3 id="122-correct-cell-solution-but-wrong-surface-flux">12.2 Correct cell solution but wrong surface flux</h3>
+<p>Check:</p>
+<pre><code class="language-text">- J2D_,
+- face Gauss weights,
+- ownerBasisData_,
+- neighborBasisData_,
+- physical face Gauss points.
+</code></pre>
+<h3 id="123-correct-serial-result-but-wrong-parallel-result">12.3 Correct serial result but wrong parallel result</h3>
+<p>Check:</p>
+<pre><code class="language-text">- processor patches,
+- assignFaceConnectivityToProcPatches(),
+- neighbour-side data for processor faces,
+- written/read processor face Gauss data.
+</code></pre>
+<h3 id="124-wrong-mass-matrix">12.4 Wrong mass matrix</h3>
+<p>Check:</p>
+<pre><code class="language-text">- dgRefCell basis values,
+- dgRefCell weights,
+- dgGeomCell J3D_,
+- cell type,
+- physical cell point ordering.
+</code></pre>
+<h3 id="125-crash-for-a-new-mesh">12.5 Crash for a new mesh</h3>
+<p>Check:</p>
+<pre><code class="language-text">- unsupported cell type,
+- number of cell points,
+- negative or zero face area,
+- missing pOrder in system/dgSchemes,
+- unsupported boundary patch type.
+</code></pre>
+<h2 id="13-practical-debugging-workflow">13. Practical debugging workflow</h2>
+<p>When debugging mesh-related problems, use this order:</p>
+<pre><code class="language-text">1. Print one cell with dgGeomCell::printDebugInfo().
+2. Check cell type, points, volume, cell size, J3D.
+3. Print its face labels and neighbour cell labels.
+4. Print one face with dgGeomFace::printDebugInfo().
+5. Check owner ID, neighbour ID, owner position, neighbour position.
+6. Check physical face Gauss points.
+7. Check owner and neighbour reference Gauss points.
+8. Check J2D.
+9. Check owner and neighbour basis data.
+10. Compare serial and parallel for processor faces if needed.
+</code></pre>
+<p>A useful first test is a simple single-cell or two-cell mesh. For example:</p>
+<pre><code class="language-text">one hex cell
+two hex cells sharing one internal face
+one prism cell
+one tet cell
+one pyramid cell
+</code></pre>
+<p>This makes it easier to see wrong face ordering or wrong reference positions.</p>
+<h2 id="14-design-rules-for-future-development">14. Design rules for future development</h2>
+<p>When modifying mesh classes, keep these rules:</p>
+<ol>
+<li><code>fvMesh</code> remains the source of physical mesh topology.</li>
+<li><code>dgGeomMesh</code> owns and connects DG mesh objects.</li>
+<li><code>dgGeomCell</code> handles physical-cell geometry and access to reference-cell data.</li>
+<li><code>dgGeomFace</code> handles physical-face geometry and owner/neighbour face data.</li>
+<li><code>dgRefCell</code> stores reference 3D cell data only.</li>
+<li><code>dgRefFace</code> stores reference 2D face data only.</li>
+<li>Solver physics should not be added to mesh classes.</li>
+<li>Boundary-condition values should not be computed inside mesh classes.</li>
+<li>Parallel processor faces must be checked whenever face connectivity changes.</li>
+<li>Data that depend only on type and polynomial order should be shared, not duplicated per cell.</li>
+</ol>
+<h2 id="15-source-references">15. Source references</h2>
+<p>Main files:</p>
+<ul>
+<li><code>src/mesh/dgGeomMesh/dgGeomMesh.H</code></li>
+<li><code>src/mesh/dgGeomMesh/dgGeomMesh.C</code></li>
+<li><code>src/mesh/dgGeomCell/dgGeomCell.H</code></li>
+<li><code>src/mesh/dgGeomCell/dgGeomCell.C</code></li>
+<li><code>src/mesh/dgGeomCell/dgRefCell.H</code></li>
+<li><code>src/mesh/dgGeomCell/dgRefCell.C</code></li>
+<li><code>src/mesh/dgGeomFace/dgGeomFace.H</code></li>
+<li><code>src/mesh/dgGeomFace/dgGeomFace.C</code></li>
+<li><code>src/mesh/dgGeomFace/dgRefFace.H</code></li>
+<li><code>src/mesh/dgGeomFace/dgRefFace.C</code></li>
+</ul>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../environment-variables/" class="btn btn-neutral float-left" title="Environment Variables"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../field-classes/" class="btn btn-neutral float-right" title="Field Classes">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../environment-variables/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../field-classes/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

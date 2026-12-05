@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/validation/hypersonic-flow-over-a-wedge/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Hypersonic flow over a wedge - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Hypersonic flow over a wedge";
+        var mkdocs_page_input_path = "validation/hypersonic-flow-over-a-wedge.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/validation/hypersonic-flow-over-a-wedge/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Hypersonic flow over a wedge</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-case-setup">1. Case Setup</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#2-gas-model">2. Gas Model</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#3-numerical-settings">3. Numerical Settings</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-boundary-conditions">4. Boundary Conditions</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-results">5. Results</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#51-pressure-along-the-wedge-surface">5.1 Pressure Along the Wedge Surface</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#52-density-contours">5.2 Density Contours</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-conclusion">6. Conclusion</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-references">6. References</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Validation</li>
+      <li class="breadcrumb-item active">Hypersonic flow over a wedge</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/validation/hypersonic-flow-over-a-wedge.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="hypersonic-flow-over-a-wedge">Hypersonic Flow Over a Wedge</h1>
+<p>This validation case considers a rarefied hypersonic flow of argon over a flat wedge. The free-stream Mach number is <span class="arithmatex">\(M_\infty = 10\)</span>, and the reference Knudsen number is <span class="arithmatex">\(Kn = 0.01\)</span>. The case is intended to assess the ability of <code>DGCompressibleFoam</code> to reproduce shock formation, near-wall pressure loading, and rarefied-wall effects for a high-speed compressible flow.</p>
+<p>The reference DSMC data used for comparison were provided by Lofthouse [1].</p>
+<p><img alt="Hypersonic wedge problem description" src="../../images/validations/wedge_Kn0.01/Kn0.01_description.png" /></p>
+<h2 id="1-case-setup">1. Case Setup</h2>
+<p>The DGFoam case is located at:</p>
+<pre><code class="language-text">tutorials/DGCompressibleFoam/validations/wedge_Kn0.01
+</code></pre>
+<p>Two DGFoam configurations are included:</p>
+<ul>
+<li><code>Kn0.01_DGFoam</code>: isothermal wall without velocity slip.</li>
+<li><code>Kn0.01_DGFoam_MaxwellSlip</code>: isothermal wall with Maxwell velocity slip enabled.</li>
+</ul>
+<p>The computational mesh used in the DGFoam simulations is shown below.</p>
+<p><img alt="DGFoam mesh for the wedge case" src="../../images/validations/wedge_Kn0.01/Kn0.01_mesh.png" /></p>
+<h3 id="2-gas-model">2. Gas Model</h3>
+<p>Argon is treated as a perfect gas. The pressure, temperature, and density are related by the ideal-gas equation of state:</p>
+<div class="arithmatex">\[
+p = \rho R T
+\]</div>
+<p>where <span class="arithmatex">\(R\)</span> is the specific gas constant of argon. The dynamic viscosity is modelled using Sutherland's law:</p>
+<div class="arithmatex">\[
+\mu = A_s \frac{\sqrt{T}}{1 + T_s/T}
+\]</div>
+<p>The thermophysical properties used in the case are:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gas</td>
+<td style="text-align: right;">Argon</td>
+</tr>
+<tr>
+<td>Molecular weight</td>
+<td style="text-align: right;">39.95 g/mol</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(C_p\)</span></td>
+<td style="text-align: right;">518.7 J/kg/K</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A_s\)</span></td>
+<td style="text-align: right;"><span class="arithmatex">\(1.93 \times 10^{-6}\)</span> Pa.s.K<span class="arithmatex">\(^{-1/2}\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T_s\)</span></td>
+<td style="text-align: right;">142 K</td>
+</tr>
+<tr>
+<td>Prandtl number</td>
+<td style="text-align: right;">0.67</td>
+</tr>
+<tr>
+<td>Equation of state</td>
+<td style="text-align: right;">ideal gas</td>
+</tr>
+<tr>
+<td>Transport model</td>
+<td style="text-align: right;">Sutherland</td>
+</tr>
+</tbody>
+</table>
+<p>The initial and free-stream state is:</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(p_\infty\)</span></td>
+<td style="text-align: right;">1.17 Pa</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(T_\infty\)</span></td>
+<td style="text-align: right;">200 K</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(U_\infty\)</span></td>
+<td style="text-align: right;">(2636.3877, 0, 0) m/s</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(M_\infty\)</span></td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>Wall temperature</td>
+<td style="text-align: right;">500 K</td>
+</tr>
+</tbody>
+</table>
+<h3 id="3-numerical-settings">3. Numerical Settings</h3>
+<p>The simulation uses a first-order DG polynomial approximation:</p>
+<pre><code class="language-text">pOrder 1;
+</code></pre>
+<p>The time integration scheme is <code>SSPRK4</code>. This explicit strong-stability-preserving Runge-Kutta method is suitable for transient shock-dominated compressible flow calculations.</p>
+<p>The main DG flux settings are:</p>
+<ul>
+<li>Convective terms use the Lax-Friedrichs flux for mass, momentum, and energy. This flux is robust and stable for strong shocks, but it is also relatively diffusive.</li>
+<li>Diffusive terms use a central flux for momentum and energy. This is a simple symmetric choice for viscous flux evaluation.</li>
+</ul>
+<p>The case also demonstrates that DGFoam can reuse OpenFOAM function objects. Here, the OpenFOAM <code>sets</code> function object is used as <code>sampleLine</code> to monitor the pressure distribution along the wedge surface. The sampled field is <code>p_Mean</code>, and the sampling line follows the wedge wall from the leading edge region toward the downstream end.</p>
+<h2 id="4-boundary-conditions">4. Boundary Conditions</h2>
+<p>The no-slip case uses the following boundary-condition setup:</p>
+<table>
+<thead>
+<tr>
+<th>Patch</th>
+<th>Boundary condition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inlet</code></td>
+<td><code>compressible::fixedValue</code> with free-stream pressure, temperature, and velocity</td>
+</tr>
+<tr>
+<td><code>outlet2</code></td>
+<td><code>compressible::RiemannInvariantBC</code> with free-stream reference state</td>
+</tr>
+<tr>
+<td><code>outlet1</code></td>
+<td><code>compressible::zeroGradient</code> with non-reflective treatment</td>
+</tr>
+<tr>
+<td><code>wall</code></td>
+<td><code>compressible::isothermoWall</code> at 500 K</td>
+</tr>
+<tr>
+<td><code>symmetryBottom</code></td>
+<td><code>compressible::symmetry</code></td>
+</tr>
+<tr>
+<td><code>symmetryZ0</code></td>
+<td><code>compressible::symmetry</code></td>
+</tr>
+<tr>
+<td><code>symmetryZ05</code></td>
+<td><code>compressible::symmetry</code></td>
+</tr>
+</tbody>
+</table>
+<p>For rarefied gas flows, a classical no-slip wall condition is often not sufficient to describe the near-wall physics. When the Knudsen number is not negligible, gas molecules do not fully equilibrate with the wall at the continuum no-slip limit, and velocity slip and temperature jump may appear at the surface.</p>
+<p>DGFoam supports rarefied-wall corrections through Maxwell velocity slip and Smoluchowski temperature jump options in the isothermal-wall boundary condition. The relevant wall entries are:</p>
+<pre><code class="language-text">enableUSlip     yes;
+USlipModel      Maxwell;
+USlipCoefficients
+{
+    accommodationCoeff 1;
+    thermalCreep yes;
+}
+
+enableTJump     yes;
+TJumpModel      Smoluchowski;
+TJumpCoefficients
+{
+    accommodationCoeff 1;
+    useThermoGamma yes;
+}
+</code></pre>
+<p>In the <code>Kn0.01_DGFoam_MaxwellSlip</code> case, Maxwell velocity slip is enabled with an accommodation coefficient of 1. The <code>thermalCreep</code> option includes the tangential thermal-gradient contribution to the slip velocity. The Smoluchowski temperature-jump model is also enabled, with the accommodation coefficient set to 1 and the thermodynamic heat-capacity ratio used through <code>useThermoGamma</code>.</p>
+<h2 id="5-results">5. Results</h2>
+<h3 id="51-pressure-along-the-wedge-surface">5.1 Pressure Along the Wedge Surface</h3>
+<p>The wall-pressure distribution is compared with the DSMC reference data below.</p>
+<p><img alt="Pressure distribution along the wedge surface" src="../../images/validations/wedge_Kn0.01/Kn0.01_pressureOnSurface.png" /></p>
+<p>Both DGFoam simulations capture the main pressure-loading trend along the wedge. The pressure rises strongly near the leading region because of the attached shock and then decreases downstream along the expanding surface direction. The no-slip result follows the general DSMC trend, but it is more constrained near the wall and tends to deviate more from the DSMC pressure level in the rarefied near-wall region.</p>
+<p>The Maxwell-slip result gives a better physical representation of the <span class="arithmatex">\(Kn = 0.01\)</span> regime. Allowing tangential velocity slip relaxes the wall constraint and improves the agreement with DSMC, especially in the downstream part of the wedge where rarefaction effects remain visible. This behavior is consistent with the expectation that slip-wall modelling should outperform a classical no-slip wall for transitional rarefied hypersonic flow.</p>
+<h3 id="52-density-contours">5.2 Density Contours</h3>
+<p>The density contours from DGFoam are compared with the DSMC solution for the no-slip and slip-wall simulations.</p>
+<p><img alt="Density contour comparison for no-slip wall" src="../../images/validations/wedge_Kn0.01/Kn0.01_compareRhoContour.png" /></p>
+<p><em>Density contour comparison for the no-slip wall case.</em></p>
+<p><img alt="Density contour comparison for Maxwell-slip wall" src="../../images/validations/wedge_Kn0.01/Kn0.01_compareRhoContour_slip.png" /></p>
+<p><em>Density contour comparison for the Maxwell-slip wall case.</em></p>
+<p>The shock shape predicted by DGFoam agrees well with the DSMC result for both the no-slip and Maxwell-slip cases. The attached shock angle and the global compression region are captured correctly, showing that the DG discretization and numerical fluxes reproduce the dominant hypersonic-flow structure.</p>
+<p>The main difference is the sharpness of the shock. In the DGFoam results, the shock is more smeared than in the DSMC contour. This is mainly caused by the coarser DGFoam mesh used in the validation run and by the dissipative nature of the Lax-Friedrichs convective flux. A shock is a very thin physical and numerical feature; if the local mesh resolution across the shock is insufficient, the discontinuity is distributed over several cells.</p>
+<p><img alt="Example of shock smearing on a coarse mesh" src="../../images/validations/wedge_Kn0.01/Kn0.01_exampleOfSmearShock.png" /></p>
+<p>The figure above illustrates this effect. The density jump is not represented as a perfectly sharp interface on the DGFoam mesh. Instead, the shock transition is spread over a finite number of elements. A finer mesh near the shock or a less dissipative shock-capturing flux would reduce this smearing.</p>
+<h2 id="6-conclusion">6. Conclusion</h2>
+<p>This validation demonstrates that DGFoam can simulate rarefied hypersonic argon flow over a wedge and reproduce the principal DSMC flow features at <span class="arithmatex">\(M_\infty = 10\)</span> and <span class="arithmatex">\(Kn = 0.01\)</span>. The solver captures the attached shock structure, the pressure rise near the leading region, and the downstream pressure decrease along the wedge surface.</p>
+<p>The Maxwell-slip wall condition improves the comparison with DSMC relative to the classical no-slip wall, confirming that rarefied-wall modelling is important for this Knudsen-number regime. The remaining differences are mainly related to shock smearing caused by mesh resolution and the diffusive Lax-Friedrichs flux. Overall, the case provides a useful validation of DGFoam for hypersonic compressible flow with rarefaction effects.</p>
+<h2 id="6-references">6. References</h2>
+<p>[1] A. J. Lofthouse, <em>Nonequilibrium Hypersonic Aerothermodynamics Using the Direct Simulation Monte Carlo and Navier-Stokes Models</em>, Ph.D. dissertation, Department of Aerospace Engineering, University of Michigan, 2008.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../overview/" class="btn btn-neutral float-left" title="Overview"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../overview/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

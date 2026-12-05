@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/theory/overview/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Overview - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Overview";
+        var mkdocs_page_input_path = "theory/overview.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/theory/overview/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul class="current">
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Overview</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#conservation-law-and-sign-convention">Conservation law and sign convention</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#local-polynomial-and-geometry">Local polynomial and geometry</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#weak-residual">Weak residual</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#face-states-and-numerical-fluxes">Face states and numerical fluxes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#ldg-gradients">LDG gradients</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#physical-and-artificial-diffusion">Physical and artificial diffusion</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#explicit-cpu-stage">Explicit CPU stage</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Theory</li>
+      <li class="breadcrumb-item active">Overview</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/theory/overview.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="theory-overview">Theory Overview</h1>
+<p>DGFoam CPU discretizes conservation laws with local modal DG polynomials.
+This section connects the mathematical notation to the active CPU solver.
+The detailed physical model is in <a href="../governing-equations/">Governing Equations</a>.</p>
+<h2 id="conservation-law-and-sign-convention">Conservation law and sign convention</h2>
+<p>Throughout this manual,</p>
+<div class="arithmatex">\[
+\frac{\partial\mathbf Q}{\partial t}
++\nabla\cdot\left(\mathbf F_c+\mathbf F_d\right)=\mathbf S.
+\]</div>
+<p>The diffusive flux includes its physical minus sign. For example, heat
+conduction contributes <span class="arithmatex">\(-\kappa\nabla T\)</span> to the energy flux. The NSF state is</p>
+<div class="arithmatex">\[
+\mathbf Q=(\rho,\rho\mathbf u,E)^T,
+\qquad E=\rho\left(e+\tfrac12|\mathbf u|^2\right).
+\]</div>
+<p><code>E</code> is energy per <strong>volume</strong>, and <code>U</code> in code is primitive velocity.
+<code>DGCompressibleScalarTransportFoam</code> additionally advances <code>rhos = rho*s</code>.</p>
+<h2 id="local-polynomial-and-geometry">Local polynomial and geometry</h2>
+<p>In cell <span class="arithmatex">\(K\)</span>, a scalar component is represented by</p>
+<div class="arithmatex">\[
+q_h(\mathbf x,t)=\sum_{j=0}^{N_p-1}q_{K,j}(t)\phi_j(\mathbf x).
+\]</div>
+<p>The coefficients are modal DoFs. Cell and face Gauss values are evaluations
+of this polynomial. Each cell has an independent polynomial; two traces
+exist on an internal face. Reference basis tables are shared by cell type
+and order, while mappings and Jacobians provide physical geometry.</p>
+<p>Prism basis functions use <span class="arithmatex">\(\eta_2\)</span> as the extrusion coordinate and collapse
+the <span class="arithmatex">\((\eta_1,\eta_3)\)</span> plane. See <a href="../basis-functions/">Basis Functions</a> and
+<a href="../gauss-integration/">Gauss Integration</a>.</p>
+<h2 id="weak-residual">Weak residual</h2>
+<p>Multiplying the equation by a test function and integrating by parts gives</p>
+<div class="arithmatex">\[
+M_K\dot{\mathbf Q}_K=\mathbf R_K,
+\]</div>
+<div class="arithmatex">\[
+(\mathbf R_K)_i=
+\int_K \nabla\phi_i\cdot(\mathbf F_c+\mathbf F_d)\,dV
+-\int_{\partial K}\phi_i\widehat{\mathbf F}_n\,dS
++\int_K\phi_i\mathbf S\,dV.
+\]</div>
+<p><code>dgResidual</code> implements <strong>volume minus surface plus source</strong>. Equation code
+supplies flux/source fields and registers them with PDE terms. Assembly does
+not advance DoFs or multiply by a time increment.</p>
+<p>Volume and surface integrals use Gauss quadrature with physical Jacobians.
+The explicit scheme divides each residual coefficient by</p>
+<div class="arithmatex">\[
+D_{K,i}=\sum_g w_g|J_K(\boldsymbol\eta_g)|
+                     \phi_i(\boldsymbol\eta_g)^2.
+\]</div>
+<p>This is the physical mass diagonal. Reference orthogonality alone does not
+make the physical mass matrix diagonal for every non-affine mapping; the
+current solver uses the diagonal operation. See
+<a href="../dg-formulation/">DG Formulation</a>.</p>
+<h2 id="face-states-and-numerical-fluxes">Face states and numerical fluxes</h2>
+<p>An internal or processor face supplies minus and plus solution traces to
+its selected numerical flux. Physical BCs distinguish a ghost <code>plus</code> state
+from a prescribed <code>mid</code> trace. Convective numerical fluxes and LDG projection
+consume these states through different paths.</p>
+<p>Convective choices include <code>central</code>, <code>LaxFriedrichs</code>, <code>HLLE</code>, <code>HLLC</code>, <code>Roe</code>,
+<code>AUSM</code> and <code>ExactToro</code>. Diffusive terms can use <code>central</code> or
+<code>centralPenalty</code>; the latter penalizes the solution jump with a coefficient
+based on the configured diffusion field, order and face length scale.
+See <a href="../numerical-flux/">Numerical Flux</a>.</p>
+<h2 id="ldg-gradients">LDG gradients</h2>
+<p>Conservative gradients are auxiliary DG fields:</p>
+<div class="arithmatex">\[
+\mathbf S_C=\nabla C,\qquad
+M_K\mathbf S_{C,K}=
+-\int_K C_h\nabla\phi\,dV
++\int_{\partial K}\phi C^*\mathbf n\,dS.
+\]</div>
+<p>For internal and processor faces, <span class="arithmatex">\(C^*=\tfrac12(C^-+C^+)\)</span>.
+Physical boundaries use the BC-provided middle trace directly. After
+projection, auxiliary limiters run and gradient traces are rebuilt and
+synchronized. Conservative gradients then determine velocity and
+thermodynamic gradients by chain rules.</p>
+<p><code>SRho</code>, <code>SRhoU</code> and <code>SE</code> own projected DoFs but are not RK unknowns.
+<code>SRhoU</code> and <code>SE</code> usually evaluate Gauss values on demand. See
+<a href="../viscous-terms/">Gradient Estimation</a>.</p>
+<h2 id="physical-and-artificial-diffusion">Physical and artificial diffusion</h2>
+<p>The NSF model includes Newtonian stress and Fourier heat conduction.
+Optional Franz–Durst self-diffusion modifies mass, momentum and energy
+fluxes. The energy implementation retains <span class="arithmatex">\(e\mathbf m_D\)</span> and stress work,
+and omits the entire <span class="arithmatex">\(E_k\nabla\cdot\mathbf m_D\)</span> contribution.</p>
+<p>Artificial diffusion is a separate choice:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>NonSmooth</code></td>
+<td>Adds <span class="arithmatex">\(-\mu_{AV}\nabla C\)</span> to every core conservative flux; <span class="arithmatex">\(\mu_{AV}\)</span> is diffusivity</td>
+</tr>
+<tr>
+<td><code>Physical</code></td>
+<td>Adds dynamic viscosity and conductivity to stress/conduction, with no artificial mass flux</td>
+</tr>
+</tbody>
+</table>
+<p>The two models are alternative selections. Molecular coefficients still
+control self-diffusion and material boundary laws. See
+<a href="../../user-guide/solver-settings/">Solver Settings</a>.</p>
+<h2 id="explicit-cpu-stage">Explicit CPU stage</h2>
+<p>The base application connects its equation adapter to shared DGCore workflow:</p>
+<pre><code class="language-text">prepare stage: synchronize primitive traces, clear residuals, update BCs
+solve/project conservative gradients and apply auxiliary corrections
+reconstruct primitive gradients; evaluate artificial diffusion
+assemble mass, momentum and energy residuals
+check residual convergence
+advance all conservative DoFs; save stage fields in a separate all-cell pass
+apply conservative limiters and synchronize
+reconstruct primitive/material fields and synchronize
+</code></pre>
+<p>Run control handles output, convergence and reporting. Adaptive/LTS estimates
+use current wave speeds and active artificial-diffusion restrictions. Physical
+artificial diffusion also needs fresh gradients before CFL estimation, outside
+the RK loop. See <a href="../time-integration/">Time Integration</a> and
+<a href="../../developer-guide/solver-structure/">Solver Structure</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../../environment/" class="btn btn-neutral float-left" title="Environment Setup"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../dg-formulation/" class="btn btn-neutral float-right" title="DG Formulation">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../../environment/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../dg-formulation/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

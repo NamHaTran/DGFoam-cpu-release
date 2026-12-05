@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/theory/basis-functions/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Basis Functions - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Basis Functions";
+        var mkdocs_page_input_path = "theory/basis-functions.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/theory/basis-functions/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Basis Functions</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-role-of-basis-functions-in-dg">1. Role of basis functions in DG</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-coordinate-systems">2. Coordinate systems</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-polynomial-basis-and-jacobi-polynomials">3. Polynomial basis and Jacobi polynomials</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-hexahedral-basis">4. Hexahedral basis</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-prism-basis">5. Prism basis</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-pyramid-basis">6. Pyramid basis</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-tetrahedral-basis">7. Tetrahedral basis</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-summary">8. Summary</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-modal-counts-and-storage-order">9. Modal counts and storage order</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Theory</li>
+      <li class="breadcrumb-item active">Basis Functions</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/theory/basis-functions.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="basis-functions">Basis Functions</h1>
+<p>This page describes the modal basis functions used in DGFoam.</p>
+<p>The implementation is located in:</p>
+<pre><code class="language-text">src/math/basisFunctions/basisFunctions.H
+</code></pre>
+<p>The basis-function utilities are used to evaluate:</p>
+<ul>
+<li>modal basis values,</li>
+<li>derivatives with respect to collapsed or reference coordinates,</li>
+<li>number of basis functions for each cell type,</li>
+<li>high-order modal shell indices for sensors and limiters.</li>
+</ul>
+<p>The supported DG cell types are:</p>
+<ul>
+<li>hexahedron,</li>
+<li>prism,</li>
+<li>pyramid,</li>
+<li>tetrahedron.</li>
+</ul>
+<hr />
+<h2 id="1-role-of-basis-functions-in-dg">1. Role of basis functions in DG</h2>
+<p>In the Discontinuous Galerkin method, the solution inside each cell is represented by a polynomial expansion.</p>
+<p>For a scalar variable <span class="arithmatex">\(q\)</span>:</p>
+<div class="arithmatex">\[
+q_h(\boldsymbol{\eta}, t)
+=
+\sum_{m=0}^{N_p-1}
+q_m(t)
+\psi_m(\boldsymbol{\eta})
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(q_h\)</span></td>
+<td>DG approximation inside one cell</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{\eta}\)</span></td>
+<td>Collapsed coordinate</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(q_m\)</span></td>
+<td>Degree of freedom</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\psi_m\)</span></td>
+<td>Modal basis function</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(N_p\)</span></td>
+<td>Number of basis functions (degree of freedom)</td>
+</tr>
+</tbody>
+</table>
+<p>For a vector of dependent variables:</p>
+<div class="arithmatex">\[
+\mathbf{Q}_h(\boldsymbol{\eta}, t)
+=
+\sum_{m=0}^{N_p-1}
+\mathbf{Q}_m(t)
+\psi_m(\boldsymbol{\eta})
+\]</div>
+<p>The basis functions are evaluated in collapsed coordinates.<br />
+The physical-cell derivatives are obtained by applying the geometric transformation from collapsed coordinates to physical coordinates.</p>
+<hr />
+<h2 id="2-coordinate-systems">2. Coordinate systems</h2>
+<p>DGFoam uses three coordinate systems when evaluating basis functions and integrals.</p>
+<p>The first one is the physical coordinate system:</p>
+<div class="arithmatex">\[
+\mathbf{x}
+=
+(x,y,z)
+\]</div>
+<p>This is the real coordinate system of the computational mesh. The actual mesh cells are located in this space.</p>
+<p>The second one is the element reference coordinate system:</p>
+<div class="arithmatex">\[
+\boldsymbol{\xi}
+=
+(\xi_1,\xi_2,\xi_3)
+\]</div>
+<p>This is where the standard reference element for each cell type is defined, such as the reference hexahedron, prism, pyramid, or tetrahedron.</p>
+<p>The third one is the collapsed coordinate system:</p>
+<div class="arithmatex">\[
+\boldsymbol{\eta}
+=
+(\eta_1,\eta_2,\eta_3)
+\]</div>
+<p>This is the coordinate system where the modal basis functions are built and evaluated. In this space, DGFoam uses the reference hexahedral domain:</p>
+<div class="arithmatex">\[
+\boldsymbol{\eta}
+\in
+[-1,1]^3
+\]</div>
+<p>The non-hexahedral elements are connected to this collapsed hexahedral coordinate system by reference-coordinate transformations. For example, prism, pyramid, and tetrahedral reference elements are mapped through collapsed-coordinate transformations between <span class="arithmatex">\(\boldsymbol{\eta}\)</span>-space and <span class="arithmatex">\(\boldsymbol{\xi}\)</span>-space.</p>
+<p>This design lets DGFoam use a common hexahedral integration domain for all supported cell types. Cell integrals are evaluated in <span class="arithmatex">\(\boldsymbol{\eta}\)</span>-space and then transformed to the physical cell using the appropriate reference and geometric Jacobians.</p>
+<p>Conceptually:</p>
+<pre><code class="language-text">collapsed coordinate eta
+        ↓
+element reference coordinate xi
+        ↓
+physical coordinate x
+</code></pre>
+<p>For hexahedral cells, the collapsed coordinate and element reference coordinate are the same. For prism, pyramid, and tetrahedral cells, the collapsed-coordinate formulation allows these element types to be represented using tensor-product-like Jacobi polynomial expressions.</p>
+<hr />
+<h2 id="3-polynomial-basis-and-jacobi-polynomials">3. Polynomial basis and Jacobi polynomials</h2>
+<p>DGFoam uses modal basis functions based on Legendre and Jacobi polynomials.</p>
+<p>Legendre polynomials are a special case of Jacobi polynomials:</p>
+<div class="arithmatex">\[
+P_n(\eta)
+=
+P_n^{0,0}(\eta)
+\]</div>
+<p>The implementation uses:</p>
+<pre><code class="language-cpp">boost::math::jacobi
+boost::math::jacobi_prime
+</code></pre>
+<p>to evaluate:</p>
+<div class="arithmatex">\[
+P_n^{\alpha,\beta}(\eta)
+\]</div>
+<p>and its derivative:</p>
+<div class="arithmatex">\[
+\frac{d}{d\eta}P_n^{\alpha,\beta}(\eta)
+\]</div>
+<hr />
+<h2 id="4-hexahedral-basis">4. Hexahedral basis</h2>
+<p>The hexahedral basis is evaluated by:</p>
+<pre><code class="language-cpp">computeHexBasisAndDerivatives
+</code></pre>
+<p>The reference domain is:</p>
+<div class="arithmatex">\[
+(\eta_1,\eta_2,\eta_3) \in [-1,1]^3
+\]</div>
+<p>The basis is constructed from tensor products of Legendre polynomials:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
+=
+P_i(\eta_1)P_j(\eta_2)P_k(\eta_3)
+\]</div>
+<p>This is the full tensor space <span class="arithmatex">\(Q_p\)</span>, with independent index ranges:</p>
+<div class="arithmatex">\[
+0\le i,j,k\le p
+\]</div>
+<p>The implemented loop ordering is:</p>
+<div class="arithmatex">\[
+i = 0,\ldots,p
+\]</div>
+<div class="arithmatex">\[
+j = 0,\ldots,p
+\]</div>
+<div class="arithmatex">\[
+k = 0,\ldots,p
+\]</div>
+<p>Therefore, the number of basis functions is:</p>
+<div class="arithmatex">\[
+N_p
+=
+\sum_{i=0}^{p}
+\sum_{j=0}^{p}
+\sum_{k=0}^{p}
+1
+\]</div>
+<p>which is equivalent to:</p>
+<div class="arithmatex">\[
+N_p
+=
+(p+1)^3
+\]</div>
+<p>The derivatives are:</p>
+<div class="arithmatex">\[
+\frac{\partial \psi_{i,j,k}}{\partial \eta_1}
+=
+P_i'(\eta_1)P_j(\eta_2)P_k(\eta_3)
+\]</div>
+<div class="arithmatex">\[
+\frac{\partial \psi_{i,j,k}}{\partial \eta_2}
+=
+P_i(\eta_1)P_j'(\eta_2)P_k(\eta_3)
+\]</div>
+<div class="arithmatex">\[
+\frac{\partial \psi_{i,j,k}}{\partial \eta_3}
+=
+P_i(\eta_1)P_j(\eta_2)P_k'(\eta_3)
+\]</div>
+<hr />
+<h2 id="5-prism-basis">5. Prism basis</h2>
+<p>The prism basis is evaluated by:</p>
+<pre><code class="language-cpp">computePrismBasisAndDerivatives
+</code></pre>
+<p>The prism basis combines:</p>
+<ul>
+<li>a Legendre polynomial in the <span class="arithmatex">\(\eta_2\)</span> extrusion direction,</li>
+<li>a triangular collapsed basis in the <span class="arithmatex">\((\eta_1,\eta_3)\)</span> directions.</li>
+</ul>
+<p>The basis has the form:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
+=
+P_i^{0,0}(\eta_2)
+P_j^{0,0}(\eta_1)
+\left(
+\frac{1-\eta_3}{2}
+\right)^j
+P_k^{2j+1,0}(\eta_3)
+\]</div>
+<p>The collapsed-to-reference map is</p>
+<div class="arithmatex">\[
+\xi_1=\tfrac12(1+\eta_1)(1-\eta_3)-1,\qquad
+\xi_2=\eta_2,\qquad \xi_3=\eta_3.
+\]</div>
+<p>No orthonormal scaling is applied. With the collapsed Jacobian, the squared
+reference norm is</p>
+<div class="arithmatex">\[
+\|\psi_{i,j,k}\|^2_{\mathrm{ref}}
+=\frac{8}{(2i+1)(2j+1)(2k+2j+2)}.
+\]</div>
+<p>The index constraints are:</p>
+<div class="arithmatex">\[
+0 \le i \le p
+\]</div>
+<div class="arithmatex">\[
+0 \le j \le p
+\]</div>
+<div class="arithmatex">\[
+0 \le k \le p-j
+\]</div>
+<p>The implemented loop ordering is:</p>
+<div class="arithmatex">\[
+i = 0,\ldots,p
+\]</div>
+<div class="arithmatex">\[
+j = 0,\ldots,p
+\]</div>
+<div class="arithmatex">\[
+k = 0,\ldots,p-j
+\]</div>
+<p>Therefore, the number of basis functions is:</p>
+<div class="arithmatex">\[
+N_p
+=
+\sum_{i=0}^{p}
+\sum_{j=0}^{p}
+\sum_{k=0}^{p-j}
+1
+\]</div>
+<p>which is equivalent to:</p>
+<div class="arithmatex">\[
+N_p
+=
+(p+1)\frac{(p+1)(p+2)}{2}
+\]</div>
+<p>or:</p>
+<div class="arithmatex">\[
+N_p
+=
+\frac{(p+1)^2(p+2)}{2}
+\]</div>
+<p>Define:</p>
+<div class="arithmatex">\[
+S_j(\eta_3)
+=
+\left(
+\frac{1-\eta_3}{2}
+\right)^j
+\]</div>
+<p>Then:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}
+=
+P_i^{0,0}(\eta_2)
+P_j^{0,0}(\eta_1)
+S_j(\eta_3)
+P_k^{2j+1,0}(\eta_3)
+\]</div>
+<p>The derivative with respect to <span class="arithmatex">\(\eta_3\)</span> is:</p>
+<div class="arithmatex">\[
+\frac{\partial \psi_{i,j,k}}{\partial \eta_3}
+=
+P_i^{0,0}(\eta_2)
+P_j^{0,0}(\eta_1)
+\left[
+S_j(\eta_3)
+\frac{d}{d\eta_3}
+P_k^{2j+1,0}(\eta_3)
++
+P_k^{2j+1,0}(\eta_3)
+\frac{dS_j}{d\eta_3}
+\right]
+\]</div>
+<p>with:</p>
+<div class="arithmatex">\[
+\frac{dS_j}{d\eta_3}
+=
+-\frac{j}{2}
+\left(
+\frac{1-\eta_3}{2}
+\right)^{j-1}
+\]</div>
+<p>for <span class="arithmatex">\(j&gt;0\)</span>, and zero for <span class="arithmatex">\(j=0\)</span>.</p>
+<hr />
+<h2 id="6-pyramid-basis">6. Pyramid basis</h2>
+<p>The pyramid basis is evaluated by:</p>
+<pre><code class="language-cpp">computePyramidBasisAndDerivatives
+</code></pre>
+<p>The pyramid basis uses the unnormalized orthogonal construction with <span class="arithmatex">\(m=\max(i,j)\)</span>:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
+=
+P_i^{0,0}(\eta_1)
+P_j^{0,0}(\eta_2)
+\left(
+\frac{1-\eta_3}{2}
+\right)^m
+P_k^{2m+2,0}(\eta_3)
+\]</div>
+<p>with index ranges:</p>
+<div class="arithmatex">\[
+0 \le k \le p
+\]</div>
+<div class="arithmatex">\[
+0 \le i \le p-k
+\]</div>
+<div class="arithmatex">\[
+0 \le j \le p-k
+\]</div>
+<p>The implemented loop ordering is:</p>
+<div class="arithmatex">\[
+k = 0,\ldots,p
+\]</div>
+<div class="arithmatex">\[
+i = 0,\ldots,p-k
+\]</div>
+<div class="arithmatex">\[
+j = 0,\ldots,p-k
+\]</div>
+<p>Therefore, the number of basis functions is:</p>
+<div class="arithmatex">\[
+N_p
+=
+\sum_{k=0}^{p}
+\sum_{i=0}^{p-k}
+\sum_{j=0}^{p-k}
+1
+\]</div>
+<p>or:</p>
+<div class="arithmatex">\[
+N_p
+=
+\sum_{k=0}^{p}
+(p-k+1)^2
+\]</div>
+<p>Thus <span class="arithmatex">\(N_p=(p+1)(p+2)(2p+3)/6\)</span>. The collapse exponent is
+<span class="arithmatex">\(\max(i,j)\)</span>, not <span class="arithmatex">\(i+j\)</span>. Using the old exponent changes the basis and the
+meaning of saved modal coefficients. Old pyramid coefficient files require
+conversion or regeneration before reuse.</p>
+<p>Define:</p>
+<div class="arithmatex">\[
+S_{i,j}(\eta_3)
+=
+\left(
+\frac{1-\eta_3}{2}
+\right)^m
+\]</div>
+<p>Then:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}
+=
+P_i^{0,0}(\eta_1)
+P_j^{0,0}(\eta_2)
+S_{i,j}(\eta_3)
+P_k^{2m+2,0}(\eta_3)
+\]</div>
+<p>The derivative with respect to <span class="arithmatex">\(\eta_3\)</span> is:</p>
+<div class="arithmatex">\[
+\frac{\partial \psi_{i,j,k}}{\partial \eta_3}
+=
+P_i^{0,0}(\eta_1)
+P_j^{0,0}(\eta_2)
+\left[
+\frac{dS_{i,j}}{d\eta_3}
+P_k^{2m+2,0}(\eta_3)
++
+S_{i,j}
+\frac{d}{d\eta_3}
+P_k^{2m+2,0}(\eta_3)
+\right]
+\]</div>
+<p>with:</p>
+<div class="arithmatex">\[
+\frac{dS_{i,j}}{d\eta_3}
+=
+-\frac{m}{2}
+\left(
+\frac{1-\eta_3}{2}
+\right)^{m-1}
+\]</div>
+<p>for <span class="arithmatex">\(m&gt;0\)</span>, and zero for <span class="arithmatex">\(m=0\)</span>.</p>
+<hr />
+<h2 id="7-tetrahedral-basis">7. Tetrahedral basis</h2>
+<p>The tetrahedral basis is evaluated by:</p>
+<pre><code class="language-cpp">computeTetBasisAndDerivatives
+</code></pre>
+<p>The tetrahedral basis uses a collapsed-coordinate formulation:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}(\eta_1,\eta_2,\eta_3)
+=
+P_i^{0,0}(\eta_1)
+\left(
+\frac{1-\eta_2}{2}
+\right)^i
+P_j^{2i+1,0}(\eta_2)
+\left(
+\frac{1-\eta_3}{2}
+\right)^{i+j}
+P_k^{2i+2j+2,0}(\eta_3)
+\]</div>
+<p>with the index constraint:</p>
+<div class="arithmatex">\[
+i+j+k \le p
+\]</div>
+<p>The implemented loop ordering is:</p>
+<div class="arithmatex">\[
+i = 0,\ldots,p
+\]</div>
+<div class="arithmatex">\[
+j = 0,\ldots,p-i
+\]</div>
+<div class="arithmatex">\[
+k = 0,\ldots,p-i-j
+\]</div>
+<p>Therefore, the number of basis functions is:</p>
+<div class="arithmatex">\[
+N_p
+=
+\sum_{i=0}^{p}
+\sum_{j=0}^{p-i}
+\sum_{k=0}^{p-i-j}
+1
+\]</div>
+<p>which is equivalent to:</p>
+<div class="arithmatex">\[
+N_p
+=
+\frac{(p+1)(p+2)(p+3)}{6}
+\]</div>
+<p>Define:</p>
+<div class="arithmatex">\[
+S_i(\eta_2)
+=
+\left(
+\frac{1-\eta_2}{2}
+\right)^i
+\]</div>
+<div class="arithmatex">\[
+S_{i,j}(\eta_3)
+=
+\left(
+\frac{1-\eta_3}{2}
+\right)^{i+j}
+\]</div>
+<p>Then:</p>
+<div class="arithmatex">\[
+\psi_{i,j,k}
+=
+P_i^{0,0}(\eta_1)
+S_i(\eta_2)
+P_j^{2i+1,0}(\eta_2)
+S_{i,j}(\eta_3)
+P_k^{2i+2j+2,0}(\eta_3)
+\]</div>
+<p>The derivatives include product-rule contributions from the collapsed factors and the Jacobi polynomial derivatives.</p>
+<hr />
+<h2 id="8-summary">8. Summary</h2>
+<p>The basis-function layer provides the polynomial representation used by DGFoam.</p>
+<p>For each cell, DGFoam needs:</p>
+<div class="arithmatex">\[
+\psi_m(\boldsymbol{\eta})
+\]</div>
+<div class="arithmatex">\[
+\frac{\partial \psi_m}{\partial \eta_1},
+\quad
+\frac{\partial \psi_m}{\partial \eta_2},
+\quad
+\frac{\partial \psi_m}{\partial \eta_3}
+\]</div>
+<p>These values are evaluated at Gauss points and then used to compute:</p>
+<ul>
+<li>solution values,</li>
+<li>gradients,</li>
+<li>volume integrals,</li>
+<li>surface integrals,</li>
+<li>mass projection,</li>
+<li>high-order modal sensors.</li>
+</ul>
+<p>The current implementation supports hexahedron, prism, pyramid, and tetrahedron cell types.</p>
+<h2 id="9-modal-counts-and-storage-order">9. Modal counts and storage order</h2>
+<p>The current spaces and highest modal shells are:</p>
+<table>
+<thead>
+<tr>
+<th>Cell</th>
+<th>Index set</th>
+<th>DoFs</th>
+<th>Shell used by modal sensors</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hex</td>
+<td><span class="arithmatex">\(0\le i,j,k\le p\)</span></td>
+<td><span class="arithmatex">\((p+1)^3\)</span></td>
+<td><span class="arithmatex">\(\max(i,j,k)\)</span></td>
+</tr>
+<tr>
+<td>Prism</td>
+<td><span class="arithmatex">\(0\le i\le p,\ j+k\le p\)</span></td>
+<td><span class="arithmatex">\((p+1)^2(p+2)/2\)</span></td>
+<td><span class="arithmatex">\(\max(i,j+k)\)</span></td>
+</tr>
+<tr>
+<td>Pyramid</td>
+<td><span class="arithmatex">\(\max(i,j)+k\le p\)</span></td>
+<td><span class="arithmatex">\((p+1)(p+2)(2p+3)/6\)</span></td>
+<td><span class="arithmatex">\(\max(i,j)+k\)</span></td>
+</tr>
+<tr>
+<td>Tet</td>
+<td><span class="arithmatex">\(i+j+k\le p\)</span></td>
+<td><span class="arithmatex">\((p+1)(p+2)(p+3)/6\)</span></td>
+<td><span class="arithmatex">\(i+j+k\)</span></td>
+</tr>
+</tbody>
+</table>
+<p>At <span class="arithmatex">\(p=1\)</span>, the counts are 8, 6, 5 and 4 respectively. Hex, prism and tet
+store <code>i</code>, then <code>j</code>, then <code>k</code> (fastest); pyramid stores <code>k</code>, then <code>i</code>, then <code>j</code>.
+Changing order can change the tuple associated with a file index. Reading
+<code>*_dof&lt;i&gt;</code> files by index is not a modal projection between polynomial orders
+or historical basis definitions. Preserve the basis/order for a restart, or
+explicitly remap/project the coefficients.</p>
+<p>The source of these conventions is <code>src/math/basisFunctions/basisFunctions.H</code>:
+<code>getNumBasis()</code>, <code>highOrderModeIndices()</code> and the four evaluation routines.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../dg-formulation/" class="btn btn-neutral float-left" title="DG Formulation"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../gauss-integration/" class="btn btn-neutral float-right" title="Gauss Integration">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../dg-formulation/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../gauss-integration/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

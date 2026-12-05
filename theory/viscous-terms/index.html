@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/theory/viscous-terms/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Gradient Estimation - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Gradient Estimation";
+        var mkdocs_page_input_path = "theory/viscous-terms.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/theory/viscous-terms/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Gradient Estimation</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-role-of-the-auxiliary-gradient">1. Role of the auxiliary gradient</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-conservative-fields-used-in-dgfoam">2. Conservative fields used in DGFoam</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-scalar-auxiliary-equation">3. Scalar auxiliary equation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-modal-system">4. Modal system</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-ldg-face-trace">5. LDG face trace</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-boundary-conditions-for-the-auxiliary-equation">6. Boundary conditions for the auxiliary equation</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-cell-local-solve">7. Cell-local solve</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-primitive-gradients-derived-from-conservative-gradients">8. Primitive gradients derived from conservative gradients</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-position-in-one-explicit-stage">9. Position in one explicit stage</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-implementation-map">10. Implementation map</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Theory</li>
+      <li class="breadcrumb-item active">Gradient Estimation</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/theory/viscous-terms.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="gradient-estimation">Gradient Estimation</h1>
+<p>This page describes how DGFoam estimates gradients for the discontinuous
+Galerkin solution.</p>
+<p>The focus is the Local Discontinuous Galerkin (LDG) auxiliary-gradient
+procedure used by <code>DGCompressibleFoam</code>.  Viscous and thermal fluxes use the
+resulting gradients later, but their physical modelling is not the main topic
+of this chapter.</p>
+<hr />
+<h2 id="1-role-of-the-auxiliary-gradient">1. Role of the auxiliary gradient</h2>
+<p>DGFoam advances the conservative variable vector:</p>
+<div class="arithmatex">\[
+\mathbf{U}
+=
+\begin{bmatrix}
+\rho \\
+\rho \mathbf{u} \\
+E
+\end{bmatrix}
+\]</div>
+<p>For a general conservation law:</p>
+<div class="arithmatex">\[
+\frac{\partial \mathbf{U}}{\partial t}
++
+\nabla \cdot \mathbf{F}(\mathbf{U}, \nabla \mathbf{U})
+=
+\mathbf{Src}
+\]</div>
+<p>the residual assembly may need gradients of the conservative fields.  In a DG
+method, <span class="arithmatex">\(\mathbf{U}_h\)</span> is discontinuous between cells, so the gradient cannot
+be treated as a single globally continuous quantity.</p>
+<p>DGFoam therefore introduces an auxiliary variable:</p>
+<div class="arithmatex">\[
+\mathbf{S}
+=
+\nabla \mathbf{U}
+\]</div>
+<p>and computes <span class="arithmatex">\(\mathbf{S}\)</span> through an LDG auxiliary equation.  The auxiliary
+solve is local to each cell after its right-hand side has been assembled from
+cell and face contributions.</p>
+<hr />
+<h2 id="2-conservative-fields-used-in-dgfoam">2. Conservative fields used in DGFoam</h2>
+<p>In the implementation, the conservative vector is stored as three DG fields:</p>
+<table>
+<thead>
+<tr>
+<th>Mathematical field</th>
+<th>Code field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\rho\)</span></td>
+<td><code>rho</code></td>
+<td>Density</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\rho \mathbf{u}\)</span></td>
+<td><code>rhoU</code></td>
+<td>Momentum</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(E\)</span></td>
+<td><code>E</code></td>
+<td>Total energy per unit volume</td>
+</tr>
+</tbody>
+</table>
+<p>Their auxiliary gradients are:</p>
+<table>
+<thead>
+<tr>
+<th>Gradient</th>
+<th>Code field</th>
+<th>Field type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\nabla \rho\)</span></td>
+<td><code>SRho</code></td>
+<td><code>dgField&lt;vector&gt;</code></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\nabla(\rho \mathbf{u})\)</span></td>
+<td><code>SRhoU</code></td>
+<td><code>dgField&lt;tensor&gt;</code></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\nabla E\)</span></td>
+<td><code>SE</code></td>
+<td><code>dgField&lt;vector&gt;</code></td>
+</tr>
+</tbody>
+</table>
+<p>Together these fields represent:</p>
+<div class="arithmatex">\[
+\mathbf{S}
+=
+\nabla \mathbf{U}
+=
+\begin{bmatrix}
+\nabla \rho \\
+\nabla(\rho \mathbf{u}) \\
+\nabla E
+\end{bmatrix}
+\]</div>
+<p>The code comments describe this compactly as:</p>
+<pre><code class="language-cpp">// Conservative gradients S = grad(C), with C = (rho, rhoU, E).
+</code></pre>
+<p>In this comment, <code>C</code> is only a code-level placeholder for one conservative
+field from <span class="arithmatex">\(\mathbf{U}\)</span>.  In the notation below, the same quantity is written
+as <span class="arithmatex">\(U_\alpha\)</span>, a component or block of <span class="arithmatex">\(\mathbf{U}\)</span>.</p>
+<hr />
+<h2 id="3-scalar-auxiliary-equation">3. Scalar auxiliary equation</h2>
+<p>Consider one conservative component or block <span class="arithmatex">\(U_\alpha\)</span>, where <span class="arithmatex">\(U_\alpha\)</span>
+may be <span class="arithmatex">\(\rho\)</span>, one component of <span class="arithmatex">\(\rho\mathbf{u}\)</span>, or <span class="arithmatex">\(E\)</span>.  DGFoam
+estimates:</p>
+<div class="arithmatex">\[
+\mathbf{S}_{U_\alpha}
+=
+\nabla U_\alpha
+\]</div>
+<p>Inside one cell <span class="arithmatex">\(\Omega_e\)</span>, the DG approximation is expanded as:</p>
+<div class="arithmatex">\[
+U_{\alpha,h}(\mathbf{x})
+=
+\sum_j U_{\alpha,j}^e \phi_j^e(\mathbf{x})
+\]</div>
+<p>and the auxiliary gradient is also represented in the local polynomial space:</p>
+<div class="arithmatex">\[
+\mathbf{S}_{U_\alpha,h}(\mathbf{x})
+=
+\sum_j \mathbf{S}_{U_\alpha,j}^e \phi_j^e(\mathbf{x})
+\]</div>
+<p>The defining relation is projected against each test function <span class="arithmatex">\(\phi_i^e\)</span>:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\mathbf{S}_{U_\alpha,h}
+\, d\Omega
+=
+\int_{\Omega_e}
+\phi_i^e
+\nabla U_{\alpha,h}
+\, d\Omega
+\]</div>
+<p>After integration by parts:</p>
+<div class="arithmatex">\[
+\int_{\Omega_e}
+\phi_i^e
+\mathbf{S}_{U_\alpha,h}
+\, d\Omega
+=
+-
+\int_{\Omega_e}
+U_{\alpha,h}
+\nabla \phi_i^e
+\, d\Omega
++
+\int_{\partial \Omega_e}
+\phi_i^e
+U_\alpha^*
+\mathbf{n}
+\, d\Gamma
+\]</div>
+<p>where <span class="arithmatex">\(U_\alpha^*\)</span> is the LDG face trace used by the gradient equation.</p>
+<hr />
+<h2 id="4-modal-system">4. Modal system</h2>
+<p>For each cell, the auxiliary equation has the form:</p>
+<div class="arithmatex">\[
+\mathbf{M}^e
+\mathbf{S}_{U_\alpha}^e
+=
+\mathbf{R}_{S,U_\alpha}^e
+\]</div>
+<p>with:</p>
+<div class="arithmatex">\[
+\mathbf{R}_{S,U_\alpha}^e
+=
+-
+\int_{\Omega_e}
+U_{\alpha,h}
+\nabla \boldsymbol{\phi}^e
+\, d\Omega
++
+\int_{\partial \Omega_e}
+\boldsymbol{\phi}^e
+U_\alpha^*
+\mathbf{n}
+\, d\Gamma
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(\mathbf{M}^e\)</span></td>
+<td>Local DG mass matrix</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{S}_{U_\alpha}^e\)</span></td>
+<td>Modal coefficients of <span class="arithmatex">\(\nabla U_\alpha\)</span> in cell <span class="arithmatex">\(e\)</span></td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\mathbf{R}_{S,U_\alpha}^e\)</span></td>
+<td>Auxiliary-gradient residual</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\boldsymbol{\phi}^e\)</span></td>
+<td>Vector of local basis/test functions</td>
+</tr>
+</tbody>
+</table>
+<p>This is the form implemented in <code>solveAuxiliaryEqn.H</code>:</p>
+<div class="arithmatex">\[
+\mathbf{M}\mathbf{S}
+=
+-
+\int_{\Omega}
+U_\alpha \nabla \phi
+\, dV
++
+\int_{\partial\Omega}
+\phi U_\alpha^* \mathbf{n}
+\, dS
+\]</div>
+<p>The same projection is applied to <code>rho</code>, <code>rhoU</code>, and <code>E</code>, producing <code>SRho</code>,
+<code>SRhoU</code>, and <code>SE</code>.</p>
+<hr />
+<h2 id="5-ldg-face-trace">5. LDG face trace</h2>
+<p>The face trace <span class="arithmatex">\(U_\alpha^*\)</span> provides the single value needed by the surface
+term in the auxiliary equation.</p>
+<p>For internal and processor faces, DGFoam uses a central LDG trace:</p>
+<div class="arithmatex">\[
+U_\alpha^*
+=
+\frac{1}{2}
+\left(
+U_\alpha^-
++
+U_\alpha^+
+\right)
+\]</div>
+<p>where:</p>
+<table>
+<thead>
+<tr>
+<th>Symbol</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(U_\alpha^-\)</span></td>
+<td>Owner-side face value</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(U_\alpha^+\)</span></td>
+<td>Neighbour-side or processor-side face value</td>
+</tr>
+</tbody>
+</table>
+<p>For physical boundary faces, the face trace is supplied by the boundary-condition
+path.  In code, this value is available through the face middle state prepared
+before the auxiliary residual is assembled.</p>
+<p>Conceptually:</p>
+<pre><code class="language-text">internal face:
+    U* = 0.5*(U- + U+)
+
+boundary face:
+    U* = boundary middle state
+</code></pre>
+<p>This choice lets the gradient projection use the same DG discontinuous solution
+on both sides of an internal face while still respecting boundary-condition
+states on domain boundaries.</p>
+<hr />
+<h2 id="6-boundary-conditions-for-the-auxiliary-equation">6. Boundary conditions for the auxiliary equation</h2>
+<p>The auxiliary-gradient equation does not use the same boundary treatment as a
+convective or diffusive numerical flux.</p>
+<p>For a physical boundary face, DGFoam does not form <span class="arithmatex">\(U_\alpha^*\)</span> by taking a
+minus state, a plus state, and passing them through a flux solver.  Instead, the
+boundary-condition update supplies the state that should appear directly in the
+surface term of the auxiliary equation:</p>
+<div class="arithmatex">\[
+U_\alpha^*
+=
+U_{\alpha,b}^{mid}
+\]</div>
+<p>so the boundary contribution is:</p>
+<div class="arithmatex">\[
+\int_{\partial\Omega_e \cap \Gamma_b}
+\phi_i^e
+U_{\alpha,b}^{mid}
+\mathbf{n}
+\, d\Gamma
+\]</div>
+<p>This is different from the internal-face rule:</p>
+<div class="arithmatex">\[
+U_\alpha^*
+=
+\frac{1}{2}
+\left(
+U_\alpha^-
++
+U_\alpha^+
+\right)
+\]</div>
+<p>The practical meaning is:</p>
+<pre><code class="language-text">internal or processor face:
+    read U- and U+
+    compute U* = 0.5*(U- + U+)
+
+physical boundary face:
+    read the BC-provided middle state
+    use it directly as U*
+</code></pre>
+<p>In the base CPU solver, <code>stage.prepare(equations)</code> calls the application's
+<code>updateBoundary(cellI)</code> hook before the auxiliary solve.  That update fills the conservative boundary traces for
+<code>rho</code>, <code>rhoU</code>, and <code>E</code>, and the auxiliary residual later reads them from
+<code>faceGaussField::midValues()</code>.</p>
+<p>Therefore the LDG auxiliary equation applies boundary conditions through the
+state in its projection surface term.  It is not selecting a separate
+<code>dgFluxSolver</code>, and it is not computing a boundary numerical flux from a
+left/right Riemann-style pair.</p>
+<hr />
+<h2 id="7-cell-local-solve">7. Cell-local solve</h2>
+<p>The auxiliary residual is assembled first.  DGFoam then solves the local mass
+projection:</p>
+<div class="arithmatex">\[
+\mathbf{S}_{U_\alpha}^e
+=
+\mathbf{D}^{e,-1}
+\mathbf{R}_{S,U_\alpha}^e
+\]</div>
+<p>Here <span class="arithmatex">\(\mathbf D^e=\operatorname{diag}(M_{ii}^e)\)</span> is integrated using
+physical quadrature and Jacobians. On a non-affine mapping this diagonal
+operation is an approximation to the full local mass inverse; see
+<a href="../dg-formulation/#6-mass-matrix">DG Formulation</a>.</p>
+<p>In the solver workflow:</p>
+<ol>
+<li><code>auxEqnResidual</code> assembles the weak LDG gradient equation.</li>
+<li>Residual assembly writes directly into the <code>SRho</code>, <code>SRhoU</code>, and <code>SE</code> DoFs.</li>
+<li><code>dgMassProjection::solve(cellI, false)</code> applies diagonal inverse mass in
+   place for all cells, deferring interpolation.</li>
+<li><code>limiterMgr.correctAux()</code> applies configured auxiliary corrections after
+   all cells have been projected, including <code>reducedDimensionCorrection</code> when
+   <code>limitGradient true</code>.</li>
+<li>A separate all-cell pass interpolates retained Gauss storage, followed by
+   conservative-gradient synchronization.</li>
+<li><code>SRhoU</code> and <code>SE</code> without persistent Gauss storage are evaluated through
+   <code>gaussField(cellI)</code> at their consumers; processor-adjacent cells retain
+   communication storage. Keep temporary handles alive during expression use.</li>
+</ol>
+<p>The result is a DG representation of <span class="arithmatex">\(\nabla \mathbf{U}\)</span> that can be evaluated
+at cell Gauss points and face Gauss points during later residual assembly.</p>
+<hr />
+<h2 id="8-primitive-gradients-derived-from-conservative-gradients">8. Primitive gradients derived from conservative gradients</h2>
+<p>The LDG auxiliary solve estimates conservative gradients.  It does not solve a
+separate DG equation for every primitive gradient.</p>
+<p>After <code>SRho</code>, <code>SRhoU</code>, and <code>SE</code> are available, DGFoam reconstructs the primitive
+velocity gradient pointwise:</p>
+<div class="arithmatex">\[
+\nabla \mathbf{u}
+=
+\frac{
+\nabla(\rho \mathbf{u})
+-
+\mathbf{u} \otimes \nabla \rho
+}
+{\rho}
+\]</div>
+<p>In code this derived field is <code>gradU</code>.</p>
+<p>The thermophysical model then completes the chain rules for additional
+thermodynamic gradients, for example:</p>
+<div class="arithmatex">\[
+\nabla T,
+\qquad
+\nabla p
+\]</div>
+<p>through:</p>
+<pre><code class="language-cpp">thermo-&gt;updateGradient(cellI);
+</code></pre>
+<p>Thus the gradient pipeline is:</p>
+<pre><code class="language-text">rho, rhoU, E
+    -&gt; LDG auxiliary solve
+SRho, SRhoU, SE
+    -&gt; pointwise conservative-to-primitive reconstruction
+gradU
+    -&gt; thermophysical chain rules
+gradT, gradp, ...
+</code></pre>
+<hr />
+<h2 id="9-position-in-one-explicit-stage">9. Position in one explicit stage</h2>
+<p>Within one explicit stage of <code>DGCompressibleFoam</code>, gradient estimation happens
+after the conservative and primitive stage fields have been prepared and before
+the flux residuals are assembled:</p>
+<pre><code class="language-text">prepare conservative and primitive stage fields
+apply/update boundary states
+solve LDG auxiliary gradients
+reconstruct primitive and thermodynamic gradients
+assemble flux and source residuals
+advance conservative DoFs
+</code></pre>
+<p>This ordering ensures that the residual sees gradient fields consistent with the
+current stage state <span class="arithmatex">\(\mathbf{U}\)</span>.</p>
+<hr />
+<h2 id="10-implementation-map">10. Implementation map</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/DGCore/compressible/NSFEqns/createNSFConservativeFields.H</code></td>
+<td>Creates <code>rho</code>, <code>rhoU</code>, <code>E</code>, and auxiliary fields <code>SRho</code>, <code>SRhoU</code>, <code>SE</code></td>
+</tr>
+<tr>
+<td>Application <code>solver/dgCompressibleEquations.C</code></td>
+<td>Implements the <code>updateGradients()</code> hook</td>
+</tr>
+<tr>
+<td><code>solveAuxiliaryEqn.H</code></td>
+<td>Drives the LDG auxiliary-gradient update</td>
+</tr>
+<tr>
+<td><code>solveConservativeGradientContext.H</code></td>
+<td>Projects core and registered additional conservative fields</td>
+</tr>
+<tr>
+<td><code>auxEqnResidual</code></td>
+<td>Assembles the weak gradient residual</td>
+</tr>
+<tr>
+<td><code>dgMassProjection</code></td>
+<td>Solves the local mass projection for auxiliary fields</td>
+</tr>
+<tr>
+<td><code>gradU</code></td>
+<td>Stores the pointwise primitive velocity gradient</td>
+</tr>
+<tr>
+<td><code>thermo-&gt;updateGradient()</code></td>
+<td>Reconstructs thermodynamic gradients from conservative gradients</td>
+</tr>
+</tbody>
+</table>
+<p>The key idea is that DGFoam computes gradients by solving the auxiliary relation
+<span class="arithmatex">\(\mathbf{S} = \nabla \mathbf{U}\)</span> in the DG space, rather than by directly
+differentiating a globally continuous field.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../numerical-flux/" class="btn btn-neutral float-left" title="Numerical Flux"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../time-integration/" class="btn btn-neutral float-right" title="Time Integration">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../numerical-flux/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../time-integration/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

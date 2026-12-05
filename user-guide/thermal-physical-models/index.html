@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/user-guide/thermal-physical-models/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Thermal Physical Models - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Thermal Physical Models";
+        var mkdocs_page_input_path = "user-guide/thermal-physical-models.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/user-guide/thermal-physical-models/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Thermal Physical Models</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-dgthermo-entries">1. dgThermo Entries</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-available-models">2. Available Models</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-conservative-thermo-model">3. Conservative Thermo Model</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#31-rhobasedconservative">3.1 rhoBasedConservative</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-equation-of-state-models">4. Equation of State Models</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#41-idealgas">4.1 idealGas</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#42-pengrobinson">4.2 pengRobinson</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-thermo-law-models">5. Thermo Law Models</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#51-constantcp">5.1 constantCp</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-transport-models">6. Transport Models</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#61-sutherland">6.1 Sutherland</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#62-powervhs">6.2 powerVHS</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#63-constant">6.3 constant</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-energy-model">7. Energy Model</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#71-sensibleinternalenergy">7.1 sensibleInternalEnergy</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-consistency-checks">8. Consistency Checks</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-cpu-model-architecture">9. CPU model architecture</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">User Guide</li>
+      <li class="breadcrumb-item active">Thermal Physical Models</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/user-guide/thermal-physical-models.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="thermal-physical-models">Thermal Physical Models</h1>
+<p>DGFoam fluid properties are set in:</p>
+<pre><code class="language-text">constant/thermophysicalProperties
+</code></pre>
+<p>This dictionary defines the thermodynamic closure, equation of state, transport law, and energy interpretation used by compressible solvers such as <code>DGCompressibleFoam</code>. The solver reads this file when it creates the <code>dgThermoConservative</code> object, then uses the selected models to reconstruct primitive variables and material properties from the conservative fields.</p>
+<p>A typical ideal-gas setup is:</p>
+<pre><code class="language-text">dgThermo
+{
+    type            rhoBasedConservative;
+    transport       Sutherland;
+    thermo          constantCp;
+    equationOfState idealGas;
+    energy          sensibleInternalEnergy;
+    selfDiffusion   false;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight   28.97;
+    }
+
+    thermodynamics
+    {
+        Cp          1004.5;
+    }
+
+    transport
+    {
+        As          1.458e-06;
+        S           110.4;
+        Pr          0.72;
+    }
+}
+</code></pre>
+<p>The <code>dgThermo</code> subdictionary selects the model chain. The <code>mixture</code> subdictionary provides the coefficients required by those selected models.</p>
+<hr />
+<h2 id="1-dgthermo-entries">1. <code>dgThermo</code> Entries</h2>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Type</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>word</td>
+<td>yes</td>
+<td>top-level conservative thermophysical model</td>
+</tr>
+<tr>
+<td><code>transport</code></td>
+<td>word</td>
+<td>yes</td>
+<td>transport law for viscosity, conductivity, and Prandtl number</td>
+</tr>
+<tr>
+<td><code>thermo</code></td>
+<td>word</td>
+<td>yes</td>
+<td>caloric thermodynamic law</td>
+</tr>
+<tr>
+<td><code>equationOfState</code></td>
+<td>word</td>
+<td>yes</td>
+<td>pressure-density-temperature closure</td>
+</tr>
+<tr>
+<td><code>energy</code></td>
+<td>word</td>
+<td>yes</td>
+<td>stored thermodynamic energy model</td>
+</tr>
+<tr>
+<td><code>selfDiffusion</code></td>
+<td>bool</td>
+<td>no</td>
+<td>enable self-diffusion terms; default is <code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>If <code>selfDiffusion</code> is enabled, the case must also provide:</p>
+<pre><code class="language-text">mixture
+{
+    selfDiffusion
+    {
+        D0  1.0;
+    }
+}
+</code></pre>
+<hr />
+<h2 id="2-available-models">2. Available Models</h2>
+<p>These are the currently available thermal physical models:</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Model</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conservative thermo</td>
+<td><code>rhoBasedConservative</code></td>
+<td>Density-based conservative thermophysical reconstruction from <code>rho</code>, <code>rhoU</code>, and <code>E</code></td>
+</tr>
+<tr>
+<td>Equation of state</td>
+<td><code>idealGas</code></td>
+<td>Ideal-gas equation of state</td>
+</tr>
+<tr>
+<td>Equation of state</td>
+<td><code>pengRobinson</code></td>
+<td>Peng-Robinson real-gas equation of state</td>
+</tr>
+<tr>
+<td>Thermo law</td>
+<td><code>constantCp</code></td>
+<td>Constant heat-capacity thermodynamic law</td>
+</tr>
+<tr>
+<td>Transport law</td>
+<td><code>Sutherland</code></td>
+<td>Sutherland-law viscosity with constant Prandtl number</td>
+</tr>
+<tr>
+<td>Transport law</td>
+<td><code>powerVHS</code></td>
+<td>Variable-Hard-Sphere power-law transport model</td>
+</tr>
+<tr>
+<td>Transport law</td>
+<td><code>constant</code></td>
+<td>Constant dynamic viscosity and Prandtl number</td>
+</tr>
+<tr>
+<td>Energy model</td>
+<td><code>sensibleInternalEnergy</code></td>
+<td>Sensible internal-energy formulation</td>
+</tr>
+</tbody>
+</table>
+<p>At present, <code>rhoBasedConservative</code> supports internal-energy-based energy models. Real-gas equation-of-state support is available through <code>pengRobinson</code> with <code>constantCp</code>.</p>
+<hr />
+<h2 id="3-conservative-thermo-model">3. Conservative Thermo Model</h2>
+<h3 id="31-rhobasedconservative">3.1 <code>rhoBasedConservative</code></h3>
+<p><code>rhoBasedConservative</code> is the active conservative thermophysical model used by <code>DGCompressibleFoam</code>. It reconstructs velocity, pressure, temperature, speed of sound, viscosity, and thermal conductivity from the conservative fields.</p>
+<pre><code class="language-text">dgThermo
+{
+    type            rhoBasedConservative;
+    transport       Sutherland;
+    thermo          constantCp;
+    equationOfState idealGas;
+    energy          sensibleInternalEnergy;
+}
+</code></pre>
+<p>The selected submodels must be compatible. Common combinations are:</p>
+<table>
+<thead>
+<tr>
+<th>Case type</th>
+<th><code>equationOfState</code></th>
+<th><code>thermo</code></th>
+<th><code>transport</code></th>
+<th><code>energy</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ideal gas</td>
+<td><code>idealGas</code></td>
+<td><code>constantCp</code></td>
+<td><code>Sutherland</code></td>
+<td><code>sensibleInternalEnergy</code></td>
+</tr>
+<tr>
+<td>Rarefied-gas transport</td>
+<td><code>idealGas</code></td>
+<td><code>constantCp</code></td>
+<td><code>powerVHS</code></td>
+<td><code>sensibleInternalEnergy</code></td>
+</tr>
+<tr>
+<td>Real gas</td>
+<td><code>pengRobinson</code></td>
+<td><code>constantCp</code></td>
+<td><code>Sutherland</code> or <code>powerVHS</code></td>
+<td><code>sensibleInternalEnergy</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-equation-of-state-models">4. Equation of State Models</h2>
+<h3 id="41-idealgas">4.1 <code>idealGas</code></h3>
+<p>Uses the ideal-gas relation with the gas constant computed from molecular weight.</p>
+<pre><code class="language-text">dgThermo
+{
+    equationOfState idealGas;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight   28.97;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Subdictionary</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>molWeight</code></td>
+<td><code>mixture/specie</code></td>
+<td>yes</td>
+<td>molecular weight</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-pengrobinson">4.2 <code>pengRobinson</code></h3>
+<p>Uses a Peng-Robinson real-gas equation of state. It requires molecular weight, a reference ideal-gas heat capacity, and critical-property data.</p>
+<pre><code class="language-text">dgThermo
+{
+    equationOfState pengRobinson;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight   44.01;
+    }
+
+    thermodynamics
+    {
+        Cp          846.0;
+    }
+
+    equationOfState
+    {
+        Tcrit           304.13;
+        Pcrit           7.3773e6;
+        AcentricFactor  0.22394;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Subdictionary</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>molWeight</code></td>
+<td><code>mixture/specie</code></td>
+<td>yes</td>
+<td>molecular weight</td>
+</tr>
+<tr>
+<td><code>Cp</code></td>
+<td><code>mixture/thermodynamics</code></td>
+<td>yes</td>
+<td>reference ideal-gas heat capacity</td>
+</tr>
+<tr>
+<td><code>Tcrit</code> or <code>Tc</code></td>
+<td><code>mixture/equationOfState</code></td>
+<td>yes</td>
+<td>critical temperature</td>
+</tr>
+<tr>
+<td><code>Pcrit</code> or <code>Pc</code></td>
+<td><code>mixture/equationOfState</code></td>
+<td>yes</td>
+<td>critical pressure</td>
+</tr>
+<tr>
+<td><code>AcentricFactor</code> or <code>omega</code></td>
+<td><code>mixture/equationOfState</code></td>
+<td>yes</td>
+<td>acentric factor</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-thermo-law-models">5. Thermo Law Models</h2>
+<h3 id="51-constantcp">5.1 <code>constantCp</code></h3>
+<p>Uses constant heat capacity. The model computes <code>Cv</code> and <code>gamma</code> from <code>Cp</code> and the gas constant.</p>
+<pre><code class="language-text">dgThermo
+{
+    thermo          constantCp;
+}
+
+mixture
+{
+    specie
+    {
+        molWeight   28.97;
+    }
+
+    thermodynamics
+    {
+        Cp          1004.5;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Subdictionary</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>molWeight</code></td>
+<td><code>mixture/specie</code></td>
+<td>yes</td>
+<td>molecular weight used to compute the gas constant</td>
+</tr>
+<tr>
+<td><code>Cp</code></td>
+<td><code>mixture/thermodynamics</code></td>
+<td>yes</td>
+<td>constant heat capacity at constant pressure</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="6-transport-models">6. Transport Models</h2>
+<h3 id="61-sutherland">6.1 <code>Sutherland</code></h3>
+<p>Uses Sutherland's law for dynamic viscosity and a constant Prandtl number for thermal conductivity.</p>
+<pre><code class="language-text">dgThermo
+{
+    transport       Sutherland;
+}
+
+mixture
+{
+    transport
+    {
+        As          1.458e-06;
+        S           110.4;
+        Pr          0.72;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Subdictionary</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>As</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>Sutherland viscosity coefficient</td>
+</tr>
+<tr>
+<td><code>S</code> or <code>Ts</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>Sutherland temperature</td>
+</tr>
+<tr>
+<td><code>Pr</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>Prandtl number</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-powervhs">6.2 <code>powerVHS</code></h3>
+<p>Uses a Variable-Hard-Sphere power law for viscosity and a constant Prandtl number for thermal conductivity.</p>
+<pre><code class="language-text">dgThermo
+{
+    transport       powerVHS;
+}
+
+mixture
+{
+    transport
+    {
+        molMass     28.97;
+        dRef        4.17e-10;
+        TRef        273.0;
+        omega       0.74;
+        Pr          0.72;
+        kB          1.380649e-23;
+        NA          6.02214076e23;
+    }
+}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Subdictionary</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>molMass</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>molecular mass used by the VHS formulation</td>
+</tr>
+<tr>
+<td><code>dRef</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>reference molecular diameter</td>
+</tr>
+<tr>
+<td><code>TRef</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>reference temperature</td>
+</tr>
+<tr>
+<td><code>omega</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>viscosity-temperature exponent</td>
+</tr>
+<tr>
+<td><code>Pr</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>Prandtl number</td>
+</tr>
+<tr>
+<td><code>kB</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>Boltzmann constant</td>
+</tr>
+<tr>
+<td><code>NA</code></td>
+<td><code>mixture/transport</code></td>
+<td>yes</td>
+<td>Avogadro constant</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-constant">6.3 <code>constant</code></h3>
+<p>The runtime name is <code>constant</code>; its CPU class is <code>constantTransport</code>.
+It uses constant dynamic viscosity and Prandtl number, with
+<code>kappa = mu*Cp(T)/Pr</code>:</p>
+<pre><code class="language-foam">dgThermo
+{
+    transport constant;
+}
+
+mixture
+{
+    transport
+    {
+        mu  1.8e-5;
+        Pr  0.72;
+    }
+}
+</code></pre>
+<p>Both entries are required. <code>mu</code> must be nonnegative and <code>Pr</code> strictly positive.
+This model is registered through the thermo model manifest and CPU runtime selection.</p>
+<hr />
+<h2 id="7-energy-model">7. Energy Model</h2>
+<h3 id="71-sensibleinternalenergy">7.1 <code>sensibleInternalEnergy</code></h3>
+<p>Uses sensible internal energy as the thermodynamic energy variable. This is the energy model currently expected by <code>rhoBasedConservative</code>.</p>
+<pre><code class="language-text">dgThermo
+{
+    energy          sensibleInternalEnergy;
+}
+</code></pre>
+<p>This model has no additional input entries beyond the selected thermo law and equation of state.</p>
+<hr />
+<h2 id="8-consistency-checks">8. Consistency Checks</h2>
+<p>When preparing a case, check that:</p>
+<ul>
+<li><code>constant/thermophysicalProperties</code> contains both <code>dgThermo</code> and <code>mixture</code>.</li>
+<li>The <code>dgThermo</code> model names match the available models listed above.</li>
+<li>The conservative initial fields in <code>0/</code> are consistent with the selected equation of state and heat capacity.</li>
+<li>The primitive state in <code>constant/boundaryConditions</code> uses the same fluid model as <code>constant/thermophysicalProperties</code>.</li>
+<li><code>Cp</code> and <code>molWeight</code> give a positive <code>Cv = Cp - R</code>.</li>
+<li>Transport coefficients satisfy their model bounds; <code>constant</code> permits zero viscosity.</li>
+</ul>
+<h2 id="9-cpu-model-architecture">9. CPU model architecture</h2>
+<p>CPU model objects parse dictionaries, validate compatible submodels and
+reconstruct state through runtime-selected interfaces. Family/model identities
+are defined in <code>src/thermophysicalModels/modelIds/thermoModelManifest.H</code>;
+registration support lives in <code>src/DGCore/DGFoam/idRegistry/</code>.</p>
+<p><code>rhoBasedConservative</code> reconstructs primitive/material fields from conservative
+Gauss values. Its gradient update consumes projected <code>SRho</code>, <code>SRhoU</code> and <code>SE</code>
+and applies energy/EOS chain rules. <code>SRhoU</code> and <code>SE</code> are evaluated through
+<code>gaussField(cellI)</code> where persistent storage is absent; retain the temporary
+handles while expressions use them.</p>
+<p>The CPU release retains dependent configuration/packing headers with <code>gpu</code>
+names, but does not contain device policies or a CUDA execution target.
+See <a href="../../developer-guide/code-structure/">Code Structure</a>.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../boundary-conditions/" class="btn btn-neutral float-left" title="Boundary Conditions"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../limiters/" class="btn btn-neutral float-right" title="Limiters">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../boundary-conditions/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../limiters/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

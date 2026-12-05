@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/developer-guide/dg-method-modules/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>DG Method Modules - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "DG Method Modules";
+        var mkdocs_page_input_path = "developer-guide/dg-method-modules.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/developer-guide/dg-method-modules/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">DG Method Modules</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-position-of-dgmethod-in-the-solver-architecture">1. Position of DGMethod in the solver architecture</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-directory-map">2. Directory map</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-dgpdeterms-common-pde-term-abstraction">3. dgPDETerms: common PDE-term abstraction</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-dgpdeterm-base-interface-for-pde-terms">4. dgPDETerm: base interface for PDE terms</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-dgconvectiveterm">5. dgConvectiveTerm</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-dgdiffusiveterm">6. dgDiffusiveTerm</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-dgsourceterm">7. dgSourceTerm</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-dgresidual-common-residual-integration">8. dgResidual: common residual integration</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-dggradprojectionterm-and-auxiliary-residuals">9. dgGradProjectionTerm and auxiliary residuals</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-dgfluxsolvers-numerical-interface-fluxes">10. dgFluxSolvers: numerical interface fluxes</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#101-dgfluxsolver">10.1 dgFluxSolver</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#102-convective-flux-solvers">10.2 Convective flux solvers</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#103-diffusive-flux-solvers">10.3 Diffusive flux solvers</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#11-dgboundaryfields-dg-boundary-state-processing">11. dgBoundaryFields: DG boundary state processing</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#111-general-boundary-fields">11.1 General boundary fields</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#112-compressible-boundary-fields">11.2 Compressible boundary fields</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#12-dglimiters-limiting-and-troubled-cell-detection">12. dgLimiters: limiting and troubled-cell detection</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#13-artificialdiffusion">13. artificialDiffusion</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#14-dgtimediscretization-time-integration">14. dgTimeDiscretization: time integration</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#15-dgmassprojection">15. dgMassProjection</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#16-typical-solver-call-flow">16. Typical solver call flow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#17-how-to-add-a-new-convective-flux-solver">17. How to add a new convective flux solver</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#step-1-choose-the-correct-location">Step 1: Choose the correct location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-2-follow-an-existing-solver">Step 2: Follow an existing solver</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-3-implement-only-the-flux-formula">Step 3: Implement only the flux formula</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-4-register-and-compile">Step 4: Register and compile</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-5-validate">Step 5: Validate</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#18-how-to-add-a-new-limiter">18. How to add a new limiter</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#step-1-decide-what-the-limiter-changes">Step 1: Decide what the limiter changes</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-2-add-the-class">Step 2: Add the class</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-3-add-detector-if-needed">Step 3: Add detector if needed</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-4-update-makefiles">Step 4: Update Make/files</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-5-test-carefully">Step 5: Test carefully</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#19-how-to-add-a-new-time-scheme">19. How to add a new time scheme</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#step-1-create-a-new-scheme-folder">Step 1: Create a new scheme folder</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-2-follow-existing-schemes">Step 2: Follow existing schemes</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-3-implement-stage-logic">Step 3: Implement stage logic</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#step-4-register-compile-and-select-from-dictionary">Step 4: Register, compile, and select from dictionary</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#20-debugging-guide">20. Debugging guide</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#201-residual-becomes-nan">20.1 Residual becomes nan</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#202-cell-mean-looks-correct-but-high-order-modes-are-wrong">20.2 Cell mean looks correct but high-order modes are wrong</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#203-shock-result-is-too-diffusive">20.3 Shock result is too diffusive</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#204-boundary-result-is-wrong">20.4 Boundary result is wrong</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#205-parallel-result-differs-from-serial-result">20.5 Parallel result differs from serial result</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#21-developer-rules-for-modifying-dgmethod">21. Developer rules for modifying DGMethod</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#keep-modules-separated">Keep modules separated</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#preserve-field-update-order">Preserve field update order</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#keep-source-ownership-clear">Keep source ownership clear</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#add-new-c-files-to-makefiles">Add new .C files to Make/files</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#validate-one-layer-at-a-time">Validate one layer at a time</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#22-recommended-reading-order-for-developers">22. Recommended reading order for developers</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#23-summary">23. Summary</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developer Guide</li>
+      <li class="breadcrumb-item active">DG Method Modules</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/developer-guide/dg-method-modules.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="dg-method-modules">DG method modules</h1>
+<p>This page explains the source modules that implement the numerical method layer of DGFoam.
+It is written for developers who want to modify the solver, add a numerical flux, add a limiter, or change the time integration logic.</p>
+<p>The main source directory is:</p>
+<pre><code class="language-text">src/DGMethod
+</code></pre>
+<p>The library target is:</p>
+<pre><code class="language-text">$(DG_LIBBIN)/libDGMethod
+</code></pre>
+<p>In the current structure, <code>libDGMethod</code> contains boundary-condition classes, flux solvers, artificial diffusion, limiters, time schemes, mass projection, and the main DG PDE-term interfaces.</p>
+<hr />
+<h2 id="1-position-of-dgmethod-in-the-solver-architecture">1. Position of <code>DGMethod</code> in the solver architecture</h2>
+<p><code>DGMethod</code> is the numerical-method layer between the field storage layer and the solver application.</p>
+<p>A simplified view is:</p>
+<pre><code class="language-text">Application: fields, equation adapter, physical fluxes and sources
+        |
+DGCore: shared system, stage ordering and run control
+        |
+DGMethod: PDE terms, fluxes, projection, limiters and time schemes
+        |
+DGCoreFields / mesh / math: DoFs, Gauss values, geometry and algebra
+
+thermophysicalModels: primitive/material closure used by the application
+DGFunctionObjects: sampling and post-processing
+</code></pre>
+<p>The solver should not directly implement every numerical detail. Instead, the solver should create fields, call the method modules, and let each module handle one part of the discretization.</p>
+<p>Typical responsibilities are:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mesh</code></td>
+<td>Geometry, cells, faces, Gauss points, Jacobians</td>
+</tr>
+<tr>
+<td><code>DGCoreFields</code></td>
+<td>DoF fields, cell Gauss fields, face Gauss fields, boundary Gauss fields</td>
+</tr>
+<tr>
+<td><code>math</code></td>
+<td>Basis functions, tensor/scalar operations, helper math functions</td>
+</tr>
+<tr>
+<td><code>DGMethod</code></td>
+<td>PDE terms, numerical fluxes, residual assembly, limiters, artificial diffusion, time schemes</td>
+</tr>
+<tr>
+<td><code>DGCore/compressible/solver</code></td>
+<td>Shared base solver system, stage/CFL and run control</td>
+</tr>
+<tr>
+<td>solver application</td>
+<td>Field initialization, equation adapter, physical flux/source definitions</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p>The base CPU solver loop is orchestrated by shared classes in
+<code>src/DGCore/compressible/solver/</code>. The scalar extension retains its explicit
+include-based workflow.
+Application adapters supply gradients and physical residual assembly. This
+keeps numerical managers reusable without moving PDE definitions into DGCore.
+See <a href="../solver-structure/">Solver Structure</a>.</p>
+<p>Auxiliary projection now reuses conservative-gradient DoFs as residual storage
+and applies diagonal inverse mass in place. Basis-gradient contractions use
+shared reference derivatives and compact Jacobian transforms. These storage
+choices preserve the LDG weak form described below.</p>
+<h2 id="2-directory-map">2. Directory map</h2>
+<p>Current <code>src/DGMethod</code> contains these main modules:</p>
+<pre><code class="language-text">src/DGMethod
+├── Make
+├── artificialDiffusion
+│   ├── dgArtificialDiffusionNonSmooth
+│   └── dgArtificialDiffusionPhysical
+├── dgBoundaryFields
+│   ├── dgGeneralBoundaryFields
+│   └── dgCompressibleBoundaryFields
+├── dgFluxSolvers
+│   ├── dgFluxSolver
+│   ├── convectiveFluxSolver
+│   └── diffusiveFluxSolver
+├── dgLimiters
+│   ├── dgLimiter
+│   ├── dgLimiterManager
+│   ├── basic
+│   └── troubleCellDetectors
+├── dgMassProjection
+│   └── dgMassProjection
+├── dgPDETerms
+│   ├── auxEqnResidual
+│   ├── dgPDETerm
+│   ├── dgConvectiveTerm
+│   ├── dgDiffusiveTerm
+│   ├── dgGradProjectionTerm
+│   ├── dgResidual
+│   └── dgSourceTerm
+└── dgTimeDiscretization
+    ├── PIDReport
+    ├── dgResidualMonitor
+    ├── dgTimeDiscretization
+    ├── dgTimeScheme
+    └── dgTimeSchemes
+</code></pre>
+<p>The most important developer entry points are:</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Start from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Understand residual assembly</td>
+<td><code>dgPDETerms/dgResidual</code></td>
+</tr>
+<tr>
+<td>Add a convective numerical flux</td>
+<td><code>dgFluxSolvers/convectiveFluxSolver</code></td>
+</tr>
+<tr>
+<td>Add a diffusive numerical flux</td>
+<td><code>dgFluxSolvers/diffusiveFluxSolver</code></td>
+</tr>
+<tr>
+<td>Add a source contribution</td>
+<td><code>dgPDETerms/dgSourceTerm</code></td>
+</tr>
+<tr>
+<td>Add a limiter</td>
+<td><code>dgLimiters</code></td>
+</tr>
+<tr>
+<td>Add a time scheme</td>
+<td><code>dgTimeDiscretization/dgTimeSchemes</code></td>
+</tr>
+<tr>
+<td>Add a compressible boundary condition</td>
+<td><code>dgBoundaryFields/dgCompressibleBoundaryFields</code></td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-dgpdeterms-common-pde-term-abstraction">3. <code>dgPDETerms</code>: common PDE-term abstraction</h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms
+</code></pre>
+<p>This module defines how a mathematical term in a PDE is represented before residual integration.</p>
+<p>For example, in a conservation law:</p>
+<div class="arithmatex">\[
+\frac{\partial U}{\partial t}
++ \nabla \cdot F_c(U)
++ \nabla \cdot F_d(U, \nabla U)
+= S
+\]</div>
+<p>The physical minus signs are included in <code>F_d</code>; for example, Fourier heat
+conduction contributes <code>-kappa*gradT</code>. DGFoam separates the terms into:</p>
+<table>
+<thead>
+<tr>
+<th>Mathematical term</th>
+<th>DGFoam module</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convective flux <code>F_c</code></td>
+<td><code>dgConvectiveTerm</code></td>
+</tr>
+<tr>
+<td>Signed diffusive/viscous flux <code>F_d</code></td>
+<td><code>dgDiffusiveTerm</code></td>
+</tr>
+<tr>
+<td>Source term <code>S</code></td>
+<td><code>dgSourceTerm</code></td>
+</tr>
+<tr>
+<td>Common residual integration</td>
+<td><code>dgResidual</code></td>
+</tr>
+<tr>
+<td>Auxiliary gradient/projection equation</td>
+<td><code>dgGradProjectionTerm</code>, <code>auxEqnResidual</code></td>
+</tr>
+</tbody>
+</table>
+<p>The important design idea is:</p>
+<blockquote>
+<p>A PDE term provides a flux field or a source field. <code>dgResidual</code> performs the common DG integration.</p>
+</blockquote>
+<p>This keeps the residual assembly code reusable for different equations.</p>
+<hr />
+<h2 id="4-dgpdeterm-base-interface-for-pde-terms">4. <code>dgPDETerm</code>: base interface for PDE terms</h2>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms/dgPDETerm/dgPDETerm.H
+</code></pre>
+<p><code>dgPDETerm&lt;UType, FType&gt;</code> is the common polymorphic interface used by residual assembly.</p>
+<p>Important type parameters:</p>
+<table>
+<thead>
+<tr>
+<th>Template parameter</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>UType</code></td>
+<td>Type of the conserved variable/residual entry</td>
+<td><code>scalar</code>, <code>vector</code></td>
+</tr>
+<tr>
+<td><code>FType</code></td>
+<td>Type of the flux integrated with <code>grad(phi)</code></td>
+<td><code>vector</code>, <code>tensor</code></td>
+</tr>
+</tbody>
+</table>
+<p>Typical combinations are:</p>
+<pre><code class="language-cpp">UType = scalar, FType = vector
+UType = vector, FType = tensor
+</code></pre>
+<p>Important methods:</p>
+<pre><code class="language-cpp">virtual bool isConvection() const;
+virtual bool isDiffusion() const;
+virtual bool isSource() const;
+virtual void updateFlux();
+virtual const GaussField&lt;FType&gt;* fluxFieldPtr() const;
+virtual const cellGaussField&lt;UType&gt;* sourceFieldPtr() const;
+</code></pre>
+<p>Meaning:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>isConvection()</code></td>
+<td>Diagnostic flag for convective terms</td>
+</tr>
+<tr>
+<td><code>isDiffusion()</code></td>
+<td>Diagnostic flag for diffusive terms</td>
+</tr>
+<tr>
+<td><code>isSource()</code></td>
+<td>Diagnostic flag for source terms</td>
+</tr>
+<tr>
+<td><code>updateFlux()</code></td>
+<td>Updates face numerical fluxes for flux-like terms</td>
+</tr>
+<tr>
+<td><code>fluxFieldPtr()</code></td>
+<td>Gives <code>dgResidual</code> access to a Gauss flux field</td>
+</tr>
+<tr>
+<td><code>sourceFieldPtr()</code></td>
+<td>Gives <code>dgResidual</code> access to a cell source field</td>
+</tr>
+</tbody>
+</table>
+<p>Developer note:</p>
+<p><code>dgPDETerm</code> is intentionally non-owning at the residual level. A residual object stores references or pointers to term objects. Therefore, concrete term objects must stay alive until the residual calculation finishes.</p>
+<p>A safe usage pattern is:</p>
+<pre><code class="language-cpp">// Create concrete terms in a scope that remains valid
+// while residual.calcResidual() is called.
+dgConvectiveTerm&lt;scalar, vector&gt; convTerm(...);
+dgSourceTerm&lt;scalar&gt; sourceTerm(...);
+
+residual.addTerm(convTerm);
+residual.addTerm(sourceTerm);
+residual.calcResidual();
+</code></pre>
+<p>A risky pattern is:</p>
+<pre><code class="language-cpp">// Do not create a temporary term and store only its address.
+residual.addTerm(dgConvectiveTerm&lt;scalar, vector&gt;(...));  // risky
+</code></pre>
+<hr />
+<h2 id="5-dgconvectiveterm">5. <code>dgConvectiveTerm</code></h2>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms/dgConvectiveTerm
+</code></pre>
+<p><code>dgConvectiveTerm</code> represents a convective PDE contribution.</p>
+<p>Its main job is not to integrate the residual directly. Its job is to:</p>
+<ol>
+<li>hold or reference the solution field at Gauss points,</li>
+<li>hold the convective flux field,</li>
+<li>select the correct numerical flux solver,</li>
+<li>update the face numerical flux,</li>
+<li>expose the flux field to <code>dgResidual</code>.</li>
+</ol>
+<p>Important internal data:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>termName_</code></td>
+<td>Name of the PDE term, used to select the flux solver</td>
+</tr>
+<tr>
+<td><code>eqnType_</code></td>
+<td>Equation category, such as mass, momentum, energy, scalar</td>
+</tr>
+<tr>
+<td><code>fluxType_</code></td>
+<td>Required flux type for this term</td>
+</tr>
+<tr>
+<td><code>cellID_</code></td>
+<td>Owner cell index</td>
+</tr>
+<tr>
+<td><code>basis_</code></td>
+<td>Basis data for the owner cell</td>
+</tr>
+<tr>
+<td><code>U_</code></td>
+<td>Solution field evaluated at Gauss points</td>
+</tr>
+<tr>
+<td><code>F_</code></td>
+<td>Convective flux field at cell/face Gauss points</td>
+</tr>
+<tr>
+<td><code>fluxSolver_</code></td>
+<td>Flux solver manager</td>
+</tr>
+<tr>
+<td><code>termFluxSolver_</code></td>
+<td>Selected flux solver for this term</td>
+</tr>
+</tbody>
+</table>
+<p>Important operation:</p>
+<pre><code class="language-cpp">void updateFlux();
+</code></pre>
+<p>Conceptually, this calls the selected flux solver to compute the face flux:</p>
+<pre><code class="language-text">left/right face states  ---&gt;  numerical flux solver  ---&gt;  F* at face Gauss points
+</code></pre>
+<p>The face flux is then stored inside the face part of <code>F_</code>.</p>
+<p>Developer note:</p>
+<p>When you modify convective flux behavior, first identify whether the change belongs in:</p>
+<table>
+<thead>
+<tr>
+<th>Change type</th>
+<th>Correct place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change physical flux expression</td>
+<td>Solver-side field construction or equation module</td>
+</tr>
+<tr>
+<td>Change Riemann/numerical flux</td>
+<td><code>dgFluxSolvers/convectiveFluxSolver</code></td>
+</tr>
+<tr>
+<td>Change how flux is integrated</td>
+<td><code>dgResidual</code></td>
+</tr>
+<tr>
+<td>Change boundary face state</td>
+<td><code>dgBoundaryFields</code></td>
+</tr>
+</tbody>
+</table>
+<p>Do not put a new Riemann solver directly inside <code>dgConvectiveTerm</code>. <code>dgConvectiveTerm</code> should stay as a wrapper around flux update and residual exposure.</p>
+<hr />
+<h2 id="6-dgdiffusiveterm">6. <code>dgDiffusiveTerm</code></h2>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms/dgDiffusiveTerm
+</code></pre>
+<p><code>dgDiffusiveTerm</code> represents a diffusive or viscous PDE contribution.</p>
+<p>It has a structure similar to <code>dgConvectiveTerm</code>, but the meaning of the flux is different.</p>
+<p>Examples of diffusive terms include:</p>
+<pre><code class="language-text">viscous stress contribution
+heat conduction contribution
+mass diffusion contribution
+artificial diffusion contribution
+</code></pre>
+<p>Important internal data:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>termName_</code></td>
+<td>Name of the diffusive term</td>
+</tr>
+<tr>
+<td><code>eqnType_</code></td>
+<td>Equation type tag</td>
+</tr>
+<tr>
+<td><code>fluxType_</code></td>
+<td>Required flux type</td>
+</tr>
+<tr>
+<td><code>cellID_</code></td>
+<td>Owner cell index</td>
+</tr>
+<tr>
+<td><code>basis_</code></td>
+<td>Basis field of the owner cell</td>
+</tr>
+<tr>
+<td><code>U_</code></td>
+<td>State field at Gauss points</td>
+</tr>
+<tr>
+<td><code>F_</code></td>
+<td>Diffusive flux field</td>
+</tr>
+<tr>
+<td><code>fluxSolver_</code></td>
+<td>Flux solver manager</td>
+</tr>
+<tr>
+<td><code>termFluxSolver_</code></td>
+<td>Selected diffusive flux solver</td>
+</tr>
+</tbody>
+</table>
+<p>The current design mirrors the convective term design:</p>
+<pre><code class="language-text">state/gradient data  ---&gt;  diffusive flux solver  ---&gt;  diffusive numerical face flux
+</code></pre>
+<p>Developer note:</p>
+<p>For DG viscous terms, be careful to distinguish three different layers:</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Example responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gradient/projection layer</td>
+<td>Compute or project <code>grad(U)</code></td>
+</tr>
+<tr>
+<td>Physical flux layer</td>
+<td>Build viscous stress, heat flux, mass diffusion flux</td>
+</tr>
+<tr>
+<td>Numerical flux layer</td>
+<td>Compute interface diffusive flux and penalty contribution</td>
+</tr>
+</tbody>
+</table>
+<p>A bug in a viscous DG method often comes from mixing these layers.</p>
+<hr />
+<h2 id="7-dgsourceterm">7. <code>dgSourceTerm</code></h2>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms/dgSourceTerm
+</code></pre>
+<p><code>dgSourceTerm</code> represents a volume source contribution.</p>
+<p>Unlike convective and diffusive terms, a source term does not need face numerical flux. It exposes a <code>cellGaussField&lt;UType&gt;</code> through <code>sourceFieldPtr()</code>.</p>
+<p>Conceptual integration:</p>
+<div class="arithmatex">\[
+R_i^{source} = \int_K \phi_i S \, dV
+\]</div>
+<p>Developer note:</p>
+<p>Use <code>dgSourceTerm</code> for terms that are naturally cell-volume terms, such as:</p>
+<pre><code class="language-text">gravity source
+chemical source
+relaxation source
+manufactured-solution source
+body-force source
+</code></pre>
+<p>Do not convert a true source term into a fake flux term unless the mathematical formulation requires it.</p>
+<hr />
+<h2 id="8-dgresidual-common-residual-integration">8. <code>dgResidual</code>: common residual integration</h2>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms/dgResidual
+</code></pre>
+<p><code>dgResidual</code> assembles one equation on one cell using its <code>dgBasisField</code>.</p>
+<p>Its main role is to collect PDE terms and compute the residual contribution by applying the DG weak form.</p>
+<p>Conceptually, for a conservation-law term:</p>
+<div class="arithmatex">\[
+R_i
+= \int_K \nabla \phi_i \cdot F \, dV
+- \int_{\partial K} \phi_i F^* \cdot n \, dS
++ \int_K \phi_i S \, dV
+\]</div>
+<p>The implemented convention is volume minus surface plus source, with
+<code>F = Fc + Fd</code>. The time scheme applies the mass diagonal and time increment;
+residual assembly does not change conservative DoFs.</p>
+<p>Expected workflow:</p>
+<pre><code class="language-text">1. Create residual object
+2. Add convective/diffusive/source terms
+3. For flux terms, call updateFlux()
+4. Integrate volume flux terms
+5. Integrate surface numerical flux terms
+6. Integrate source terms
+7. Store residual into the target residual field
+</code></pre>
+<p>Developer note:</p>
+<p>If the solution becomes unstable after adding a new term, debug in this order:</p>
+<ol>
+<li>Check cell Gauss flux values.</li>
+<li>Check face numerical flux values.</li>
+<li>Check owner/neighbour orientation.</li>
+<li>Check sign of surface integral.</li>
+<li>Check source sign.</li>
+<li>Check mass matrix projection or inverse mass operation.</li>
+<li>Check time-step stability.</li>
+</ol>
+<hr />
+<h2 id="9-dggradprojectionterm-and-auxiliary-residuals">9. <code>dgGradProjectionTerm</code> and auxiliary residuals</h2>
+<p>Paths:</p>
+<pre><code class="language-text">src/DGMethod/dgPDETerms/dgGradProjectionTerm
+src/DGMethod/dgPDETerms/auxEqnResidual
+</code></pre>
+<p>These modules are used for auxiliary equations, especially when a gradient-like quantity must be projected into a DG field before being used by the physical flux.</p>
+<p>This is important for viscous terms because many viscous fluxes require gradients:</p>
+<pre><code class="language-text">U  ---&gt;  grad(U)  ---&gt;  viscous flux  ---&gt;  residual
+</code></pre>
+<p>The auxiliary equation generally has its own residual-like assembly path. This avoids hard-coding gradient recovery directly inside the viscous flux term.</p>
+<p>Developer note:</p>
+<p>When adding a new viscous model, do not immediately edit <code>dgDiffusiveTerm</code>. First check whether the required gradient or auxiliary variable already exists. If not, add or modify the auxiliary projection stage.</p>
+<hr />
+<h2 id="10-dgfluxsolvers-numerical-interface-fluxes">10. <code>dgFluxSolvers</code>: numerical interface fluxes</h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/dgFluxSolvers
+</code></pre>
+<p>This module computes numerical fluxes at DG faces.</p>
+<p>It has three main parts:</p>
+<pre><code class="language-text">dgFluxSolvers
+├── dgFluxSolver
+├── convectiveFluxSolver
+└── diffusiveFluxSolver
+</code></pre>
+<h3 id="101-dgfluxsolver">10.1 <code>dgFluxSolver</code></h3>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgFluxSolvers/dgFluxSolver
+</code></pre>
+<p>This is the base and manager layer for numerical flux solvers.</p>
+<p>Important files compiled into <code>libDGMethod</code> include:</p>
+<pre><code class="language-text">dgFluxSolver.C
+dgFluxSolverManager.C
+</code></pre>
+<p>The manager selects a concrete flux solver from the term name and flux type.</p>
+<p>A typical selection key is built from the PDE term name:</p>
+<pre><code class="language-cpp">termName_ + &quot;Flux&quot;
+</code></pre>
+<p>For example, a term named <code>rho</code> may request something like:</p>
+<pre><code class="language-text">rhoFlux
+</code></pre>
+<p>The exact dictionary naming should be checked in the solver case setup.</p>
+<h3 id="102-convective-flux-solvers">10.2 Convective flux solvers</h3>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgFluxSolvers/convectiveFluxSolver
+</code></pre>
+<p>Currently compiled convective flux solvers include:</p>
+<pre><code class="language-text">approximateRiemannFluxSolver/contactResolvingSchemes/HLLC/dgHLLCFluxSolver.C
+approximateRiemannFluxSolver/contactResolvingSchemes/HLLE/dgHLLEFluxSolver.C
+approximateRiemannFluxSolver/contactResolvingSchemes/AUSM/dgAUSMFluxSolver.C
+approximateRiemannFluxSolver/contactResolvingSchemes/Roe/dgRoeFluxSolver.C
+approximateRiemannFluxSolver/centralSchemes/LaxFriedrichs/dgLaxFriedrichsFluxSolver.C
+approximateRiemannFluxSolver/centralSchemes/central/dgCentralFluxSolver.C
+exactRiemannFluxSolver/ExactToro/dgExactToroFluxSolver.C
+</code></pre>
+<p>These solvers receive face states and return numerical convective fluxes.</p>
+<p>Use this module when you want to add:</p>
+<pre><code class="language-text">Rusanov flux
+HLL flux variant
+AUSM variant
+Roe entropy fix
+low-dissipation central flux
+problem-specific exact Riemann flux
+</code></pre>
+<p>Developer checklist for a new convective flux solver:</p>
+<ol>
+<li>Create a new folder under <code>convectiveFluxSolver</code>.</li>
+<li>Derive the new class from the correct base flux solver class.</li>
+<li>Implement the face-flux computation function.</li>
+<li>Register the class using the same runtime-selection mechanism as existing flux solvers.</li>
+<li>Add the <code>.C</code> file to <code>src/DGMethod/Make/files</code>.</li>
+<li>Rebuild <code>libDGMethod</code>.</li>
+<li>Add the flux name to the case dictionary.</li>
+<li>Test first with a 1D or 2D simple case.</li>
+</ol>
+<h3 id="103-diffusive-flux-solvers">10.3 Diffusive flux solvers</h3>
+<p>Path:</p>
+<pre><code class="language-text">src/DGMethod/dgFluxSolvers/diffusiveFluxSolver
+</code></pre>
+<p>Currently compiled diffusive flux solver:</p>
+<pre><code class="language-text">diffusiveFluxSolver/centralPenalty/dgCentralPenaltyFluxSolver.C
+</code></pre>
+<p>This module is responsible for numerical treatment of diffusive face terms. In DG methods, diffusive terms usually need a penalty or interface-stabilization mechanism.</p>
+<p>Developer checklist for a new diffusive flux solver:</p>
+<ol>
+<li>Define the mathematical interface formula first.</li>
+<li>Identify which data are required: <code>U</code>, <code>grad(U)</code>, neighbour value, penalty coefficient, normal vector, face size.</li>
+<li>Implement the numerical flux calculation.</li>
+<li>Confirm owner/neighbour sign convention.</li>
+<li>Add the file to <code>Make/files</code>.</li>
+<li>Validate on a pure diffusion problem before testing full Navier-Stokes.</li>
+</ol>
+<hr />
+<h2 id="11-dgboundaryfields-dg-boundary-state-processing">11. <code>dgBoundaryFields</code>: DG boundary state processing</h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/dgBoundaryFields
+</code></pre>
+<p>Boundary fields provide the outside/plus-side state used by the face flux solver.</p>
+<p>The directory is separated into:</p>
+<pre><code class="language-text">dgGeneralBoundaryFields
+dgCompressibleBoundaryFields
+</code></pre>
+<h3 id="111-general-boundary-fields">11.1 General boundary fields</h3>
+<p>Compiled general boundary classes include:</p>
+<pre><code class="language-text">dgGeneralBoundaryField
+dgGeneralFixedValueBoundaryField
+dgGeneralInletOutletBoundaryField
+dgGeneralSymmetryBoundaryField
+dgGeneralZeroGradientBoundaryField
+</code></pre>
+<p>These are generic boundary processors. They are useful for field types that do not need compressible-flow-specific thermodynamic coupling.</p>
+<h3 id="112-compressible-boundary-fields">11.2 Compressible boundary fields</h3>
+<p>Compiled compressible boundary classes include:</p>
+<pre><code class="language-text">dgCompressibleBoundaryField
+dgCompressibleBoundaryManager
+dgCompressibleAdiabaticWallBoundaryField
+dgCompressibleFixedValueBoundaryField
+dgCompressibleIsothermoWallBoundaryField
+dgCompressiblePressureOutflowBoundaryField
+dgCompressiblePressureMachTemperatureBoundaryField
+dgCompressibleRiemannInvariantBoundaryField
+dgCompressibleSlipWallBoundaryField
+dgCompressibleSymmetryBoundaryField
+dgCompressibleZeroGradientBoundaryField
+</code></pre>
+<p>Derived rarefied-flow-related boundary modules include:</p>
+<pre><code class="language-text">dgCompressibleUSlipTJumpBoundaryField
+dgCompressibleMachInletKnudsenOutletCouplingBoundaryField
+velocitySlip/Maxwell/dgCompressibleMaxwellVelocitySlip.C
+temperatureJump/Smoluchowski/dgCompressibleSmoluchowskiTemperatureJump.C
+</code></pre>
+<p>Developer note:</p>
+<p>Boundary fields should update boundary/face states. They should not directly assemble residuals.</p>
+<p>If a wall flux is wrong, the bug may be in one of three places:</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely place</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong outside state</td>
+<td>Boundary field</td>
+</tr>
+<tr>
+<td>Correct outside state but wrong interface flux</td>
+<td>Flux solver</td>
+</tr>
+<tr>
+<td>Correct flux but wrong residual sign</td>
+<td>Residual integration</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="12-dglimiters-limiting-and-troubled-cell-detection">12. <code>dgLimiters</code>: limiting and troubled-cell detection</h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/dgLimiters
+</code></pre>
+<p>The limiter module is used to stabilize high-order DG solutions near discontinuities, shocks, or strong gradients.</p>
+<p>Compiled limiter-related files include:</p>
+<pre><code class="language-text">dgLimiter/dgLimiter.C
+dgLimiterManager/dgLimiterManager.C
+basic/meanValueLimiter/meanValueLimiter.C
+basic/TVBLimiter/TVBLimiter.C
+basic/reducedDimensionCorrection/reducedDimensionCorrection.C
+basic/positivityPreservingLimiter/positivityPreservingLimiter.C
+troubleCellDetectors/troubleCellDetector/troubleCellDetector.C
+troubleCellDetectors/basic/KXRCF/KXRCF.C
+troubleCellDetectors/basic/PerssonPeraire/PerssonPeraire.C
+troubleCellDetectors/basic/TVBMinmod/TVBMinmod.C
+</code></pre>
+<p>The manager applies conservative corrections in dictionary order through
+<code>correct()</code>. After auxiliary projection, <code>correctAux()</code> visits only models
+with auxiliary correction enabled. <code>reducedDimensionCorrection</code> can project
+selected vector/tensor DoFs in these two phases; it leaves the reporting
+indicator untouched. See <a href="../../user-guide/limiters/">Limiters</a>.</p>
+<p>The design separates two ideas:</p>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Troubled-cell detector</td>
+<td>Decide where limiting is needed</td>
+</tr>
+<tr>
+<td>Limiter</td>
+<td>Modify the DG representation in selected cells</td>
+</tr>
+<tr>
+<td>Limiter manager</td>
+<td>Select and apply limiter objects</td>
+</tr>
+</tbody>
+</table>
+<p>This separation is important because the same limiter can be paired with different detectors.</p>
+<p>Developer checklist for a new detector:</p>
+<ol>
+<li>Derive from the detector base class.</li>
+<li>Implement the indicator calculation.</li>
+<li>Return a boolean or marker for troubled cells.</li>
+<li>Register it.</li>
+<li>Add the <code>.C</code> file to <code>Make/files</code>.</li>
+<li>Test on a shock case and on a smooth case.</li>
+</ol>
+<p>Developer checklist for a new limiter:</p>
+<ol>
+<li>Decide which DoFs are modified.</li>
+<li>Preserve the cell mean unless the method intentionally changes it.</li>
+<li>Keep positivity constraints if the variable requires positivity.</li>
+<li>Avoid modifying boundary states directly; update fields first, then regenerate Gauss/face values.</li>
+<li>Recompute derived fields after limiting if required.</li>
+</ol>
+<p>Important warning:</p>
+<p>A limiter can hide a flux or boundary bug by adding numerical dissipation. Always validate a new flux without limiter first on a simple smooth problem, then enable limiter for discontinuous cases.</p>
+<hr />
+<h2 id="13-artificialdiffusion">13. <code>artificialDiffusion</code></h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/artificialDiffusion
+</code></pre>
+<p>Two alternative models are compiled:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Coefficient</th>
+<th>Residual effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dgArtificialDiffusionNonSmooth</code></td>
+<td><code>muAV</code>, diffusivity</td>
+<td>Adds <span class="arithmatex">\(-\mu_{AV}\nabla C\)</span> to core conservative fluxes</td>
+</tr>
+<tr>
+<td><code>dgArtificialDiffusionPhysical</code></td>
+<td><code>muPhysicalAV</code>, dynamic viscosity</td>
+<td>Augments stress and heat conductivity; no artificial mass flux</td>
+</tr>
+</tbody>
+</table>
+<p><code>NonSmooth</code> senses the highest density-modal shells. <code>Physical</code> uses
+compression and optional Ducros filtering, retaining the maximum pointwise
+coefficient per cell. Coefficients are assigned to Gauss storage as cell
+constants and processor traces are exchanged. They are recomputed at each
+stage, not advanced as conservative unknowns.</p>
+<p><code>Physical</code> runs after gradient reconstruction and also needs fresh gradients
+for adaptive/LTS estimates. Only stress/conduction use its effective
+coefficients; self-diffusion, boundary material laws and scalar diffusivity
+retain molecular values. See
+<a href="../../theory/governing-equations/#6-self-diffusion-model">Governing Equations</a>
+and <a href="../../user-guide/solver-settings/">Solver Settings</a>.</p>
+<hr />
+<h2 id="14-dgtimediscretization-time-integration">14. <code>dgTimeDiscretization</code>: time integration</h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/dgTimeDiscretization
+</code></pre>
+<p>This module controls how the residual is used to update the conservative variables in time.</p>
+<p>Main directories:</p>
+<pre><code class="language-text">dgTimeDiscretization/dgTimeScheme
+dgTimeDiscretization/dgTimeDiscretization
+dgTimeDiscretization/dgTimeSchemes
+</code></pre>
+<p>Compiled time schemes include:</p>
+<pre><code class="language-text">EulerTimeScheme/dgEulerTimeScheme.C
+RK4TimeScheme/dgRK4TimeScheme.C
+SSPRK2/dgSSPRK2TimeScheme.C
+SSPRK3/dgSSPRK3TimeScheme.C
+SSPRK4/dgSSPRK4TimeScheme.C
+</code></pre>
+<p>Typical responsibilities:</p>
+<table>
+<thead>
+<tr>
+<th>Class/module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dgTimeScheme</code></td>
+<td>Base interface for time schemes</td>
+</tr>
+<tr>
+<td><code>dgTimeDiscretization</code></td>
+<td>Manager/controller for time update</td>
+</tr>
+<tr>
+<td><code>dgEulerTimeScheme</code></td>
+<td>First-order explicit Euler update</td>
+</tr>
+<tr>
+<td><code>dgRK4TimeScheme</code></td>
+<td>Classical four-stage Runge-Kutta update</td>
+</tr>
+<tr>
+<td><code>dgSSPRK*TimeScheme</code></td>
+<td>Strong-stability-preserving RK schemes</td>
+</tr>
+</tbody>
+</table>
+<p>Developer checklist for a new time scheme:</p>
+<ol>
+<li>Create a new folder under <code>dgTimeSchemes</code>.</li>
+<li>Derive from <code>dgTimeScheme</code>.</li>
+<li>Implement the stage update logic.</li>
+<li>Ensure residuals are recomputed at the correct stages.</li>
+<li>Ensure boundary conditions and derived fields are updated at each required stage.</li>
+<li>Register the scheme.</li>
+<li>Add the <code>.C</code> file to <code>Make/files</code>.</li>
+<li>Validate with a simple ODE-like manufactured case before full CFD cases.</li>
+</ol>
+<p>Important warning:</p>
+<p>For explicit DG methods, time-step stability is strongly linked to:</p>
+<pre><code class="language-text">cell size
+polynomial order
+wave speed
+viscosity/diffusion
+penalty coefficient
+limiter/artificial diffusion
+</code></pre>
+<p>If a new scheme becomes unstable, do not assume the scheme is wrong first. Check the CFL condition and residual sign convention.</p>
+<hr />
+<h2 id="15-dgmassprojection">15. <code>dgMassProjection</code></h2>
+<p>Directory:</p>
+<pre><code class="language-text">src/DGMethod/dgMassProjection
+</code></pre>
+<p>Compiled file:</p>
+<pre><code class="language-text">dgMassProjection/dgMassProjection/dgMassProjection.C
+</code></pre>
+<p>This module handles the cell-local <strong>auxiliary</strong> projection</p>
+<div class="arithmatex">\[
+D_{K,i}S_{C,K,i}=R_{S,C,K,i},\qquad
+D_{K,i}=\sum_gw_g|J_g|\phi_i(\boldsymbol\eta_g)^2.
+\]</div>
+<p>The common conservative-gradient helper assembles directly into <code>SRho</code>,
+<code>SRhoU</code> and <code>SE</code> DoFs, then <code>solve(cellI, false)</code> divides in place, deferring
+interpolation until all cells are projected. Auxiliary limiters run before
+final interpolation/synchronization and primitive-gradient reconstruction.</p>
+<p>Conservative RK updates apply inverse mass inside the time scheme; they do
+not call this auxiliary projection to advance the flow. A variable physical
+Jacobian can destroy reference orthogonality; the implemented operation uses
+the physical diagonal rather than a dense local mass inverse.</p>
+<p>Developer note:</p>
+<p>If low-order modes are correct but high-order modes look wrong, inspect:</p>
+<ol>
+<li>mass matrix construction,</li>
+<li>inverse mass application,</li>
+<li>basis ordering,</li>
+<li>DoF ordering,</li>
+<li>cell-type-specific quadrature.</li>
+</ol>
+<p>Mass projection bugs often look like:</p>
+<pre><code class="language-text">correct cell mean
+wrong high-order shape
+unstable high-order modes
+unexpected asymmetry between similar cells
+</code></pre>
+<hr />
+<h2 id="16-typical-solver-call-flow">16. Typical solver call flow</h2>
+<p>The base CPU workflow preserves these dependencies:</p>
+<pre><code class="language-text">1. Synchronize primitive traces and update physical boundary states
+2. Assemble/project conservative gradients for all cells
+3. Apply auxiliary corrections, interpolate and synchronize gradients
+4. Reconstruct primitive and thermodynamic gradients
+5. Evaluate artificial coefficients for the current stage
+6. Build physical fluxes and selected numerical face fluxes
+7. Assemble spatial residuals through dgResidual
+8. Check residual convergence
+9. Apply inverse mass and RK update to all conservative DoFs
+10. Save stage fields in a separate all-cell pass
+11. Apply conservative limiters and synchronize
+12. Reconstruct primitive/material fields and synchronize
+13. Prepare output means; handle next-step CFL/LTS and reporting
+</code></pre>
+<p>Artificial diffusion contributes to the assembled residual. It is not a
+post-update limiter. Auxiliary gradients are recomputed before the next
+residual and never enter the RK unknown list.</p>
+<p>Most developer bugs come from breaking this dependency chain. For example:</p>
+<pre><code class="language-text">limiter modifies DoFs
+but Gauss values are not recomputed
+then flux is computed from stale face values
+</code></pre>
+<p>or:</p>
+<pre><code class="language-text">boundary condition is updated before primitive variables are refreshed
+then wall/inlet state uses old pressure or temperature
+</code></pre>
+<hr />
+<h2 id="17-how-to-add-a-new-convective-flux-solver">17. How to add a new convective flux solver</h2>
+<p>Use this workflow:</p>
+<h3 id="step-1-choose-the-correct-location">Step 1: Choose the correct location</h3>
+<pre><code class="language-text">src/DGMethod/dgFluxSolvers/convectiveFluxSolver/...
+</code></pre>
+<p>For example:</p>
+<pre><code class="language-text">convectiveFluxSolver/approximateRiemannFluxSolver/contactResolvingSchemes/MyFlux
+</code></pre>
+<h3 id="step-2-follow-an-existing-solver">Step 2: Follow an existing solver</h3>
+<p>For a compressible flux, start from one of:</p>
+<pre><code class="language-text">dgHLLCFluxSolver
+dgHLLEFluxSolver
+dgAUSMFluxSolver
+dgRoeFluxSolver
+dgLaxFriedrichsFluxSolver
+dgCentralFluxSolver
+dgExactToroFluxSolver
+</code></pre>
+<p>Copying the structure is safer than writing from zero because registration and dictionary selection must match the existing runtime-selection pattern.</p>
+<h3 id="step-3-implement-only-the-flux-formula">Step 3: Implement only the flux formula</h3>
+<p>The new class should compute:</p>
+<pre><code class="language-text">F*(UL, UR, n)
+</code></pre>
+<p>It should not:</p>
+<pre><code class="language-text">assemble residual
+update time
+modify DoFs
+apply limiter
+</code></pre>
+<h3 id="step-4-register-and-compile">Step 4: Register and compile</h3>
+<p>Add the <code>.C</code> file to:</p>
+<pre><code class="language-text">src/DGMethod/Make/files
+</code></pre>
+<p>Then rebuild:</p>
+<pre><code class="language-bash">wmake libso src/DGMethod
+</code></pre>
+<p>or run the project-level build script if that is the normal workflow.</p>
+<h3 id="step-5-validate">Step 5: Validate</h3>
+<p>Recommended validation order:</p>
+<ol>
+<li>1D Sod shock tube.</li>
+<li>1D smooth advection or isentropic wave.</li>
+<li>2D supersonic flow with simple geometry.</li>
+<li>Full target case.</li>
+</ol>
+<hr />
+<h2 id="18-how-to-add-a-new-limiter">18. How to add a new limiter</h2>
+<p>Use this workflow:</p>
+<h3 id="step-1-decide-what-the-limiter-changes">Step 1: Decide what the limiter changes</h3>
+<p>A limiter may modify:</p>
+<pre><code class="language-text">high-order DoFs only
+all DoFs with mean preservation
+primitive variables
+conservative variables
+</code></pre>
+<p>For conservation laws, preserving the cell mean is usually important.</p>
+<h3 id="step-2-add-the-class">Step 2: Add the class</h3>
+<p>Use:</p>
+<pre><code class="language-text">src/DGMethod/dgLimiters/basic
+</code></pre>
+<p>or create a new subdirectory if it is a special limiter family.</p>
+<h3 id="step-3-add-detector-if-needed">Step 3: Add detector if needed</h3>
+<p>If the limiter needs a new smoothness indicator, add it under:</p>
+<pre><code class="language-text">src/DGMethod/dgLimiters/troubleCellDetectors/basic
+</code></pre>
+<h3 id="step-4-update-makefiles">Step 4: Update <code>Make/files</code></h3>
+<p>Add both limiter and detector <code>.C</code> files if required.</p>
+<h3 id="step-5-test-carefully">Step 5: Test carefully</h3>
+<p>Test with:</p>
+<pre><code class="language-text">smooth flow: limiter should not destroy order of accuracy
+shock flow: limiter should suppress oscillation
+contact discontinuity: limiter should not over-diffuse too much
+near-wall flow: limiter should not break boundary state reconstruction
+</code></pre>
+<hr />
+<h2 id="19-how-to-add-a-new-time-scheme">19. How to add a new time scheme</h2>
+<p>Use this workflow:</p>
+<h3 id="step-1-create-a-new-scheme-folder">Step 1: Create a new scheme folder</h3>
+<pre><code class="language-text">src/DGMethod/dgTimeDiscretization/dgTimeSchemes/MyScheme
+</code></pre>
+<h3 id="step-2-follow-existing-schemes">Step 2: Follow existing schemes</h3>
+<p>Use one of these as a template:</p>
+<pre><code class="language-text">dgEulerTimeScheme
+dgRK4TimeScheme
+dgSSPRK2TimeScheme
+dgSSPRK3TimeScheme
+dgSSPRK4TimeScheme
+</code></pre>
+<h3 id="step-3-implement-stage-logic">Step 3: Implement stage logic</h3>
+<p>For each stage, confirm whether the following must be updated:</p>
+<pre><code class="language-text">conservative DoFs
+primitive variables
+thermodynamic fields
+boundary fields
+flux fields
+residual fields
+limiter/artificial diffusion
+</code></pre>
+<h3 id="step-4-register-compile-and-select-from-dictionary">Step 4: Register, compile, and select from dictionary</h3>
+<p>Add <code>.C</code> to <code>Make/files</code>, rebuild <code>libDGMethod</code>, then select the new scheme in the case dictionary.</p>
+<hr />
+<h2 id="20-debugging-guide">20. Debugging guide</h2>
+<h3 id="201-residual-becomes-nan">20.1 Residual becomes <code>nan</code></h3>
+<p>Check:</p>
+<ol>
+<li>density and pressure positivity,</li>
+<li>temperature positivity,</li>
+<li>face state from boundary condition,</li>
+<li>wave speed in flux solver,</li>
+<li>division by density or sound speed,</li>
+<li>limiter order of application,</li>
+<li>CFL number.</li>
+</ol>
+<h3 id="202-cell-mean-looks-correct-but-high-order-modes-are-wrong">20.2 Cell mean looks correct but high-order modes are wrong</h3>
+<p>Check:</p>
+<ol>
+<li>basis function ordering,</li>
+<li>mass matrix or inverse mass matrix,</li>
+<li>Gauss integration order,</li>
+<li>DoF-to-Gauss interpolation,</li>
+<li>limiter modifying high-order DoFs incorrectly.</li>
+</ol>
+<h3 id="203-shock-result-is-too-diffusive">20.3 Shock result is too diffusive</h3>
+<p>Check:</p>
+<ol>
+<li>selected numerical flux,</li>
+<li>limiter strength,</li>
+<li>artificial diffusion coefficient,</li>
+<li>troubled-cell detector sensitivity,</li>
+<li>polynomial order,</li>
+<li>mesh resolution.</li>
+</ol>
+<h3 id="204-boundary-result-is-wrong">20.4 Boundary result is wrong</h3>
+<p>Check:</p>
+<ol>
+<li>boundary patch type in case dictionary,</li>
+<li>boundary field runtime selection,</li>
+<li>plus-side face values,</li>
+<li>face normal direction,</li>
+<li>flux solver using owner/neighbour state correctly,</li>
+<li>surface integral sign.</li>
+</ol>
+<h3 id="205-parallel-result-differs-from-serial-result">20.5 Parallel result differs from serial result</h3>
+<p>Check:</p>
+<ol>
+<li>processor boundary field update,</li>
+<li>owner/neighbour mapping across processor patches,</li>
+<li>face Gauss ordering,</li>
+<li>ghost/remote state synchronization,</li>
+<li>reduction operations in limiter or artificial diffusion.</li>
+</ol>
+<hr />
+<h2 id="21-developer-rules-for-modifying-dgmethod">21. Developer rules for modifying <code>DGMethod</code></h2>
+<h3 id="keep-modules-separated">Keep modules separated</h3>
+<p>Do not mix responsibilities:</p>
+<table>
+<thead>
+<tr>
+<th>Do not do this</th>
+<th>Better design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Put Riemann solver code inside residual assembly</td>
+<td>Add a flux solver</td>
+</tr>
+<tr>
+<td>Put limiter logic inside flux solver</td>
+<td>Add or modify limiter module</td>
+</tr>
+<tr>
+<td>Put boundary-state logic inside time scheme</td>
+<td>Update boundary field before residual</td>
+</tr>
+<tr>
+<td>Put time-stage logic inside PDE term</td>
+<td>Add a time scheme</td>
+</tr>
+<tr>
+<td>Put physical model constants inside generic residual code</td>
+<td>Keep them in model/solver layer</td>
+</tr>
+</tbody>
+</table>
+<h3 id="preserve-field-update-order">Preserve field update order</h3>
+<p>After modifying DoFs, always check whether these must be refreshed:</p>
+<pre><code class="language-text">cell Gauss values
+face Gauss values
+primitive fields
+thermodynamic fields
+boundary states
+flux fields
+residual fields
+</code></pre>
+<h3 id="keep-source-ownership-clear">Keep source ownership clear</h3>
+<p>Many method objects store references or pointers to fields. Before storing a pointer/reference, check:</p>
+<pre><code class="language-text">Who owns the object?
+How long does it live?
+Can it be modified while the method object uses it?
+Is it safe in multi-stage time integration?
+</code></pre>
+<h3 id="add-new-c-files-to-makefiles">Add new <code>.C</code> files to <code>Make/files</code></h3>
+<p>A common build error is creating a new class but forgetting to add the source file to:</p>
+<pre><code class="language-text">src/DGMethod/Make/files
+</code></pre>
+<h3 id="validate-one-layer-at-a-time">Validate one layer at a time</h3>
+<p>Recommended validation order:</p>
+<pre><code class="language-text">basis and Gauss interpolation
+mass projection
+volume flux
+face flux
+residual sign
+time update
+boundary condition
+limiter/artificial diffusion
+full coupled equation
+</code></pre>
+<hr />
+<h2 id="22-recommended-reading-order-for-developers">22. Recommended reading order for developers</h2>
+<p>For a new developer, read the modules in this order:</p>
+<ol>
+<li><code>dgPDETerms/dgPDETerm</code></li>
+<li><code>dgPDETerms/dgConvectiveTerm</code></li>
+<li><code>dgPDETerms/dgDiffusiveTerm</code></li>
+<li><code>dgPDETerms/dgSourceTerm</code></li>
+<li><code>dgPDETerms/dgResidual</code></li>
+<li><code>dgFluxSolvers/dgFluxSolver</code></li>
+<li>One simple convective flux solver, such as central or Lax-Friedrichs</li>
+<li>One contact-resolving flux solver, such as HLLC or Roe</li>
+<li><code>dgTimeDiscretization/dgTimeScheme</code></li>
+<li>One time scheme, such as Euler or SSPRK3</li>
+<li><code>dgLimiters/dgLimiter</code></li>
+<li><code>dgBoundaryFields/dgCompressibleBoundaryFields</code></li>
+</ol>
+<p>This reading order follows the runtime dependency from PDE-term abstraction to actual solver behavior.</p>
+<hr />
+<h2 id="23-summary">23. Summary</h2>
+<p><code>DGMethod</code> is the numerical core of DGFoam.</p>
+<p>The most important design points are:</p>
+<ul>
+<li><code>dgPDETerm</code> defines a common interface for flux and source terms.</li>
+<li><code>dgConvectiveTerm</code> and <code>dgDiffusiveTerm</code> expose flux fields to residual assembly.</li>
+<li><code>dgSourceTerm</code> exposes volume source fields.</li>
+<li><code>dgResidual</code> performs the common DG weak-form integration.</li>
+<li><code>dgFluxSolvers</code> compute numerical face fluxes.</li>
+<li><code>dgBoundaryFields</code> prepare boundary face states.</li>
+<li><code>dgLimiters</code> and <code>artificialDiffusion</code> stabilize high-order solutions.</li>
+<li><code>dgTimeDiscretization</code> updates the solution in time.</li>
+<li><code>dgMassProjection</code> handles the mass-matrix side of the DG semi-discrete system.</li>
+</ul>
+<p>When extending DGFoam, the safest rule is:</p>
+<blockquote>
+<p>Add new behavior in the module that owns that numerical responsibility, then keep the residual assembly and field storage layers as generic as possible.</p>
+</blockquote>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../field-classes/" class="btn btn-neutral float-left" title="Field Classes"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../solver-structure/" class="btn btn-neutral float-right" title="Solver Structure">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../field-classes/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../solver-structure/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

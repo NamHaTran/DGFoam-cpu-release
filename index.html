@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="description" content="A Discontinuous Galerkin CFD solver framework based on OpenFOAM" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/" />
+      <link rel="shortcut icon" href="img/favicon.ico" />
+    <title>DGFoam CPU</title>
+    <link rel="stylesheet" href="css/theme.css" />
+    <link rel="stylesheet" href="css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Home";
+        var mkdocs_page_input_path = "index.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="./search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+                <li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#implemented-numerical-model">Implemented numerical model</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#cpu-architecture">CPU architecture</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#getting-started">Getting started</a>
+    </li>
+    </ul>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href=".">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Home</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/index.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="dgfoam-cpu">DGFoam CPU</h1>
+<p>DGFoam CPU is a Discontinuous Galerkin CFD framework built on OpenFOAM for
+compressible-flow research and high-order solver development. This manual
+describes the CPU source distribution and its <code>wmake</code> applications.</p>
+<p>The solver reuses OpenFOAM meshes, dictionaries, field I/O, MPI and
+post-processing infrastructure. Spatial discretization uses local modal
+polynomials, cell/face Gauss quadrature and DG numerical fluxes.</p>
+<h2 id="implemented-numerical-model">Implemented numerical model</h2>
+<p><code>DGCompressibleFoam</code> advances density <code>rho</code>, momentum <code>rhoU</code> and total
+energy per unit volume <code>E</code>. Primitive variables and material properties are
+reconstructed from these conservative fields. The solver includes:</p>
+<ul>
+<li>hexahedral, prism, pyramid and tetrahedral reference elements;</li>
+<li>configurable polynomial order and explicit Euler, SSPRK2, SSPRK3, RK4 and
+  five-stage SSPRK4 time integration;</li>
+<li>LDG projection of conservative gradients;</li>
+<li>compressible Navier–Stokes–Fourier fluxes, optional Franz–Durst
+  self-diffusion and gravity;</li>
+<li>NonSmooth conservative diffusion or Physical artificial viscosity and
+  conductivity with Ducros filtering;</li>
+<li>positivity/TVB limiting and reduced-dimension correction;</li>
+<li>adaptive global stepping, local pseudo-time stepping, residual monitoring
+  and convergence control;</li>
+<li>serial and MPI execution and high-order VTK output.</li>
+</ul>
+<p><code>DGCompressibleScalarTransportFoam</code> extends the flow system with the
+conservative scalar <code>rhos = rho*s</code>.</p>
+<p>The flux convention throughout this manual is</p>
+<div class="arithmatex">\[
+\partial_t\mathbf Q+\nabla\cdot(\mathbf F_c+\mathbf F_d)=\mathbf S.
+\]</div>
+<p>Physical minus signs are included in <code>Fd</code>. The self-diffusive energy model
+retains internal-energy diffusion and omits the entire kinetic
+self-diffusion source contribution. See
+<a href="theory/governing-equations/">Governing Equations</a> for the precise model.</p>
+<h2 id="cpu-architecture">CPU architecture</h2>
+<p>Application equation files define the physics. Shared DGCore classes manage
+numerical state, stage ordering and run control. DGMethod supplies fluxes,
+PDE terms, projection, limiters and time schemes. Conservative DoFs are
+authoritative; primitive fields, Gauss evaluations and output means are
+derived representations.</p>
+<p>The CPU release contains no CUDA solver/build targets. Some configuration
+headers and model manifests retain names from the development tree because
+CPU libraries depend on them. See
+<a href="developer-guide/code-structure/">Code Structure</a>.</p>
+<h2 id="getting-started">Getting started</h2>
+<ol>
+<li><a href="installation/">Install and build</a> against the active OpenFOAM environment.</li>
+<li><a href="quick-start/">Run forwardStep</a> from a copied tutorial directory.</li>
+<li>Configure <a href="user-guide/case-structure/">case files</a>,
+   <a href="user-guide/solver-settings/">solver settings</a>,
+   <a href="user-guide/boundary-conditions/">boundary conditions</a> and
+   <a href="user-guide/thermal-physical-models/">material models</a>.</li>
+<li>Read the <a href="theory/dg-formulation/">DG formulation</a> and
+   <a href="developer-guide/solver-structure/">solver workflow</a> before extending
+   the equations.</li>
+</ol>
+<p>The <a href="validation/overview/">validation section</a> contains existing benchmark
+material. Updating this manual does not establish new numerical validation
+results. DGFoam is an active research code; capabilities and model choices
+should be assessed against the case being studied.</p>
+<p>Developed by <a href="https://github.com/NamHaTran">Nam Ha Tran</a>, using the OpenFOAM
+framework and ideas from high-order DG methods.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="installation/" class="btn btn-neutral float-right" title="Installation">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+    
+      <span><a href="installation/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = ".";</script>
+    <script src="js/theme_extra.js"></script>
+    <script src="js/theme.js"></script>
+      <script src="javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
+
+<!--
+MkDocs version : 1.6.1
+Build Date UTC : 2026-12-05 03:59:32.160136+00:00
+-->

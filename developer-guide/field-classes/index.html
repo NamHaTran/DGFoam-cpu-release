@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/developer-guide/field-classes/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Field Classes - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Field Classes";
+        var mkdocs_page_input_path = "developer-guide/field-classes.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/developer-guide/field-classes/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Field Classes</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-big-picture">1. Big picture</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-celldoftype">2. cellDof&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-to-think-about-it">How to think about it</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#important-access-functions">Important access functions</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-doffieldtype">3. dofField&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_1">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_1">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#why-foamfields_-exists">Why foamFields_ exists</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#main-constructors">Main constructors</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#synchronization">Synchronization</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes_1">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-cellgaussfieldtype">4. cellGaussField&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_2">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_2">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#conceptual-data-layout">Conceptual data layout</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#why-this-class-uses-non-owning-pointers">Why this class uses non-owning pointers</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes_2">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-facegaussfieldtype">5. faceGaussField&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_3">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_3">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#minus-side-and-plus-side">Minus side and plus side</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#internal-faces">Internal faces</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#processor-faces">Processor faces</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#boundary-extraction-and-assignment">Boundary extraction and assignment</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes_3">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-boundarygaussfieldtype">6. boundaryGaussField&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_4">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_4">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes_4">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-gaussfieldtype">7. GaussField&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_5">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_5">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#how-it-fits-in-dgfield">How it fits in dgField</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes_5">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-dgfieldtype">8. dgField&lt;Type&gt;</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_6">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_6">Responsibility</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#authoritative-and-derived-representations">Authoritative and derived representations</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#io-role">I/O role</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#typical-update-flow">Typical update flow</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#developer-notes_6">Developer notes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#9-dgbasisfield">9. dgBasisField</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#location_7">Location</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#responsibility_7">Responsibility</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#10-field-data-flow-in-a-solver">10. Field data flow in a solver</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#11-boundary-condition-data-flow">11. Boundary-condition data flow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#12-processor-boundary-synchronization">12. Processor-boundary synchronization</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#13-how-to-add-a-new-field-type">13. How to add a new field type</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#14-how-to-add-a-new-operation-on-fields">14. How to add a new operation on fields</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#operation-on-one-cells-dofs">Operation on one cell's DoFs</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#operation-on-all-cells-dofs">Operation on all cells' DoFs</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#operation-at-cell-volume-gauss-points">Operation at cell volume Gauss points</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#operation-at-face-gauss-points">Operation at face Gauss points</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#operation-on-the-full-dg-field">Operation on the full DG field</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#15-common-bugs-and-where-to-check">15. Common bugs and where to check</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#bug-written-field-looks-old-or-inconsistent">Bug: written field looks old or inconsistent</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bug-flux-sign-is-wrong-on-some-faces">Bug: flux sign is wrong on some faces</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bug-boundary-condition-works-in-serial-but-fails-in-parallel">Bug: boundary condition works in serial but fails in parallel</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bug-p0-works-p1-or-higher-fails">Bug: p=0 works, p=1 or higher fails</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#bug-mixed-cell-type-case-crashes">Bug: mixed cell type case crashes</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#16-recommended-debugging-workflow">16. Recommended debugging workflow</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#17-cpu-storage-and-lifetime-notes">17. CPU storage and lifetime notes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#18-suggested-reading-order-for-developers">18. Suggested reading order for developers</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#19-summary-table">19. Summary table</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developer Guide</li>
+      <li class="breadcrumb-item active">Field Classes</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/developer-guide/field-classes.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="field-classes">Field classes</h1>
+<p>This page explains the field system used in DGFoam. It is written as a developer note, so the goal is not only to describe what each class does, but also to show where data is stored, how data moves between DoF space and Gauss-point space, and which files should be modified when extending the solver.</p>
+<p>The field classes are mainly located in:</p>
+<pre><code class="language-text">src/DGCoreFields/fields/
+├── cellDof/
+├── dofField/
+├── dgField/
+├── dgBasisField/
+└── GaussFields/
+    ├── cellGaussField/
+    ├── faceGaussField/
+    ├── boundaryGaussField/
+    └── GaussField/
+</code></pre>
+<p>The public include links are generated in:</p>
+<pre><code class="language-text">src/DGCoreFields/lnInclude/
+</code></pre>
+<p>For example, <code>lnInclude/dofField.H</code> points to <code>fields/dofField/dofField.H</code>, and <code>lnInclude/cellGaussField.H</code> points to <code>fields/GaussFields/cellGaussField/cellGaussField.H</code>.</p>
+<hr />
+<h2 id="1-big-picture">1. Big picture</h2>
+<p>DGFoam separates field data into three levels:</p>
+<pre><code class="language-text">cellDof&lt;Type&gt;
+    ↓ stored for every cell by
+
+dofField&lt;Type&gt;
+    ↓ evaluated into
+
+cellGaussField&lt;Type&gt; and faceGaussField&lt;Type&gt;
+    ↓ grouped per cell by
+
+GaussField&lt;Type&gt;
+    ↓ owned and managed by
+
+dgField&lt;Type&gt;
+</code></pre>
+<p>The main idea is:</p>
+<ul>
+<li><code>cellDof&lt;Type&gt;</code> stores polynomial coefficients for one cell.</li>
+<li><code>dofField&lt;Type&gt;</code> stores all <code>cellDof&lt;Type&gt;</code> objects over the mesh and also connects them to OpenFOAM <code>volField</code> I/O.</li>
+<li><code>cellGaussField&lt;Type&gt;</code> stores values at volume Gauss points inside one cell.</li>
+<li><code>faceGaussField&lt;Type&gt;</code> stores values at face Gauss points on all faces of one cell.</li>
+<li><code>GaussField&lt;Type&gt;</code> combines the cell-interior Gauss field and face Gauss field for one cell.</li>
+<li><code>dgField&lt;Type&gt;</code> is the full-field object used by solvers and numerical operators.</li>
+</ul>
+<p>In a DG solver, the DoFs are the primary unknowns. Gauss-point fields are derived working data used to compute volume integrals, surface fluxes, gradients, limiters, and source terms.</p>
+<hr />
+<h2 id="2-celldoftype">2. <code>cellDof&lt;Type&gt;</code></h2>
+<h3 id="location">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/cellDof/
+├── cellDof.H
+└── cellDofI.H
+</code></pre>
+<h3 id="responsibility">Responsibility</h3>
+<p><code>cellDof&lt;Type&gt;</code> is a lightweight container for the degrees of freedom of one DG cell.</p>
+<p>It stores:</p>
+<pre><code class="language-cpp">label cellID_;
+label nDof_;
+List&lt;Type&gt; dof_;
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>cellID_</code>: mesh cell index.</li>
+<li><code>nDof_</code>: number of local basis functions / DoFs in this cell.</li>
+<li><code>dof_</code>: coefficient values ordered by local basis index.</li>
+</ul>
+<p>This class does <strong>not</strong> know anything about geometry, Gauss points, basis functions, face orientation, boundary conditions, or time integration. It is only a small data container.</p>
+<h3 id="how-to-think-about-it">How to think about it</h3>
+<p>For a scalar field <code>rho</code>, one cell may have:</p>
+<pre><code class="language-text">rho(cell 10) = [rho_0, rho_1, rho_2, rho_3, ...]
+</code></pre>
+<p>These values are stored in one <code>cellDof&lt;scalar&gt;</code>.</p>
+<p>For a vector field <code>U</code>, one cell may have:</p>
+<pre><code class="language-text">U(cell 10) = [U_0, U_1, U_2, U_3, ...]
+</code></pre>
+<p>where each <code>U_i</code> is a <code>vector</code>. These values are stored in one <code>cellDof&lt;vector&gt;</code>.</p>
+<h3 id="important-access-functions">Important access functions</h3>
+<p>Typical access pattern:</p>
+<pre><code class="language-cpp">cellDof&lt;Type&gt;&amp; cd = field.dof()[cellID];
+Type&amp; a = cd[dofI];
+</code></pre>
+<p>or:</p>
+<pre><code class="language-cpp">List&lt;Type&gt;&amp; values = cd.dof();
+</code></pre>
+<h3 id="developer-notes">Developer notes</h3>
+<p>When modifying <code>cellDof&lt;Type&gt;</code>:</p>
+<ul>
+<li>Keep it lightweight.</li>
+<li>Avoid adding mesh references or geometric data.</li>
+<li>Avoid adding virtual functions.</li>
+<li>Avoid owning OpenFOAM fields here.</li>
+<li>Keep modal storage and its ownership separate from derived Gauss evaluations.</li>
+</ul>
+<p>If you need geometry-dependent operations, put them in <code>cellGaussField</code>, <code>faceGaussField</code>, <code>dgBasisField</code>, or DG operators, not in <code>cellDof</code>.</p>
+<hr />
+<h2 id="3-doffieldtype">3. <code>dofField&lt;Type&gt;</code></h2>
+<h3 id="location_1">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/dofField/
+├── dofField.H
+└── dofFieldI.H
+</code></pre>
+<h3 id="responsibility_1">Responsibility</h3>
+<p><code>dofField&lt;Type&gt;</code> stores the DoFs for the whole mesh.</p>
+<p>It also bridges DG DoF storage with OpenFOAM volume-field I/O.</p>
+<p>The important members are:</p>
+<pre><code class="language-cpp">const dgGeomMesh&amp; dgMesh_;
+List&lt;cellDof&lt;Type&gt;&gt; cellDofs_;
+label nCells_;
+List&lt;autoPtr&lt;GeometricField&lt;Type, fvPatchField, volMesh&gt;&gt;&gt; foamFields_;
+List&lt;label&gt; dofPerCell_;
+label maxDoF_;
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>dgMesh_</code>: DG geometric mesh used to know the local DoF layout of each cell.</li>
+<li><code>cellDofs_</code>: actual DG DoF storage for all cells.</li>
+<li><code>nCells_</code>: number of mesh cells.</li>
+<li><code>foamFields_</code>: OpenFOAM <code>volField</code> adapters, one field per DoF index.</li>
+<li><code>dofPerCell_</code>: number of DoFs in each cell.</li>
+<li><code>maxDoF_</code>: maximum DoF count among all cells.</li>
+</ul>
+<h3 id="why-foamfields_-exists">Why <code>foamFields_</code> exists</h3>
+<p>OpenFOAM naturally writes fields as cell-centered <code>volScalarField</code>, <code>volVectorField</code>, etc. DG stores multiple DoFs per cell. To write DG data in a form that OpenFOAM can handle, DGFoam creates one OpenFOAM volume field per DoF index.</p>
+<p>For a scalar field <code>rho</code> with maximum 4 DoFs, the disk representation can be understood as:</p>
+<pre><code class="language-text">rho_0
+rho_1
+rho_2
+rho_3
+</code></pre>
+<p>Each file is an OpenFOAM volume field. Together, these files reconstruct the DG polynomial state.</p>
+<h3 id="main-constructors">Main constructors</h3>
+<p><code>dofField</code> supports two main construction modes:</p>
+<pre><code class="language-cpp">dofField
+(
+    const word&amp; name,
+    const fileName&amp; instance,
+    IOobject::readOption rOpt,
+    IOobject::writeOption wOpt,
+    const dgGeomMesh&amp; mesh
+);
+</code></pre>
+<p>This constructor reads available field files and reconstructs the DG DoF storage.</p>
+<pre><code class="language-cpp">dofField(const dgGeomMesh&amp; mesh);
+</code></pre>
+<p>This constructor creates zero-initialized DoF storage.</p>
+<h3 id="synchronization">Synchronization</h3>
+<p>The important synchronization direction is:</p>
+<pre><code class="language-text">cellDofs_ → foamFields_
+</code></pre>
+<p>This is needed before writing fields to disk.</p>
+<p>Important function:</p>
+<pre><code class="language-cpp">void updateCellDof(const label cellID);
+</code></pre>
+<p>This updates the OpenFOAM field adapters from one cell's DG DoFs. It is useful in hot paths where only one cell was updated.</p>
+<p>Another important internal function is:</p>
+<pre><code class="language-cpp">void updateBoundaryField(const label dofI);
+</code></pre>
+<p>This refreshes boundary values of one DoF-index volume field before writing. Without this, the internal field may be updated, but the OpenFOAM <code>boundaryField</code> section can become stale.</p>
+<h3 id="developer-notes_1">Developer notes</h3>
+<p>When changing DoF reading/writing:</p>
+<ol>
+<li>Check how <code>maxDoF_</code> is computed.</li>
+<li>Check how missing DoF files are handled.</li>
+<li>Check how <code>dofPerCell_</code> handles mixed cell types or different polynomial orders.</li>
+<li>Check whether boundary values in <code>foamFields_</code> are synchronized before writing.</li>
+</ol>
+<p>Be careful with cases where different cells have different DoF counts. A global <code>maxDoF_</code> means some cells may not physically own all DoF indices. The code must avoid reading or writing invalid local DoFs.</p>
+<hr />
+<h2 id="4-cellgaussfieldtype">4. <code>cellGaussField&lt;Type&gt;</code></h2>
+<h3 id="location_2">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/GaussFields/cellGaussField/
+├── cellGaussField.H
+├── cellGaussFieldI.H
+├── cellGaussFieldScalarI.H
+└── cellGaussFieldVectorI.H
+</code></pre>
+<h3 id="responsibility_2">Responsibility</h3>
+<p><code>cellGaussField&lt;Type&gt;</code> stores field values at volume Gauss points inside one DG cell.</p>
+<p>It does not own DoF storage or geometry. Instead, it holds non-owning pointers to:</p>
+<pre><code class="language-cpp">const dgGeomMesh* dgMesh_;
+const dgGeomCell* cell_;
+const cellDof&lt;Type&gt;* dof_;
+</code></pre>
+<p>and stores the evaluated values:</p>
+<pre><code class="language-cpp">List&lt;Type&gt; values_;
+</code></pre>
+<p>The key metadata are:</p>
+<pre><code class="language-cpp">label cellID_;
+label nGauss_;
+label nDof_;
+</code></pre>
+<h3 id="conceptual-data-layout">Conceptual data layout</h3>
+<p>For one cell:</p>
+<pre><code class="language-text">cellGaussField&lt;Type&gt;
+├── value at Gauss point 0
+├── value at Gauss point 1
+├── value at Gauss point 2
+└── ...
+</code></pre>
+<p>The values are computed from the cell DoFs and basis functions:</p>
+<pre><code class="language-text">u(x_g) = Σ u_i φ_i(x_g)
+</code></pre>
+<p>where:</p>
+<ul>
+<li><code>u_i</code> is the DoF value.</li>
+<li><code>φ_i</code> is the basis function.</li>
+<li><code>x_g</code> is a cell Gauss point.</li>
+</ul>
+<h3 id="why-this-class-uses-non-owning-pointers">Why this class uses non-owning pointers</h3>
+<p><code>cellGaussField</code> is a working view of existing data:</p>
+<ul>
+<li>geometry is owned by <code>dgGeomMesh</code> / <code>dgGeomCell</code>;</li>
+<li>DoFs are owned by <code>dofField</code> / <code>cellDof</code>;</li>
+<li><code>cellGaussField</code> only evaluates and stores Gauss-point values.</li>
+</ul>
+<p>This avoids duplicating heavy data. It also keeps interpolation logic close to the Gauss-point storage.</p>
+<h3 id="developer-notes_2">Developer notes</h3>
+<p>When modifying interpolation from DoFs to cell Gauss points:</p>
+<ul>
+<li>Check <code>interpolateFromDof()</code> or related inline implementations.</li>
+<li>Confirm that the loop order is consistent:</li>
+</ul>
+<pre><code class="language-text">for each Gauss point
+    value = 0
+    for each local DoF
+        value += dof[dofI] * basis[dofI][gaussI]
+</code></pre>
+<ul>
+<li>Confirm that <code>nDof_</code> matches the geometric cell's basis count.</li>
+<li>Confirm that <code>nGauss_</code> matches the reference cell / geometric cell integration rule.</li>
+</ul>
+<p>Avoid using OpenFOAM <code>volField</code> here. This class should stay DG-local and Gauss-point-oriented.</p>
+<hr />
+<h2 id="5-facegaussfieldtype">5. <code>faceGaussField&lt;Type&gt;</code></h2>
+<h3 id="location_3">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/GaussFields/faceGaussField/
+├── faceGaussField.H
+├── faceGaussFieldI.H
+├── faceGaussFieldScalarI.H
+└── faceGaussFieldVectorI.H
+</code></pre>
+<h3 id="responsibility_3">Responsibility</h3>
+<p><code>faceGaussField&lt;Type&gt;</code> stores field values at Gauss points on all faces of one DG cell.</p>
+<p>For each face Gauss point, it stores three states:</p>
+<pre><code class="language-cpp">List&lt;Type&gt; plusValues_;
+List&lt;Type&gt; minusValues_;
+List&lt;Type&gt; midValues_;
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>minusValues_</code>: value from the current cell side.</li>
+<li><code>plusValues_</code>: value from the neighbour cell side or boundary ghost state.</li>
+<li><code>midValues_</code>: middle state used by weak face formulations or boundary processing.</li>
+</ul>
+<p>It also stores face geometry data:</p>
+<pre><code class="language-cpp">List&lt;vector&gt; n_;
+List&lt;scalar&gt; faceAreas_;
+List&lt;label&gt; gaussOffset_;
+</code></pre>
+<p>and connectivity/context data:</p>
+<pre><code class="language-cpp">const dgGeomMesh* mesh_;
+label cellID_;
+const dgGeomCell* cell_;
+const labelList* facesID_;
+List&lt;dgGeomFace*&gt; faces_;
+List&lt;const cellDof&lt;Type&gt;*&gt; cellsDof_;
+</code></pre>
+<h3 id="minus-side-and-plus-side">Minus side and plus side</h3>
+<p>In DG, each internal face has two traces:</p>
+<pre><code class="language-text">owner cell side      neighbour cell side
+      u-        |        u+
+</code></pre>
+<p>For one cell's local <code>faceGaussField</code>:</p>
+<ul>
+<li><code>minus</code> usually means the current cell's trace.</li>
+<li><code>plus</code> means the opposite trace.</li>
+</ul>
+<p>For a boundary face:</p>
+<ul>
+<li><code>minus</code> is still the interior value.</li>
+<li><code>plus</code> is generated by the boundary condition.</li>
+</ul>
+<p>This is why boundary fields operate mainly by modifying the ghost / plus state.</p>
+<h3 id="internal-faces">Internal faces</h3>
+<p>For internal faces, <code>plusValues_</code> can be computed from the neighbour cell DoFs. The class stores pointers to cell DoF containers through:</p>
+<pre><code class="language-cpp">List&lt;const cellDof&lt;Type&gt;*&gt; cellsDof_;
+</code></pre>
+<p>This design avoids copying neighbour data for normal internal faces.</p>
+<h3 id="processor-faces">Processor faces</h3>
+<p>For processor patches, the neighbour cell is on another MPI rank. In that case, a normal local pointer is not available.</p>
+<p>The class therefore has:</p>
+<pre><code class="language-cpp">List&lt;cellDof&lt;Type&gt;&gt; bufferedNbrDof_;
+List&lt;bool&gt; bufferedNbrDofValid_;
+</code></pre>
+<p>The received neighbour DoFs are copied into <code>bufferedNbrDof_</code>. The validity flags protect against accidentally accessing processor-neighbour data before synchronization.</p>
+<p>Important logic:</p>
+<ul>
+<li>If the face is a physical boundary, it has no neighbour DoF.</li>
+<li>If the face is a processor face, the buffer must be initialized before accessing neighbour DoFs.</li>
+<li>If synchronization is missing, the code should stop with a clear fatal error rather than silently using invalid data.</li>
+</ul>
+<h3 id="boundary-extraction-and-assignment">Boundary extraction and assignment</h3>
+<p>Boundary-condition classes should not need to know the full cell-local face storage layout. For this reason, <code>faceGaussField</code> provides extraction/assignment functions:</p>
+<pre><code class="language-cpp">boundaryGaussField&lt;Type&gt; extractBCGhostState() const;
+void assignBCGhostState(const boundaryGaussField&lt;Type&gt;&amp; bgf);
+
+boundaryGaussField&lt;Type&gt; extractMidValue() const;
+void assignMidValue(const boundaryGaussField&lt;Type&gt;&amp; bgf);
+</code></pre>
+<p>These functions flatten boundary-face data using:</p>
+<pre><code class="language-text">local face order → Gauss-point order
+</code></pre>
+<p>This allows boundary managers to process a compact boundary-only field and then write the result back into <code>plusValues_</code> or <code>midValues_</code>.</p>
+<h3 id="developer-notes_3">Developer notes</h3>
+<p>When modifying face interpolation or boundary handling:</p>
+<ol>
+<li>Check whether the face is internal, physical boundary, or processor boundary.</li>
+<li>Confirm the meaning of <code>minusValues_</code>, <code>plusValues_</code>, and <code>midValues_</code>.</li>
+<li>Confirm the face normal direction. The stored normals are outward with respect to the owner/current cell context.</li>
+<li>Confirm that <code>gaussOffset_</code> is used consistently when flattening all face Gauss points.</li>
+<li>For processor patches, call the processor synchronization logic before using neighbour DoFs.</li>
+</ol>
+<p>Most DG flux bugs appear here, especially from:</p>
+<ul>
+<li>swapped owner/neighbour values;</li>
+<li>wrong face normal sign;</li>
+<li>unsynchronized processor ghost values;</li>
+<li>wrong local face index;</li>
+<li>inconsistent boundary flattening order.</li>
+</ul>
+<hr />
+<h2 id="6-boundarygaussfieldtype">6. <code>boundaryGaussField&lt;Type&gt;</code></h2>
+<h3 id="location_4">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/GaussFields/boundaryGaussField/
+</code></pre>
+<h3 id="responsibility_4">Responsibility</h3>
+<p><code>boundaryGaussField&lt;Type&gt;</code> is a compact field container for boundary Gauss-point values.</p>
+<p>It is used as an interface between <code>faceGaussField&lt;Type&gt;</code> and DG boundary-condition classes.</p>
+<p>Typical usage pattern:</p>
+<pre><code class="language-text">faceGaussField
+    ↓ extract boundary values
+boundaryGaussField
+    ↓ boundary condition modifies values
+boundaryGaussField
+    ↓ assign back
+faceGaussField
+</code></pre>
+<p>This design keeps boundary-condition code simpler because it does not need to loop over all cell faces and filter boundary faces manually.</p>
+<h3 id="developer-notes_4">Developer notes</h3>
+<p>When adding a new boundary condition:</p>
+<ul>
+<li>Use the boundary extraction functions from <code>faceGaussField</code>.</li>
+<li>Modify the compact <code>boundaryGaussField</code>.</li>
+<li>Assign it back through the matching assignment function.</li>
+<li>Keep the ordering consistent with <code>extractBCGhostState()</code> and <code>assignBCGhostState()</code>.</li>
+</ul>
+<p>Do not invent a separate boundary ordering unless there is a strong reason. Different boundary orderings are a common source of hard-to-find bugs.</p>
+<hr />
+<h2 id="7-gaussfieldtype">7. <code>GaussField&lt;Type&gt;</code></h2>
+<h3 id="location_5">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/GaussFields/GaussField/
+</code></pre>
+<h3 id="responsibility_5">Responsibility</h3>
+<p><code>GaussField&lt;Type&gt;</code> groups the Gauss-point representation of one DG cell.</p>
+<p>Conceptually, it contains:</p>
+<pre><code class="language-text">GaussField&lt;Type&gt;
+├── cellGaussField&lt;Type&gt;
+└── faceGaussField&lt;Type&gt;
+</code></pre>
+<p>The volume part is used for cell integrals. The face part is used for surface integrals and numerical fluxes.</p>
+<h3 id="how-it-fits-in-dgfield">How it fits in <code>dgField</code></h3>
+<p>A full <code>dgField&lt;Type&gt;</code> stores:</p>
+<pre><code class="language-cpp">List&lt;GaussField&lt;Type&gt;&gt; gaussFields_;
+</code></pre>
+<p>So each mesh cell has its own <code>GaussField&lt;Type&gt;</code>.</p>
+<h3 id="developer-notes_5">Developer notes</h3>
+<p>When adding new operations on Gauss-point values, decide whether the operation belongs to:</p>
+<ul>
+<li><code>cellGaussField</code> only: pure volume operation;</li>
+<li><code>faceGaussField</code> only: face/flux/boundary operation;</li>
+<li><code>GaussField</code>: operation needs both volume and face data;</li>
+<li><code>dgField</code>: operation is full-field level and may need all cells.</li>
+</ul>
+<hr />
+<h2 id="8-dgfieldtype">8. <code>dgField&lt;Type&gt;</code></h2>
+<h3 id="location_6">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/dgField/
+├── dgField.H
+├── dgField.C
+└── dgFieldI.H
+</code></pre>
+<h3 id="responsibility_6">Responsibility</h3>
+<p><code>dgField&lt;Type&gt;</code> is the main field class used by solvers and DG operators.</p>
+<p>It represents a DG field over the full mesh.</p>
+<p>Important members:</p>
+<pre><code class="language-cpp">const dgGeomMesh&amp; mesh_;
+bool hasDof_;
+autoPtr&lt;dofField&lt;Type&gt;&gt; dofPtr_;
+List&lt;GaussField&lt;Type&gt;&gt; gaussFields_;
+autoPtr&lt;dgProcessorBoundaryManager&lt;Type&gt;&gt; procSyncPtr_;
+</code></pre>
+<p>Meaning:</p>
+<ul>
+<li><code>mesh_</code>: DG geometric mesh.</li>
+<li><code>hasDof_</code>: whether this field owns DoF storage.</li>
+<li><code>dofPtr_</code>: owned DoF field for primary unknowns.</li>
+<li><code>gaussFields_</code>: per-cell Gauss-point values.</li>
+<li><code>procSyncPtr_</code>: lazy processor-boundary synchronization manager.</li>
+</ul>
+<h3 id="authoritative-and-derived-representations">Authoritative and derived representations</h3>
+<p>A field may own DoFs, persistent Gauss storage, or both. In the current NSF
+solvers, <code>rho</code>, <code>rhoU</code>, and <code>E</code> are the time-advanced unknowns. <code>U</code>, <code>T</code>, <code>p</code>,
+transport fields and primitive gradients are derived Gauss fields; they are
+not independently advanced DoF unknowns.</p>
+<p>The auxiliary conservative gradients <code>SRho</code>, <code>SRhoU</code>, and <code>SE</code> own DoFs, but
+are recomputed algebraically. The CPU NSF setup creates <code>SRhoU</code> and <code>SE</code> with
+<code>allocateGauss=false</code>. Processor-adjacent cells still retain Gauss communication
+storage. Other cells interpolate these gradients on demand:</p>
+<pre><code class="language-cpp">auto tGradient = stateFields.conservativeGrad.rhoU().gaussField(cellI);
+const auto&amp; gradient = tGradient();
+</code></pre>
+<p>Keep <code>tGradient</code> alive while expressions reference <code>gradient</code>. Use
+<code>hasGaussStorage(cellI)</code> when deciding whether direct <code>gaussFields()[cellI]</code>
+access is valid. <code>gaussField(cellI)</code> returns stored data or an interpolated
+temporary; it is the general accessor when storage is optional.</p>
+<p><code>SRho</code> keeps Gauss storage for boundary/scalar consumers. After auxiliary
+projection, run the auxiliary limiter pass before reconstructing primitive
+gradients from the corrected fields.</p>
+<h3 id="io-role">I/O role</h3>
+<p><code>dgField&lt;Type&gt;</code> derives from <code>regIOobject</code>, so it can integrate with OpenFOAM object registry and I/O behavior.</p>
+<p>For visualization or post-processing, <code>dgField</code> can own a registered
+OpenFOAM volume field named <code>&lt;field&gt;_Mean</code>. Its dimensions are metadata for
+this spatial mean, separate from DG arithmetic and modal backing fields.
+For example, <code>U_Mean</code> is a <code>volVectorField</code> usable by standard function objects.
+The suffix does not denote time averaging.</p>
+<p>Volume values use quadrature; physical patch values use DG middle traces.
+<code>syncMeanField()</code> refreshes an adapter and evaluates coupled patches. Call it
+collectively outside cell loops in matching rank order. The common
+<code>syncMeanFields.H</code> visits registered field types/names consistently. Ordinary
+DG writes refresh means locally without inserting per-object MPI collectives.
+CPU output preparation refreshes boundary traces and means before writes and
+OpenFOAM function-object execution.</p>
+<h3 id="typical-update-flow">Typical update flow</h3>
+<p>When a solver updates DoFs:</p>
+<pre><code class="language-text">1. modify dofField / cellDof values
+2. interpolate DoFs to cell Gauss points
+3. interpolate DoFs to face Gauss points
+4. synchronize processor boundary data if needed
+5. update boundary ghost states
+6. compute volume terms and face fluxes
+</code></pre>
+<p>At the class level:</p>
+<pre><code class="language-text">dgField&lt;Type&gt;
+├── dofPtr_        primary polynomial coefficients
+└── gaussFields_   evaluated values for DG integration
+</code></pre>
+<h3 id="developer-notes_6">Developer notes</h3>
+<p>When modifying <code>dgField&lt;Type&gt;</code>:</p>
+<ul>
+<li>Keep ownership clear: <code>dgField</code> owns <code>dofField</code> only when <code>hasDof_</code> is true.</li>
+<li>Avoid accessing <code>dof()</code> when <code>hasDof_</code> is false.</li>
+<li>Keep Gauss fields synchronized after DoF updates.</li>
+<li>Be careful with processor boundary synchronization before computing face fluxes.</li>
+<li>Keep I/O conversion separate from numerical kernels.</li>
+</ul>
+<hr />
+<h2 id="9-dgbasisfield">9. <code>dgBasisField</code></h2>
+<h3 id="location_7">Location</h3>
+<pre><code class="language-text">src/DGCoreFields/fields/dgBasisField/
+├── dgBasisField.H
+├── dgBasisField.C
+└── dgBasisFieldI.H
+</code></pre>
+<h3 id="responsibility_7">Responsibility</h3>
+<p><code>dgBasisField</code> stores scalar basis values and compact geometry for one cell.
+Physical basis derivatives are transformed on demand from shared <code>dgRefCell</code>
+reference derivatives. It retains one inverse-transpose Jacobian per interior
+Gauss point, rather than a vector Gauss field for every basis function.</p>
+<p>Important accessors are:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getBasis(dof)</code></td>
+<td>Return cached scalar basis values</td>
+</tr>
+<tr>
+<td><code>volumeGradient(dof, gp)</code></td>
+<td>Transform shared reference derivatives at one volume point</td>
+</tr>
+<tr>
+<td><code>getDBasis(dof)</code></td>
+<td>Return a derivative Gauss field by value for compatibility</td>
+</tr>
+<tr>
+<td><code>computeDBasisField()</code></td>
+<td>Populate the inverse-transpose Jacobian cache</td>
+</tr>
+</tbody>
+</table>
+<p>The current <code>getDBasis()</code> volume data is reconstructed; face derivative fields
+are not retained by the mesh. Residual assembly should use <code>volumeGradient()</code>
+for volume contractions and scalar basis values for the surface integral.
+Avoid describing the former full <code>dBasis_</code> table as persistent storage.</p>
+<p>When changing basis functions, polynomial order or topology, check shared
+reference derivatives, scalar basis tables and Jacobian transforms. Use
+polynomial fields with known gradients to verify the mapping. Reference
+orthogonality does not guarantee a diagonal physical mass matrix on a
+non-affine mapping; see <a href="../../theory/dg-formulation/#6-mass-matrix">DG Formulation</a>.</p>
+<hr />
+<h2 id="10-field-data-flow-in-a-solver">10. Field data flow in a solver</h2>
+<p>A typical explicit DG time step uses the field classes like this:</p>
+<pre><code class="language-text">Initial field files
+    ↓ read by
+
+dofField&lt;Type&gt;
+    ↓ stored as
+
+cellDof&lt;Type&gt; for each cell
+    ↓ interpolated to
+
+cellGaussField&lt;Type&gt;
+faceGaussField&lt;Type&gt;
+    ↓ used by
+
+DG volume terms
+DG numerical fluxes
+DG boundary conditions
+    ↓ residual updates
+
+cellDof&lt;Type&gt;
+    ↓ write / post-process through
+
+dofField&lt;Type&gt; and dgField&lt;Type&gt;
+</code></pre>
+<p>For a compressible solver, the main conservative variables may be stored as DG fields. Thermodynamic or transport quantities may be computed as auxiliary Gauss fields depending on the implementation.</p>
+<hr />
+<h2 id="11-boundary-condition-data-flow">11. Boundary-condition data flow</h2>
+<p>Boundary processing is centered around the face Gauss field.</p>
+<pre><code class="language-text">faceGaussField&lt;Type&gt;
+    ↓ extractBCGhostState()
+
+boundaryGaussField&lt;Type&gt;
+    ↓ dgBoundaryField / boundary manager updates ghost state
+
+boundaryGaussField&lt;Type&gt;
+    ↓ assignBCGhostState()
+
+faceGaussField&lt;Type&gt;
+</code></pre>
+<p>For wall, inlet, outlet, or processor boundaries, this design keeps the boundary operation focused on the ghost state rather than the full cell field.</p>
+<p>Important distinction:</p>
+<pre><code class="language-text">physical boundary:
+    plus value is created by boundary condition
+
+internal face:
+    plus value comes from neighbour cell
+
+processor face:
+    plus value comes from synchronized neighbour data
+</code></pre>
+<hr />
+<h2 id="12-processor-boundary-synchronization">12. Processor-boundary synchronization</h2>
+<p>Processor boundaries require special care because neighbour DoFs are not locally available.</p>
+<p>The relevant mechanism is split between:</p>
+<pre><code class="language-text">dgField&lt;Type&gt;
+faceGaussField&lt;Type&gt;
+dgProcessorBoundaryManager&lt;Type&gt;
+</code></pre>
+<p>At the field-storage level, <code>faceGaussField&lt;Type&gt;</code> provides local buffers:</p>
+<pre><code class="language-cpp">List&lt;cellDof&lt;Type&gt;&gt; bufferedNbrDof_;
+List&lt;bool&gt; bufferedNbrDofValid_;
+</code></pre>
+<p>At the full-field level, <code>dgField&lt;Type&gt;</code> owns or lazily creates a processor-boundary manager:</p>
+<pre><code class="language-cpp">autoPtr&lt;dgProcessorBoundaryManager&lt;Type&gt;&gt; procSyncPtr_;
+</code></pre>
+<p>The expected logic is:</p>
+<pre><code class="language-text">1. collect owner-side DoFs on processor faces
+2. exchange data with neighbour rank
+3. store received neighbour DoFs in faceGaussField buffers
+4. mark buffers as valid
+5. interpolate / access plus-side state safely
+</code></pre>
+<p>Common error:</p>
+<pre><code class="language-text">Using neighbourCellDof() on a processor face before synchronization.
+</code></pre>
+<p>This should trigger a fatal error instead of silently using invalid memory or zero values.</p>
+<hr />
+<h2 id="13-how-to-add-a-new-field-type">13. How to add a new field type</h2>
+<p>For most new physical variables, you do not need a new class. Use the existing template system.</p>
+<p>Example types:</p>
+<pre><code class="language-cpp">dgField&lt;scalar&gt;
+dgField&lt;vector&gt;
+dgField&lt;tensor&gt;
+</code></pre>
+<p>To add a new scalar auxiliary field:</p>
+<ol>
+<li>Create a <code>dgField&lt;scalar&gt;</code> with <code>hasDof = false</code> if it is derived only at Gauss points.</li>
+<li>Fill its <code>gaussFields_</code> values from existing fields.</li>
+<li>Register it in the field context if it must be accessed by PDE terms or boundary conditions.</li>
+</ol>
+<p>To add a new primary unknown:</p>
+<ol>
+<li>Create a <code>dgField&lt;Type&gt;</code> with <code>hasDof = true</code>.</li>
+<li>Ensure initial DoF files are readable or properly initialized.</li>
+<li>Interpolate DoFs to Gauss fields before using it in operators.</li>
+<li>Add write support if needed.</li>
+</ol>
+<hr />
+<h2 id="14-how-to-add-a-new-operation-on-fields">14. How to add a new operation on fields</h2>
+<p>Before adding code, decide the correct abstraction level.</p>
+<h3 id="operation-on-one-cells-dofs">Operation on one cell's DoFs</h3>
+<p>Use:</p>
+<pre><code class="language-text">cellDof&lt;Type&gt;
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">scale all local DoF coefficients
+</code></pre>
+<h3 id="operation-on-all-cells-dofs">Operation on all cells' DoFs</h3>
+<p>Use:</p>
+<pre><code class="language-text">dofField&lt;Type&gt;
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">initialize all DoFs from OpenFOAM fields
+write all DoF files
+</code></pre>
+<h3 id="operation-at-cell-volume-gauss-points">Operation at cell volume Gauss points</h3>
+<p>Use:</p>
+<pre><code class="language-text">cellGaussField&lt;Type&gt;
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">compute equation of state at volume Gauss points
+</code></pre>
+<h3 id="operation-at-face-gauss-points">Operation at face Gauss points</h3>
+<p>Use:</p>
+<pre><code class="language-text">faceGaussField&lt;Type&gt;
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">compute inviscid numerical flux
+update wall ghost state
+</code></pre>
+<h3 id="operation-on-the-full-dg-field">Operation on the full DG field</h3>
+<p>Use:</p>
+<pre><code class="language-text">dgField&lt;Type&gt;
+</code></pre>
+<p>Example:</p>
+<pre><code class="language-text">synchronize processor boundaries
+write field
+rebuild all Gauss fields after DoF update
+</code></pre>
+<hr />
+<h2 id="15-common-bugs-and-where-to-check">15. Common bugs and where to check</h2>
+<h3 id="bug-written-field-looks-old-or-inconsistent">Bug: written field looks old or inconsistent</h3>
+<p>Check:</p>
+<pre><code class="language-text">dofField&lt;Type&gt;::updateCellDof()
+dofField&lt;Type&gt;::updateBoundaryField()
+dofField&lt;Type&gt;::write()
+</code></pre>
+<p>Likely reason:</p>
+<pre><code class="language-text">cellDofs_ was updated, but foamFields_ was not synchronized before writing.
+</code></pre>
+<h3 id="bug-flux-sign-is-wrong-on-some-faces">Bug: flux sign is wrong on some faces</h3>
+<p>Check:</p>
+<pre><code class="language-text">faceGaussField&lt;Type&gt;
+dgGeomFace
+dgGeomCell face position / orientation
+</code></pre>
+<p>Likely reason:</p>
+<pre><code class="language-text">normal direction or owner/neighbour trace is inconsistent.
+</code></pre>
+<h3 id="bug-boundary-condition-works-in-serial-but-fails-in-parallel">Bug: boundary condition works in serial but fails in parallel</h3>
+<p>Check:</p>
+<pre><code class="language-text">faceGaussField&lt;Type&gt;::bufferedNbrDof_
+faceGaussField&lt;Type&gt;::bufferedNbrDofValid_
+dgProcessorBoundaryManager&lt;Type&gt;
+</code></pre>
+<p>Likely reason:</p>
+<pre><code class="language-text">processor neighbour DoFs were not synchronized before accessing plus values.
+</code></pre>
+<h3 id="bug-p0-works-p1-or-higher-fails">Bug: p=0 works, p=1 or higher fails</h3>
+<p>Check:</p>
+<pre><code class="language-text">dofPerCell_
+maxDoF_
+dgBasisField
+cellGaussField interpolation
+faceGaussField interpolation
+</code></pre>
+<p>Likely reason:</p>
+<pre><code class="language-text">DoF count, basis ordering, or Gauss-point interpolation order is inconsistent.
+</code></pre>
+<h3 id="bug-mixed-cell-type-case-crashes">Bug: mixed cell type case crashes</h3>
+<p>Check:</p>
+<pre><code class="language-text">dgGeomMesh
+dgGeomCell
+dofField&lt;Type&gt;::dofPerCell_
+dgBasisField
+GaussField allocation
+</code></pre>
+<p>Likely reason:</p>
+<pre><code class="language-text">one code path assumes a fixed number of DoFs or fixed number of Gauss points for all cells.
+</code></pre>
+<hr />
+<h2 id="16-recommended-debugging-workflow">16. Recommended debugging workflow</h2>
+<p>For field-related bugs, debug in this order:</p>
+<ol>
+<li>Print <code>cellDof</code> values for one selected cell.</li>
+<li>Print basis values at cell Gauss points.</li>
+<li>Print <code>cellGaussField</code> values after interpolation.</li>
+<li>Print face local IDs and global face IDs.</li>
+<li>Print minus/plus values on each face.</li>
+<li>Print face normals and face areas.</li>
+<li>If parallel, print processor buffer validity.</li>
+<li>Only after these checks, debug the PDE term or flux formula.</li>
+</ol>
+<p>This order is useful because most DG errors come from data movement and orientation, not from the final flux formula itself.</p>
+<hr />
+<h2 id="17-cpu-storage-and-lifetime-notes">17. CPU storage and lifetime notes</h2>
+<p>OpenFOAM registry/I/O objects own persistent state. Cell-local DG expressions
+can borrow Gauss fields and temporary evaluations; keep those owners alive
+until residual assembly has consumed the expressions.</p>
+<ul>
+<li>Change all relevant cell DoFs before rebuilding neighbour face traces.</li>
+<li>Access optional Gauss storage through <code>gaussField(cellI)</code>.</li>
+<li>Recompute auxiliary gradients from the current stage; do not register them
+  as time-dependent conservative fields.</li>
+<li>Keep mean adapters synchronized collectively in matching rank order.</li>
+<li>Use <code>volumeGradient()</code> for compact physical basis derivatives.</li>
+</ul>
+<p>The CPU distribution retains some configuration headers from the original
+backend architecture. Those headers do not add executable device support.</p>
+<hr />
+<h2 id="18-suggested-reading-order-for-developers">18. Suggested reading order for developers</h2>
+<p>Read the field classes in this order:</p>
+<pre><code class="language-text">1. cellDof.H
+2. dofField.H / dofFieldI.H
+3. cellGaussField.H / cellGaussFieldI.H
+4. faceGaussField.H / faceGaussFieldI.H
+5. boundaryGaussField.H
+6. GaussField.H
+7. dgField.H / dgField.C / dgFieldI.H
+8. dgBasisField.H / dgBasisField.C
+9. DGMethod boundary and PDE term classes
+</code></pre>
+<p>This order follows the actual data flow:</p>
+<pre><code class="language-text">DoFs → Gauss values → boundary/face states → full DG field → numerical operators
+</code></pre>
+<hr />
+<h2 id="19-summary-table">19. Summary table</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th style="text-align: right;">Scope</th>
+<th style="text-align: right;">Owns data?</th>
+<th>Main role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cellDof&lt;Type&gt;</code></td>
+<td style="text-align: right;">one cell</td>
+<td style="text-align: right;">yes</td>
+<td>Store local DG coefficients</td>
+</tr>
+<tr>
+<td><code>dofField&lt;Type&gt;</code></td>
+<td style="text-align: right;">all cells</td>
+<td style="text-align: right;">yes</td>
+<td>Store all DoFs and manage OpenFOAM DoF-field I/O</td>
+</tr>
+<tr>
+<td><code>cellGaussField&lt;Type&gt;</code></td>
+<td style="text-align: right;">one cell</td>
+<td style="text-align: right;">yes for Gauss values, no for geometry/DoFs</td>
+<td>Store volume Gauss-point values</td>
+</tr>
+<tr>
+<td><code>faceGaussField&lt;Type&gt;</code></td>
+<td style="text-align: right;">one cell faces</td>
+<td style="text-align: right;">yes for face states, no for geometry/DoFs</td>
+<td>Store minus/plus/mid face states</td>
+</tr>
+<tr>
+<td><code>boundaryGaussField&lt;Type&gt;</code></td>
+<td style="text-align: right;">boundary subset</td>
+<td style="text-align: right;">yes</td>
+<td>Compact boundary Gauss-point data</td>
+</tr>
+<tr>
+<td><code>GaussField&lt;Type&gt;</code></td>
+<td style="text-align: right;">one cell</td>
+<td style="text-align: right;">yes</td>
+<td>Group cell and face Gauss fields</td>
+</tr>
+<tr>
+<td><code>dgField&lt;Type&gt;</code></td>
+<td style="text-align: right;">full mesh</td>
+<td style="text-align: right;">yes</td>
+<td>Main solver-level DG field</td>
+</tr>
+<tr>
+<td><code>dgBasisField</code></td>
+<td style="text-align: right;">one cell</td>
+<td style="text-align: right;">yes</td>
+<td>Cache scalar basis values and compact derivative geometry</td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../mesh-classes/" class="btn btn-neutral float-left" title="Mesh Classes"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../dg-method-modules/" class="btn btn-neutral float-right" title="DG Method Modules">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../mesh-classes/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../dg-method-modules/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

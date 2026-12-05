@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/developer-guide/add-new-solver/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Add New Solver - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Add New Solver";
+        var mkdocs_page_input_path = "developer-guide/add-new-solver.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/developer-guide/add-new-solver/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../user-guide/running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Add New Solver</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-starting-points">1. Starting points</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-cpu-application-layout">2. CPU application layout</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-cpu-construction-and-loop">3. CPU construction and loop</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-registering-a-new-cpu-unknown">4. Registering a new CPU unknown</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-residuals-gradients-and-state-reconstruction">5. Residuals, gradients and state reconstruction</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-cpu-build-registration">6. CPU build registration</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-case-configuration-and-verification">7. Case configuration and verification</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#8-physical-model-consistency">8. Physical model consistency</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">Developer Guide</li>
+      <li class="breadcrumb-item active">Add New Solver</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/developer-guide/add-new-solver.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="add-a-new-solver">Add a New Solver</h1>
+<p>Choose the existing application closest to the new equation system. The base
+NSF solvers use shared workflow classes; the passive-scalar examples retain an
+include-based loop with explicit additional-field reconstruction.</p>
+<h2 id="1-starting-points">1. Starting points</h2>
+<table>
+<thead>
+<tr>
+<th>Starting application</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DGCompressibleFoam</code></td>
+<td>CPU NSF equations with shared system/stage/run control</td>
+</tr>
+<tr>
+<td><code>DGCompressibleScalarTransportFoam</code></td>
+<td>CPU example adding a conservative scalar</td>
+</tr>
+</tbody>
+</table>
+<p>All are under <code>applications/solvers/compressible/</code>. Copy into a sibling
+application directory and rename the executable/main file and build target.
+Keep mathematical equations in the new application and reuse shared DGCore
+workflow where its state hooks fit the new system.</p>
+<h2 id="2-cpu-application-layout">2. CPU application layout</h2>
+<p>A base CPU derivative needs its main, <code>createDGFields.H</code>, an equation adapter,
+auxiliary/residual definitions, <code>Make/files</code>, <code>Make/options</code>, and local build
+and cleanup scripts. Keep derived function objects only when the new solver
+uses them.</p>
+<p>The current base adapter is
+<code>DGCompressibleFoam/solver/dgCompressibleEquations.H/.C</code>. It inherits
+<code>dgCompressibleEquationHooks</code> and supplies:</p>
+<pre><code class="language-cpp">void updateGradients();
+void assembleResiduals();
+</code></pre>
+<p>A new adapter can override <code>updateBoundary(cellI)</code>,
+<code>updatePrimitive(cellI)</code>, and <code>finishPrimitiveUpdate()</code> to reconstruct its
+additional physical variables. Shared stage templates resolve these calls on
+the concrete adapter without introducing virtual calls in cell loops.</p>
+<h2 id="3-cpu-construction-and-loop">3. CPU construction and loop</h2>
+<p>Create mesh/time, fields, contexts, thermo, BCs and gravity before constructing
+the shared system:</p>
+<pre><code class="language-cpp">dgCompressibleSystem system
+(
+    runTime, mesh, dgMesh, stateFields, thermo(), compressibleBC(), g
+);
+dgCompressibleStage stage(system);
+MyEquations equations(system);
+stage.updateDeltaT(equations);
+dgCompressibleRunControl control(system, &quot;MyDGFoam&quot;);
+
+while (control.loop())
+{
+    while (control.nextStage())
+    {
+        stage.prepare(equations);
+        equations.updateGradients();
+        equations.assembleResiduals();
+        if (control.updateResiduals()) break;
+        stage.advance(equations);
+    }
+    control.finishStep(stage, equations);
+}
+control.finalize();
+</code></pre>
+<p>This is the numerical part of a main program; retain the base application's
+OpenFOAM setup, DG post-processing and field/model construction around it.
+See <a href="../solver-structure/">Solver Structure</a> for ownership and stage ordering.</p>
+<h2 id="4-registering-a-new-cpu-unknown">4. Registering a new CPU unknown</h2>
+<p>For a passive scalar, distinguish four quantities:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th>Example</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conservative unknown</td>
+<td><code>rhos = rho*s</code></td>
+<td>Own DoFs, read/write initial state, register with time scheme</td>
+</tr>
+<tr>
+<td>Conservative gradient</td>
+<td><code>SRhos</code></td>
+<td>Own projected gradient DoFs, register for mass projection</td>
+</tr>
+<tr>
+<td>Primitive variable</td>
+<td><code>s</code></td>
+<td>Reconstruct from <code>rhos/rho</code></td>
+</tr>
+<tr>
+<td>Primitive gradient</td>
+<td><code>gradS</code></td>
+<td>Reconstruct from <code>(SRhos - s*SRho)/rho</code></td>
+</tr>
+</tbody>
+</table>
+<p>Use the scalar application's <code>createAdditionalConservativeFields.H</code>,
+<code>createAdditionalPrimitiveFields.H</code> and <code>createDGFields.H</code> as creation and
+registration examples. Add extra conservative/gradient fields at matching
+context indices before constructing the system. A conservative
+scalar pairs with a vector gradient; a conservative vector pairs with a tensor
+gradient. Registering a field enables common infrastructure; it does not define
+its flux, source or primitive closure.</p>
+<p>Give persistent mean adapters physical dimensions where appropriate.
+The dimension metadata describes OpenFOAM means; it does not change DG
+arithmetic or relabel modal backing fields.</p>
+<h2 id="5-residuals-gradients-and-state-reconstruction">5. Residuals, gradients and state reconstruction</h2>
+<p>Use the convention</p>
+<div class="arithmatex">\[
+\partial_t Q+\nabla\cdot(F_c+F_d)=S,\qquad M\dot Q=R.
+\]</div>
+<p>A passive scalar has <code>Fc = rhos*U</code> and <code>Fd = -rho*Ds*gradS</code> in this convention.
+Accumulate all terms into the residual of the registered conservative field.
+Assembly and time advancement are separate operations.</p>
+<p>The CPU gradient context helper projects registered core/additional fields.
+It assembles into gradient DoFs and applies the diagonal mass inverse in place,
+then performs interpolation after every cell is projected. <code>SRhoU</code> and <code>SE</code>
+may have optional persistent Gauss storage; consumers must use
+<code>gaussField(cellI)</code> and retain the temporary while expressions reference it.</p>
+<p>Reconstruct extra primitive fields after the limiter has updated the
+conservative state. Extend boundary hooks and synchronization for those fields
+as well. The default thermo hooks only reconstruct the core NSF state.</p>
+<p>Gradient assembly can also run before the first stage when Physical diffusion
+needs gradients for CFL. It must not depend on an active RK residual slot.
+A new diffusive equation needs its stability restriction checked explicitly;
+field registration alone does not add that restriction.</p>
+<h2 id="6-cpu-build-registration">6. CPU build registration</h2>
+<p>For a sibling application using the shared CPU workflow, adapt <code>Make/files</code>:</p>
+<pre><code class="language-make">MyDGFoam.C
+../../../../src/DGCore/compressible/solver/dgCompressibleSystem.C
+../../../../src/DGCore/compressible/solver/dgCompressibleRunControl.C
+solver/MyEquations.C
+
+EXE = $(DG_APPBIN)/MyDGFoam
+</code></pre>
+<p>Retain the base <code>Make/options</code> include/link dependencies, including the shared
+solver include directory, and update application-specific dependencies.
+The relative shared-source paths above assume the same directory depth as the
+existing compressible applications.</p>
+<p>Add the local build/clean scripts to
+<code>applications/solvers/compressible/Allwmake</code> and <code>Allwclean</code> respectively.
+<code>applications/Allwmake</code> already delegates through <code>solvers/Allwmake</code> to that
+compressible dispatcher. Root builds enter through <code>AllwmakeCPU</code>.</p>
+<h2 id="7-case-configuration-and-verification">7. Case configuration and verification</h2>
+<p>Provide the new conservative initial fields, numerical flux choices, material
+coefficients and additional boundary entries. For the scalar example, inspect
+<code>constant/scalarTransportProperties</code> and boundary entries using the registered
+name, such as <code>rhosValue</code> where supported by the selected BC.</p>
+<p>Before a numerical run, check field/context pairing, component counts, source
+registration and the lifetime of Gauss temporaries. During validation, use a
+simple case with known behavior: constant scalar preservation, prescribed
+advection, or diffusion with a known solution. Verify serial/MPI behavior and
+restart/output of additional fields.</p>
+<h2 id="8-physical-model-consistency">8. Physical model consistency</h2>
+<p>The scalar example implements</p>
+<div class="arithmatex">\[
+\partial_t(\rho s)+\nabla\cdot(\rho s\mathbf u-\rho D_s\nabla s)=0.
+\]</div>
+<p>It does not automatically transport the scalar with the optional self-diffusive
+mass flux. If continuity includes <span class="arithmatex">\(\mathbf m_D\)</span>, reassess the intended scalar
+model before interpreting a uniform <span class="arithmatex">\(s\)</span> as a preserved solution. Registering
+an additional field does not supply missing physical fluxes or stability limits.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../solver-structure/" class="btn btn-neutral float-left" title="Solver Structure"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../validation/overview/" class="btn btn-neutral float-right" title="Overview">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../solver-structure/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../validation/overview/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/user-guide/solver-settings/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Solver Settings - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Solver Settings";
+        var mkdocs_page_input_path = "user-guide/solver-settings.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/user-guide/solver-settings/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Solver Settings</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-systemcontroldict">1. system/controlDict</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#function-objects-and-mean-fields">Function objects and mean fields</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-systemdgschemes">2. system/dgSchemes</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#polynomial-order">Polynomial order</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#time-integration">Time integration</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-flux-schemes">3. Flux Schemes</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-term-specific-flux-coefficients">4. Term-specific Flux Coefficients</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-constantdgoptions">5. constant/dgOptions</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#positivity-preserving-limiter">Positivity-preserving limiter</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#artificial-diffusion">Artificial diffusion</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#physical-artificial-diffusion">Physical artificial diffusion</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#residual-monitoring-and-convergence">Residual monitoring and convergence</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#performance-reports">Performance reports</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-practical-settings">6. Practical Settings</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#7-troubleshooting">7. Troubleshooting</a>
+    </li>
+    </ul>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../running-cases/">Running Cases</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">User Guide</li>
+      <li class="breadcrumb-item active">Solver Settings</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/user-guide/solver-settings.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="solver-settings">Solver Settings</h1>
+<p>This page explains the main runtime settings used by a DGFoam case. The examples use the <code>forwardStep</code> tutorial for <code>DGCompressibleFoam</code>.</p>
+<p>Most solver settings are split between:</p>
+<pre><code class="language-text">system/controlDict
+system/dgSchemes
+constant/dgOptions
+</code></pre>
+<p><code>controlDict</code> controls the run itself, <code>dgSchemes</code> controls DG discretization choices, and <code>dgOptions</code> controls optional stabilization models such as limiters and artificial diffusion.</p>
+<hr />
+<h2 id="1-systemcontroldict">1. <code>system/controlDict</code></h2>
+<p><code>controlDict</code> is the standard OpenFOAM run-control dictionary. In the <code>forwardStep</code> case:</p>
+<pre><code class="language-text">application     DGCompressibleFoam;
+
+startFrom       latestTime;
+startTime       0.0;
+
+stopAt          endTime;
+endTime         0.01;
+
+deltaT          2e-6;
+
+writeControl    adjustableRunTime;
+writeInterval   0.0001;
+
+runTimeModifiable true;
+
+adjustTimeStep  true;
+maxCo           1.5;
+maxDeltaT       0.001;
+</code></pre>
+<p>The most important entries are:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application</code></td>
+<td>Solver executable to run</td>
+</tr>
+<tr>
+<td><code>startFrom</code></td>
+<td>Start from <code>startTime</code>, <code>latestTime</code>, or another OpenFOAM start mode</td>
+</tr>
+<tr>
+<td><code>startTime</code></td>
+<td>Initial simulation time if <code>startFrom startTime</code> is used</td>
+</tr>
+<tr>
+<td><code>endTime</code></td>
+<td>Final simulation time</td>
+</tr>
+<tr>
+<td><code>deltaT</code></td>
+<td>Initial time step</td>
+</tr>
+<tr>
+<td><code>writeControl</code></td>
+<td>Output-time control mode</td>
+</tr>
+<tr>
+<td><code>writeInterval</code></td>
+<td>Output interval</td>
+</tr>
+<tr>
+<td><code>runTimeModifiable</code></td>
+<td>Allow dictionaries to be reread during the run where supported</td>
+</tr>
+<tr>
+<td><code>adjustTimeStep</code></td>
+<td>Allow the solver to adjust the time step</td>
+</tr>
+<tr>
+<td><code>maxCo</code></td>
+<td>Maximum Courant number used for explicit time-step estimation</td>
+</tr>
+<tr>
+<td><code>maxDeltaT</code></td>
+<td>Upper limit for the time step</td>
+</tr>
+</tbody>
+</table>
+<p>For explicit DG schemes, the stable time step decreases as the polynomial order increases. <code>DGCompressibleFoam</code> estimates the time step using a scaling proportional to:</p>
+<pre><code class="language-text">(pOrder + 1)^2
+</code></pre>
+<p>So increasing <code>pOrder</code> normally requires a smaller time step or a smaller <code>maxCo</code>.</p>
+<h3 id="function-objects-and-mean-fields">Function objects and mean fields</h3>
+<p>Fields created with persistent mean adapters expose registered OpenFOAM
+volume fields named <code>rho_Mean</code>, <code>rhoU_Mean</code>, <code>E_Mean</code>, <code>U_Mean</code>, <code>T_Mean</code>
+and <code>p_Mean</code>. These are spatial cell averages evaluated from the DG state;
+DoF-backed means use the zeroth coefficient and Gauss-only primitive means use
+volume quadrature. They carry physical dimensions and are not
+time averages or separate time-advanced unknowns.</p>
+<p>Use these exact names in standard field-reading OpenFOAM function objects:</p>
+<pre><code class="language-foam">functions
+{
+    meanExtrema
+    {
+        type            fieldMinMax;
+        libs            (fieldFunctionObjects);
+        fields          (rho_Mean U_Mean p_Mean T_Mean);
+        executeControl  timeStep;
+        executeInterval 1;
+        writeControl    writeTime;
+    }
+}
+</code></pre>
+<p>CPU output preparation refreshes physical traces and synchronizes mean
+adapters before function-object execution and scheduled/final writes. Only
+fields constructed with a persistent mean adapter are available to function objects in memory.
+Functions requiring OpenFOAM thermo/turbulence model objects still need an
+appropriate DGFoam-aware implementation.</p>
+<hr />
+<h2 id="2-systemdgschemes">2. <code>system/dgSchemes</code></h2>
+<p><code>dgSchemes</code> contains DG-specific numerical settings. A compact example is:</p>
+<pre><code class="language-text">dgDiscretization
+{
+    pOrder      1;
+}
+
+ddtSchemes
+{
+    scheme                      SSPRK4;
+    localTimeStepping           no;
+    localTimeStepMaxRatio       20;
+}
+
+fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        LaxFriedrichs;
+        momentumConvTermFlux    LaxFriedrichs;
+        energyConvTermFlux      LaxFriedrichs;
+        momentumDiffTermFlux    central;
+        energyDiffTermFlux      central;
+    }
+}
+</code></pre>
+<h3 id="polynomial-order">Polynomial order</h3>
+<p>The polynomial order is set by:</p>
+<pre><code class="language-text">dgDiscretization
+{
+    pOrder      1;
+}
+</code></pre>
+<p><code>pOrder</code> controls the order of the local DG basis in each cell.</p>
+<table>
+<thead>
+<tr>
+<th><code>pOrder</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0</code></td>
+<td>Piecewise constant approximation</td>
+</tr>
+<tr>
+<td><code>1</code></td>
+<td>Order-1 topology-specific space; hex uses trilinear <code>Q1</code></td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td>Order-2 topology-specific space; hex uses <code>Q2</code></td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td>Order-3 topology-specific space; hex uses <code>Q3</code></td>
+</tr>
+</tbody>
+</table>
+<p>Higher <code>pOrder</code> increases accuracy for smooth solutions, but also increases memory cost, computation cost, and time-step restriction.</p>
+<p>DoF files are loaded by modal index. If higher indices are absent, they are
+initialized to zero; files beyond the requested count are not used. This file
+handling does not project coefficients between orders. The tuple associated
+with an index can change when <code>pOrder</code> changes, so preserve the order for a
+restart or explicitly remap/project the solution. See
+<a href="../../theory/basis-functions/#9-modal-counts-and-storage-order">Basis Functions</a>.</p>
+<h3 id="time-integration">Time integration</h3>
+<p>Time integration is selected in:</p>
+<pre><code class="language-text">ddtSchemes
+{
+    scheme                SSPRK4;
+    localTimeStepping     no;
+    localTimeStepMaxRatio 20;
+}
+</code></pre>
+<p>Available explicit time schemes include:</p>
+<table>
+<thead>
+<tr>
+<th>Dictionary name</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Euler</code></td>
+<td>First-order explicit Euler</td>
+</tr>
+<tr>
+<td><code>RK4</code></td>
+<td>Classical fourth-order Runge-Kutta</td>
+</tr>
+<tr>
+<td><code>SSPRK2</code></td>
+<td>Two-stage second-order SSP Runge-Kutta</td>
+</tr>
+<tr>
+<td><code>SSPRK3</code></td>
+<td>Third-order SSP Runge-Kutta</td>
+</tr>
+<tr>
+<td><code>SSPRK4</code></td>
+<td>Five-stage fourth-order SSP Runge-Kutta</td>
+</tr>
+</tbody>
+</table>
+<p>For shock-dominated compressible cases, SSP schemes are often safer because they are designed to work well with nonlinear limiting.</p>
+<p><code>localTimeStepping</code> enables per-cell local time steps:</p>
+<pre><code class="language-text">localTimeStepping yes;
+</code></pre>
+<p>When local time stepping is enabled, <code>localTimeStepMaxRatio</code> limits the largest local step relative to the smallest local step. It must be at least <code>1</code>.</p>
+<p>For physical unsteady simulations, global time stepping is usually preferred:</p>
+<pre><code class="language-text">localTimeStepping no;
+</code></pre>
+<p>For steady-state acceleration or pseudo-time marching, local time stepping can be useful.</p>
+<hr />
+<h2 id="3-flux-schemes">3. Flux Schemes</h2>
+<p>The flux settings in this section describe the current <code>DGCompressibleFoam</code> flux configuration. Flux solvers are selected by equation term:</p>
+<pre><code class="language-text">fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        LaxFriedrichs;
+        momentumConvTermFlux    LaxFriedrichs;
+        energyConvTermFlux      LaxFriedrichs;
+
+        momentumDiffTermFlux    central;
+        energyDiffTermFlux      central;
+    }
+}
+</code></pre>
+<p>The term names describe where the flux is used:</p>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Equation part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>massConvTermFlux</code></td>
+<td>Convective mass flux</td>
+</tr>
+<tr>
+<td><code>momentumConvTermFlux</code></td>
+<td>Convective momentum flux</td>
+</tr>
+<tr>
+<td><code>energyConvTermFlux</code></td>
+<td>Convective energy flux</td>
+</tr>
+<tr>
+<td><code>momentumDiffTermFlux</code></td>
+<td>Diffusive momentum flux</td>
+</tr>
+<tr>
+<td><code>energyDiffTermFlux</code></td>
+<td>Diffusive energy flux</td>
+</tr>
+<tr>
+<td><code>artificialDiffusionMassTermFlux</code></td>
+<td>Artificial diffusion for mass</td>
+</tr>
+<tr>
+<td><code>artificialDiffusionMomentumTermFlux</code></td>
+<td>Artificial diffusion for momentum</td>
+</tr>
+<tr>
+<td><code>artificialDiffusionEnergyTermFlux</code></td>
+<td>Artificial diffusion for energy</td>
+</tr>
+</tbody>
+</table>
+<p>Available convective flux solvers include:</p>
+<table>
+<thead>
+<tr>
+<th>Flux solver</th>
+<th>Character</th>
+<th>Robustness</th>
+<th>Diffusivity</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>central</code></td>
+<td>Non-upwind arithmetic average</td>
+<td>Low for hyperbolic shocks</td>
+<td>Very low</td>
+<td>Smooth problems, auxiliary equations, or cases with separate stabilization</td>
+</tr>
+<tr>
+<td><code>LaxFriedrichs</code></td>
+<td>Local Lax-Friedrichs/Rusanov flux</td>
+<td>Very high</td>
+<td>High</td>
+<td>First stable baseline for compressible cases and strong shocks</td>
+</tr>
+<tr>
+<td><code>HLLE</code></td>
+<td>Two-wave approximate Riemann solver</td>
+<td>Very high</td>
+<td>Medium-high</td>
+<td>Shock-dominated flows where robustness is more important than contact resolution</td>
+</tr>
+<tr>
+<td><code>HLLC</code></td>
+<td>Contact-resolving HLL-family solver</td>
+<td>High</td>
+<td>Medium</td>
+<td>Compressible flows with shocks and contact/shear waves</td>
+</tr>
+<tr>
+<td><code>Roe</code></td>
+<td>Roe linearized approximate Riemann solver</td>
+<td>Medium</td>
+<td>Low-medium</td>
+<td>Sharp contacts and waves after stability is established</td>
+</tr>
+<tr>
+<td><code>AUSM</code></td>
+<td>Mach-number splitting flux family</td>
+<td>Medium-high</td>
+<td>Medium</td>
+<td>Compressible and hypersonic flows where Mach splitting is useful</td>
+</tr>
+<tr>
+<td><code>ExactToro</code></td>
+<td>Exact Toro-type Riemann solver</td>
+<td>Medium</td>
+<td>Low</td>
+<td>Reference comparisons or simple perfect-gas Euler tests; more expensive than approximate solvers</td>
+</tr>
+</tbody>
+</table>
+<p><code>central</code> is generally not suitable for convection-dominated compressible flow by itself. For a new shock case, start with <code>LaxFriedrichs</code> or <code>HLLE</code>, then try less diffusive choices such as <code>HLLC</code>, <code>Roe</code>, or <code>AUSM</code> once the case is stable.</p>
+<p>Some flux solvers accept additional settings through <code>fluxSolversCoeffs</code>, placed beside the <code>fluxSolvers</code> subdictionary:</p>
+<pre><code class="language-text">fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        HLLC;
+        momentumConvTermFlux    HLLC;
+        energyConvTermFlux      HLLC;
+    }
+
+    fluxSolversCoeffs
+    {
+        HLLCCoeffs
+        {
+            speedEstimate       roeEinfeldt;
+        }
+    }
+}
+</code></pre>
+<p>For <code>HLLC</code> and <code>HLLE</code>, <code>speedEstimate</code> can be <code>davis</code> or <code>roeEinfeldt</code>. The default is <code>davis</code>, which is usually more dissipative and robust. <code>roeEinfeldt</code> is typically less diffusive.</p>
+<p>For <code>AUSM</code>, use <code>AUSMCoeffs</code>:</p>
+<pre><code class="language-text">fluxSolversCoeffs
+{
+    AUSMCoeffs
+    {
+        variant             AUSM2;
+        // Mco              0.01;   // used by AUSM3
+    }
+}
+</code></pre>
+<p>Available <code>variant</code> values are <code>AUSM0</code>, <code>AUSM1</code>, <code>AUSM2</code>, and <code>AUSM3</code>; the default is <code>AUSM2</code>.</p>
+<p>For diffusive or artificial-diffusion terms, use a diffusive flux such as:</p>
+<pre><code class="language-text">centralPenalty
+</code></pre>
+<p><code>centralPenalty</code> requires a diffusion-coefficient field name, and can also take a penalty coefficient:</p>
+<pre><code class="language-text">fluxSolversCoeffs
+{
+    centralPenaltyCoeffs
+    {
+        diffCoef            muAV;
+        CIP                 1.0;
+    }
+}
+</code></pre>
+<p>For term-specific settings, use <code>&lt;termName&gt;Coeffs</code>, for example <code>momentumDiffTermFluxCoeffs</code>, instead of the shared <code>centralPenaltyCoeffs</code> block.</p>
+<p>The <code>forwardStep</code> case defines artificial-diffusion flux entries even though the artificial-diffusion model is commented out in <code>constant/dgOptions</code>:</p>
+<pre><code class="language-text">artificialDiffusionMassTermFlux     centralPenalty;
+artificialDiffusionMomentumTermFlux centralPenalty;
+artificialDiffusionEnergyTermFlux   centralPenalty;
+</code></pre>
+<p>This makes it easy to enable artificial diffusion later without restructuring <code>dgSchemes</code>.</p>
+<hr />
+<h2 id="4-term-specific-flux-coefficients">4. Term-specific Flux Coefficients</h2>
+<p>When several terms use the same flux solver but need different settings, use a term-specific coefficient dictionary named <code>&lt;termName&gt;Coeffs</code>:</p>
+<pre><code class="language-text">fluxSchemes
+{
+    fluxSolvers
+    {
+        artificialDiffusionMassTermFlux     centralPenalty;
+        artificialDiffusionEnergyTermFlux   centralPenalty;
+    }
+
+    fluxSolversCoeffs
+    {
+        artificialDiffusionMassTermFluxCoeffs
+        {
+            diffCoef  muAV;
+            CIP       5.0;
+        }
+
+        artificialDiffusionEnergyTermFluxCoeffs
+        {
+            diffCoef  muAV;
+            CIP       5.0;
+        }
+    }
+}
+</code></pre>
+<p>For <code>centralPenalty</code>, common entries are:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>diffCoef</code></td>
+<td>Name of the diffusion coefficient field, such as <code>muAV</code></td>
+</tr>
+<tr>
+<td><code>CIP</code></td>
+<td>Penalty coefficient</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-constantdgoptions">5. <code>constant/dgOptions</code></h2>
+<p><code>dgOptions</code> stores optional DG models. The most common entries are limiters and artificial diffusion.</p>
+<h3 id="positivity-preserving-limiter">Positivity-preserving limiter</h3>
+<p>The <code>forwardStep</code> case enables a positivity-preserving limiter:</p>
+<pre><code class="language-text">limiters
+{
+    ppLimiter
+    {
+        type        positivityPreserving;
+        report      true;
+        density     rho;
+        momentum    rhoU;
+        energy      E;
+        tolerance   1e-6;
+        writeTheta  true;
+        Tmin        200;
+        Tmax        15000;
+        rhoMin      1e-6;
+        rhoMax      1000;
+        magUMax     5e3;
+    }
+}
+</code></pre>
+<p>Important entries are:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>type</code></td>
+<td>Limiter type</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td>Print limiter information</td>
+</tr>
+<tr>
+<td><code>density</code></td>
+<td>Conservative density field name</td>
+</tr>
+<tr>
+<td><code>momentum</code></td>
+<td>Conservative momentum field name</td>
+</tr>
+<tr>
+<td><code>energy</code></td>
+<td>Conservative energy field name</td>
+</tr>
+<tr>
+<td><code>tolerance</code></td>
+<td>Small positive tolerance</td>
+</tr>
+<tr>
+<td><code>writeTheta</code></td>
+<td>Write limiter factors such as <code>theta1</code> and <code>theta2</code></td>
+</tr>
+<tr>
+<td><code>Tmin</code>, <code>Tmax</code></td>
+<td>Temperature bounds</td>
+</tr>
+<tr>
+<td><code>rhoMin</code>, <code>rhoMax</code></td>
+<td>Density bounds</td>
+</tr>
+<tr>
+<td><code>magUMax</code></td>
+<td>Velocity-magnitude bound</td>
+</tr>
+</tbody>
+</table>
+<p>For strong shocks, a positivity limiter is often important because it prevents nonphysical density or temperature values from destabilizing the computation.</p>
+<h3 id="artificial-diffusion">Artificial diffusion</h3>
+<p>Artificial diffusion can be configured in <code>constant/dgOptions</code>:</p>
+<pre><code class="language-text">artificialDiffusion
+{
+    enabled       true;
+    type          NonSmooth;
+    mu0           1.0e-4;
+    sensorOffset  1;
+    Skappa        -6.0;
+    Kappa         0.25;
+    diffusiveCFL  2.0;
+    report        true;
+}
+</code></pre>
+<p>Important entries are:</p>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td>Turn artificial diffusion on or off</td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>Artificial-diffusion model</td>
+</tr>
+<tr>
+<td><code>mu0</code></td>
+<td>Base artificial-viscosity scale</td>
+</tr>
+<tr>
+<td><code>sensorOffset</code></td>
+<td>Sensor offset parameter</td>
+</tr>
+<tr>
+<td><code>Skappa</code></td>
+<td>Sensor threshold parameter</td>
+</tr>
+<tr>
+<td><code>Kappa</code></td>
+<td>Sensor smoothing or activation parameter</td>
+</tr>
+<tr>
+<td><code>diffusiveCFL</code></td>
+<td>Time-step restriction for artificial diffusion</td>
+</tr>
+<tr>
+<td><code>report</code></td>
+<td>Print artificial-diffusion information</td>
+</tr>
+</tbody>
+</table>
+<p>When artificial diffusion is enabled, the solver also considers a diffusive time-step limit.</p>
+<h3 id="physical-artificial-diffusion">Physical artificial diffusion</h3>
+<p>An alternative shock-capturing model adds dynamic viscosity and heat
+conductivity to the physical diffusive fluxes:</p>
+<pre><code class="language-foam">artificialDiffusion
+{
+    enabled         true;
+    type            Physical;
+    sensor          Dilatation;
+    mu0             0.1;
+    ducros          true;
+    ducrosEpsilon   1e-6;
+    PrAV            0.72;
+    diffusiveCFL    0.25;
+    report          false;
+}
+</code></pre>
+<p><code>Physical</code> and <code>NonSmooth</code> are alternative selections. Physical adds no mass
+flux and needs no <code>artificialDiffusion*TermFlux</code> entries; retain the physical
+momentum/energy diffusive flux entries. The current model supports <code>constantCp</code>,
+Dilatation sensing and smoothing Off. It stores a maximum viscosity per cell
+and applies Ducros filtering to suppress activation in vortical flow.</p>
+<p>With adaptive stepping or LTS, its stability estimate refreshes boundary
+states and gradients before the initial and subsequent CFL calculations.
+Output includes <code>muPhysicalAV</code>, <code>physicalShockSensor</code>, and <code>physicalDucros</code>.
+<code>muPhysicalAV</code> is dynamic viscosity; NonSmooth's <code>muAV</code> is diffusivity.</p>
+<h3 id="residual-monitoring-and-convergence">Residual monitoring and convergence</h3>
+<p>Optional steady convergence controls belong in <code>system/dgSolution</code>:</p>
+<pre><code class="language-foam">solutionControl
+{
+    tolerances
+    {
+        rho     1e-5;
+        rhoU    (1e-6 1e-8 1e-5);
+        E       1e-5;
+    }
+}
+</code></pre>
+<p>Vector tolerances require three components. The monitor samples stage-zero
+spatial residuals before updating conservative DoFs, using the diagonal-mass
+weighted norm divided by total volume. Each component is normalized by its
+maximum over the first five samples, then that reference is fixed. A component
+whose first nonzero sample occurs later initializes its reference then.</p>
+<p>After warmup, every selected component must satisfy tolerance for 20 consecutive
+samples. Without matching tolerances the solver only monitors. Convergence
+forces a final write of the evaluated state before another RK update.</p>
+<p>History is written to
+<code>postProcessing/dgResiduals/&lt;first-sample-time&gt;/residuals.dat</code>. Normalization and
+convergence state are saved in <code>&lt;time&gt;/uniform/dgResidualMonitorState</code> for
+restart. The CPU monitor tracks scalar and vector components independently.</p>
+<h3 id="performance-reports">Performance reports</h3>
+<p>For the base CPU solver, <code>system/controlDict</code> can contain:</p>
+<pre><code class="language-foam">performanceReport
+{
+    enabled     true;
+    warmupSteps 10;
+    nSteps      100;
+    nEq         5;
+    file        performance.dat;
+}
+</code></pre>
+<p>The measured window suppresses ordinary per-step logs and writes. The report
+uses maximum rank wall time and the FLEXI-style performance index
+<code>wallTime*nProcs/(nDofs*nSteps*nRKStages)</code>. <code>nDofs</code> counts spatial DoFs,
+while <code>nEq</code> affects the reported unknown count. This block is disabled when absent.</p>
+<hr />
+<h2 id="6-practical-settings">6. Practical Settings</h2>
+<p>For a robust starting point for shock-dominated compressible flow:</p>
+<pre><code class="language-text">dgDiscretization
+{
+    pOrder      1;
+}
+
+ddtSchemes
+{
+    scheme                SSPRK3;
+    localTimeStepping     no;
+}
+
+fluxSchemes
+{
+    fluxSolvers
+    {
+        massConvTermFlux        LaxFriedrichs;
+        momentumConvTermFlux    LaxFriedrichs;
+        energyConvTermFlux      LaxFriedrichs;
+        momentumDiffTermFlux    central;
+        energyDiffTermFlux      central;
+    }
+}
+</code></pre>
+<p>Then tune the case in this order:</p>
+<ol>
+<li>Start with a conservative <code>maxCo</code>.</li>
+<li>Confirm the initial conservative fields are physically valid.</li>
+<li>Enable the positivity-preserving limiter for shock or high-Mach cases.</li>
+<li>Increase <code>pOrder</code> only after the lower-order case runs stably.</li>
+<li>Try contact-resolving fluxes such as <code>HLLC</code>, <code>Roe</code>, or <code>AUSM</code> after the baseline case is working.</li>
+<li>Add artificial diffusion if the solution contains unresolved oscillations near shocks or discontinuities.</li>
+</ol>
+<hr />
+<h2 id="7-troubleshooting">7. Troubleshooting</h2>
+<p>Common symptoms and settings to check:</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solver becomes unstable immediately</td>
+<td>Initial <code>rho</code>, <code>rhoU</code>, and <code>E</code>; primitive state; thermophysical model</td>
+</tr>
+<tr>
+<td>Negative density or temperature</td>
+<td>Positivity limiter settings in <code>constant/dgOptions</code></td>
+</tr>
+<tr>
+<td>Time step is too large</td>
+<td>Lower <code>maxCo</code>, lower <code>maxDeltaT</code>, or disable aggressive local time stepping</td>
+</tr>
+<tr>
+<td>Time step is very small</td>
+<td>Mesh size, wave speed, <code>pOrder</code>, artificial-diffusion strength</td>
+</tr>
+<tr>
+<td>Excessive oscillations near shocks</td>
+<td>Limiter, artificial diffusion, more dissipative flux</td>
+</tr>
+<tr>
+<td>Contacts are too smeared</td>
+<td>Try <code>HLLC</code>, <code>Roe</code>, or <code>AUSM</code> after stability is established</td>
+</tr>
+<tr>
+<td>Runtime selection error for a flux or time scheme</td>
+<td>Check the dictionary name and spelling in <code>system/dgSchemes</code></td>
+</tr>
+</tbody>
+</table>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../field-files/" class="btn btn-neutral float-left" title="Field Files"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../boundary-conditions/" class="btn btn-neutral float-right" title="Boundary Conditions">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../field-files/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../boundary-conditions/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

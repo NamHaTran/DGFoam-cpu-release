@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Nam Ha Tran" /><link rel="canonical" href="https://namhatran.github.io/DGFoam-cpu-release/user-guide/running-cases/" />
+      <link rel="shortcut icon" href="../../img/favicon.ico" />
+    <title>Running Cases - DGFoam CPU</title>
+    <link rel="stylesheet" href="../../css/theme.css" />
+    <link rel="stylesheet" href="../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Running Cases";
+        var mkdocs_page_input_path = "user-guide/running-cases.md";
+        var mkdocs_page_url = "/DGFoam-cpu-release/user-guide/running-cases/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../.." class="icon icon-home"> DGFoam CPU
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../installation/">Installation</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../quick-start/">Quick Start</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../environment/">Environment Setup</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Theory</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/dg-formulation/">DG Formulation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/basis-functions/">Basis Functions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/gauss-integration/">Gauss Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/numerical-flux/">Numerical Flux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/viscous-terms/">Gradient Estimation</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/time-integration/">Time Integration</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../theory/governing-equations/">Governing Equations</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">User Guide</span></p>
+              <ul class="current">
+                  <li class="toctree-l1"><a class="reference internal" href="../case-structure/">Case Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../field-files/">Field Files</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../solver-settings/">Solver Settings</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../boundary-conditions/">Boundary Conditions</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../thermal-physical-models/">Thermal Physical Models</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../limiters/">Limiters</a>
+                  </li>
+                  <li class="toctree-l1 current"><a class="reference internal current" href="#">Running Cases</a>
+    <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#1-before-running">1. Before Running</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#2-step-by-step-parallel-run">2. Step-by-Step Parallel Run</a>
+        <ul>
+    <li class="toctree-l3"><a class="reference internal" href="#21-create-the-log-directory">2.1 Create the log directory</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#22-generate-the-mesh">2.2 Generate the mesh</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#23-generate-initial-dg-fields">2.3 Generate initial DG fields</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#24-decompose-the-openfoam-mesh-and-fields">2.4 Decompose the OpenFOAM mesh and fields</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#25-prepare-the-decomposed-dg-mesh">2.5 Prepare the decomposed DG mesh</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#26-run-the-solver-in-parallel">2.6 Run the solver in parallel</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#27-reconstruct-the-parallel-result">2.7 Reconstruct the parallel result</a>
+    </li>
+    <li class="toctree-l3"><a class="reference internal" href="#28-remove-processor-directories">2.8 Remove processor directories</a>
+    </li>
+        </ul>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#3-serial-run">3. Serial Run</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#4-rerunning-a-case">4. Rerunning a Case</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#5-checking-logs">5. Checking Logs</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#6-common-problems">6. Common Problems</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#convergence-and-reporting">Convergence and reporting</a>
+    </li>
+    </ul>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Developer Guide</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/code-structure/">Code Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/build-system/">Build System</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/environment-variables/">Environment Variables</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/mesh-classes/">Mesh Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/field-classes/">Field Classes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/dg-method-modules/">DG Method Modules</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/solver-structure/">Solver Structure</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../developer-guide/add-new-solver/">Add New Solver</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Validation</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/overview/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../validation/hypersonic-flow-over-a-wedge/">Hypersonic flow over a wedge</a>
+                  </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../..">DGFoam CPU</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../.." class="icon icon-home" aria-label="Docs"></a></li>
+          <li class="breadcrumb-item">User Guide</li>
+      <li class="breadcrumb-item active">Running Cases</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release/edit/master/docs/user-guide/running-cases.md">Edit on NamHaTran/DGFoam-cpu-release</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="running-cases">Running Cases</h1>
+<p>This page explains serial and MPI execution in DGFoam CPU. The examples use <code>DGCompressibleFoam</code>; scalar transport follows the same mesh/decomposition workflow with its additional field setup.</p>
+<p>Most tutorial cases provide an <code>Allrun</code> script. For the <code>forwardStep</code> tutorial, the script is:</p>
+<pre><code class="language-sh">mkdir log
+blockMesh &gt; log/log.blockMesh 2&gt;&amp;1 || exit 1
+generateDGInitialFields &gt; log/log.generateDGInitialFields 2&gt;&amp;1 || exit 1
+decomposePar -force &gt; log/log.decomposePar 2&gt;&amp;1 || exit 1
+prepareDGDecomposedMesh &gt; log/log.prepareDGDecomposedMesh 2&gt;&amp;1 || exit 1
+mpirun -n 4 DGCompressibleFoam -parallel &gt; log/log.DGCompressibleFoam 2&gt;&amp;1 || exit 1
+reconstructPar &gt; log/log.reconstructPar 2&gt;&amp;1 || exit 1
+rm -rf processor*
+</code></pre>
+<p>Run the script from inside the case directory:</p>
+<pre><code class="language-sh">./Allrun
+</code></pre>
+<p>All command output is redirected into files under <code>log/</code>. If any command fails, <code>|| exit 1</code> stops the script immediately instead of continuing with invalid intermediate files.</p>
+<hr />
+<h2 id="1-before-running">1. Before Running</h2>
+<p>Source the OpenFOAM and DGFoam environment that was used to build the code:</p>
+<pre><code class="language-sh">source /path/to/OpenFOAM/etc/bashrc
+source /path/to/DGFoam-cpu/etc/bashrc
+</code></pre>
+<p>Then check that the solver and DGFoam utilities are available:</p>
+<pre><code class="language-sh">which DGCompressibleFoam
+which generateDGInitialFields
+which prepareDGDecomposedMesh
+</code></pre>
+<p>For a parallel run, also check that MPI is available:</p>
+<pre><code class="language-sh">which mpirun
+</code></pre>
+<p>The case should contain the usual OpenFOAM directories:</p>
+<pre><code class="language-text">0/
+constant/
+system/
+</code></pre>
+<p>For the parallel workflow shown above, <code>system/decomposeParDict</code> must exist and its <code>numberOfSubdomains</code> entry must match the number passed to <code>mpirun -n</code>.</p>
+<hr />
+<h2 id="2-step-by-step-parallel-run">2. Step-by-Step Parallel Run</h2>
+<h3 id="21-create-the-log-directory">2.1 Create the log directory</h3>
+<pre><code class="language-sh">mkdir log
+</code></pre>
+<p>This creates a directory for command logs. The tutorial script uses <code>mkdir log</code>, which fails if <code>log/</code> already exists. When rerunning a case, remove the old log directory first or use <code>mkdir -p log</code> in a custom script.</p>
+<h3 id="22-generate-the-mesh">2.2 Generate the mesh</h3>
+<pre><code class="language-sh">blockMesh &gt; log/log.blockMesh 2&gt;&amp;1 || exit 1
+</code></pre>
+<p><code>blockMesh</code> reads:</p>
+<pre><code class="language-text">system/blockMeshDict
+</code></pre>
+<p>and writes the mesh to:</p>
+<pre><code class="language-text">constant/polyMesh/
+</code></pre>
+<p>Check <code>log/log.blockMesh</code> if the mesh is not generated. Common problems are invalid vertex numbering, inconsistent block definitions, or patch names that do not match the boundary-condition dictionaries.</p>
+<h3 id="23-generate-initial-dg-fields">2.3 Generate initial DG fields</h3>
+<pre><code class="language-sh">generateDGInitialFields &gt; log/log.generateDGInitialFields 2&gt;&amp;1 || exit 1
+</code></pre>
+<p><code>generateDGInitialFields</code> creates the initial conservative DG fields in the <code>0/</code> directory. For <code>DGCompressibleFoam</code>, these are typically:</p>
+<pre><code class="language-text">0/rho_dof0
+0/rhoU_dof0
+0/E_dof0
+</code></pre>
+<p>The utility uses the primitive initial state and boundary setup from:</p>
+<pre><code class="language-text">constant/boundaryConditions
+</code></pre>
+<p>Run this step after the mesh exists, because field files need the mesh patches and cell layout.</p>
+<h3 id="24-decompose-the-openfoam-mesh-and-fields">2.4 Decompose the OpenFOAM mesh and fields</h3>
+<pre><code class="language-sh">decomposePar -force &gt; log/log.decomposePar 2&gt;&amp;1 || exit 1
+</code></pre>
+<p><code>decomposePar</code> reads:</p>
+<pre><code class="language-text">system/decomposeParDict
+</code></pre>
+<p>and creates processor directories:</p>
+<pre><code class="language-text">processor0/
+processor1/
+processor2/
+processor3/
+</code></pre>
+<p>The <code>-force</code> option overwrites existing processor directories. The number of processor directories follows <code>numberOfSubdomains</code>.</p>
+<h3 id="25-prepare-the-decomposed-dg-mesh">2.5 Prepare the decomposed DG mesh</h3>
+<pre><code class="language-sh">prepareDGDecomposedMesh &gt; log/log.prepareDGDecomposedMesh 2&gt;&amp;1 || exit 1
+</code></pre>
+<p><code>prepareDGDecomposedMesh</code> is a DGFoam utility that must be run after <code>decomposePar</code> and before a parallel DG solve. It prepares the decomposed processor meshes for the DG geometry layer, including processor-side DG connectivity and ordering required by the solver.</p>
+<p>If this step fails, check that <code>decomposePar</code> completed successfully and that all expected <code>processor*/</code> directories exist.</p>
+<h3 id="26-run-the-solver-in-parallel">2.6 Run the solver in parallel</h3>
+<pre><code class="language-sh">mpirun -n 4 DGCompressibleFoam -parallel &gt; log/log.DGCompressibleFoam 2&gt;&amp;1 || exit 1
+</code></pre>
+<p>This starts <code>DGCompressibleFoam</code> on 4 MPI ranks. The <code>-parallel</code> option tells OpenFOAM and DGFoam to read from the decomposed <code>processor*/</code> directories instead of the undecomposed case.</p>
+<p>The number after <code>-n</code> must match <code>numberOfSubdomains</code> in <code>system/decomposeParDict</code>. For example, if <code>decomposeParDict</code> contains:</p>
+<pre><code class="language-text">numberOfSubdomains 8;
+</code></pre>
+<p>then run:</p>
+<pre><code class="language-sh">mpirun -n 8 DGCompressibleFoam -parallel
+</code></pre>
+<p>The main solver log is:</p>
+<pre><code class="language-text">log/log.DGCompressibleFoam
+</code></pre>
+<p>Use this file to check time-step progress, limiter messages, Courant numbers, runtime-selection errors, and floating-point failures.</p>
+<h3 id="27-reconstruct-the-parallel-result">2.7 Reconstruct the parallel result</h3>
+<pre><code class="language-sh">reconstructPar &gt; log/log.reconstructPar 2&gt;&amp;1 || exit 1
+</code></pre>
+<p><code>reconstructPar</code> gathers fields from <code>processor*/</code> directories and writes reconstructed time directories in the main case directory. This is useful for visualization and post-processing tools that expect a single undecomposed case.</p>
+<p>Run this after the solver completes. If reconstruction fails, check that all processor directories contain the same written time directories.</p>
+<h3 id="28-remove-processor-directories">2.8 Remove processor directories</h3>
+<pre><code class="language-sh">rm -rf processor*
+</code></pre>
+<p>This removes the decomposed processor directories after reconstruction. It keeps the case directory smaller and leaves the reconstructed result in the main time directories.</p>
+<p>Do not remove <code>processor*/</code> before <code>reconstructPar</code> if you need reconstructed results. Do not remove them if you plan to continue the same parallel run without decomposing again.</p>
+<hr />
+<h2 id="3-serial-run">3. Serial Run</h2>
+<p>For small tests, a serial run is simpler:</p>
+<pre><code class="language-sh">mkdir -p log
+blockMesh &gt; log/log.blockMesh 2&gt;&amp;1 || exit 1
+generateDGInitialFields &gt; log/log.generateDGInitialFields 2&gt;&amp;1 || exit 1
+DGCompressibleFoam &gt; log/log.DGCompressibleFoam 2&gt;&amp;1 || exit 1
+</code></pre>
+<p>The serial workflow does not use:</p>
+<pre><code class="language-text">decomposePar
+prepareDGDecomposedMesh
+mpirun
+reconstructPar
+</code></pre>
+<p>Use serial runs for very small debugging cases, checking dictionary syntax, or testing a new boundary condition on a minimal mesh.</p>
+<hr />
+<h2 id="4-rerunning-a-case">4. Rerunning a Case</h2>
+<p>When rerunning from scratch, remove generated output first:</p>
+<pre><code class="language-sh">rm -rf log processor* constant/polyMesh postProcessing
+foamListTimes -rm
+</code></pre>
+<p>Then rerun the script. <code>foamListTimes -rm</code> removes generated time directories while keeping the initial <code>0/</code> directory. If <code>foamListTimes</code> is not available, remove generated time directories manually and be careful not to delete <code>0/</code>.</p>
+<p>If you want to continue from the latest written time, keep the time directories and check:</p>
+<pre><code class="language-text">system/controlDict
+</code></pre>
+<p>Typical restart entries are:</p>
+<pre><code class="language-text">startFrom latestTime;
+</code></pre>
+<p>For a parallel restart, decompose the latest fields again if <code>processor*/</code> directories were removed.</p>
+<hr />
+<h2 id="5-checking-logs">5. Checking Logs</h2>
+<p>After a run, inspect the logs:</p>
+<pre><code class="language-sh">ls log
+tail -n 50 log/log.blockMesh
+tail -n 50 log/log.generateDGInitialFields
+tail -n 100 log/log.DGCompressibleFoam
+</code></pre>
+<p>Useful checks:</p>
+<table>
+<thead>
+<tr>
+<th>Log file</th>
+<th>What to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>log/log.blockMesh</code></td>
+<td>Mesh generation, patch names, block quality</td>
+</tr>
+<tr>
+<td><code>log/log.generateDGInitialFields</code></td>
+<td>Initial field creation and boundary-condition consistency</td>
+</tr>
+<tr>
+<td><code>log/log.decomposePar</code></td>
+<td>Number of processor domains and decomposition errors</td>
+</tr>
+<tr>
+<td><code>log/log.prepareDGDecomposedMesh</code></td>
+<td>DG processor-mesh preparation</td>
+</tr>
+<tr>
+<td><code>log/log.DGCompressibleFoam</code></td>
+<td>Time loop, CFL, limiter output, runtime errors</td>
+</tr>
+<tr>
+<td><code>log/log.reconstructPar</code></td>
+<td>Reconstructed time directories and missing processor data</td>
+</tr>
+</tbody>
+</table>
+<p>If a script stops, open the last log file written. The failing command is usually the command whose log ends with an error.</p>
+<hr />
+<h2 id="6-common-problems">6. Common Problems</h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mkdir: cannot create directory 'log'</code></td>
+<td><code>log/</code> already exists; remove it or use <code>mkdir -p log</code></td>
+</tr>
+<tr>
+<td><code>generateDGInitialFields</code> fails</td>
+<td>Missing or inconsistent <code>constant/boundaryConditions</code>, missing mesh, or patch-name mismatch</td>
+</tr>
+<tr>
+<td><code>prepareDGDecomposedMesh</code> fails</td>
+<td><code>decomposePar</code> was not run successfully, or processor directories are incomplete</td>
+</tr>
+<tr>
+<td>Solver reports wrong number of processors</td>
+<td><code>mpirun -n</code> does not match <code>numberOfSubdomains</code></td>
+</tr>
+<tr>
+<td>Solver cannot find fields</td>
+<td>Initial DG fields were not generated or were not decomposed</td>
+</tr>
+<tr>
+<td><code>reconstructPar</code> fails</td>
+<td>Processor directories were removed too early or processor time directories are inconsistent</td>
+</tr>
+</tbody>
+</table>
+<h2 id="convergence-and-reporting">Convergence and reporting</h2>
+<p>The base CPU solver supports residual-based convergence and performance
+reports; see <a href="../solver-settings/">Solver Settings</a>. A converged run forces a
+final write even when the scheduled output time has not been reached.</p>
+              
+            </div>
+          </div><footer>
+    <div class="rst-footer-buttons" role="navigation" aria-label="Footer Navigation">
+        <a href="../limiters/" class="btn btn-neutral float-left" title="Limiters"><span class="icon icon-circle-arrow-left"></span> Previous</a>
+        <a href="../../developer-guide/code-structure/" class="btn btn-neutral float-right" title="Code Structure">Next <span class="icon icon-circle-arrow-right"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/NamHaTran/DGFoam-cpu-release" class="fa fa-code-fork" style="color: #fcfcfc"> NamHaTran/DGFoam-cpu-release</a>
+        </span>
+    
+    
+      <span><a href="../limiters/" style="color: #fcfcfc">&laquo; Previous</a></span>
+    
+    
+      <span><a href="../../developer-guide/code-structure/" style="color: #fcfcfc">Next &raquo;</a></span>
+    
+  </span>
+</div>
+    <script src="../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../..";</script>
+    <script src="../../js/theme_extra.js"></script>
+    <script src="../../js/theme.js"></script>
+      <script src="../../javascripts/mathjax.js"></script>
+      <script src="https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js"></script>
+      <script src="../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
