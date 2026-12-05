@@ -1,6 +1,6 @@
 # DGFoam
 
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://namhatran.github.io/DGFoam/)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://namhatran.github.io/DGFoam-cpu-release/)
 
 DGFoam is a Discontinuous Galerkin CFD solver framework built on top of OpenFOAM. It is developed for compressible-flow simulation, high-order numerical-method research, and extensible solver development within a familiar OpenFOAM-style workflow.
 
@@ -10,7 +10,7 @@ The framework reuses OpenFOAM infrastructure for meshes, fields, dictionaries, c
 
 The user and developer documentation is published here:
 
-**https://namhatran.github.io/DGFoam/**
+**https://namhatran.github.io/DGFoam-cpu-release/**
 
 The documentation includes installation notes, quick-start tutorials, theory background, user-guide pages, developer notes, and validation cases.
 
@@ -61,10 +61,10 @@ cd "$FOAM_RUN/forwardStep"
 
 For a fuller walkthrough, see the documentation:
 
-- [Installation](https://namhatran.github.io/DGFoam/installation/)
-- [Quick Start](https://namhatran.github.io/DGFoam/quick-start/)
-- [User Guide](https://namhatran.github.io/DGFoam/user-guide/case-structure/)
-- [Validation](https://namhatran.github.io/DGFoam/validation/)
+- [Installation](https://namhatran.github.io/DGFoam-cpu-release/installation/)
+- [Quick Start](https://namhatran.github.io/DGFoam-cpu-release/quick-start/)
+- [User Guide](https://namhatran.github.io/DGFoam-cpu-release/user-guide/case-structure/)
+- [Validation](https://namhatran.github.io/DGFoam-cpu-release/validation/overview/)
 
 ## Repository Layout
 
@@ -80,7 +80,7 @@ mkdocs.yml      Documentation configuration
 
 The documentation contains validation material for representative compressible-flow cases, including a rarefied hypersonic argon flow over a wedge at Mach 10 and Knudsen number 0.01:
 
-- [Hypersonic flow over a wedge](https://namhatran.github.io/DGFoam/validation/hypersonic-flow-over-a-wedge/)
+- [Hypersonic flow over a wedge](https://namhatran.github.io/DGFoam-cpu-release/validation/hypersonic-flow-over-a-wedge/)
 
 ## Author
 
